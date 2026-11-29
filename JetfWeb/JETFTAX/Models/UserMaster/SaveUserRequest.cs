@@ -1,52 +1,58 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace JETFTAX.Models.UserMaster
 {
     /// <summary>
-    /// ·s¼W/­×§ï·|­û½Ğ¨Dª«¥ó
+    /// æ–°å¢/ä¿®æ”¹æœƒå“¡è«‹æ±‚ç‰©ä»¶
     /// </summary>
     public class SaveUserRequest
     {
         /// <summary>
-        /// ·|­ûID
+        /// æœƒå“¡ID
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿é¤J·|­ûID")]
-        [StringLength(50, ErrorMessage = "·|­ûID¤£¯à¶W¹L50­Ó¦r¤¸")]
+        [Required(ErrorMessage = "è«‹è¼¸å…¥æœƒå“¡ID")]
+        [StringLength(50, ErrorMessage = "æœƒå“¡IDä¸èƒ½è¶…é50å€‹å­—å…ƒ")]
         public string UserId { get; set; }
 
         /// <summary>
-        /// ·|­û¦WºÙ
+        /// æœƒå“¡åç¨±
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿é¤J·|­û¦WºÙ")]
-        [StringLength(100, ErrorMessage = "·|­û¦WºÙ¤£¯à¶W¹L100­Ó¦r¤¸")]
+        [Required(ErrorMessage = "è«‹è¼¸å…¥æœƒå“¡åç¨±")]
+        [StringLength(100, ErrorMessage = "æœƒå“¡åç¨±ä¸èƒ½è¶…é100å€‹å­—å…ƒ")]
         public string UserName { get; set; }
 
         /// <summary>
-        /// ±K½X¡]·s¼W®É¥²¶ñ¡A­×§ï®É¿ï¶ñ¡^
+        /// å¯†ç¢¼ï¼ˆæ–°å¢æ™‚å¿…å¡«ï¼Œä¿®æ”¹æ™‚é¸å¡«ï¼‰
         /// </summary>
-        [StringLength(100, ErrorMessage = "±K½X¤£¯à¶W¹L100­Ó¦r¤¸")]
+        [StringLength(100, ErrorMessage = "å¯†ç¢¼ä¸èƒ½è¶…é100å€‹å­—å…ƒ")]
         public string Password { get; set; }
 
         /// <summary>
-        /// ª¬ºA¡]0°±¥Î¡A1±Ò¥Î¡^
+        /// ç‹€æ…‹ï¼ˆ0åœç”¨ï¼Œ1å•Ÿç”¨ï¼‰
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿ï¾Üª¬ºA")]
-        [RegularExpression("^[01]$", ErrorMessage = "ª¬ºA¥u¯à¬O0©Î1")]
+        [Required(ErrorMessage = "è«‹é¸æ“‡ç‹€æ…‹")]
+        [RegularExpression("^[01]$", ErrorMessage = "ç‹€æ…‹åªèƒ½æ˜¯0æˆ–1")]
         public string UserStatus { get; set; }
 
         /// <summary>
-        /// Åv­­¸s²ÕID¦Cªí¡]¥i¦h¿ï¡^
+        /// PDT ä½œæ¥­åœ°å€ï¼ˆé¸å¡«ï¼‰ã€‚
+        /// </summary>
+        [StringLength(100, ErrorMessage = "PDTä½œæ¥­åœ°å€ä¸èƒ½è¶…é100å€‹å­—å…ƒ")]
+        public string PdtDataType { get; set; }
+
+        /// <summary>
+        /// æ¬Šé™ç¾¤çµ„IDåˆ—è¡¨ï¼ˆå¯å¤šé¸ï¼‰
         /// </summary>
         public List<int> AuthorityGroupIds { get; set; } = new List<int>();
 
         /// <summary>
-        /// ¬O§_¬°­×§ï¼Ò¦¡¡]¥Î©ó§PÂ_±K½X¬O§_¥²¶ñ¡^
+        /// æ˜¯å¦ç‚ºä¿®æ”¹æ¨¡å¼ï¼ˆç”¨æ–¼åˆ¤æ–·å¯†ç¢¼æ˜¯å¦å¿…å¡«ï¼‰
         /// </summary>
         public bool IsEdit { get; set; }
 
-        // ¦V¤U¬Û®eÂÂª©¥»ªº³æ¤@Åv­­¸s²ÕID¡]¤w±ó¥Î¡A¦ı«O¯d¥HÁ×§K²{¦³¥N½X¿ù»~¡^
-        [System.Obsolete("¦¹Äİ©Ê¤w±ó¥Î¡A½Ğ¨Ï¥Î AuthorityGroupIds")]
+        // å‘ä¸‹ç›¸å®¹èˆŠç‰ˆæœ¬çš„å–®ä¸€æ¬Šé™ç¾¤çµ„IDï¼ˆå·²æ£„ç”¨ï¼Œä½†ä¿ç•™ä»¥é¿å…ç¾æœ‰ä»£ç¢¼éŒ¯èª¤ï¼‰
+        [System.Obsolete("æ­¤å±¬æ€§å·²æ£„ç”¨ï¼Œè«‹ä½¿ç”¨ AuthorityGroupIds")]
         public int? AuthorityGroupId { get; set; }
     }
 }

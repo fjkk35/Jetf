@@ -26,7 +26,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.UserMaster)]
         public ActionResult Index()
         {
-            return View();
+            return View(_userMasterService.GetPdtDataTypeOptions());
         }
 
         /// <summary>
@@ -128,7 +128,8 @@ namespace JETFTAX.Controllers
                     req.UserName,
                     req.Password,
                     req.UserStatus,
-                    req.AuthorityGroupIds);
+                    req.AuthorityGroupIds,
+                    req.PdtDataType);
 
                 return Json(result, JsonRequestBehavior.AllowGet);
             }
@@ -181,7 +182,8 @@ namespace JETFTAX.Controllers
                     req.UserName,
                     req.UserStatus,
                     req.AuthorityGroupIds,
-                    req.Password);
+                    req.Password,
+                    req.PdtDataType);
 
                 return Json(result, JsonRequestBehavior.AllowGet);
             }

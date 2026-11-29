@@ -92,6 +92,7 @@
             UserName: '',
             Password: '',
             UserStatus: '1', // 預設啟用
+            PdtDataType: null,
             SelectedGroups: {}
         };
         $('#userModal').modal('show');
@@ -113,6 +114,7 @@
                         UserName: user.UserName,
                         Password: '', // 修改時密碼留空
                         UserStatus: user.UserStatus,
+                        PdtDataType: user.PdtDataType,
                         SelectedGroups: {}
                     };
 
@@ -172,6 +174,7 @@
             UserName: $scope.currentUser.UserName,
             Password: $scope.currentUser.Password || null,
             UserStatus: $scope.currentUser.UserStatus,
+            PdtDataType: $scope.currentUser.PdtDataType || null,
             AuthorityGroupIds: authorityGroupIds,
             IsEdit: $scope.isEdit
         };

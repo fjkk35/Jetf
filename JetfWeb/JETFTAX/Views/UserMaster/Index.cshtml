@@ -1,4 +1,6 @@
-﻿@{
+﻿@model System.Collections.Generic.IEnumerable<string>
+
+@{
     ViewBag.Title = "帳號管理";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -91,6 +93,7 @@
                                     <th width="120">會員ID</th>
                                     <th>會員名稱</th>
                                     <th width="80">狀態</th>
+                                    <th>PDT作業地區</th>
                                     <th>權限群組</th>
                                     <th width="120">更新人員</th>
                                     <th width="150">更新時間</th>
@@ -106,6 +109,7 @@
                                             {{user.UserStatusText}}
                                         </span>
                                     </td>
+                                    <td>{{user.PdtDataType}}</td>
                                     <td>
                                         <span ng-if="user.AuthorityGroups && user.AuthorityGroups.length > 0">
                                             <span class="badge badge-info mr-1 user-master-badge" ng-repeat="group in user.AuthorityGroups">
@@ -123,7 +127,7 @@
                                     </td>
                                 </tr>
                                 <tr ng-if="users.length === 0">
-                                    <td colspan="7" class="text-center">暫無會員資料</td>
+                                    <td colspan="8" class="text-center">暫無會員資料</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -204,6 +208,19 @@
                             </div>
                         </div>
                         
+                        <div class="form-group row">
+                            <label for="pdtDataType" class="col-sm-3 col-form-label text-right">PDT作業地區</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="pdtDataType" ng-model="currentUser.PdtDataType">
+                                    <option value="">未設定</option>
+                                    @foreach (var dataType in Model)
+                                    {
+                                        <option value="@dataType">@dataType</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
                         <!-- 權限群組 -->
                         <div class="form-group row">
                             <label class="col-sm-3 col-form-label text-right">

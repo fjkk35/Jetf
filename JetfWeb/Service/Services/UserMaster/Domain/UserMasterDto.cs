@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 
 namespace Service.Services.UserMaster.Domain
 {
@@ -12,12 +11,11 @@ namespace Service.Services.UserMaster.Domain
         public string UserId { get; set; }
         public string UserName { get; set; }
         public string UserStatus { get; set; }
-        
-        // 向下相容：保留單一權限群組欄位
-        [Obsolete("此屬性已棄用，請使用 AuthorityGroups")]
-        public int? AuthorityGroupId { get; set; }
-        [Obsolete("此屬性已棄用，請使用 AuthorityGroups")]
-        public string AuthorityGroupName { get; set; }
+
+        /// <summary>
+        /// PDT 作業地區。
+        /// </summary>
+        public string PdtDataType { get; set; }
         
         // 新增：支援多個權限群組
         public List<AuthorityGroupDto> AuthorityGroups { get; set; } = new List<AuthorityGroupDto>();
@@ -39,10 +37,11 @@ namespace Service.Services.UserMaster.Domain
         public string UserId { get; set; }
         public string UserName { get; set; }
         public string UserStatus { get; set; }
-        
-        // 向下相容：保留單一權限群組欄位
-        [Obsolete("此屬性已棄用，請使用 AuthorityGroupIds")]
-        public int? AuthorityGroupId { get; set; }
+
+        /// <summary>
+        /// PDT 作業地區。
+        /// </summary>
+        public string PdtDataType { get; set; }
         
         // 新增：支援多個權限群組ID
         public List<int> AuthorityGroupIds { get; set; } = new List<int>();

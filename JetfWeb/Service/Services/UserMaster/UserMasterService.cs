@@ -37,6 +37,7 @@ namespace Service.Services.UserMaster
                     u.USER_ID as UserId,
                     u.USER_NAME as UserName,
                     u.USER_STATUS as UserStatus,
+                    u.PdtDataType,
                     u.UPD_OPE as UpdOpe,
                     u.UPD_TIME as UpdTime,
                     ag.Id as GroupId,
@@ -105,7 +106,8 @@ namespace Service.Services.UserMaster
                 SELECT 
                     USER_ID as UserId,
                     USER_NAME as UserName,
-                    USER_STATUS as UserStatus
+                    USER_STATUS as UserStatus,
+                    PdtDataType
                 FROM [jetf].[dbo].[USER_MASTER]
                 WHERE USER_ID = @UserId";
 
@@ -124,6 +126,40 @@ namespace Service.Services.UserMaster
             }
 
             return user;
+        }
+
+        /// <summary>
+        /// 取得 PDT 作業地區選項。
+        /// </summary>
+        public List<string> GetPdtDataTypeOptions()
+        {
+            const string sql = @"
+                SELECT [DataType]
+                FROM [jetf].[dbo].[PdtDataType]
+                WHERE [DataType] <> ''
+                ORDER BY [Sort], [DataType]";
+
+            return conn.Query<string>(sql).ToList();
+        }
+
+        /// <summary>
+        /// 查詢 PDT 作業地區代碼，供儲存會員資料時驗證。
+        /// </summary>
+        /// <param name="pdtDataType">表單傳入的地區代碼，可留空。</param>
+        /// <param name="transaction">新增或修改會員時使用的資料庫交易。</param>
+        /// <returns>資料表中的地區代碼，留空或查無資料時回傳 null。</returns>
+        private string GetPdtDataType(string pdtDataType, IDbTransaction transaction)
+        {
+            if (string.IsNullOrWhiteSpace(pdtDataType))
+                return null;
+
+            const string sql = @"
+                SELECT TOP (1) [DataType]
+                FROM [jetf].[dbo].[PdtDataType]
+                WHERE [DataType] = @PdtDataType
+                ORDER BY [Sort], [DataType]";
+
+            return conn.QueryFirstOrDefault<string>(sql, new { PdtDataType = pdtDataType }, transaction);
         }
 
         /// <summary>
@@ -150,8 +186,9 @@ namespace Service.Services.UserMaster
         /// <param name="password">密碼</param>
         /// <param name="userStatus">狀態</param>
         /// <param name="authorityGroupIds">權限群組ID列表</param>
+        /// <param name="pdtDataType">PDT 作業地區（選填）</param>
         /// <returns>處理結果</returns>
-        public ResponseModel Create(string userId, string userName, string password, string userStatus, List<int> authorityGroupIds)
+        public ResponseModel Create(string userId, string userName, string password, string userStatus, List<int> authorityGroupIds, string pdtDataType = null)
         {
             if (string.IsNullOrWhiteSpace(userId))
                 return new ResponseModel("請輸入會員ID");
@@ -183,6 +220,13 @@ namespace Service.Services.UserMaster
                             return new ResponseModel("會員ID已存在");
                         }
 
+                        var selectedPdtDataType = GetPdtDataType(pdtDataType, transaction);
+                        if (!string.IsNullOrWhiteSpace(pdtDataType) && selectedPdtDataType == null)
+                        {
+                            transaction.Rollback();
+                            return new ResponseModel("請選擇有效的PDT作業地區");
+                        }
+
                         // 加密密碼
                         var encryptedPassword = AesEncrypt(password);
                         var currentUser = GetUserId();
@@ -191,8 +235,8 @@ namespace Service.Services.UserMaster
                         // 新增會員（移除 AuthorityGroupId 欄位）
                         var insertUserSql = @"
                             INSERT INTO [jetf].[dbo].[USER_MASTER]
-                            (USER_ID, USER_PASSWORD, USER_NAME, USER_STATUS, UPD_OPE, UPD_TIME)
-                            VALUES (@UserId, @UserPassword, @UserName, @UserStatus, @UpdOpe, @UpdTime)";
+                            (USER_ID, USER_PASSWORD, USER_NAME, USER_STATUS, PdtDataType, UPD_OPE, UPD_TIME)
+                            VALUES (@UserId, @UserPassword, @UserName, @UserStatus, @PdtDataType, @UpdOpe, @UpdTime)";
 
                         conn.Execute(insertUserSql, new
                         {
@@ -200,6 +244,7 @@ namespace Service.Services.UserMaster
                             UserPassword = encryptedPassword,
                             UserName = userName,
                             UserStatus = userStatus ?? "1",
+                            PdtDataType = selectedPdtDataType,
                             UpdOpe = currentUser,
                             UpdTime = currentTime
                         }, transaction);
@@ -250,8 +295,9 @@ namespace Service.Services.UserMaster
         /// <param name="userStatus">狀態</param>
         /// <param name="authorityGroupIds">權限群組ID列表</param>
         /// <param name="password">密碼（選填，不填則不更新密碼）</param>
+        /// <param name="pdtDataType">PDT 作業地區（留空時清除設定）</param>
         /// <returns>處理結果</returns>
-        public ResponseModel Update(string userId, string userName, string userStatus, List<int> authorityGroupIds, string password = null)
+        public ResponseModel Update(string userId, string userName, string userStatus, List<int> authorityGroupIds, string password = null, string pdtDataType = null)
         {
             if (string.IsNullOrWhiteSpace(userId))
                 return new ResponseModel("會員ID不能為空");
@@ -280,6 +326,13 @@ namespace Service.Services.UserMaster
                             return new ResponseModel("會員不存在");
                         }
 
+                        var selectedPdtDataType = GetPdtDataType(pdtDataType, transaction);
+                        if (!string.IsNullOrWhiteSpace(pdtDataType) && selectedPdtDataType == null)
+                        {
+                            transaction.Rollback();
+                            return new ResponseModel("請選擇有效的PDT作業地區");
+                        }
+
                         var currentUser = GetUserId();
                         var currentTime = DateTime.Now;
 
@@ -295,6 +348,7 @@ namespace Service.Services.UserMaster
                                 SET USER_PASSWORD = @UserPassword,
                                     USER_NAME = @UserName, 
                                     USER_STATUS = @UserStatus,
+                                    PdtDataType = @PdtDataType,
                                     UPD_OPE = @UpdOpe,
                                     UPD_TIME = @UpdTime
                                 WHERE USER_ID = @UserId";
@@ -304,6 +358,7 @@ namespace Service.Services.UserMaster
                                 UserPassword = encryptedPassword,
                                 UserName = userName,
                                 UserStatus = userStatus,
+                                PdtDataType = selectedPdtDataType,
                                 UpdOpe = currentUser,
                                 UpdTime = currentTime,
                                 UserId = userId
@@ -315,6 +370,7 @@ namespace Service.Services.UserMaster
                                 UPDATE [jetf].[dbo].[USER_MASTER] 
                                 SET USER_NAME = @UserName, 
                                     USER_STATUS = @UserStatus,
+                                    PdtDataType = @PdtDataType,
                                     UPD_OPE = @UpdOpe,
                                     UPD_TIME = @UpdTime
                                 WHERE USER_ID = @UserId";
@@ -323,6 +379,7 @@ namespace Service.Services.UserMaster
                             {
                                 UserName = userName,
                                 UserStatus = userStatus,
+                                PdtDataType = selectedPdtDataType,
                                 UpdOpe = currentUser,
                                 UpdTime = currentTime,
                                 UserId = userId
@@ -371,21 +428,6 @@ namespace Service.Services.UserMaster
                 if (conn.State == ConnectionState.Open)
                     conn.Close();
             }
-        }
-
-        // 向下相容的舊方法（已棄用）
-        [Obsolete("此方法已棄用，請使用支援多個權限群組的 Create 方法")]
-        public ResponseModel Create(string userId, string userName, string password, string userStatus, int? authorityGroupId)
-        {
-            var groupIds = authorityGroupId.HasValue ? new List<int> { authorityGroupId.Value } : new List<int>();
-            return Create(userId, userName, password, userStatus, groupIds);
-        }
-
-        [Obsolete("此方法已棄用，請使用支援多個權限群組的 Update 方法")]
-        public ResponseModel Update(string userId, string userName, string userStatus, int? authorityGroupId, string password = null)
-        {
-            var groupIds = authorityGroupId.HasValue ? new List<int> { authorityGroupId.Value } : new List<int>();
-            return Update(userId, userName, userStatus, groupIds, password);
         }
     }
 }
