@@ -9,6 +9,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using NLog.Config;
+using NLog.Web;
+using TaxPortalApi.Infrastructure.Logging;
 using TaxPortalApi.Infrastructure.OpenApi;
 using TaxPortalApi.Infrastructure.Options;
 using TaxPortalApi.Infrastructure.Persistence;
@@ -19,6 +22,26 @@ using TaxPortalApi.Services.Interfaces;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var configuredLogPath = builder.Configuration["FileLogging:Path"];
+var logDirectory = Path.GetFullPath(
+    string.IsNullOrWhiteSpace(configuredLogPath) ? "logs" : configuredLogPath,
+    AppContext.BaseDirectory);
+var nlogConfiguration = new XmlLoggingConfiguration(Path.Combine(AppContext.BaseDirectory, "NLog.config"));
+nlogConfiguration.Variables["logDirectory"] = logDirectory;
+NLog.LogManager.Configuration = nlogConfiguration;
+builder.Logging.ClearProviders();
+builder.Host.UseNLog();
+
+var logRetentionDays = builder.Configuration.GetValue("FileLogging:RetentionDays", 30);
+if (logRetentionDays > 0)
+{
+    builder.Services.AddHostedService(services => new ApiLogCleanupService(
+        logDirectory,
+        logRetentionDays,
+        services.GetRequiredService<TimeProvider>(),
+        services.GetRequiredService<ILogger<ApiLogCleanupService>>()));
+}
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -247,6 +270,8 @@ if (app.Environment.IsDevelopment())
         .ExcludeFromDescription();
 }
 
+app.UseWhen(context => context.Request.Path.StartsWithSegments("/api"),
+    api => api.UseMiddleware<ApiRequestTraceMiddleware>());
 app.UseMiddleware<ApiExceptionMiddleware>();
 app.UseHttpsRedirection();
 
