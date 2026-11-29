@@ -465,11 +465,6 @@ namespace Service.EnumTax
         BatchSearchShenzhenCargo,
 
         /// <summary>
-        /// 派送助理
-        /// </summary>
-        DeliveryAssistant,
-
-        /// <summary>
         /// 主號稅金查詢
         /// </summary>
         MainTaxSearch,
