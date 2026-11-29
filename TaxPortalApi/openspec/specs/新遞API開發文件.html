@@ -241,7 +241,6 @@
 
             <a href="#section-2">簽章產生方式</a>
             <a href="#sign-tool">簽章測試</a>
-            <a href="#section-5">錯誤回應</a>
         </nav>
     </aside>
     <div class="workspace">
@@ -311,6 +310,24 @@
   &quot;fee&quot;: 0,
   &quot;taxPayment&quot;: &quot;XD&quot;
 }</code></pre>
+<h4 id="section-5">錯誤回應</h4>
+<pre><code>{
+  &quot;data&quot;: null,
+  &quot;isSuccess&quot;: false,
+  &quot;code&quot;: 401,
+  &quot;message&quot;: &quot;Sign 驗證失敗&quot;,
+  &quot;timestamp&quot;: &quot;2026-10-24T10:00:00+08:00&quot;
+}</code></pre>
+<p>HTTP 狀態碼與 <code>message</code> 說明錯誤。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
+<tr><td>400</td><td>參數未填或格式錯誤</td></tr>
+<tr><td>400</td><td>分提單號格式錯誤</td></tr>
+<tr><td>401</td><td>Timestamp 超出有效時間</td></tr>
+<tr><td>401</td><td>Sign 驗證失敗</td></tr>
+<tr><td>404</td><td>查無託運資料</td></tr>
+<tr><td>503</td><td>簽名金鑰未設定</td></tr>
+<tr><td>500</td><td>系統發生未預期錯誤</td></tr>
+</tbody></table></div>
 </section>
 <section class="section" id="section-4" aria-labelledby="section-4-title">
     <div class="section-header">
@@ -355,6 +372,27 @@
   &quot;timestamp&quot;: &quot;2026-10-24T10:00:00+08:00&quot;
 }</code></pre>
 <p>若要在網頁顯示，可組成 <code>data:{contentType};base64,{contentBase64}</code>；下載檔案則直接解碼 Base64。上述圖片僅為 1 × 1 像素示意圖。</p>
+<h4 id="receipt-errors">錯誤回應</h4>
+<pre><code>{
+  &quot;data&quot;: null,
+  &quot;isSuccess&quot;: false,
+  &quot;code&quot;: 401,
+  &quot;message&quot;: &quot;Sign 驗證失敗&quot;,
+  &quot;timestamp&quot;: &quot;2026-10-24T10:00:00+08:00&quot;
+}</code></pre>
+<p>HTTP 狀態碼與 <code>message</code> 說明錯誤。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
+<tr><td>400</td><td>參數未填或格式錯誤</td></tr>
+<tr><td>400</td><td>分提單號格式錯誤</td></tr>
+<tr><td>401</td><td>Timestamp 超出有效時間</td></tr>
+<tr><td>401</td><td>Sign 驗證失敗</td></tr>
+<tr><td>404</td><td>查無託運資料</td></tr>
+<tr><td>404</td><td>查無簽收單圖片</td></tr>
+<tr><td>502</td><td>簽收單圖片讀取失敗</td></tr>
+<tr><td>503</td><td>簽名金鑰未設定</td></tr>
+<tr><td>503</td><td>簽收單服務尚未設定</td></tr>
+<tr><td>500</td><td>系統發生未預期錯誤</td></tr>
+</tbody></table></div>
 </section>
 <section class="section" id="section-2" aria-labelledby="signature-title">
 <h2 id="signature-title">簽章產生方式</h2>
@@ -423,29 +461,6 @@
         </dd>
     </dl>
     <p class="status" id="tool-status" role="status"></p>
-</section>
-<section class="section" id="section-5" aria-labelledby="errors-title">
-<h2 id="errors-title">錯誤回應</h2>
-<pre><code>{
-  &quot;data&quot;: null,
-  &quot;isSuccess&quot;: false,
-  &quot;code&quot;: 401,
-  &quot;message&quot;: &quot;Sign 驗證失敗&quot;,
-  &quot;timestamp&quot;: &quot;2026-10-24T10:00:00+08:00&quot;
-}</code></pre>
-<p>HTTP 狀態碼與 <code>message</code> 說明錯誤。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
-<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
-<tr><td>400</td><td>參數未填或格式錯誤</td></tr>
-<tr><td>400</td><td>分提單號格式錯誤</td></tr>
-<tr><td>401</td><td>Timestamp 超出有效時間</td></tr>
-<tr><td>401</td><td>Sign 驗證失敗</td></tr>
-<tr><td>404</td><td>查無託運資料</td></tr>
-<tr><td>404</td><td>查無簽收單圖片</td></tr>
-<tr><td>502</td><td>簽收單圖片讀取失敗</td></tr>
-<tr><td>503</td><td>簽名金鑰未設定</td></tr>
-<tr><td>503</td><td>簽收單服務尚未設定</td></tr>
-<tr><td>500</td><td>系統發生未預期錯誤</td></tr>
-</tbody></table></div>
 </section>
         </main>
     </div>
