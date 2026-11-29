@@ -1,13 +1,14 @@
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Nodes;
+using IGeekFan.AspNetCore.Knife4jUI;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
-using Scalar.AspNetCore;
 using TaxPortalApi.Infrastructure.OpenApi;
 using TaxPortalApi.Infrastructure.Options;
 using TaxPortalApi.Infrastructure.Persistence;
@@ -127,15 +128,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.OperationFilter<SeaShenzhenOperationFilter>();
+    options.OperationFilter<BearerSecurityOperationFilter>();
     var bearerSecurityScheme = new OpenApiSecurityScheme
     {
         Description = "請輸入 JWT Token。格式：Bearer {token}",
         Name = "Authorization",
         In = ParameterLocation.Header,
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT"
+        Type = SecuritySchemeType.ApiKey
     };
 
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -177,15 +176,7 @@ builder.Services.AddSwaggerGen(options =>
         options.IncludeXmlComments(xmlPath, includeControllerXmlComments: false);
     }
 
-    options.AddSecurityDefinition("Bearer", bearerSecurityScheme);
-
-    options.AddSecurityRequirement(_ => new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecuritySchemeReference("Bearer", null, null),
-            new List<string>()
-        }
-    });
+    options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, bearerSecurityScheme);
 });
 
 var app = builder.Build();
@@ -193,34 +184,68 @@ var app = builder.Build();
 app.UseStaticFiles();
 app.UseForwardedHeaders();
 
-app.UseSwagger(options =>
+if (app.Environment.IsDevelopment())
 {
-    options.RouteTemplate = "openapi/{documentName}.json";
-    options.PreSerializeFilters.Add((swaggerDocument, httpRequest) =>
-    {
-        var pathBase = httpRequest.PathBase.HasValue ? httpRequest.PathBase.Value : string.Empty;
-        var serverUrl = $"{httpRequest.Scheme}://{httpRequest.Host}{pathBase}";
+    const string knife4jRoute = "knife4j";
+    const string knife4jLoginScript = "taxportal-login.js";
 
-        swaggerDocument.Servers = new List<OpenApiServer>
+    app.UseSwagger(options =>
+    {
+        options.RouteTemplate = "openapi/{documentName}.json";
+        options.PreSerializeFilters.Add((swaggerDocument, httpRequest) =>
         {
-            new()
+            var pathBase = httpRequest.PathBase.HasValue ? httpRequest.PathBase.Value : string.Empty;
+            var serverUrl = $"{httpRequest.Scheme}://{httpRequest.Host}{pathBase}";
+
+            swaggerDocument.Servers = new List<OpenApiServer>
             {
-                Url = serverUrl,
-                Description = "目前 API 主機"
-            }
+                new()
+                {
+                    Url = serverUrl,
+                    Description = "目前 API 主機"
+                }
+            };
+
+            swaggerDocument.Extensions ??= new Dictionary<string, IOpenApiExtension>();
+            swaggerDocument.Extensions["x-openapi"] = new JsonNodeExtension(new JsonObject
+            {
+                ["x-setting"] = new JsonObject
+                {
+                    ["showTagStatus"] = false,
+                    ["enableDocumentManage"] = true
+                }
+            });
+        });
+    });
+
+    app.UseKnife4UI(options =>
+    {
+        options.RoutePrefix = knife4jRoute;
+        options.DocumentTitle = "稅務入口 API 文件";
+        options.SwaggerEndpoint("../openapi/v1.json", "TaxPortal API v1");
+
+        var indexStream = options.IndexStream;
+        options.IndexStream = () =>
+        {
+            using var reader = new StreamReader(indexStream());
+            var html = reader.ReadToEnd().Replace(
+                "</head>",
+                $"<script src=\"./{knife4jLoginScript}\"></script></head>",
+                StringComparison.OrdinalIgnoreCase);
+            return new MemoryStream(Encoding.UTF8.GetBytes(html));
         };
     });
-});
 
-app.MapScalarApiReference(options =>
-{
-    options
-        .WithTitle("稅務入口 API 文件")
-        .ForceDarkMode()
-        .WithOpenApiRoutePattern("/openapi/{documentName}.json");
+    app.MapGet($"/{knife4jRoute}/{knife4jLoginScript}", () => Results.Stream(
+            Assembly.GetExecutingAssembly().GetManifestResourceStream("TaxPortalApi.Infrastructure.OpenApi.knife4j-login.js")!,
+            "text/javascript; charset=utf-8"))
+        .AllowAnonymous()
+        .ExcludeFromDescription();
 
-    options.HideDarkModeToggle = true;
-});
+    app.MapGet("/", (HttpContext context) => Results.Redirect($"{context.Request.PathBase}/{knife4jRoute}"))
+        .AllowAnonymous()
+        .ExcludeFromDescription();
+}
 
 app.UseMiddleware<ApiExceptionMiddleware>();
 app.UseHttpsRedirection();
@@ -228,7 +253,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/", () => Results.Redirect("/scalar")).AllowAnonymous();
 app.MapControllers();
 
 app.Run();
