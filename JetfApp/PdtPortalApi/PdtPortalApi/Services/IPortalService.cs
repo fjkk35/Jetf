@@ -1,4 +1,5 @@
 using PdtPortalApi.Models.Dtos;
+using PdtPortalApi.Models.Entities;
 using PdtPortalApi.Models.Enums;
 using PdtPortalApi.Models.Requests;
 
@@ -10,8 +11,8 @@ public interface IPortalService
     /// 依帳號檢查使用者是否存在。
     /// </summary>
     /// <param name="account">登入帳號。</param>
-    /// <returns>存在時回傳 true，否則回傳 false。</returns>
-    Task<bool> LoginAsync(string account);
+    /// <returns>含 PDT 作業地區的帳號資料，查無帳號時回傳 null。</returns>
+    Task<UserMasterEntity?> LoginAsync(string account);
 
     /// <summary>
     /// 取得貨件來源清單。

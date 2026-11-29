@@ -118,11 +118,12 @@ API 文件頁面:
 }
 ```
 
-### 成功回應 data 欄位
+### 登入回應欄位
 
 | 欄位 | 型別 | 說明 |
 | --- | --- | --- |
 | data | bool | 帳號存在為 `true`，不存在為 `false` |
+| pdtDataType | string / null | 帳號的 `USER_MASTER.PdtDataType`，未設定或查無帳號時為 `null` |
 
 ### 成功回應範例
 
@@ -133,7 +134,8 @@ API 文件頁面:
   "message": "登入成功",
   "errorCode": "",
   "timestamp": "2026-04-11T10:30:00+08:00",
-  "data": true
+  "data": true,
+  "pdtDataType": "FTZ"
 }
 ```
 
@@ -143,6 +145,7 @@ API 文件頁面:
 - 若後端設定 `ForceUpdate = true` 且版本不一致，會拒絕登入
 - 若 `ForceUpdate = false`，即使版本不一致仍可登入
 - 帳號存在條件: `jetf.dbo.USER_MASTER.USER_ID = account`
+- 拆袋畫面會預選與本次登入 `pdtDataType` 相符的地區，沒有相符選項時展開下拉選單。
 
 ### 可能錯誤
 

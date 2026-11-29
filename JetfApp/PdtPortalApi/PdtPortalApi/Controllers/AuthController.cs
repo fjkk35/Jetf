@@ -22,10 +22,10 @@ public sealed class AuthController(IPortalService portalService, IAppVersionServ
     /// <param name="request">登入請求。</param>
     /// <returns>標準化登入結果。</returns>
     [HttpPost("login")]
-    [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status426UpgradeRequired)]
     [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<ApiResponse<bool>>> LoginAsync([FromBody] LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> LoginAsync([FromBody] LoginRequest request)
     {
         try
         {
@@ -39,15 +39,21 @@ public sealed class AuthController(IPortalService portalService, IAppVersionServ
                         StatusCodes.Status426UpgradeRequired));
             }
 
-            var isSuccess = await _portalService.LoginAsync(request.Account);
+            var user = await _portalService.LoginAsync(request.Account);
 
-            if (isSuccess)
+            if (user != null)
             {
                 _logger.LogDebug("登入成功，Account: {Account}, VersionCode: {VersionCode}", request.Account, request.VersionCode);
             }
 
-            var message = isSuccess ? "登入成功" : "查無此帳號";
-            return Ok(ApiResponse<bool>.Ok(isSuccess, message));
+            return Ok(new LoginResponse
+            {
+                IsSuccess = true,
+                Code = StatusCodes.Status200OK,
+                Message = user != null ? "登入成功" : "查無此帳號",
+                Data = user != null,
+                PdtDataType = user?.PdtDataType
+            });
         }
         catch (Exception exception)
         {

@@ -34,14 +34,14 @@ public sealed class PortalService(
     /// 依帳號檢查使用者是否存在。
     /// </summary>
     /// <param name="account">登入帳號。</param>
-    /// <returns>存在時回傳 true，否則回傳 false。</returns>
-    public async Task<bool> LoginAsync(string account)
+    /// <returns>含 PDT 作業地區的帳號資料，查無帳號時回傳 null。</returns>
+    public async Task<UserMasterEntity?> LoginAsync(string account)
     {
         try
         {
             return await _jetfDbContext.UserMasters
                 .AsNoTracking()
-                .AnyAsync(entity => entity.UserId == account);
+                .FirstOrDefaultAsync(entity => entity.UserId == account);
         }
         catch (Exception exception)
         {

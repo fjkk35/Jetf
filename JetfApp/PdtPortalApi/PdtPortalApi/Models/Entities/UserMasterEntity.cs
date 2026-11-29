@@ -15,4 +15,10 @@ public sealed class UserMasterEntity
     [Key]
     [Column("USER_ID")]
     public string UserId { get; set; } = string.Empty;
+
+    /// <summary>
+    /// 帳號設定的 PDT 作業地區。
+    /// </summary>
+    [Column("PdtDataType")]
+    public string? PdtDataType { get; set; }
 }
