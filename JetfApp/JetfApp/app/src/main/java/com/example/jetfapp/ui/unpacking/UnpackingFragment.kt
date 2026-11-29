@@ -35,11 +35,13 @@ class UnpackingFragment : Fragment(), FunctionKeyHandler, KeyboardWedgeScanHandl
         get() = checkNotNull(_binding)
 
     private var isApplyingUiState = false
-    private var hasAutoOpenedDropdown = false
+    private var hasSetInitialFocus = false
     private var isLeaving = false
 
-    private val unpackingViewModel: UnpackingViewModel by viewModels { UnpackingViewModel.factory() }
     private val appViewModel: AppViewModel by activityViewModels { AppViewModel.factory() }
+    private val unpackingViewModel: UnpackingViewModel by viewModels {
+        UnpackingViewModel.factory(appViewModel.currentAccount.value.orEmpty(), appViewModel.pdtDataType)
+    }
 
     private val backPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
@@ -59,7 +61,6 @@ class UnpackingFragment : Fragment(), FunctionKeyHandler, KeyboardWedgeScanHandl
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backPressedCallback)
-        unpackingViewModel.updateUploadOpe(appViewModel.currentAccount.value.orEmpty())
 
         binding.root.isFocusable = true
         binding.root.isFocusableInTouchMode = true
@@ -161,7 +162,7 @@ class UnpackingFragment : Fragment(), FunctionKeyHandler, KeyboardWedgeScanHandl
                                 binding.editTrackingNo.setSelection(state.trackingNo.length)
                             }
 
-                            binding.dropdownDataType.isEnabled = !state.isBagLocked && !state.isSubmitting
+                            binding.inputLayoutDataType.isEnabled = !state.isBagLocked && !state.isSubmitting
                             binding.editBagNo.isEnabled = !state.isBagLocked && !state.isSubmitting
                             binding.editTrackingNo.isEnabled = state.isBagLocked && !state.isSubmitting
                             binding.loadingContainer.isVisible = state.isSubmitting
@@ -199,8 +200,8 @@ class UnpackingFragment : Fragment(), FunctionKeyHandler, KeyboardWedgeScanHandl
                                 )
                             )
 
-                            if (!hasAutoOpenedDropdown) {
-                                hasAutoOpenedDropdown = true
+                            if (!hasSetInitialFocus) {
+                                hasSetInitialFocus = true
                                 binding.root.post {
                                     if (state.selectedDataType.isBlank()) {
                                         focusDataTypeField()
@@ -269,7 +270,7 @@ class UnpackingFragment : Fragment(), FunctionKeyHandler, KeyboardWedgeScanHandl
 
     override fun onDestroyView() {
         (activity as? MainActivity)?.setBottomActionBarSuppressed(false)
-        hasAutoOpenedDropdown = false
+        hasSetInitialFocus = false
         _binding = null
         super.onDestroyView()
     }

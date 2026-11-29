@@ -2,14 +2,16 @@ package com.example.jetfapp.data.model
 
 import com.google.gson.annotations.SerializedName
 
-data class ApiEnvelope<T>(
-    @SerializedName("isSuccess") val isSuccess: Boolean,
-    @SerializedName("code") val code: Int,
-    @SerializedName("message") val message: String,
-    @SerializedName("errorCode") val errorCode: String,
-    @SerializedName("timestamp") val timestamp: String,
-    @SerializedName("data") val data: T
-)
+abstract class ApiResponse<T> {
+    @SerializedName("isSuccess") val isSuccess: Boolean = false
+    @SerializedName("code") val code: Int = 0
+    @SerializedName("message") val message: String = ""
+    @SerializedName("errorCode") val errorCode: String = ""
+    @SerializedName("timestamp") val timestamp: String = ""
+    abstract val data: T
+}
+
+class ApiEnvelope<T>(@SerializedName("data") override val data: T) : ApiResponse<T>()
 
 data class ApiErrorEnvelope(
     @SerializedName("message") val message: String? = null,
@@ -61,6 +63,15 @@ data class LoginRequest(
     @SerializedName("account") val account: String,
     @SerializedName("versionCode") val versionCode: String
 )
+
+data class LoginData(val accountExists: Boolean, val pdtDataType: String?)
+
+class LoginResponse(
+    @SerializedName("data") private val accountExists: Boolean,
+    @SerializedName("pdtDataType") private val pdtDataType: String?
+) : ApiResponse<LoginData>() {
+    override val data: LoginData get() = LoginData(accountExists, pdtDataType)
+}
 
 data class TrackingCheckRequest(
     @SerializedName("trackingNo") val trackingNo: String,

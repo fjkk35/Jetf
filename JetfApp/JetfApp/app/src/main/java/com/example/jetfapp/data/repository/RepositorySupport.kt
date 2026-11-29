@@ -1,6 +1,6 @@
 package com.example.jetfapp.data.repository
 
-import com.example.jetfapp.data.model.ApiEnvelope
+import com.example.jetfapp.data.model.ApiResponse
 import com.example.jetfapp.data.model.ApiErrorEnvelope
 import com.example.jetfapp.data.model.ApiResult
 import com.google.gson.Gson
@@ -9,7 +9,7 @@ import retrofit2.HttpException
 
 internal suspend fun <T> safeApiCall(
     gson: Gson,
-    apiCall: suspend () -> ApiEnvelope<T>
+    apiCall: suspend () -> ApiResponse<T>
 ): ApiResult<T> {
     return try {
         val response = apiCall()

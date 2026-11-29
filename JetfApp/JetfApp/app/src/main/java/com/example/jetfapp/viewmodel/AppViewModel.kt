@@ -50,6 +50,8 @@ class AppViewModel(
 
     private val _currentAccount = MutableStateFlow<String?>(null)
     val currentAccount = _currentAccount.asStateFlow()
+    var pdtDataType: String? = null
+        private set
 
     private val _events = MutableSharedFlow<AppEvent>(extraBufferCapacity = 1)
     val events = _events.asSharedFlow()
@@ -108,7 +110,8 @@ class AppViewModel(
 
             when (val result = repository.login(account = account, versionCode = BuildConfig.VERSION_NAME)) {
                 is ApiResult.Success -> {
-                    if (result.data) {
+                    if (result.data.accountExists) {
+                        pdtDataType = result.data.pdtDataType
                         _currentAccount.value = account
                         _loginState.update { it.copy(isSubmitting = false, message = null) }
                         _events.emit(AppEvent.NavigateToMenu)

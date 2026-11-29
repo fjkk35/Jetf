@@ -5,6 +5,7 @@ import com.example.jetfapp.data.model.BatchUpdateLocationCodeRequest
 import com.example.jetfapp.data.model.ExceptionReason
 import com.example.jetfapp.data.model.GetBatchLocationUpdateCountRequest
 import com.example.jetfapp.data.model.LoginRequest
+import com.example.jetfapp.data.model.LoginResponse
 import com.example.jetfapp.data.model.ShipmentInboundExceptionRequest
 import com.example.jetfapp.data.model.ShipmentInboundRequest
 import com.example.jetfapp.data.model.SourceType
@@ -31,7 +32,7 @@ interface PdtPortalApiService {
     @POST("api/auth/login")
     suspend fun login(
         @Body request: LoginRequest
-    ): ApiEnvelope<Boolean>
+    ): LoginResponse
 
     @GET("api/shipmentinbound/source-types")
     suspend fun getSourceTypes(): ApiEnvelope<List<SourceType>>

@@ -33,7 +33,11 @@ data class UnpackingUiState(
     val isBackConfirmPending: Boolean = false,
     val message: String? = null,
     val messageType: UnpackingMessageType = UnpackingMessageType.Info
-)
+) {
+    fun withDefaultDataType(dataType: String?): UnpackingUiState = copy(
+        selectedDataType = dataTypes.firstOrNull { it == dataType }.orEmpty()
+    )
+}
 
 sealed interface UnpackingEvent {
     data object NavigateBack : UnpackingEvent
@@ -43,19 +47,15 @@ sealed interface UnpackingEvent {
 }
 
 class UnpackingViewModel(
-    private val repository: UnpackingRepository
+    private val repository: UnpackingRepository,
+    private val uploadOpe: String,
+    defaultDataType: String?
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(UnpackingUiState())
+    private val _uiState = MutableStateFlow(UnpackingUiState().withDefaultDataType(defaultDataType))
     val uiState = _uiState.asStateFlow()
 
     private val _events = MutableSharedFlow<UnpackingEvent>(extraBufferCapacity = 4)
     val events = _events.asSharedFlow()
-
-    private var uploadOpe: String = ""
-
-    fun updateUploadOpe(account: String) {
-        uploadOpe = account.trim()
-    }
 
     fun selectDataType(dataType: String) {
         if (_uiState.value.isBagLocked) {
@@ -345,12 +345,12 @@ class UnpackingViewModel(
     companion object {
         val DATA_TYPES = listOf("FTZ", "TACT")
 
-        fun factory(): ViewModelProvider.Factory {
+        fun factory(account: String, defaultDataType: String?): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     if (modelClass.isAssignableFrom(UnpackingViewModel::class.java)) {
-                        return UnpackingViewModel(ServiceLocator.provideUnpackingRepository()) as T
+                        return UnpackingViewModel(ServiceLocator.provideUnpackingRepository(), account, defaultDataType) as T
                     }
                     throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
                 }

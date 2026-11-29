@@ -2,6 +2,7 @@ package com.example.jetfapp.data.repository
 
 import com.example.jetfapp.data.model.ApiResult
 import com.example.jetfapp.data.model.AppConfig
+import com.example.jetfapp.data.model.LoginData
 import com.example.jetfapp.data.model.LoginRequest
 import com.example.jetfapp.data.model.VersionCheckData
 import com.example.jetfapp.network.PdtPortalApiService
@@ -26,7 +27,7 @@ class AppRepository(
         }
     }
 
-    suspend fun login(account: String, versionCode: String): ApiResult<Boolean> = withContext(ioDispatcher) {
+    suspend fun login(account: String, versionCode: String): ApiResult<LoginData> = withContext(ioDispatcher) {
         if (!appConfig.hasBaseUrl) {
             ApiResult.Failure(message = "Missing API_BASE_URL configuration.")
         } else {
