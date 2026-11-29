@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Http;
-
 namespace TaxPortalApi.Models.Common;
 
 /// <summary>
@@ -39,17 +37,6 @@ public class ApiResponse<T> : ApiResponse
             Message = message
         };
     }
-
-    public new static ApiResponse<T> Fail(string errorCode, string message, int code = 400)
-    {
-        return new ApiResponse<T>
-        {
-            IsSuccess = false,
-            Code = code,
-            Message = message,
-            ErrorCode = errorCode
-        };
-    }
 }
 
 /// <summary>
@@ -71,11 +58,6 @@ public class ApiResponse
     /// 訊息
     /// </summary>
     public string Message { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 錯誤碼
-    /// </summary>
-    public string ErrorCode { get; set; } = string.Empty;
 
     /// <summary>
     /// 時間戳記 - 使用目前系統的 UTC + 8 時間
@@ -110,24 +92,6 @@ public class ApiResponse
             IsSuccess = false,
             Code = code,
             Message = message
-        };
-    }
-
-    /// <summary>
-    /// 失敗回應（含錯誤代碼）
-    /// </summary>
-    /// <param name="errorCode"></param>
-    /// <param name="message"></param>
-    /// <param name="code"></param>
-    /// <returns></returns>
-    public static ApiResponse Fail(string errorCode, string message, int code = 400)
-    {
-        return new ApiResponse
-        {
-            IsSuccess = false,
-            Code = code,
-            Message = message,
-            ErrorCode = errorCode
         };
     }
 }

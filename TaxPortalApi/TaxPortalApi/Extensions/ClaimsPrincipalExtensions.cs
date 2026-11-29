@@ -10,7 +10,7 @@ public static class ClaimsPrincipalExtensions
         var rawUserId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(rawUserId) || !long.TryParse(rawUserId, out var userId))
         {
-            throw new ApiException(StatusCodes.Status401Unauthorized, "無法識別目前使用者", "AUTH_002");
+            throw new ApiException(StatusCodes.Status401Unauthorized, "無法識別目前使用者");
         }
 
         return userId;

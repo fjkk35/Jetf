@@ -18,7 +18,7 @@ public class AuthService(JetfDbContext dbContext, IJwtTokenService jwtTokenServi
 
         if (user is null)
         {
-            throw new ApiException(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤", "AUTH_001");
+            throw new ApiException(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤");
         }
 
         var passwordMatched = false;
@@ -34,7 +34,7 @@ public class AuthService(JetfDbContext dbContext, IJwtTokenService jwtTokenServi
 
         if (!passwordMatched)
         {
-            throw new ApiException(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤", "AUTH_001");
+            throw new ApiException(StatusCodes.Status401Unauthorized, "帳號或密碼錯誤");
         }
 
         return jwtTokenService.CreateToken(user.Id, user.UserName);
@@ -47,7 +47,7 @@ public class AuthService(JetfDbContext dbContext, IJwtTokenService jwtTokenServi
 
         if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(rawUserId) || !long.TryParse(rawUserId, out var userId))
         {
-            throw new ApiException(StatusCodes.Status401Unauthorized, "無法識別目前使用者", "AUTH_002");
+            throw new ApiException(StatusCodes.Status401Unauthorized, "無法識別目前使用者");
         }
 
         return Task.FromResult(new CurrentUserResponse

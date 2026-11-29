@@ -15,7 +15,6 @@ public class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExceptionMi
         {
             context.Response.StatusCode = exception.StatusCode;
             await context.Response.WriteAsJsonAsync(ApiResponse<object?>.Fail(
-                exception.ErrorCode,
                 exception.Message,
                 exception.StatusCode));
         }

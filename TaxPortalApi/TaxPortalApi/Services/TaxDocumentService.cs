@@ -37,19 +37,19 @@ public sealed class TaxDocumentService(
 
         if (clearanceTax is null)
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的稅單資料", "TAXDOC_001");
+            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的稅單資料");
         }
 
         var mergeNumber = clearanceTax.MergeNumber?.Trim();
         if (string.IsNullOrWhiteSpace(mergeNumber))
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的客戶資料", "TAXDOC_002");
+            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的客戶資料");
         }
 
         var custCode = await ResolveCustCodeAsync(clearanceTax.DataType, mergeNumber);
         if (string.IsNullOrWhiteSpace(custCode))
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的客戶資料", "TAXDOC_002");
+            throw new ApiException(StatusCodes.Status404NotFound, "找不到對應的客戶資料");
         }
 
         var normalizedUserId = ConvertToCustomerUserId(userId);
@@ -59,7 +59,7 @@ public sealed class TaxDocumentService(
 
         if (!customerMatched)
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "查無可存取的稅金單資料", "TAXDOC_003");
+            throw new ApiException(StatusCodes.Status404NotFound, "查無可存取的稅金單資料");
         }
 
         var pdfInfo = await jetfDbContext.ClearanceTaxPdfs
@@ -75,7 +75,7 @@ public sealed class TaxDocumentService(
 
         if (pdfInfo is null || string.IsNullOrWhiteSpace(pdfInfo.FilePath))
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "找不到稅金單 PDF 路徑", "TAXDOC_004");
+            throw new ApiException(StatusCodes.Status404NotFound, "找不到稅金單 PDF 路徑");
         }
 
         var remotePath = NormalizeRemotePath(pdfInfo.FilePath);
@@ -85,13 +85,13 @@ public sealed class TaxDocumentService(
         var fileExists = await ftpClient.FileExists(remotePath);
         if (!fileExists)
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "FTP 上找不到對應的稅金單 PDF", "TAXDOC_005");
+            throw new ApiException(StatusCodes.Status404NotFound, "FTP 上找不到對應的稅金單 PDF");
         }
 
         var fileContent = await ftpClient.DownloadBytes(remotePath, restartPosition: 0);
         if (fileContent.Length == 0)
         {
-            throw new ApiException(StatusCodes.Status404NotFound, "FTP 上找不到對應的稅金單 PDF", "TAXDOC_005");
+            throw new ApiException(StatusCodes.Status404NotFound, "FTP 上找不到對應的稅金單 PDF");
         }
 
         return new TaxDocumentFileResult
@@ -123,7 +123,7 @@ public sealed class TaxDocumentService(
     {
         if (userId > int.MaxValue || userId < int.MinValue)
         {
-            throw new ApiException(StatusCodes.Status403Forbidden, "目前使用者無法查詢稅金單資料", "TAXDOC_006");
+            throw new ApiException(StatusCodes.Status403Forbidden, "目前使用者無法查詢稅金單資料");
         }
 
         return (int)userId;

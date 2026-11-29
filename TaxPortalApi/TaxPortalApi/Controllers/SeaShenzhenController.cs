@@ -32,6 +32,7 @@ public sealed class SeaShenzhenController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<ApiResponse<SeaShenzhenAmountResponse>>> GetAmount(
         [FromQuery] SeaShenzhenQueryRequest request)
@@ -56,6 +57,7 @@ public sealed class SeaShenzhenController(
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status500InternalServerError)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status502BadGateway)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<ApiResponse<SeaShenzhenSignReceiptResponse>>> GetSignReceipts(

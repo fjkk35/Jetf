@@ -28,7 +28,7 @@ TaxPortalApi 目前僅有最小化的 ASP.NET Core 啟動程式與 Swagger/Knife
 控制器僅負責接收請求與回應，帳密驗證與 JWT 產生分別放入 AuthService 與 JwtTokenService，避免控制器混入業務邏輯，也讓後續測試與擴充較容易。
 
 ### 以全域例外處理中介軟體統一失敗回應
-已知的登入錯誤由服務層以領域例外回傳明確錯誤碼；未預期錯誤則由中介軟體轉成 ApiResponse，避免回應格式不一致。相較於在每個控制器重複 try/catch，可降低重複碼。
+已知的登入錯誤由服務層以領域例外提供 HTTP 狀態碼與訊息。中介軟體將這些錯誤及未預期的例外轉成統一的 ApiResponse。
 
 ### 在 SwaggerGen 設定全域 Bearer Security Requirement
 OpenAPI 文件以 ApiKey 型式的 Authorization Header 定義 Bearer Token，並全域套用 Security Requirement，讓 Swagger 與 Knife4j 都能直接啟用鎖頭授權。此方式相容於目前使用的 Swashbuckle 與 Knife4jUI 套件。

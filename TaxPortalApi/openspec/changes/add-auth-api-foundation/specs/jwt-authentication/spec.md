@@ -9,7 +9,7 @@
 
 #### Scenario: 帳號或密碼錯誤
 - **WHEN** 用戶提供不存在的帳號或錯誤密碼呼叫 POST /api/auth/login
-- **THEN** 系統回傳 HTTP 401 與 ApiResponse<string>，其中 isSuccess 為 false、errorCode 為 AUTH_001，且 data 為 null
+- **THEN** 系統回傳 HTTP 401 與 ApiResponse，其中 isSuccess 為 false、message 為「帳號或密碼錯誤」，且 data 為 null
 
 ### Requirement: 受保護 API 必須使用 Bearer Token 授權
 所有受保護 API MUST 使用 ASP.NET Core 的 Bearer Token 認證機制，並明確標註 [Authorize] 屬性。當請求缺少 Token、Token 無效或 Token 過期時，系統 MUST 拒絕存取。
