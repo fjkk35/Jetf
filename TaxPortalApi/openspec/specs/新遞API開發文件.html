@@ -274,14 +274,14 @@
     <div class="endpoint"><span class="method">GET</span><code>/api/SeaShenzhen/get-amount</code></div>
 <h3 id="section-1">請求參數</h3>
 <div class="table-wrap"><table><thead><tr><th>參數</th><th>必填</th><th>型別</th><th>說明</th></tr></thead><tbody>
-<tr><td><code>trackinngNo</code></td><td>是</td><td>string</td><td>分提單號</td></tr>
+<tr><td><code>trackinngNo</code></td><td>是</td><td>string</td><td>託運單號</td></tr>
 <tr><td><code>timestamp</code></td><td>是</td><td>long</td><td>呼叫當下的 UTC Unix Timestamp，單位為秒</td></tr>
 <tr><td><code>sign</code></td><td>是</td><td>string</td><td>64 字元小寫十六進位 HMAC-SHA256 簽章</td></tr>
 </tbody></table></div>
-<pre><code>{BaseUrl}/api/SeaShenzhen/get-amount?trackinngNo={分提單號}&amp;timestamp={Unix秒數}&amp;sign={簽章}</code></pre>
+<pre><code>{BaseUrl}/api/SeaShenzhen/get-amount?trackinngNo={託運單號}&amp;timestamp={Unix秒數}&amp;sign={簽章}</code></pre>
 <h3>回應</h3>
 <div class="table-wrap"><table><thead><tr><th>回應 data 欄位</th><th>型別</th><th>說明</th></tr></thead><tbody>
-<tr><td><code>trackinngNo</code></td><td>string</td><td>分提單號</td></tr>
+<tr><td><code>trackinngNo</code></td><td>string</td><td>託運單號</td></tr>
 <tr><td><code>cod</code></td><td>number</td><td>到付款</td></tr>
 <tr><td><code>tax</code></td><td>integer</td><td>稅金</td></tr>
 <tr><td><code>fee</code></td><td>integer</td><td>稅金手續費</td></tr>
@@ -321,7 +321,7 @@
 <p>HTTP 狀態碼與 <code>message</code> 說明錯誤。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
 <div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
 <tr><td>400</td><td>參數未填或格式錯誤</td></tr>
-<tr><td>400</td><td>分提單號格式錯誤</td></tr>
+<tr><td>400</td><td>託運單號格式錯誤</td></tr>
 <tr><td>401</td><td>Timestamp 超出有效時間</td></tr>
 <tr><td>401</td><td>Sign 驗證失敗</td></tr>
 <tr><td>404</td><td>查無託運資料</td></tr>
@@ -340,15 +340,15 @@
     <div class="endpoint"><span class="method">GET</span><code>/api/SeaShenzhen/get-sign-receipts</code></div>
 <h3>請求參數</h3>
 <div class="table-wrap"><table><thead><tr><th>參數</th><th>必填</th><th>型別</th><th>說明</th></tr></thead><tbody>
-<tr><td><code>trackinngNo</code></td><td>是</td><td>string</td><td>分提單號</td></tr>
+<tr><td><code>trackinngNo</code></td><td>是</td><td>string</td><td>託運單號</td></tr>
 <tr><td><code>timestamp</code></td><td>是</td><td>long</td><td>呼叫當下的 UTC Unix Timestamp，單位為秒</td></tr>
 <tr><td><code>sign</code></td><td>是</td><td>string</td><td>64 字元小寫十六進位 HMAC-SHA256 簽章</td></tr>
 </tbody></table></div>
-<pre><code>{BaseUrl}/api/SeaShenzhen/get-sign-receipts?trackinngNo={分提單號}&amp;timestamp={Unix秒數}&amp;sign={簽章}</code></pre>
+<pre><code>{BaseUrl}/api/SeaShenzhen/get-sign-receipts?trackinngNo={託運單號}&amp;timestamp={Unix秒數}&amp;sign={簽章}</code></pre>
 <h3>回應</h3>
-<p>同一分提單號可回傳多張簽收圖片，以 <code>images</code> 陣列提供。查無可讀取的圖片時回傳 <code>404</code>。</p>
+<p>同一託運單號可回傳多張簽收圖片，以 <code>images</code> 陣列提供。查無可讀取的圖片時回傳 <code>404</code>。</p>
 <div class="table-wrap"><table><thead><tr><th>回應 data 欄位</th><th>型別</th><th>說明</th></tr></thead><tbody>
-<tr><td><code>trackinngNo</code></td><td>string</td><td>分提單號</td></tr>
+<tr><td><code>trackinngNo</code></td><td>string</td><td>託運單號</td></tr>
 <tr><td><code>images</code></td><td>array</td><td>可讀取的簽收圖片清單</td></tr>
 <tr><td><code>images[].fileName</code></td><td>string</td><td>圖片檔名</td></tr>
 <tr><td><code>images[].contentType</code></td><td>string</td><td>依檔名判斷的 MIME，例如 image/jpeg；無法判斷時為 application/octet-stream</td></tr>
@@ -383,7 +383,7 @@
 <p>HTTP 狀態碼與 <code>message</code> 說明錯誤。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
 <div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
 <tr><td>400</td><td>參數未填或格式錯誤</td></tr>
-<tr><td>400</td><td>分提單號格式錯誤</td></tr>
+<tr><td>400</td><td>託運單號格式錯誤</td></tr>
 <tr><td>401</td><td>Timestamp 超出有效時間</td></tr>
 <tr><td>401</td><td>Sign 驗證失敗</td></tr>
 <tr><td>404</td><td>查無託運資料</td></tr>
@@ -405,7 +405,7 @@
 <li>timestamp 使用十進位 Unix 秒數，不加千分位、不使用毫秒。</li>
 <li>sign 使用小寫十六進位，長度固定 64 字元。</li>
 <li>實際呼叫請使用當下時間；伺服器和呼叫端應保持時間同步。</li>
-<li>同一分提單號及 timestamp 的簽章可用於兩支查詢 API，有效時間內可重複查詢。</li>
+<li>同一託運單號及 timestamp 的簽章可用於兩支查詢 API，有效時間內可重複查詢。</li>
 </ul>
 </section>
 <section class="section" id="sign-tool" aria-labelledby="sign-tool-title" tabindex="-1">
@@ -425,7 +425,7 @@
                 <input id="base-url" value="https://service.jet-f.com/TaxPortalAPI" autocomplete="off" spellcheck="false">
             </div>
             <div class="field">
-                <label for="jetf-serial">分提單號 <code>trackinngNo</code></label>
+                <label for="jetf-serial">託運單號 <code>trackinngNo</code></label>
                 <input id="jetf-serial" maxlength="20" autocomplete="off" required>
             </div>
             <div class="field">
@@ -530,7 +530,7 @@
                 const serial = serialInput.value;
                 const timestamp = timestampInput.value;
                 if (!serial || serial !== serial.trim() || serial.length > 20) {
-                    throw new Error("請輸入有效的分提單號。");
+                    throw new Error("請輸入有效的託運單號。");
                 }
                 if (!/^[1-9][0-9]{0,18}$/.test(timestamp) || BigInt(timestamp) > 9223372036854775807n) {
                     throw new Error("請輸入有效的 UTC Unix Timestamp 秒數。");
