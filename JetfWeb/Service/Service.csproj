@@ -243,6 +243,7 @@
     <Compile Include="Data\Models\DataCenter\ClearanceTaxEntity.cs" />
     <Compile Include="Data\Models\DataCenter\CesMainOrderEntity.cs" />
     <Compile Include="Data\Models\DataCenter\DespatchFromEntity.cs" />
+    <Compile Include="Data\Models\DataCenter\EtlApprovalOrderEntity.cs" />
     <Compile Include="Data\Models\DataCenter\EtlCniPreDeclareOrderEntity.cs" />
     <Compile Include="Data\Models\DataCenter\EtlCnoPreDeclareCallbackEntity.cs" />
     <Compile Include="Data\Models\DataCenter\EtlFtzTaxEntity.cs" />
@@ -535,6 +536,9 @@
     <Compile Include="Services\CainiaoYtoSeaTax\CainiaoYtoSeaTaxService.cs" />
     <Compile Include="Services\CargoService.cs" />
     <Compile Include="Services\CCLWorkService.cs" />
+    <Compile Include="Services\CoupangReportForm\CoupangNccApproval.cs" />
+    <Compile Include="Services\CoupangReportForm\CoupangReportHeader.cs" />
+    <Compile Include="Services\CoupangReportForm\CoupangReportRow.cs" />
     <Compile Include="Services\CoupangReportForm\CoupangReportFormService.cs" />
     <Compile Include="Services\CompanySeaTax\CompanySeaTaxService.cs" />
     <Compile Include="Services\CptStatusReport\CptStatusReportService.cs" />

@@ -39,6 +39,11 @@ namespace Service.Data
 
         public DbSet<DespatchFromEntity> DespatchFroms { get; set; }
 
+        /// <summary>
+        /// 海關核准回覆紀錄。
+        /// </summary>
+        public DbSet<EtlApprovalOrderEntity> EtlApprovalOrders { get; set; }
+
         public DbSet<EtlCniPreDeclareOrderEntity> EtlCniPreDeclareOrders { get; set; }
 
         public DbSet<EtlCnoPreDeclareCallbackEntity> EtlCnoPreDeclareCallbacks { get; set; }
