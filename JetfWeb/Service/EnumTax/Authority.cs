@@ -583,5 +583,10 @@ namespace Service.EnumTax
         /// 新遞物流代收檔下載
         /// </summary>
         SeaShenzhenFeeDownload,
+
+        /// <summary>
+        /// 3-1-6.海運稅金檢核
+        /// </summary>
+        SeaTaxCheck,
     }
 }

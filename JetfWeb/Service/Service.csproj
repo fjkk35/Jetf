@@ -417,6 +417,7 @@
     <Compile Include="Models\DownloadSeaNew\DownloadSeaNewExportResult.cs" />
     <Compile Include="Models\DownloadSeaNew\DownloadSeaNewReportItem.cs" />
     <Compile Include="Models\DownloadSeaNew\DownloadSeaNewReportResult.cs" />
+    <Compile Include="Models\SeaTaxCheck\SeaTaxCheckRow.cs" />
     <Compile Include="Models\ErrorOrderSendCustomer\CustomerPlatformMapping.cs" />
     <Compile Include="Models\ErrorOrderSendDetail\ErrorOrderSendDetailResponse.cs" />
     <Compile Include="Models\ErrorOrderSend\ErrorOrderSendMessageModel.cs" />
@@ -917,6 +918,7 @@
     <Compile Include="Services\DownloadEtlNew\TaxLookupRow.cs" />
     <Compile Include="Services\DownloadNoIncludeTax\DownloadNoIncludeTaxService.cs" />
     <Compile Include="Services\DownloadSeaNew\DownloadSeaNewService.cs" />
+    <Compile Include="Services\SeaTaxCheck\SeaTaxCheckService.cs" />
     <Compile Include="Services\SeaCustomerShippingDetails\SeaCustomerShippingDetailsExportResult.cs" />
     <Compile Include="Services\SeaCustomerShippingDetails\SeaCustomerShippingDetailsRow.cs" />
     <Compile Include="Services\SeaCustomerShippingDetails\SeaCustomerShippingDetailsService.cs" />

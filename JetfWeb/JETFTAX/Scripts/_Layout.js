@@ -19,6 +19,7 @@ mainApp.controller('LayoutController', function ($scope, $http) {
                 { id: 'CainiaoFamilySeaTax', text: '3-1-3.菜鳥全家海運稅金', url: '~/CainiaoFamilySeaTax/Index', auth: ['CainiaoFamilySeaTax'] },
                 { id: 'CompanySeaTax', text: '3-1-4.物流公司海運稅金', url: '~/CompanySeaTax/Index', auth: ['DownloadSeaTax'] },
                 { id: 'CainiaoTaixinStarSeaTax', text: '3-1-5.菜鳥海運超峰稅金', url: '~/CainiaoTaixinStarSeaTax/Index', auth: ['CainiaoTaixinStarSeaTax'] },
+                { id: 'SeaTaxCheck', text: '3-1-6.海運稅金檢核', url: '~/SeaTaxCheck/Index', auth: ['SeaTaxCheck'] },
                 //{ id: 'DownloadEtl', text: '3-2.物流代收檔下載-空運', url: '~/Download/DownloadEtl', auth: ['DownloadEtlTax'] },
                 { id: 'DownloadEtlNew', text: '3-2.物流代收檔下載-空運', url: '~/DownloadEtlNew/Index', auth: ['DownloadEtlTax'] },
                 { id: 'CainiaoHiLifeTax', text: '3-2-1.菜鳥空快萊爾富稅金', url: '~/CainiaoHiLifeTax/Index', auth: ['CainiaoHiLifeTax'] },

@@ -328,6 +328,7 @@
     <Compile Include="Controllers\DownloadEtlNewController.cs" />
     <Compile Include="Controllers\DownloadNoIncludeTaxController.cs" />
     <Compile Include="Controllers\DownloadSeaNewController.cs" />
+    <Compile Include="Controllers\SeaTaxCheckController.cs" />
     <Compile Include="Controllers\SeaMainNumberShippingDetailsController.cs" />
     <Compile Include="Controllers\SeaCustomerShippingDetailsController.cs" />
     <Compile Include="Controllers\HctEtlTaxController.cs" />
@@ -544,6 +545,7 @@
     <Content Include="Scripts\ng-controllers\DownloadIncludeTax\DownloadIncludeTax.js" />
     <Content Include="Scripts\ng-controllers\Download\DownloadNoIncludeTax.js" />
     <Content Include="Scripts\ng-controllers\Download\DownloadSeaNew.js" />
+    <Content Include="Scripts\ng-controllers\Download\SeaTaxCheck.js" />
     <Content Include="Scripts\ng-controllers\Download\SeaMainNumberShippingDetails.js" />
     <Content Include="Scripts\ng-controllers\Download\SeaCustomerShippingDetails.js" />
     <Content Include="Scripts\ng-controllers\Upload\SeaTaxUpload.js" />
@@ -2528,6 +2530,7 @@
     <Content Include="Views\DownloadEtlNew\Index.cshtml" />
     <Content Include="Views\DownloadNoIncludeTax\Index.cshtml" />
     <Content Include="Views\DownloadSeaNew\Index.cshtml" />
+    <Content Include="Views\SeaTaxCheck\Index.cshtml" />
     <Content Include="Views\SeaMainNumberShippingDetails\Index.cshtml" />
     <Content Include="Views\SeaCustomerShippingDetails\Index.cshtml" />
     <Content Include="Views\Upload\SeataxG.cshtml" />
@@ -2736,6 +2739,7 @@
     <TypeScriptCompile Include="Scripts\ng-controllers\DownloadIncludeTax\DownloadIncludeTax.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\Download\DownloadNoIncludeTax.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\Download\DownloadSeaNew.ts" />
+    <TypeScriptCompile Include="Scripts\ng-controllers\Download\SeaTaxCheck.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\Download\SeaMainNumberShippingDetails.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\Download\SeaCustomerShippingDetails.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\Upload\SeaTaxUpload.ts" />
