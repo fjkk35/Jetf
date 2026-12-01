@@ -501,6 +501,7 @@
     <Content Include="img\undraw_profile_3.svg" />
     <Content Include="img\undraw_rocket.svg" />
     <Content Include="Scripts\common\angular-filters.js" />
+    <Content Include="Scripts\common\angular-session.js" />
     <Content Include="Scripts\directives\customerMultiSelect\customerMultiSelect.js" />
     <Content Include="Scripts\directives\reconciliationCustomerSelector\reconciliationCustomerSelector.js" />
     <Content Include="Scripts\dist\Account.js" />

@@ -1,5 +1,5 @@
 ﻿// 建立統一的主 Angular 模組
-var mainApp = angular.module('mainApp', ['commonFilters', 'ui.bootstrap', 'ui.sortable']);
+var mainApp = angular.module('mainApp', ['commonFilters', 'jetfSession', 'ui.bootstrap', 'ui.sortable']);
 
 // Layout Controller
 mainApp.controller('LayoutController', function ($scope, $http) {

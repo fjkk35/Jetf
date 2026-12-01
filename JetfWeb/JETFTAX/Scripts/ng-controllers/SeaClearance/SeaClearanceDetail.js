@@ -2,7 +2,7 @@
 // 設定 Moment.js 中文
 moment.locale('zh-tw');
 // Angular.js 應用程式 - 加入 ui.bootstrap 依賴
-var app = angular.module('seaClearanceDetailApp', ['commonFilters', 'ui.bootstrap']);
+var app = angular.module('seaClearanceDetailApp', ['commonFilters', 'jetfSession', 'ui.bootstrap']);
 // Controller
 app.controller('SeaClearanceDetailController', ['$scope', '$http', '$filter', '$q', function ($scope, $http, $filter, $q) {
         // 初始化資料

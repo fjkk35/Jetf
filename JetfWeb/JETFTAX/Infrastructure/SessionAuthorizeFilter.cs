@@ -29,6 +29,7 @@ namespace JETFTAX.Infrastructure
             {
                 var response = filterContext.HttpContext.Response;
                 response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                response.SuppressFormsAuthenticationRedirect = true;
                 response.TrySkipIisCustomErrors = true;
                 response.AddHeader("X-Login-Redirect", loginUrl);
 

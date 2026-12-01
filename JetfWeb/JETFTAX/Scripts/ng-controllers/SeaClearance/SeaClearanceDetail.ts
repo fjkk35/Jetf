@@ -152,7 +152,7 @@ interface SeaClearanceDetailScope extends ng.IScope {
 }
 
 // Angular.js 應用程式 - 加入 ui.bootstrap 依賴
-const app = angular.module('seaClearanceDetailApp', ['commonFilters', 'ui.bootstrap']);
+const app = angular.module('seaClearanceDetailApp', ['commonFilters', 'jetfSession', 'ui.bootstrap']);
 
 // Controller
 app.controller('SeaClearanceDetailController', ['$scope', '$http', '$filter', '$q', function (

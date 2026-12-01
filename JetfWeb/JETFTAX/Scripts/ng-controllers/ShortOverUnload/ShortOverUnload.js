@@ -10,11 +10,6 @@ mainApp.controller('ShortOverUnloadController', ['$scope', '$http', '$window', f
             $scope.statusMessage = message;
             $scope.statusType = type;
         }
-        function redirectToLogin(response) {
-            $window.location.href = response.headers('X-Login-Redirect')
-                || (response.data && response.data.Redirect)
-                || Router.action('Account', 'Login');
-        }
         $scope.upload = function () {
             if ($scope.uploading || !$scope.selectedFormat) {
                 return;
@@ -35,17 +30,10 @@ mainApp.controller('ShortOverUnloadController', ['$scope', '$http', '$window', f
             $scope.statusType = '';
             $scope.missingData = [];
             $http.post(Router.action('ShortOverUnload', 'Upload'), postData, {
-                headers: {
-                    'Content-Type': undefined,
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
+                headers: { 'Content-Type': undefined },
                 transformRequest: angular.identity
             }).then(function (response) {
                 var result = response.data || {};
-                if (result.Redirect) {
-                    redirectToLogin(response);
-                    return;
-                }
                 if (result.status !== 'success' || !result.fileGuid || !result.fileName) {
                     showStatus(result.msg || '匯出失敗，請重新上傳。', 'error');
                     return;
@@ -60,25 +48,14 @@ mainApp.controller('ShortOverUnloadController', ['$scope', '$http', '$window', f
                 $window.location.href = Router.action('Download', 'DownloadFile')
                     + '?fileGuid=' + encodeURIComponent(result.fileGuid)
                     + '&fileName=' + encodeURIComponent(result.fileName);
-            }, function (response) {
-                if (response.status === 401 || (response.data && response.data.Redirect)
-                    || response.headers('X-Login-Redirect')) {
-                    redirectToLogin(response);
-                    return;
-                }
+            }, function () {
                 showStatus('上傳失敗，請確認登入狀態與 Excel 檔案後重試。', 'error');
             }).finally(function () {
                 $scope.uploading = false;
             });
         };
-        $http.get(Router.action('ShortOverUnload', 'GetDataSourceOptions'), {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        }).then(function (response) {
+        $http.get(Router.action('ShortOverUnload', 'GetDataSourceOptions')).then(function (response) {
             if (!Array.isArray(response.data)) {
-                if (response.data && response.data.Redirect) {
-                    redirectToLogin(response);
-                    return;
-                }
                 showStatus('無法取得資料來源，請重新整理頁面。', 'error');
                 return;
             }
@@ -87,12 +64,7 @@ mainApp.controller('ShortOverUnloadController', ['$scope', '$http', '$window', f
             if (!$scope.selectedFormat) {
                 showStatus('無可用的資料來源。', 'error');
             }
-        }, function (response) {
-            if (response.status === 401 || (response.data && response.data.Redirect)
-                || response.headers('X-Login-Redirect')) {
-                redirectToLogin(response);
-                return;
-            }
+        }, function () {
             showStatus('無法取得資料來源，請重新整理頁面。', 'error');
         });
     }]);

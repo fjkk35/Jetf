@@ -28,7 +28,8 @@ namespace JETFTAX
                         "~/Scripts/lib/angular/angular-locale_zh-cn.js",
                         "~/Scripts/lib/moment/moment.min.js",
                         "~/Scripts/lib/moment/zh-tw.min.js",
-                        "~/Scripts/common/angular-filters.js"
+                        "~/Scripts/common/angular-filters.js",
+                        "~/Scripts/common/angular-session.js"
                         ));
 
             // Angular.js bundle
@@ -39,6 +40,7 @@ namespace JETFTAX
                         "~/Scripts/lib/moment/moment.min.js",
                         "~/Scripts/lib/moment/locale/zh-tw.js",
                         "~/Scripts/common/angular-filters.js",
+                        "~/Scripts/common/angular-session.js",
                         "~/Scripts/_Layout.js"
                         )
                         // controllers

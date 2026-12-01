@@ -31,24 +31,14 @@ mainApp.controller('FlightArrivalUploadController', ['$scope', '$http', function
             $scope.uploading = true;
             $http.post(Router.action('FlightArrivalUpload', 'UploadFile'), formData, {
                 transformRequest: angular.identity,
-                headers: { 'Content-Type': undefined, 'X-Requested-With': 'XMLHttpRequest' }
+                headers: { 'Content-Type': undefined }
             }).then(function (response) {
-                // 顯示匯入結果，登入逾時時導向登入頁。
                 var data = response.data || {};
-                if (data.Redirect) {
-                    window.location.href = Router.action('Account', 'Login');
-                    return;
-                }
                 swal({
                     title: data.msg || '上傳失敗，請稍後再試',
                     icon: data.status === 'success' ? 'success' : 'error'
                 });
-            }).catch(function (response) {
-                // 處理請求失敗，未授權時導向登入頁。
-                if (response.status === 401 || (response.data && response.data.Redirect)) {
-                    window.location.href = Router.action('Account', 'Login');
-                    return;
-                }
+            }).catch(function () {
                 swal({ title: '上傳失敗，請稍後再試', icon: 'error' });
             }).finally(function () {
                 // 無論請求成功或失敗，都恢復可上傳狀態並清空檔案。

@@ -632,7 +632,7 @@
     @if (isEmbedded)
     {
         <script>
-            var mainApp = angular.module('mainApp', ['commonFilters']);
+            var mainApp = angular.module('mainApp', ['commonFilters', 'jetfSession']);
         </script>
         @Scripts.Render("~/Scripts/ng-controllers/SearchCargo/SearchCargoDetail.js")
     }
