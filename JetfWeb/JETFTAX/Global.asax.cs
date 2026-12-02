@@ -15,6 +15,7 @@ using Service.Services.Job.ComponentJob;
 using Service.Services.Job.FeeMasterCodJob;
 using Service.Services.Job.FtzWebClientJob;
 using Service.Services.Job.IncomeJob;
+using Service.Services.Job.SeaTaxCheckJob;
 using Service.Services.Job.SeaShenzhenHctJob;
 using Service.Services.Job.ShipmentInboundProcessStageTransferJob;
 using Service.Services.Job.SjlJob;
@@ -126,6 +127,7 @@ namespace JETFTAX
             }
 
             // 排程作業 - 保持原有註冊方式
+            builder.RegisterType<SeaTaxCheckJobService>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType(typeof(TaxJobService)).As<TaxJobService>().InstancePerLifetimeScope();
             builder.RegisterType(typeof(TelegramBot)).As<TelegramBot>().InstancePerLifetimeScope();
             builder.RegisterType<CainiaoCheckJobService>().AsSelf().InstancePerLifetimeScope();

@@ -640,6 +640,7 @@
     <Compile Include="Services\IncomeService.cs" />
     <Compile Include="Services\InvoiceService.cs" />
     <Compile Include="Services\Job\CainiaoCheckJob\CainiaoCheckJobService.cs" />
+    <Compile Include="Services\Job\SeaTaxCheckJob\SeaTaxCheckJobService.cs" />
     <Compile Include="Services\Job\CainiaoNeedJob\CainiaoNeedJobService.cs" />
     <Compile Include="Services\Job\ComponentJob\ComponentJobService.cs" />
     <Compile Include="Services\Job\FeeMasterCodJob\FeeMasterCodJobService.cs" />

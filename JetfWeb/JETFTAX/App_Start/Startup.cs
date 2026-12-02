@@ -10,6 +10,7 @@ using Service.Services.Job.ComponentJob;
 using Service.Services.Job.FeeMasterCodJob;
 using Service.Services.Job.FtzWebClientJob;
 using Service.Services.Job.IncomeJob;
+using Service.Services.Job.SeaTaxCheckJob;
 using Service.Services.Job.SeaShenzhenHctJob;
 using Service.Services.Job.ShipmentInboundProcessStageTransferJob;
 using Service.Services.Job.SjlJob;
@@ -52,6 +53,9 @@ namespace JETFTAX.App_Start
 
             RecurringJob.AddOrUpdate<TaxJobService>("捷利海運稅金",
                   service => service.RunSeaTaxJobAsync(), Cron.Daily(22, 00), timeZoneOptions);
+
+            RecurringJob.AddOrUpdate<SeaTaxCheckJobService>("海快稅金檢核",
+                service => service.SendDailyReportAsync(), Cron.Daily(19, 50), timeZoneOptions);
 
             RecurringJob.AddOrUpdate<TaxJobService>("捷利空運稅金",
                  service => service.RunEtlTaxJobAsync(), Cron.Daily(22, 05), timeZoneOptions);

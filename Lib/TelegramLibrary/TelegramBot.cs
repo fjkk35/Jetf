@@ -66,7 +66,14 @@ namespace TelegramLibrary
             return token.Trim();
         }
 
-        public async Task<TelegramResponse> SendTextMessageAsync(string chatId, string message)
+        /// <summary>發送純文字訊息。</summary>
+        public Task<TelegramResponse> SendTextMessageAsync(string chatId, string message)
+        {
+            return SendTextMessageAsync(chatId, message, null);
+        }
+
+        /// <summary>依指定的 Telegram 格式發送文字訊息，例如使用 HTML 的 pre 區塊。</summary>
+        public async Task<TelegramResponse> SendTextMessageAsync(string chatId, string message, string parseMode)
         {
             if (string.IsNullOrWhiteSpace(chatId))
             {
@@ -76,6 +83,10 @@ namespace TelegramLibrary
             return await ExecuteWithRetryAsync(async () =>
             {
                 string url = $"https://api.telegram.org/bot{GetBotToken()}/sendMessage?chat_id={chatId}&text={Uri.EscapeDataString(message)}";
+                if (!string.IsNullOrEmpty(parseMode))
+                {
+                    url += "&parse_mode=" + Uri.EscapeDataString(parseMode);
+                }
                 using (HttpResponseMessage response = await httpClient.GetAsync(url))
                 {
                     string result = await response.Content.ReadAsStringAsync();
