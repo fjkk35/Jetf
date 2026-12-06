@@ -55,7 +55,7 @@ namespace JETFTAX.App_Start
                   service => service.RunSeaTaxJobAsync(), Cron.Daily(22, 00), timeZoneOptions);
 
             RecurringJob.AddOrUpdate<SeaTaxCheckJobService>("海快稅金檢核",
-                service => service.SendDailyReportAsync(), Cron.Daily(19, 50), timeZoneOptions);
+                service => service.SendDailyReportAsync(), "50 19 * * 1-5", timeZoneOptions);
 
             RecurringJob.AddOrUpdate<TaxJobService>("捷利空運稅金",
                  service => service.RunEtlTaxJobAsync(), Cron.Daily(22, 05), timeZoneOptions);
