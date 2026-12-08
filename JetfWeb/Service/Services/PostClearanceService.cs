@@ -753,6 +753,12 @@ namespace Service.Services
                 {
                     switch (item.DataType)
                     {
+                        case "TPCT(鼎泰)":
+                            item.CollectibleDataType = "DTKL";
+                            break;
+                        case "台中華揚(眾信)":
+                            item.CollectibleDataType = "JSTC";
+                            break;
                         case "高雄郵聯(億興)":
                         case "高雄郵聯(全旺)":
                             item.CollectibleDataType = "CHWN";
