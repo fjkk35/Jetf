@@ -28,7 +28,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 依日期先轉入到付款資料，再產生深圳費用、原始代收與當日人工調整的物流代收檔。
+        /// 依指定日期及當日人工調整貨號取得深圳費用主檔資料，轉入到付款後產生物流代收檔。
         /// 已銷帳資料仍可下載，但不更新到付款金額。
         /// </summary>
         public byte[] ExportCollectibleExcel(SeaShenzhenFeeTransferRequest request)
@@ -60,7 +60,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 依日期取得物流代收資料，並以物流貨號排除補入來源的重複資料。
+        /// 依指定日期及當日人工調整貨號取得深圳費用主檔的物流代收資料。
         /// </summary>
         private List<SeaShenzhenFeeDownloadRow> GetCollectibleRows(DateTime dataDate)
         {
@@ -68,8 +68,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var nextDate = dataDate.AddDays(1);
             var taxPaymentC = ShenzhenTaxPayment.C.ToString();
 
-            // 來源一：[dbo].[ShenzhenFeeMasterManualToDlvCod]，依調整紀錄的建立時間取得當日貨號。
-            // 僅用貨號篩選後續資料來源，下載欄位及金額優先使用費用主檔，不存在時使用原始託運資料。
+            // 依人工調整紀錄的建立時間取得當日貨號。
             var manualDlvInvs = JetfDb.ShenzhenFeeMasterManualToDlvCods
                 .AsNoTracking()
                 .Where(x => x.CreatedTime >= dataDate && x.CreatedTime < nextDate)
@@ -80,8 +79,7 @@ namespace Service.Services.SeaShenzhenOriginal
                 .Distinct()
                 .ToList();
 
-            // 來源二：[dbo].[ShenzhenFeeMaster]，取得所選 DataDate 且符合 IncludeTax = C 或 Cod > 0 的既有下載資料。
-            // 同時取得人工調整貨號的歷史費用資料，使用主檔目前的下載欄位與金額。
+            // 取得指定日期符合代收條件的費用主檔，以及當日人工調整貨號對應的費用主檔。
             var feeMasters = JetfDb.ShenzhenFeeMasters
                 .AsNoTracking()
                 .Where(x => (x.DataDate == dataDateText && (x.IncludeTax == taxPaymentC || x.Cod > 0)) ||
@@ -89,36 +87,8 @@ namespace Service.Services.SeaShenzhenOriginal
                 .OrderBy(x => x.Id)
                 .ToList();
 
-            // 來源三：[dbo].[SeaShenzhenOriginal]，取得所選 DataDate 且 Cc > 0 的原始託運資料。
-            // 同時取得人工調整貨號的歷史託運資料，費用主檔沒有該貨號時，改用原始託運資料。
-            var originals = JetfDb.SeaShenzhenOriginals
-                .AsNoTracking()
-                .Where(x => (x.DataDate >= dataDate && x.DataDate < nextDate && x.Cc > 0) ||
-                    manualDlvInvs.Contains(x.JetfSerial))
-                .OrderBy(x => x.Id)
-                .ToList();
-
-            // 費用與原始託運資料在記憶體中合併，僅補入物流貨號尚未存在的資料。
-            return MergeCollectibleRows(feeMasters, originals);
-        }
-
-        /// <summary>
-        /// 在記憶體中合併下載資料，優先使用費用主檔，貨號不存在時才使用原始託運資料。
-        /// </summary>
-        private static List<SeaShenzhenFeeDownloadRow> MergeCollectibleRows(
-            List<ShenzhenFeeMasterEntity> feeMasters,
-            List<SeaShenzhenOriginalEntity> originals)
-        {
-            // 以費用主檔的 DlvInv 比對原始託運資料的 JetfSerial，僅保留主檔中不存在的貨號，並轉成下載資料。
-            var originalRows = originals
-                .Where(original => !feeMasters.Any(fee => fee.DlvInv == original.JetfSerial))
-                .Select(original => SeaShenzhenCodTransfer.CreateOriginalRow(
-                    original, SeaShenzhenFeeTransferShared.GetOriginalCod(original.Cc)));
-
-            // 優先保留費用主檔的欄位與金額，再接上原始託運資料補入的資料，產生下載清單。
             return feeMasters
                 .Select(CreateFeeDownloadRow)
-                .Concat(originalRows)
                 .ToList();
         }
 
