@@ -35,6 +35,11 @@ namespace Service.Helpers
                 return workDayService.AddWorkDays(workDays, holidays, eta, 1);
             }
 
+            if (Contains(modifyBy, "華揚(眾信)"))
+            {
+                return eta.AddDays(7);
+            }
+
             return eta.AddDays(6);
         }
 
