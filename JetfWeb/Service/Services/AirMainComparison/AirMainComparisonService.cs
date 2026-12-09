@@ -34,19 +34,25 @@ namespace Service.Services.AirMainComparison
         /// </summary>
         private const string GTypeNoIdStatus = "G類無ID";
 
+        private const string UnreceivedDeclarationNumber = "未收單";
+
         private readonly DataCenterDbContext _dataCenterDb;
+        private readonly JetfDbContext _jetfDb;
         private readonly SqlConnection _connection;
 
         /// <summary>
         /// 建立空運主號共用比對服務。
         /// </summary>
         /// <param name="dataCenterDb">DATA_CENTER 資料庫內容。</param>
+        /// <param name="jetfDb">JETF 資料庫內容。</param>
         /// <param name="connection">由 DI 管理的 JETF 資料庫連線。</param>
         public AirMainComparisonService(
             DataCenterDbContext dataCenterDb,
+            JetfDbContext jetfDb,
             SqlConnection connection)
         {
             _dataCenterDb = dataCenterDb ?? throw new ArgumentNullException(nameof(dataCenterDb));
+            _jetfDb = jetfDb ?? throw new ArgumentNullException(nameof(jetfDb));
             _connection = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
@@ -191,6 +197,7 @@ namespace Service.Services.AirMainComparison
         /// <param name="mainSheetName">第一頁頁籤名稱。</param>
         /// <param name="results">已套用共同比對規則的結果。</param>
         /// <param name="uploadData">完整上傳資料。</param>
+        /// <param name="useUploadBagCountForUnreceivedDeclaredPiece">是否以袋數填入未收單的申報件數。</param>
         /// <returns>輸出 Workbook。</returns>
         public IWorkbook CreateExportWorkbook(
             string mainSheetName,
@@ -240,6 +247,8 @@ namespace Service.Services.AirMainComparison
                 dataStyle,
                 highlightDataStyle,
                 useUploadBagCountForUnreceivedDeclaredPiece);
+
+            CreateAbnormalSheet(workbook, resultList, uploadSummaryByMwb, headerStyle, dataStyle);
             return workbook;
         }
 
@@ -764,23 +773,20 @@ namespace Service.Services.AirMainComparison
                 return rows;
             }
 
-            return rows.Where(row =>
-            {
-                var relatedValue = (row?.OneHwbMultiPieceHwb ?? "").Trim();
-                if (string.IsNullOrWhiteSpace(relatedValue))
-                {
-                    return true;
-                }
+            return rows.Where(row => SplitMultiPieceHwbs(row?.OneHwbMultiPieceHwb).All(bagNos.Contains))
+                .ToList();
+        }
 
-                var relatedBagNos = relatedValue
-                    .Split(new[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(value => value.Trim())
-                    .Where(value => !string.IsNullOrWhiteSpace(value))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-
-                return !relatedBagNos.Any() || relatedBagNos.All(bagNos.Contains);
-            }).ToList();
+        /// <summary>
+        /// 解析一分號多件欄的分號，去除空白及重複值。
+        /// </summary>
+        private static IEnumerable<string> SplitMultiPieceHwbs(string value)
+        {
+            return (value ?? "")
+                .Split(new[] { ',', '，' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(number => number.Trim())
+                .Where(number => number.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -1400,12 +1406,8 @@ namespace Service.Services.AirMainComparison
                 // 上傳檔有、查詢結果沒有時，依需求在未進倉明細補一列未收單資料。
                 foreach (var uploadRow in item.UnreceivedRows ?? new List<AirMainUploadExcelRow>())
                 {
-                    var errorRows = uploadRow.PlinkErrors ?? new List<AirMainPlinkErrorRow>();
-                    var errorReasons = string.Join(",",
-                        errorRows
-                            .Select(error => (error?.Reason ?? "").Trim())
-                            .Where(reason => !string.IsNullOrWhiteSpace(reason))
-                            .Distinct(StringComparer.OrdinalIgnoreCase));
+                    var errorRows = uploadRow.PlinkErrors ?? Enumerable.Empty<AirMainPlinkErrorRow>();
+                    var errorReasons = GetPlinkErrorReasons(errorRows);
                     var errorHawbs = string.Join(",",
                         errorRows
                             .Select(error => (error?.Hawb ?? "").Trim())
@@ -1416,7 +1418,7 @@ namespace Service.Services.AirMainComparison
                     NpoiCell.CreateIntCell(row, 0, itemNo++, dataStyle);
                     NpoiCell.CreateCell(row, 1, uploadRow.Mwb ?? "", dataStyle);
                     NpoiCell.CreateCell(row, 2, uploadRow.BagNo ?? "", dataStyle);
-                    NpoiCell.CreateCell(row, 3, "未收單", dataStyle);
+                    NpoiCell.CreateCell(row, 3, UnreceivedDeclarationNumber, dataStyle);
                     CreateBlankCells(row, 4, 4, dataStyle);
                     NpoiCell.CreateIntCell(
                         row,
@@ -1430,6 +1432,110 @@ namespace Service.Services.AirMainComparison
                     NpoiCell.CreateCell(row, 13, NormalizeTransName(uploadRow.TransName), dataStyle);
                     NpoiCell.CreateCell(row, 14, uploadRow.Status ?? "", dataStyle);
                     NpoiCell.CreateCell(row, 15, uploadRow.Remark ?? "", dataStyle);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 將錯單類別整理成匯出文字。
+        /// </summary>
+        private static string GetPlinkErrorReasons(IEnumerable<AirMainPlinkErrorRow> errors)
+        {
+            return string.Join(",", (errors ?? Enumerable.Empty<AirMainPlinkErrorRow>())
+                .Select(error => (error?.Reason ?? "").Trim())
+                .Where(reason => reason.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// 匯出未進倉明細中符合條件且未出現在 A03、B6F 上傳表的分號。
+        /// </summary>
+        private void CreateAbnormalSheet(
+            IWorkbook workbook,
+            IEnumerable<IAirMainComparisonItem> results,
+            Dictionary<string, AirMainUploadSummaryRow> uploadSummaryByMwb,
+            ICellStyle headerStyle,
+            ICellStyle dataStyle)
+        {
+            var sheet = workbook.CreateSheet("異常");
+            var headers = new[] { "進口日期", "客戶名稱", "航班", "主號", "分號", "錯單類別" };
+            NpoiCell.CreateHeaderCells(sheet.CreateRow(0), headers, headerStyle);
+            for (int column = 0; column < headers.Length; column++)
+            {
+                sheet.SetColumnWidth(column, 5000);
+            }
+
+            var candidates = GetUnreceivedHwbCandidates(results).ToList();
+            if (candidates.Count == 0)
+            {
+                return;
+            }
+
+            var uploadedNumbers = new HashSet<string>(
+                _jetfDb.A03B6FUploads.AsNoTracking()
+                    .Select(row => row.BlNo.Trim())
+                    .Where(number => number != null)
+                    .Distinct()
+                    .AsEnumerable()
+                    .Select(number => number?.Trim()),
+                StringComparer.OrdinalIgnoreCase);
+            var customersByMwb = results.ToLookup(
+                item => (item.Mwb ?? "").Trim(), item => item.Customer, StringComparer.OrdinalIgnoreCase);
+
+            var rowIndex = 1;
+            foreach (var candidate in candidates.Where(candidate => !uploadedNumbers.Contains(candidate.Hwb)))
+            {
+                uploadSummaryByMwb.TryGetValue(candidate.Mwb, out var summary);
+                var row = sheet.CreateRow(rowIndex++);
+                NpoiCell.CreateCell(row, 0, summary?.ImportDate, dataStyle);
+                NpoiCell.CreateCell(row, 1, customersByMwb[candidate.Mwb].FirstOrDefault(), dataStyle);
+                NpoiCell.CreateCell(row, 2, summary?.FlightNumber, dataStyle);
+                NpoiCell.CreateCell(row, 3, candidate.Mwb, dataStyle);
+                NpoiCell.CreateCell(row, 4, candidate.Hwb, dataStyle);
+                NpoiCell.CreateCell(row, 5, candidate.ErrorReasons, dataStyle);
+            }
+        }
+
+        /// <summary>
+        /// 從主號查詢明細及補列資料篩選狀態與 ZZZA 皆為空白的未收單分號。
+        /// </summary>
+        private static IEnumerable<AirMainUnreceivedHwbCandidate> GetUnreceivedHwbCandidates(
+            IEnumerable<IAirMainComparisonItem> results)
+        {
+            foreach (var item in results)
+            {
+                var details = (item.NotGciDetails ?? Enumerable.Empty<IAirMainDetailRow>())
+                    .Where(detail => detail.DeclNo?.Trim() == UnreceivedDeclarationNumber &&
+                        string.IsNullOrWhiteSpace(detail.Status) &&
+                        string.IsNullOrWhiteSpace(detail.ZzzaRemark) &&
+                        !string.IsNullOrWhiteSpace(detail.Hwb));
+                foreach (var detail in details)
+                {
+                    yield return new AirMainUnreceivedHwbCandidate
+                    {
+                        Mwb = (item.Mwb ?? "").Trim(),
+                        Hwb = detail.Hwb.Trim(),
+                        ErrorReasons = ""
+                    };
+                }
+
+                var unreceivedRows = (item.UnreceivedRows ?? Enumerable.Empty<AirMainUploadExcelRow>())
+                    .Where(row => string.IsNullOrWhiteSpace(row.Status) && string.IsNullOrWhiteSpace(row.Remark));
+                foreach (var row in unreceivedRows)
+                {
+                    var numbers = SplitMultiPieceHwbs(row.OneHwbMultiPieceHwb)
+                        .DefaultIfEmpty((row.BagNo ?? "").Trim());
+                    var mwb = (row.Mwb ?? "").Trim();
+                    var errorReasons = GetPlinkErrorReasons(row.PlinkErrors);
+                    foreach (var number in numbers.Where(number => number.Length > 0))
+                    {
+                        yield return new AirMainUnreceivedHwbCandidate
+                        {
+                            Mwb = mwb,
+                            Hwb = number,
+                            ErrorReasons = errorReasons
+                        };
+                    }
                 }
             }
         }

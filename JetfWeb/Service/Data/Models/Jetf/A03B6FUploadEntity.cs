@@ -1,9 +1,10 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Service.Data
 {
     /// <summary>
-    /// A03、B6F 上傳表的批次新增資料。
+    /// A03、B6F 上傳表的查詢及批次新增資料。
     /// </summary>
     [Table("A03_B6F_UPLOAD", Schema = "dbo")]
     public sealed class A03B6FUploadEntity
@@ -23,6 +24,8 @@ namespace Service.Data
         /// <summary>
         /// A03 袋號或 B6F 報單號碼。
         /// </summary>
+        /// <remarks>此鍵供 EF 映射使用。查詢應投影欄位值，以支援上傳表中的重複單號。</remarks>
+        [Key]
         [Column("BL_NO")]
         public string BlNo { get; set; }
 

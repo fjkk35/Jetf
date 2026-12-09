@@ -576,6 +576,7 @@
     <Compile Include="Services\AirMainComparison\AirMainComparisonService.cs" />
     <Compile Include="Services\AirMainComparison\AirMainValueParser.cs" />
     <Compile Include="Services\AirMainComparison\Domain\AirMainPlinkErrorRow.cs" />
+    <Compile Include="Services\AirMainComparison\Domain\AirMainUnreceivedHwbCandidate.cs" />
     <Compile Include="Services\AirMainComparison\Domain\AirMainOriginalTransNameRow.cs" />
     <Compile Include="Services\AirMainComparison\Domain\AirMainUploadExcelData.cs" />
     <Compile Include="Services\AirMainComparison\Domain\AirMainUploadExcelRow.cs" />

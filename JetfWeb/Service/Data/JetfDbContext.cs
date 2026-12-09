@@ -133,6 +133,8 @@ namespace Service.Data
 
         public DbSet<CargoSignReceiptEntity> CargoSignReceipts { get; set; }
 
+        public DbSet<A03B6FUploadEntity> A03B6FUploads { get; set; }
+
         /// <summary>
         /// 貨物處理紀錄，供匯入流程投影查重使用。
         /// </summary>
