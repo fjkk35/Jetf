@@ -562,6 +562,8 @@ namespace Service.Services.SeaShenzhenOriginal
                         {
                             ApplyRow(entity, row, dataDate, dataType);
                             entity.IsHctSuccess = false;
+                            // 重新上傳後資料可能已修正，重新計算傳送次數。
+                            entity.HctSendCount = 0;
                             entity.ModifiedUser = userId;
                             entity.ModifiedTime = now;
                             updateCount++;

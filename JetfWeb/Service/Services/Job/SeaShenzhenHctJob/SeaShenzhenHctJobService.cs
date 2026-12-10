@@ -25,6 +25,11 @@ namespace Service.Services.Job.SeaShenzhenHctJob
         private const string DefaultCompany = "04974971408";
         private const string DefaultPassword = "24951752";
         private const string DefaultCustomerCode = "04742171291";
+
+        /// <summary>
+        /// 單筆託運資料最多傳送次數，達上限仍未成功即不再傳送。
+        /// </summary>
+        private const int MaxHctSendCount = 5;
         private static readonly XNamespace SoapNamespace = "http://schemas.xmlsoap.org/soap/envelope/";
         private static readonly XNamespace ServiceNamespace = "http://tempuri.org/";
 
@@ -34,14 +39,14 @@ namespace Service.Services.Job.SeaShenzhenHctJob
         }
 
         /// <summary>
-        /// 執行待送新遞深圳 HCT 託運資料。
+        /// 執行待送新遞深圳 HCT 託運資料，傳送次數已達上限的資料不再傳送。
         /// </summary>
         public async Task RunSeaShenzhenHctJobAsync()
         {
             try
             {
                 var pendingItems = JetfDb.SeaShenzhenOriginals
-                    .Where(x => x.IsHct && !x.IsHctSuccess)
+                    .Where(x => x.IsHct && !x.IsHctSuccess && x.HctSendCount < MaxHctSendCount)
                     .OrderBy(x => x.Id)
                     .ToList();
 
@@ -119,6 +124,9 @@ namespace Service.Services.Job.SeaShenzhenHctJob
                     }
                 }
             }
+
+            // 每寫入一筆傳送紀錄算傳送一次，與紀錄在同一次 SaveChanges 儲存。
+            original.HctSendCount++;
 
             JetfDb.SeaShenzhenHctSendLogs.Add(new SeaShenzhenHctSendLogEntity
             {

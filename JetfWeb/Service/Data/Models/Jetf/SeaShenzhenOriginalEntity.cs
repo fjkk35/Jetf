@@ -149,6 +149,12 @@ namespace Service.Data
         public bool IsHctSuccess { get; set; }
 
         /// <summary>
+        /// 傳送新竹物流次數，排程每執行傳送一次加 1，重新上傳時歸零。
+        /// </summary>
+        [Column("HctSendCount")]
+        public int HctSendCount { get; set; }
+
+        /// <summary>
         /// 修改人員。
         /// </summary>
         [Column("ModifiedUser")]
