@@ -253,7 +253,10 @@ namespace Service.Services.SeaShenzhenOriginal
                 }
 
                 var saveResult = SaveUploadRows(uploadRows, dataDate, dataType);
-                var successMessage = $"成功上傳 {uploadRows.Count} 筆資料，新增 {saveResult.InsertCount} 筆，修改 {saveResult.UpdateCount} 筆";
+                var deleteCodMessage = saveResult.DeleteCodCount > 0
+                    ? $"，刪除未銷帳到付款 {saveResult.DeleteCodCount} 筆"
+                    : string.Empty;
+                var successMessage = $"成功上傳 {uploadRows.Count} 筆資料，新增 {saveResult.InsertCount} 筆，修改 {saveResult.UpdateCount} 筆{deleteCodMessage}";
                 return new ResponseModel
                 {
                     status = Status.success,
@@ -524,7 +527,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 儲存託運資料，並在同一交易內轉入本次上傳的正額代收款。
+        /// 儲存託運資料，並在同一交易內轉入本次上傳的正額代收款；代收款為 0 時刪除尚未銷帳的到付款資料。
         /// </summary>
         private SaveResult SaveUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate, SeaShenzhenTaxDataType dataType)
         {
@@ -537,6 +540,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
             var insertCount = 0;
             var updateCount = 0;
+            var deleteCodCount = 0;
 
             using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
             {
@@ -548,6 +552,7 @@ namespace Service.Services.SeaShenzhenOriginal
                         .GroupBy(x => x.JetfSerial.TrimEnd(), StringComparer.OrdinalIgnoreCase)
                         .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                     var collectibleRows = new List<SeaShenzhenFeeDownloadRow>();
+                    var zeroCodDlvInvs = new List<string>();
 
                     foreach (var row in uploadRows)
                     {
@@ -578,10 +583,16 @@ namespace Service.Services.SeaShenzhenOriginal
                         {
                             collectibleRows.Add(SeaShenzhenCodTransfer.CreateOriginalRow(entity, row.Cc.Value));
                         }
+                        else if (row.Cc == 0)
+                        {
+                            // 到付款改為 0 時，移除尚未銷帳的到付款應收資料。
+                            zeroCodDlvInvs.Add(key);
+                        }
                     }
 
                     JetfDb.SaveChanges();
                     SeaShenzhenCodTransfer.SaveCollectibleRows(JetfDb, collectibleRows, dataDate.Date);
+                    deleteCodCount = SeaShenzhenCodTransfer.DeleteUnreceivedRows(JetfDb, zeroCodDlvInvs);
                     transaction.Commit();
                 }
                 catch
@@ -594,7 +605,8 @@ namespace Service.Services.SeaShenzhenOriginal
             return new SaveResult
             {
                 InsertCount = insertCount,
-                UpdateCount = updateCount
+                UpdateCount = updateCount,
+                DeleteCodCount = deleteCodCount
             };
         }
 
@@ -828,6 +840,11 @@ namespace Service.Services.SeaShenzhenOriginal
         {
             public int InsertCount { get; set; }
             public int UpdateCount { get; set; }
+
+            /// <summary>
+            /// 因到付款為 0 而刪除的未銷帳到付款資料筆數。
+            /// </summary>
+            public int DeleteCodCount { get; set; }
         }
     }
 }

@@ -95,5 +95,38 @@ namespace Service.Services.SeaShenzhenOriginal
             db.BulkUpdate(updates);
             db.BulkInsert(inserts);
         }
+
+        /// <summary>
+        /// 在呼叫端的交易內，刪除指定物流貨號尚未銷帳的新遞到付款資料。
+        /// 已銷帳或已對應物流銷帳紀錄的資料不刪除。
+        /// </summary>
+        /// <returns>實際刪除筆數。</returns>
+        public static int DeleteUnreceivedRows(JetfDbContext db, IEnumerable<string> dlvInvs)
+        {
+            var keys = (dlvInvs ?? Enumerable.Empty<string>())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (keys.Count == 0)
+            {
+                return 0;
+            }
+
+            var targets = db.FeeMasterCods
+                .Where(x => x.DataType == "新遞" &&
+                            keys.Contains(x.DlvInv) &&
+                            !x.ReceivedCcTime.HasValue &&
+                            !x.ReconciliationLogisticsId.HasValue)
+                .ToList();
+            if (targets.Count == 0)
+            {
+                return 0;
+            }
+
+            db.FeeMasterCods.RemoveRange(targets);
+            db.SaveChanges();
+            return targets.Count;
+        }
     }
 }
