@@ -38,6 +38,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string DataType { get; set; }
 
         /// <summary>
+        /// 傳送新竹物流狀態代碼；空白為全部。
+        /// </summary>
+        public string HctSendStatus { get; set; }
+
+        /// <summary>
         /// 頁碼。
         /// </summary>
         public int PageIndex { get; set; }

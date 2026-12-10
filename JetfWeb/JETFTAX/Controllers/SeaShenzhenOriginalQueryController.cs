@@ -50,6 +50,29 @@ namespace JETFTAX.Controllers
             }
         }
 
+        /// <summary>
+        /// 取得託運資料傳送新竹物流的紀錄。
+        /// </summary>
+        [HttpGet]
+        [UserAuthorize(Authority.SeaShenzhenOriginalQuery)]
+        public JsonResult GetHctSendLogs(int id)
+        {
+            try
+            {
+                return Json(new
+                {
+                    Data = _seaShenzhenOriginalService.GetHctSendLogs(id)
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    error = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
         [HttpGet]
         [UserAuthorize(Authority.SeaShenzhenOriginalQuery)]
         public JsonResult GetTaxPaymentOptions()
@@ -79,6 +102,27 @@ namespace JETFTAX.Controllers
 
             return Json(list.Concat(Enum.GetValues(typeof(SeaShenzhenTaxDataType))
                 .Cast<SeaShenzhenTaxDataType>()
+                .Select(item => new
+                {
+                    Value = item.ToString(),
+                    Text = item.ToDescription()
+                })), JsonRequestBehavior.AllowGet);
+        }
+
+        /// <summary>
+        /// 取得傳送新竹物流狀態選項。
+        /// </summary>
+        [HttpGet]
+        [UserAuthorize(Authority.SeaShenzhenOriginalQuery)]
+        public JsonResult GetHctSendStatusOptions()
+        {
+            var list = new[]
+            {
+                new { Value = string.Empty, Text = "全部" }
+            };
+
+            return Json(list.Concat(Enum.GetValues(typeof(SeaShenzhenHctSendStatus))
+                .Cast<SeaShenzhenHctSendStatus>()
                 .Select(item => new
                 {
                     Value = item.ToString(),

@@ -2,6 +2,7 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
         $scope.data = [];
         $scope.taxPaymentOptions = [{ Value: '', Text: '全部' }];
         $scope.dataTypeOptions = [{ Value: '', Text: '全部' }];
+        $scope.hctSendStatusOptions = [{ Value: '', Text: '全部' }];
         $scope.loading = false;
         $scope.isSearched = false;
         $scope.recordsInfo = '';
@@ -28,10 +29,42 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
             importer: '',
             importerPhone: '',
             taxPayment: '',
-            dataType: ''
+            dataType: '',
+            hctSendStatus: ''
+        };
+        $scope.hctSendLog = {
+            jetfSerial: '',
+            loading: false,
+            logs: []
         };
         loadTaxPaymentOptions();
         loadDataTypeOptions();
+        loadHctSendStatusOptions();
+        $scope.openHctSendLogModal = function (item) {
+            // 每次開啟建立新的狀態物件，避免前一次較慢的回應覆蓋目前資料。
+            var state = {
+                jetfSerial: item.JetfSerial,
+                loading: true,
+                logs: []
+            };
+            $scope.hctSendLog = state;
+            $('#seaShenzhenHctSendLogModal').modal('show');
+            $http.get(Router.action('SeaShenzhenOriginalQuery', 'GetHctSendLogs'), { params: { id: item.Id } })
+                .then(function (response) {
+                var result = response.data || {};
+                if (result.error) {
+                    alert('查詢傳送紀錄失敗: ' + result.error);
+                    return;
+                }
+                state.logs = result.Data || [];
+            })
+                .catch(function () {
+                alert('查詢傳送紀錄失敗，請稍後再試');
+            })
+                .finally(function () {
+                state.loading = false;
+            });
+        };
         $scope.getCargoReceiptUrl = function (cargoNumber) {
             return Router.action('Cargo', 'CargoSignReceipt') +
                 '?cargoNumber=' + encodeURIComponent(normalizeText(cargoNumber));
@@ -64,7 +97,8 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
                 importer: '',
                 importerPhone: '',
                 taxPayment: '',
-                dataType: ''
+                dataType: '',
+                hctSendStatus: ''
             };
             $scope.data = [];
             $scope.isSearched = false;
@@ -156,6 +190,7 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
                 ImporterPhone: $scope.searchForm.importerPhone,
                 TaxPayment: $scope.searchForm.taxPayment,
                 DataType: $scope.searchForm.dataType,
+                HctSendStatus: $scope.searchForm.hctSendStatus,
                 PageIndex: pageIndex,
                 PageSize: pageSize
             };
@@ -176,6 +211,15 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
             })
                 .catch(function () {
                 $scope.dataTypeOptions = [{ Value: '', Text: '全部' }];
+            });
+        }
+        function loadHctSendStatusOptions() {
+            $http.get(Router.action('SeaShenzhenOriginalQuery', 'GetHctSendStatusOptions'))
+                .then(function (response) {
+                $scope.hctSendStatusOptions = response.data || [{ Value: '', Text: '全部' }];
+            })
+                .catch(function () {
+                $scope.hctSendStatusOptions = [{ Value: '', Text: '全部' }];
             });
         }
         function isValidDateRange() {

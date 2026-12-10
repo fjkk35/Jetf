@@ -184,6 +184,17 @@
                     </select>
                 </div>
             </div>
+
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenHctSendStatus" class="col-lg-4 col-form-label text-right">傳送新竹物流</label>
+                <div class="col-lg-8">
+                    <select id="seaShenzhenHctSendStatus"
+                            class="form-control"
+                            ng-model="searchForm.hctSendStatus"
+                            ng-options="item.Value as item.Text for item in hctSendStatusOptions">
+                    </select>
+                </div>
+            </div>
         </div>
 
         <div class="row">
@@ -256,7 +267,7 @@
                         <th>材積</th>
                         <th>重量</th>
                         <th>新竹物流重量</th>
-                        <th>已傳送新竹物流</th>
+                        <th>傳送新竹物流</th>
                         <th>備註</th>
                         <th>認領人</th>
                         <th>稅金支付方式</th>
@@ -309,7 +320,17 @@
                         <td>{{item.Volume}}</td>
                         <td>{{item.GwText}}</td>
                         <td>{{item.DlvGwText}}</td>
-                        <td>{{item.HctSentText}}</td>
+                        <td style="white-space: nowrap;">
+                            <span>{{item.HctSendStatusText}}</span>
+                            <a ng-if="item.HctSendStatusText"
+                               href="javascript:void(0)"
+                               ng-click="openHctSendLogModal(item)"
+                               class="ml-1"
+                               title="查看傳送紀錄"
+                               aria-label="查看傳送紀錄">
+                                <i class="fa fa-info-circle"></i>
+                            </a>
+                        </td>
                         <td>{{item.Memo}}</td>
                         <td>{{item.Claimant}}</td>
                         <td>{{item.TaxPayment}}</td>
@@ -341,6 +362,58 @@
                         </li>
                     </ul>
                 </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="seaShenzhenHctSendLogModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新竹物流傳送紀錄 - {{hctSendLog.jetfSerial}}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="關閉">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div ng-show="hctSendLog.loading" class="text-center">
+                        <i class="fa fa-spinner fa-spin fa-2x"></i>
+                        <p>載入中...</p>
+                    </div>
+
+                    <div ng-show="!hctSendLog.loading && hctSendLog.logs.length === 0" class="text-center text-muted">
+                        尚無傳送紀錄
+                    </div>
+
+                    <div class="card mb-3" ng-repeat="log in hctSendLog.logs track by log.Id" ng-show="!hctSendLog.loading">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>傳送時間：{{log.CreatedTimeText}}</span>
+                            <span class="badge" ng-class="log.IsSuccess ? 'badge-success' : 'badge-danger'">
+                                {{log.IsSuccess ? '成功' : '失敗'}} ({{log.Success}})
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p ng-if="log.ErrMsg" class="text-danger mb-2">錯誤訊息：{{log.ErrMsg}}</p>
+
+                            <h6>傳送資料</h6>
+                            <table class="table table-sm table-bordered mb-3" ng-if="log.RequestFields.length > 0">
+                                <tbody>
+                                    <tr ng-repeat="field in log.RequestFields">
+                                        <th style="width: 35%;">{{field.Label}} ({{field.Name}})</th>
+                                        <td style="word-break: break-all;">{{field.Value}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <pre class="bg-light p-2 mb-3" ng-if="log.RequestFields.length === 0" style="white-space: pre-wrap; word-break: break-all;">{{log.RequestJson}}</pre>
+
+                            <h6>HCT 回應</h6>
+                            <pre class="bg-light p-2 mb-0" style="white-space: pre-wrap; word-break: break-all;">{{log.ResponseJson || '（無回應）'}}</pre>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">關閉</button>
+                </div>
             </div>
         </div>
     </div>

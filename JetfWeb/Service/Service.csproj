@@ -350,6 +350,7 @@
     <Compile Include="EnumTax\EtlSevenElevenTax.cs" />
     <Compile Include="EnumTax\SeaClearanceEditField.cs" />
     <Compile Include="EnumTax\SeaErrorReportEnum.cs" />
+    <Compile Include="EnumTax\SeaShenzhenHctSendStatus.cs" />
     <Compile Include="EnumTax\SeaShenzhenTaxDataType.cs" />
     <Compile Include="EnumTax\SeaTaxType.cs" />
     <Compile Include="EnumTax\SeaWarehouseType.cs" />
@@ -871,6 +872,8 @@
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeQueryResponse.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalQueryRequest.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalQueryResponse.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenHctSendLogField.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenHctSendLogRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalQueryRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalUploadRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenCodTransfer.cs" />

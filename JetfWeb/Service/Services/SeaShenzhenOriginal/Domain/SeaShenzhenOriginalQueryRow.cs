@@ -111,9 +111,9 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string DlvGwText { get; set; }
 
         /// <summary>
-        /// 託運資料是否已傳送給物流公司：是／否，非新竹物流資料為空白。
+        /// 傳送新竹物流狀態：成功／失敗／未傳送，非新竹物流資料為空白。
         /// </summary>
-        public string HctSentText { get; set; }
+        public string HctSendStatusText { get; set; }
 
         /// <summary>
         /// 備註。

@@ -1,4 +1,6 @@
-﻿using NPOI.SS.UserModel;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.EnumTax;
@@ -43,6 +45,22 @@ namespace Service.Services.SeaShenzhenOriginal
             "稅金支付方式"
         };
 
+        /// <summary>
+        /// 傳送給 HCT 的欄位對應中文說明，對應 SeaShenzhenHctJobService 的送出欄位。
+        /// </summary>
+        private static readonly Dictionary<string, string> HctRequestFieldLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "epino", "報關號碼" },
+            { "ercsig", "收件人姓名" },
+            { "ertel1", "收件人電話" },
+            { "eraddr", "收件地址" },
+            { "ejamt", "件數" },
+            { "eqamt", "重量" },
+            { "escsno", "客戶代號" },
+            { "edelno", "託運單號" },
+            { "eqmny", "代收金額" }
+        };
+
         public SeaShenzhenOriginalService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -69,6 +87,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var importerPhone = NullIfEmpty(request.ImporterPhone);
             var taxPayment = NullIfEmpty(request.TaxPayment);
             var dataType = NullIfEmpty(request.DataType);
+            var hctSendStatus = NullIfEmpty(request.HctSendStatus);
 
             var query =
                 from original in JetfDb.SeaShenzhenOriginals.AsNoTracking()
@@ -138,6 +157,29 @@ namespace Service.Services.SeaShenzhenOriginal
                 query = query.Where(x => x.Original.DataType == dataTypeValue);
             }
 
+            if (!string.IsNullOrWhiteSpace(hctSendStatus))
+            {
+                SeaShenzhenHctSendStatus hctSendStatusValue;
+                if (!EnumerableExtensions.TryParseCode(hctSendStatus, out hctSendStatusValue))
+                {
+                    throw new Exception("傳送新竹物流格式錯誤");
+                }
+
+                // 判斷方式需與 GetHctSendStatus 一致；僅新竹物流資料需要傳送。
+                switch (hctSendStatusValue)
+                {
+                    case SeaShenzhenHctSendStatus.Success:
+                        query = query.Where(x => x.Original.IsHct && x.Original.IsHctSuccess);
+                        break;
+                    case SeaShenzhenHctSendStatus.Failed:
+                        query = query.Where(x => x.Original.IsHct && !x.Original.IsHctSuccess && x.Original.HctSendCount > 0);
+                        break;
+                    case SeaShenzhenHctSendStatus.NotSent:
+                        query = query.Where(x => x.Original.IsHct && !x.Original.IsHctSuccess && x.Original.HctSendCount == 0);
+                        break;
+                }
+            }
+
             var totalCount = query.Count();
             var data = query
                 .OrderByDescending(x => x.Original.DataDate)
@@ -169,7 +211,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     Volume = x.Original.Volume,
                     GwText = x.Original.Gw.ToString("0.##"),
                     DlvGwText = x.Original.DlvGw.ToString("0.###"),
-                    HctSentText = x.Original.IsHct ? (x.Original.IsHctSuccess ? "是" : "否") : string.Empty,
+                    HctSendStatusText = GetHctSendStatus(x.Original)?.ToDescription() ?? string.Empty,
                     Memo = x.Original.Memo,
                     Claimant = x.Original.Claimant,
                     TaxPayment = GetTaxPaymentDescription(x.Original.TaxPayment)
@@ -216,6 +258,119 @@ namespace Service.Services.SeaShenzhenOriginal
                 item.HasJetfSerialSignReceipt =
                     !string.IsNullOrWhiteSpace(item.JetfSerial) &&
                     receiptSerials.Contains(item.JetfSerial.Trim());
+            }
+        }
+
+        /// <summary>
+        /// 取得指定託運資料傳送新竹物流的紀錄，最新的在前。
+        /// </summary>
+        public List<SeaShenzhenHctSendLogRow> GetHctSendLogs(int seaShenzhenOriginalId)
+        {
+            return JetfDb.SeaShenzhenHctSendLogs
+                .AsNoTracking()
+                .Where(x => x.SeaShenzhenOriginalId == seaShenzhenOriginalId)
+                .OrderByDescending(x => x.CreatedTime)
+                .ThenByDescending(x => x.Id)
+                .ToList()
+                .Select(x => new SeaShenzhenHctSendLogRow
+                {
+                    Id = x.Id,
+                    CreatedTimeText = x.CreatedTime.ToString("yyyy-MM-dd HH:mm:ss"),
+                    Success = x.Success,
+                    IsSuccess = IsHctSendSuccess(x.Success),
+                    ErrMsg = x.ErrMsg,
+                    RequestFields = ParseHctRequestFields(x.RequestJson),
+                    RequestJson = FormatJson(x.RequestJson),
+                    ResponseJson = FormatJson(x.ResponseJson)
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// 取得傳送新竹物流狀態；非新竹物流資料回傳 null。判斷方式需與 GetData 的篩選條件一致。
+        /// </summary>
+        private static SeaShenzhenHctSendStatus? GetHctSendStatus(SeaShenzhenOriginalEntity original)
+        {
+            if (!original.IsHct)
+            {
+                return null;
+            }
+
+            if (original.IsHctSuccess)
+            {
+                return SeaShenzhenHctSendStatus.Success;
+            }
+
+            return original.HctSendCount > 0
+                ? SeaShenzhenHctSendStatus.Failed
+                : SeaShenzhenHctSendStatus.NotSent;
+        }
+
+        /// <summary>
+        /// HCT 回傳 Y 或 R 視為傳送成功，與傳送排程判斷一致。
+        /// </summary>
+        private static bool IsHctSendSuccess(string success)
+        {
+            return string.Equals(success, "Y", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(success, "R", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// 將傳送給 HCT 的 JSON 轉成含中文說明的欄位清單；無法解析時回傳空清單。
+        /// </summary>
+        private static List<SeaShenzhenHctSendLogField> ParseHctRequestFields(string requestJson)
+        {
+            var fields = new List<SeaShenzhenHctSendLogField>();
+            if (string.IsNullOrWhiteSpace(requestJson))
+            {
+                return fields;
+            }
+
+            try
+            {
+                var token = JToken.Parse(requestJson);
+                var item = token is JArray array ? array.FirstOrDefault() as JObject : token as JObject;
+                if (item == null)
+                {
+                    return fields;
+                }
+
+                foreach (var property in item.Properties())
+                {
+                    string label;
+                    fields.Add(new SeaShenzhenHctSendLogField
+                    {
+                        Name = property.Name,
+                        Label = HctRequestFieldLabels.TryGetValue(property.Name, out label) ? label : property.Name,
+                        Value = property.Value.Type == JTokenType.Null ? string.Empty : property.Value.ToString()
+                    });
+                }
+            }
+            catch (JsonException)
+            {
+                fields.Clear();
+            }
+
+            return fields;
+        }
+
+        /// <summary>
+        /// 將 JSON 格式化以便閱讀；非 JSON 內容原樣回傳。
+        /// </summary>
+        private static string FormatJson(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return json;
+            }
+
+            try
+            {
+                return JToken.Parse(json).ToString(Formatting.Indented);
+            }
+            catch (JsonException)
+            {
+                return json;
             }
         }
 
