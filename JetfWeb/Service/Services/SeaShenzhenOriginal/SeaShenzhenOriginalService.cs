@@ -27,7 +27,6 @@ namespace Service.Services.SeaShenzhenOriginal
         private static readonly string[] RequiredHeaders =
         {
             "報關號碼",
-            "主提單號碼",
             "提單號碼",
             "訂單編號",
             "託運單號(條碼號)",
@@ -44,6 +43,7 @@ namespace Service.Services.SeaShenzhenOriginal
             "備註",
             "認領人",
             "稅金支付方式",
+            "主提單號碼",
             "報關行"
         };
 
@@ -462,7 +462,6 @@ namespace Service.Services.SeaShenzhenOriginal
             var dataRow = sheet.CreateRow(1);
             var column = 0;
             NpoiCell.CreateCell(dataRow, column++, "T1234567890", dataStyle);
-            NpoiCell.CreateCell(dataRow, column++, "MBL123456", dataStyle);
             NpoiCell.CreateCell(dataRow, column++, "BL123456", dataStyle);
             NpoiCell.CreateCell(dataRow, column++, "ORD0001", dataStyle);
             NpoiCell.CreateCell(dataRow, column++, "SF123456789", dataStyle);
@@ -479,6 +478,7 @@ namespace Service.Services.SeaShenzhenOriginal
             NpoiCell.CreateCell(dataRow, column++, "備註", dataStyle);
             NpoiCell.CreateCell(dataRow, column++, "認領人", dataStyle);
             NpoiCell.CreateCell(dataRow, column++, ShenzhenTaxPayment.XD.ToString(), dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "MBL123456", dataStyle);
             NpoiCell.CreateCell(dataRow, column, SeaShenzhenTaxDataType.Jetf.ToDescription(), dataStyle);
 
             for (var index = 0; index < RequiredHeaders.Length; index++)
