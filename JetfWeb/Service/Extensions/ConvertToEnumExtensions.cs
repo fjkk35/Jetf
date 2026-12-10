@@ -45,6 +45,21 @@ namespace Service.Extensions
             return value.ToString();
         }
 
+        /// <summary>
+        /// 取得 enum 值標註的所有 <see cref="AliasAttribute"/> 名稱；沒有標註時回傳空集合。
+        /// </summary>
+        public static IEnumerable<string> GetAliases(this Enum value)
+        {
+            FieldInfo field = value.GetType().GetField(value.ToString());
+            if (field == null)
+            {
+                return Enumerable.Empty<string>();
+            }
+
+            return field.GetCustomAttributes<AliasAttribute>(false)
+                .Select(x => x.Name)
+                .ToList();
+        }
 
     }
 }

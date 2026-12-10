@@ -35,14 +35,6 @@
                 </div>
             </div>
             <div class="form-group row">
-                <label class="col-lg-1 col-md-3 col-sm-12 control-label" style="padding-top:7px;">報關行</label>
-                <div class="col-lg-4 col-md-5 col-sm-12" style="margin-bottom:0.5rem;">
-                    <select class="form-control"
-                            ng-model="form.dataType"
-                            ng-options="item.Value as item.Text for item in taxDataTypeOptions"></select>
-                </div>
-            </div>
-            <div class="form-group row">
                 <label class="col-lg-1 col-md-3 col-sm-12 control-label" style="padding-top:7px;">選擇檔案上傳</label>
                 <div class="col-lg-6 col-md-7 col-sm-12" style="margin-bottom:0.5rem;">
                     <input type="file" id="seaShenzhenOriginalFileInput" accept=".xlsx" class="form-control" />
@@ -80,6 +72,7 @@
                             <th>失敗欄位</th>
                             <th>失敗原因</th>
                             <th>報關號碼</th>
+                            <th>主提單號碼</th>
                             <th>提單號碼</th>
                             <th>訂單編號</th>
                             <th>託運單號(條碼號)</th>
@@ -96,6 +89,7 @@
                             <th>備註</th>
                             <th>認領人</th>
                             <th>稅金支付方式</th>
+                            <th>報關行</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -104,6 +98,7 @@
                             <td>{{ item.FailFieldName }}</td>
                             <td>{{ item.FailReason }}</td>
                             <td>{{ item.TrackingNo }}</td>
+                            <td>{{ item.MainNumber }}</td>
                             <td>{{ item.BlNo }}</td>
                             <td>{{ item.OrderNo }}</td>
                             <td>{{ item.JetfSerial }}</td>
@@ -120,6 +115,7 @@
                             <td>{{ item.Memo }}</td>
                             <td>{{ item.Claimant }}</td>
                             <td>{{ item.TaxPayment }}</td>
+                            <td>{{ item.DataTypeText }}</td>
                         </tr>
                     </tbody>
                 </table>

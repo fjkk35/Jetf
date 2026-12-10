@@ -1,3 +1,4 @@
+using Service.EnumTax;
 using System;
 
 namespace Service.Services.SeaShenzhenOriginal.Domain
@@ -12,6 +13,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         /// </summary>
         public int RowNo { get; set; }
         public string TrackingNo { get; set; }
+
+        /// <summary>
+        /// 主提單號碼。
+        /// </summary>
+        public string MainNumber { get; set; }
         public string BlNo { get; set; }
         public string OrderNo { get; set; }
         public string JetfSerial { get; set; }
@@ -40,6 +46,16 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         /// 稅金支付方式代碼。
         /// </summary>
         public string TaxPayment { get; set; }
+
+        /// <summary>
+        /// Excel 上的報關行文字。
+        /// </summary>
+        public string DataTypeText { get; set; }
+
+        /// <summary>
+        /// 報關行，驗證成功後才有值。
+        /// </summary>
+        public SeaShenzhenTaxDataType? DataType { get; set; }
 
         /// <summary>
         /// 上傳狀態。

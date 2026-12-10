@@ -367,6 +367,7 @@
     <Compile Include="EnumTax\UserStatusEnum.cs" />
     <Compile Include="EnumTax\WarehouseProcessType.cs" />
     <Compile Include="Extensions\ConvertToDateTimeExtensions.cs" />
+    <Compile Include="Extensions\AliasAttribute.cs" />
     <Compile Include="Extensions\ConvertToEnumExtensions.cs" />
     <Compile Include="Extensions\ConvertToNumberExtensions.cs" />
     <Compile Include="Extensions\EntityFrameworkBulkExtensions.cs" />

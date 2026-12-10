@@ -35,6 +35,12 @@ namespace Service.Data
         public string TrackingNo { get; set; }
 
         /// <summary>
+        /// 主提單號碼。
+        /// </summary>
+        [Column("MainNumber")]
+        public string MainNumber { get; set; }
+
+        /// <summary>
         /// 提單號碼。
         /// </summary>
         [Column("BlNo")]

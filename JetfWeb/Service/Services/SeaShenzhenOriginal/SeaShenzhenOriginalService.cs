@@ -27,6 +27,7 @@ namespace Service.Services.SeaShenzhenOriginal
         private static readonly string[] RequiredHeaders =
         {
             "報關號碼",
+            "主提單號碼",
             "提單號碼",
             "訂單編號",
             "託運單號(條碼號)",
@@ -42,8 +43,19 @@ namespace Service.Services.SeaShenzhenOriginal
             "重量",
             "備註",
             "認領人",
-            "稅金支付方式"
+            "稅金支付方式",
+            "報關行"
         };
+
+        /// <summary>
+        /// 上傳報關行文字對應的報關行，接受 enum 的 Description 與 Alias 名稱。
+        /// </summary>
+        private static readonly Dictionary<string, SeaShenzhenTaxDataType> DataTypeNameMap = Enum.GetValues(typeof(SeaShenzhenTaxDataType))
+            .Cast<SeaShenzhenTaxDataType>()
+            .SelectMany(x => new[] { x.ToDescription() }
+                .Concat(x.GetAliases())
+                .Select(name => new KeyValuePair<string, SeaShenzhenTaxDataType>(name, x)))
+            .ToDictionary(x => x.Key, x => x.Value);
 
         /// <summary>
         /// 傳送給 HCT 的欄位對應中文說明，對應 SeaShenzhenHctJobService 的送出欄位。
@@ -377,7 +389,7 @@ namespace Service.Services.SeaShenzhenOriginal
         /// <summary>
         /// 上傳新遞託運資料。
         /// </summary>
-        public ResponseModel Upload(string filePath, DateTime dataDate, SeaShenzhenTaxDataType dataType)
+        public ResponseModel Upload(string filePath, DateTime dataDate)
         {
             try
             {
@@ -407,7 +419,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     };
                 }
 
-                var saveResult = SaveUploadRows(uploadRows, dataDate, dataType);
+                var saveResult = SaveUploadRows(uploadRows, dataDate);
                 var deleteCodMessage = saveResult.DeleteCodCount > 0
                     ? $"，刪除未銷帳到付款 {saveResult.DeleteCodCount} 筆"
                     : string.Empty;
@@ -446,24 +458,28 @@ namespace Service.Services.SeaShenzhenOriginal
             var headerRow = sheet.CreateRow(0);
             NpoiCell.CreateHeaderCells(headerRow, RequiredHeaders, headerStyle);
 
+            // 欄位順序需與 RequiredHeaders 一致。
             var dataRow = sheet.CreateRow(1);
-            NpoiCell.CreateCell(dataRow, 0, "T1234567890", dataStyle);
-            NpoiCell.CreateCell(dataRow, 1, "BL123456", dataStyle);
-            NpoiCell.CreateCell(dataRow, 2, "ORD0001", dataStyle);
-            NpoiCell.CreateCell(dataRow, 3, "SF123456789", dataStyle);
-            NpoiCell.CreateCell(dataRow, 4, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), dataStyle);
-            NpoiCell.CreateCell(dataRow, 5, "SJL", dataStyle);
-            NpoiCell.CreateCell(dataRow, 6, "王小明", dataStyle);
-            NpoiCell.CreateCell(dataRow, 7, "台北市中正區測試路1號", dataStyle);
-            NpoiCell.CreateCell(dataRow, 8, "0912345678", dataStyle);
-            NpoiCell.CreateCell(dataRow, 9, "測試商品", dataStyle);
-            NpoiCell.CreateDoubleCell(dataRow, 10, 100, dataStyle);
-            NpoiCell.CreateIntCell(dataRow, 11, 1, dataStyle);
-            NpoiCell.CreateDoubleCell(dataRow, 12, 1.25, dataStyle);
-            NpoiCell.CreateDoubleCell(dataRow, 13, 1.5, dataStyle);
-            NpoiCell.CreateCell(dataRow, 14, "備註", dataStyle);
-            NpoiCell.CreateCell(dataRow, 15, "認領人", dataStyle);
-            NpoiCell.CreateCell(dataRow, 16, ShenzhenTaxPayment.XD.ToString(), dataStyle);
+            var column = 0;
+            NpoiCell.CreateCell(dataRow, column++, "T1234567890", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "MBL123456", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "BL123456", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "ORD0001", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "SF123456789", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, HctTransName, dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "王小明", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "台北市中正區測試路1號", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "0912345678", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "測試商品", dataStyle);
+            NpoiCell.CreateDoubleCell(dataRow, column++, 100, dataStyle);
+            NpoiCell.CreateIntCell(dataRow, column++, 1, dataStyle);
+            NpoiCell.CreateDoubleCell(dataRow, column++, 1.25, dataStyle);
+            NpoiCell.CreateDoubleCell(dataRow, column++, 1.5, dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "備註", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, "認領人", dataStyle);
+            NpoiCell.CreateCell(dataRow, column++, ShenzhenTaxPayment.XD.ToString(), dataStyle);
+            NpoiCell.CreateCell(dataRow, column, SeaShenzhenTaxDataType.Jetf.ToDescription(), dataStyle);
 
             for (var index = 0; index < RequiredHeaders.Length; index++)
             {
@@ -513,6 +529,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     {
                         RowNo = i + 1,
                         TrackingNo = GetCellValue(row, headerMap, "報關號碼"),
+                        MainNumber = GetCellValue(row, headerMap, "主提單號碼"),
                         BlNo = GetCellValue(row, headerMap, "提單號碼"),
                         OrderNo = GetCellValue(row, headerMap, "訂單編號"),
                         JetfSerial = GetCellValue(row, headerMap, "託運單號(條碼號)"),
@@ -529,6 +546,7 @@ namespace Service.Services.SeaShenzhenOriginal
                         Memo = GetCellValue(row, headerMap, "備註"),
                         Claimant = GetCellValue(row, headerMap, "認領人"),
                         TaxPayment = GetCellValue(row, headerMap, "稅金支付方式"),
+                        DataTypeText = GetCellValue(row, headerMap, "報關行"),
                         UploadStatus = "成功",
                         FailFieldName = string.Empty,
                         FailReason = string.Empty
@@ -661,6 +679,26 @@ namespace Service.Services.SeaShenzhenOriginal
                         item.TaxPayment = taxPayment.ToString();
                     }
                 }
+
+                if (string.IsNullOrWhiteSpace(item.DataTypeText))
+                {
+                    AddValidationError(item, "報關行", "必填");
+                }
+                else
+                {
+                    SeaShenzhenTaxDataType dataType;
+                    if (DataTypeNameMap.TryGetValue(item.DataTypeText.Trim(), out dataType))
+                    {
+                        item.DataType = dataType;
+                    }
+                    else
+                    {
+                        var supportedNames = string.Join("、", Enum.GetValues(typeof(SeaShenzhenTaxDataType))
+                            .Cast<SeaShenzhenTaxDataType>()
+                            .Select(x => x.ToDescription()));
+                        AddValidationError(item, "報關行", $"僅支援{supportedNames}");
+                    }
+                }
             }
 
             var duplicateJetfSerials = uploadRows
@@ -684,7 +722,7 @@ namespace Service.Services.SeaShenzhenOriginal
         /// <summary>
         /// 儲存託運資料，並在同一交易內轉入本次上傳的正額代收款；代收款為 0 時刪除尚未銷帳的到付款資料。
         /// </summary>
-        private SaveResult SaveUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate, SeaShenzhenTaxDataType dataType)
+        private SaveResult SaveUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate)
         {
             var now = DateTime.Now;
             var userId = GetUserId();
@@ -715,7 +753,7 @@ namespace Service.Services.SeaShenzhenOriginal
                         SeaShenzhenOriginalEntity entity;
                         if (existingMap.TryGetValue(key, out entity))
                         {
-                            ApplyRow(entity, row, dataDate, dataType);
+                            ApplyRow(entity, row, dataDate);
                             entity.IsHctSuccess = false;
                             // 重新上傳後資料可能已修正，重新計算傳送次數。
                             entity.HctSendCount = 0;
@@ -731,7 +769,7 @@ namespace Service.Services.SeaShenzhenOriginal
                                 CreatedUser = userId,
                                 CreatedTime = now
                             };
-                            ApplyRow(entity, row, dataDate, dataType);
+                            ApplyRow(entity, row, dataDate);
                             JetfDb.SeaShenzhenOriginals.Add(entity);
                             insertCount++;
                         }
@@ -770,11 +808,12 @@ namespace Service.Services.SeaShenzhenOriginal
         /// <summary>
         /// 將單列上傳資料套用到 SeaShenzhenOriginal 實體。
         /// </summary>
-        private void ApplyRow(SeaShenzhenOriginalEntity entity, SeaShenzhenOriginalUploadRow row, DateTime dataDate, SeaShenzhenTaxDataType dataType)
+        private void ApplyRow(SeaShenzhenOriginalEntity entity, SeaShenzhenOriginalUploadRow row, DateTime dataDate)
         {
             entity.DataDate = dataDate.Date;
-            entity.DataType = dataType;
+            entity.DataType = row.DataType.Value;
             entity.TrackingNo = NullIfEmpty(row.TrackingNo);
+            entity.MainNumber = NullIfEmpty(row.MainNumber);
             entity.BlNo = NullIfEmpty(row.BlNo);
             entity.OrderNo = NullIfEmpty(row.OrderNo);
             entity.JetfSerial = row.JetfSerial.Trim();
@@ -861,6 +900,7 @@ namespace Service.Services.SeaShenzhenOriginal
         private bool IsEmptyRow(SeaShenzhenOriginalUploadRow item, string volumeText)
         {
             return string.IsNullOrWhiteSpace(item.TrackingNo)
+                && string.IsNullOrWhiteSpace(item.MainNumber)
                 && string.IsNullOrWhiteSpace(item.BlNo)
                 && string.IsNullOrWhiteSpace(item.OrderNo)
                 && string.IsNullOrWhiteSpace(item.JetfSerial)
@@ -876,7 +916,8 @@ namespace Service.Services.SeaShenzhenOriginal
                 && string.IsNullOrWhiteSpace(item.GwText)
                 && string.IsNullOrWhiteSpace(item.Memo)
                 && string.IsNullOrWhiteSpace(item.Claimant)
-                && string.IsNullOrWhiteSpace(item.TaxPayment);
+                && string.IsNullOrWhiteSpace(item.TaxPayment)
+                && string.IsNullOrWhiteSpace(item.DataTypeText);
         }
 
         /// <summary>
