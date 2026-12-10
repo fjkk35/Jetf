@@ -106,6 +106,16 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string GwText { get; set; }
 
         /// <summary>
+        /// 傳給物流重量。
+        /// </summary>
+        public string DlvGwText { get; set; }
+
+        /// <summary>
+        /// 託運資料是否已傳送給物流公司：是／否，非新竹物流資料為空白。
+        /// </summary>
+        public string HctSentText { get; set; }
+
+        /// <summary>
         /// 備註。
         /// </summary>
         public string Memo { get; set; }

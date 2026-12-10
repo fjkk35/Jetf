@@ -11,7 +11,7 @@
     }
 
         .sea-shenzhen-query-table-container table {
-            min-width: 2200px;
+            min-width: 2400px;
             margin-bottom: 0;
             border-collapse: separate;
             border-spacing: 0;
@@ -255,6 +255,8 @@
                         <th>數量</th>
                         <th>材積</th>
                         <th>重量</th>
+                        <th>新竹物流重量</th>
+                        <th>已傳送新竹物流</th>
                         <th>備註</th>
                         <th>認領人</th>
                         <th>稅金支付方式</th>
@@ -262,7 +264,7 @@
                 </thead>
                 <tbody>
                     <tr ng-if="data.length === 0">
-                        <td colspan="22" class="text-center">查無資料</td>
+                        <td colspan="24" class="text-center">查無資料</td>
                     </tr>
                     <tr ng-repeat="item in data track by item.Id">
                         <td>{{(currentPage - 1) * parsePageSize() + $index + 1}}</td>
@@ -306,6 +308,8 @@
                         <td>{{item.QuantityText}}</td>
                         <td>{{item.Volume}}</td>
                         <td>{{item.GwText}}</td>
+                        <td>{{item.DlvGwText}}</td>
+                        <td>{{item.HctSentText}}</td>
                         <td>{{item.Memo}}</td>
                         <td>{{item.Claimant}}</td>
                         <td>{{item.TaxPayment}}</td>

@@ -168,6 +168,8 @@ namespace Service.Services.SeaShenzhenOriginal
                     QuantityText = x.Original.Quantity.HasValue ? x.Original.Quantity.Value.ToString() : string.Empty,
                     Volume = x.Original.Volume,
                     GwText = x.Original.Gw.ToString("0.##"),
+                    DlvGwText = x.Original.DlvGw.ToString("0.###"),
+                    HctSentText = x.Original.IsHct ? (x.Original.IsHctSuccess ? "是" : "否") : string.Empty,
                     Memo = x.Original.Memo,
                     Claimant = x.Original.Claimant,
                     TaxPayment = GetTaxPaymentDescription(x.Original.TaxPayment)
