@@ -2363,6 +2363,7 @@
     <Content Include="Download\上傳傳輸異動紀錄_範例.xlsx" />
     <Content Include="Download\上傳空運正式報單查詢範例.xlsx" />
     <Content Include="Download\開立電子發票作業New_範例.xlsx" />
+    <Content Include="Download\Coupang格式_範例.xlsx" />
     <Content Include="Download\貨件入庫批量上傳_範例.xlsx" />
     <Content Include="Download\貨件出庫批量上傳_範例.xlsx" />
     <Content Include="Download\倉庫處理狀態批量上傳_範例.xlsx" />
