@@ -29,7 +29,7 @@ namespace Service.Services.Job.SeaShenzhenHctJob
         /// <summary>
         /// 單筆託運資料最多傳送次數，達上限仍未成功即不再傳送。
         /// </summary>
-        private const int MaxHctSendCount = 5;
+        private const int MaxHctSendCount = 3;
         private static readonly XNamespace SoapNamespace = "http://schemas.xmlsoap.org/soap/envelope/";
         private static readonly XNamespace ServiceNamespace = "http://tempuri.org/";
 
