@@ -111,7 +111,7 @@ namespace Service.Services.FlightArrivalUpload
         private static void ReadB6F(ISheet sheet, FlightArrivalUploadData data, DateTime today)
         {
             bool read;
-            string datatype, mainnumber, bl_no, dlvInv;
+            string datatype, mainnumber, bl_no, trackingNo;
             var processKeys = new Dictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
 
             read = false;
@@ -125,8 +125,8 @@ namespace Service.Services.FlightArrivalUpload
                     mainnumber = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToString().Trim();
                     //袋號
                     bl_no = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToString().Trim();
-                    //分提單號：H 欄，新增處理紀錄必填
-                    dlvInv = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString().Trim();
+                    //分提單號：H 欄，寫入上傳表；新增處理紀錄必填
+                    trackingNo = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString().Trim();
                     //讀到表頭 下一行開始讀取資料
                     if (sheet.GetRow(i).GetCell(6) != null && sheet.GetRow(i).GetCell(6).ToString().Trim() == "主提單號碼" && sheet.GetRow(i).GetCell(5) != null && sheet.GetRow(i).GetCell(5).ToString().Trim() == "報單號碼")
                     {
@@ -140,11 +140,12 @@ namespace Service.Services.FlightArrivalUpload
                             DataType = datatype,
                             MainNumber = mainnumber,
                             BlNo = bl_no,
+                            TrackingNo = trackingNo,
                             Remark = "B6F"
                         });
                     }
 
-                    if (!read || dlvInv == "") continue;
+                    if (!read || trackingNo == "") continue;
 
                     //公司名義清出：X 欄
                     var company = sheet.GetRow(i).GetCell(23) == null ? "" : sheet.GetRow(i).GetCell(23).ToString().Trim();
@@ -163,22 +164,22 @@ namespace Service.Services.FlightArrivalUpload
                         var remarkDate = today.ToString("M/d");
                         if (customer.Contains("菜鳥"))
                         {
-                            AddProcess(data, processKeys, dlvInv, 5,
+                            AddProcess(data, processKeys, trackingNo, 5,
                                 $"菜鳥公司名義收單-{remarkDate}");
                         }
                         else
                         {
-                            AddProcess(data, processKeys, dlvInv, 3,
+                            AddProcess(data, processKeys, trackingNo, 3,
                                 $"公司名義收-{remarkDate}");
                         }
                     }
                     if (splitBag)
                     {
-                        AddProcess(data, processKeys, dlvInv, 4, "已拆袋，新袋號:" + newBag);
+                        AddProcess(data, processKeys, trackingNo, 4, "已拆袋，新袋號:" + newBag);
                     }
                     if (pendingReturn)
                     {
-                        AddProcess(data, processKeys, dlvInv, (int)CargoProcessType.PendingReturn, "待退運");
+                        AddProcess(data, processKeys, trackingNo, (int)CargoProcessType.PendingReturn, "待退運");
                     }
                 }
             }

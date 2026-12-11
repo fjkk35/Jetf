@@ -56,6 +56,7 @@ namespace Service.Services.FlightArrivalUpload
                 BlNo = row.BlNo,
                 Remark = row.Remark,
                 BagCount = row.BagCount,
+                TrackingNo = row.TrackingNo,
                 UploadOpe = userId
             }).ToList();
 

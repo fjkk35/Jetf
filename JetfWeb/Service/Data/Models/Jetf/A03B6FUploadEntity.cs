@@ -42,6 +42,12 @@ namespace Service.Data
         public string BagCount { get; set; }
 
         /// <summary>
+        /// B6F 分提單號碼，A03 資料為空字串。
+        /// </summary>
+        [Column("TrackingNo")]
+        public string TrackingNo { get; set; }
+
+        /// <summary>
         /// 上傳人員代碼。
         /// </summary>
         [Column("UPLOAD_OPE")]

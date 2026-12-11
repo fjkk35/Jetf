@@ -29,5 +29,10 @@ namespace Service.Services.FlightArrivalUpload.Domain
         /// 合併袋號中 0H4 出現的次數，超過一次時才填入。
         /// </summary>
         public string BagCount { get; set; } = string.Empty;
+
+        /// <summary>
+        /// B6F H 欄分提單號碼，A03 資料為空字串。
+        /// </summary>
+        public string TrackingNo { get; set; } = string.Empty;
     }
 }
