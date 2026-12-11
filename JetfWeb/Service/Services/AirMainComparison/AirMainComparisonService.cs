@@ -1448,7 +1448,7 @@ namespace Service.Services.AirMainComparison
         }
 
         /// <summary>
-        /// 匯出未進倉明細中符合條件且未出現在 A03、B6F 上傳表的分號。
+        /// 匯出未進倉明細中符合條件，且 A03、B6F 上傳表的 BL_NO 與 TrackingNo 都沒有出現的分號。
         /// </summary>
         private void CreateAbnormalSheet(
             IWorkbook workbook,
@@ -1471,14 +1471,12 @@ namespace Service.Services.AirMainComparison
                 return;
             }
 
+            // BL_NO 或 TrackingNo 任一有出現就不算異常；一次查出兩欄，由 HashSet 去重。
             var uploadedNumbers = new HashSet<string>(
                 _jetfDb.A03B6FUploads.AsNoTracking()
-                    .Select(row => row.BlNo.Trim())
-                    .Where(number => number != null)
-                    .Distinct()
+                    .Select(row => new { row.BlNo, row.TrackingNo })
                     .AsEnumerable()
-                    .Select(number => number?.Trim()),
-                StringComparer.OrdinalIgnoreCase);
+                    .SelectMany(row => new[] { row.BlNo, row.TrackingNo }));
             var customersByMwb = results.ToLookup(
                 item => (item.Mwb ?? "").Trim(), item => item.Customer, StringComparer.OrdinalIgnoreCase);
 
