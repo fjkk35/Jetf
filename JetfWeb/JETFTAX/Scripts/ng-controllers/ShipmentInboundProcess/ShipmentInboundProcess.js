@@ -148,6 +148,16 @@
     $scope.isViewMode = false;
     $scope.shouldReleaseProcessEditOnHide = false;
 
+    var storageFeeDialog = document.getElementById('storageFeeDialog');
+
+    $scope.showStorageFee = function () {
+        storageFeeDialog.showModal();
+    };
+
+    $scope.closeStorageFee = function () {
+        storageFeeDialog.close();
+    };
+
     $scope.processForm = {
         processType: null,
         processTransNo: null,
@@ -175,8 +185,17 @@
         $scope.loadFreightPayerNoList();
         $scope.loadSourceTypeList();
 
+        // 新增與修改共用處理視窗，超過免費期時先確認倉租，保留原本的編輯鎖定。
+        $('#processModal').on('shown.bs.modal', function () {
+            if ($scope.currentItem && $scope.currentItem.StorageChargeDays > 0) {
+                $scope.showStorageFee();
+            }
+        });
+
         // 監聽 Modal 關閉事件
         $('#processModal').on('hidden.bs.modal', function () {
+            $scope.closeStorageFee();
+
             if ($scope.shouldReleaseProcessEditOnHide && $scope.currentItem) {
                 $scope.releaseProcessEdit($scope.currentItem.Id, true);
             }

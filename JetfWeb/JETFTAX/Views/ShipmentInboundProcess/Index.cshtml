@@ -148,6 +148,17 @@
         width: 100%;
     }
 
+    #storageFeeDialog {
+        width: 28rem;
+        max-width: calc(100% - 2rem);
+        color: #3a3b45;
+        font-variant-numeric: tabular-nums;
+    }
+
+    #storageFeeDialog::backdrop {
+        background: rgba(0, 0, 0, 0.45);
+    }
+
     @@keyframes shipment-process-row-flash {
         0% {
             background-color: rgba(255, 243, 205, 0.95);
@@ -658,6 +669,11 @@
                                       title="查詢結果中相同單號共 {{currentItem.TrackingNoCount}} 筆">
                                     {{currentItem.TrackingNoCount}}
                                 </span>
+                                <button type="button" class="btn btn-outline-primary text-nowrap ml-2"
+                                        aria-haspopup="dialog" aria-controls="storageFeeDialog"
+                                        ng-click="showStorageFee()">
+                                    倉租費用
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -835,6 +851,35 @@
                 </div>
             </div>
         </div>
+
+        <dialog id="storageFeeDialog" class="border-0 rounded shadow p-4"
+                aria-labelledby="storageFeeTitle" aria-describedby="storageFeeNotice"
+                closedby="none" ng-keydown="$event.stopPropagation()">
+            <h5 id="storageFeeTitle" class="font-weight-bold mb-3">倉租費用</h5>
+            <p id="storageFeeNotice" class="alert"
+               ng-class="currentItem.StorageChargeDays > 0 ? 'alert-warning' : 'alert-info'">
+                <span ng-if="currentItem.StorageChargeDays > 0 && currentItem.DailyStorageFee != null">此貨件已超過免費寄存期限，已產生倉租費用</span>
+                <span ng-if="currentItem.StorageChargeDays > 0 && currentItem.DailyStorageFee == null">此貨件已超過免費寄存期限，請確認貨件尺寸後再計算倉租。</span>
+                <span ng-if="currentItem.StorageChargeDays === 0">此貨件仍在免費寄存期限內，尚未產生倉租費用。</span>
+            </p>
+            <dl class="row mb-2">
+                <dt class="col-6">入庫日期</dt>
+                <dd class="col-6 text-right">{{currentItem.InboundDate | customDate}}</dd>
+                <dt class="col-6">計費天數</dt>
+                <dd class="col-6 text-right">{{currentItem.StorageChargeDays}} 天</dd>
+                <dt class="col-6">貨件尺寸</dt>
+                <dd class="col-6 text-right text-break">{{currentItem.Size || '未填寫'}}</dd>
+                <dt class="col-6">每日倉租</dt>
+                <dd class="col-6 text-right">{{(currentItem.DailyStorageFee | currency:'NT$') || '無法計算'}}</dd>
+            </dl>
+            <div class="d-flex align-items-center justify-content-between border-top pt-3 mb-4 font-weight-bold">
+                <span>截至今日累計倉租</span>
+                <span class="h4 text-primary font-weight-bold mb-0">{{(currentItem.TotalStorageFee | currency:'NT$') || '無法計算'}}</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" ng-click="closeStorageFee()">
+                已確認，繼續處理
+            </button>
+        </dialog>
     </div>
 </div>
 

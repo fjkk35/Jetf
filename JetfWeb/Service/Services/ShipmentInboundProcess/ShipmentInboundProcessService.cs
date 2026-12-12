@@ -49,6 +49,7 @@ namespace Service.Services.ShipmentInboundProcess
                         Id = x.Id,
                         DataType = x.DataType,
                         InboundDate = x.InboundDate,
+                        Size = x.Size,
                         TrackingNo = x.TrackingNo,
                         SourceType = x.SourceType.HasValue
                             ? (ShipmentInboundSourceType)x.SourceType.Value
@@ -70,7 +71,12 @@ namespace Service.Services.ShipmentInboundProcess
                     })
                     .ToList();
 
-                FillFeePolicyFlags(data);
+                var today = DateTime.Today;
+                foreach (var item in data)
+                {
+                    ApplyFeePolicy(item, today);
+                }
+
                 FillTrackingNoCounts(data, query);
                 NormalizeExpiredProcessEditDisplay(data);
                 FillCustomerAndTransNames(data);
@@ -547,13 +553,13 @@ namespace Service.Services.ShipmentInboundProcess
                 Id = entity.Id,
                 DataType = entity.DataType,
                 InboundDate = entity.InboundDate,
+                Size = entity.Size,
                 TrackingNo = entity.TrackingNo,
                 SourceType = entity.SourceType.HasValue
                     ? (ShipmentInboundSourceType)entity.SourceType.Value
                     : default(ShipmentInboundSourceType),
                 ReturnTrackingNo = entity.ReturnTrackingNo,
                 CustCode = entity.CustCode,
-                IsSpecialFeeCustomer = ShipmentInboundFeePolicy.IsSpecialFeeCustomer(entity.CustCode),
                 TransNo = entity.TransNo,
                 TransName = entity.TransName,
                 ReturnReason = entity.ReturnReason,
@@ -568,6 +574,7 @@ namespace Service.Services.ShipmentInboundProcess
                 Remark = entity.Remark
             };
 
+            ApplyFeePolicy(model, DateTime.Today);
             NormalizeExpiredProcessEditDisplay(model);
             FillCustomerAndTransNames(new List<ShipmentInboundProcessModel> { model });
             FillLatestExceptionReasons(new List<ShipmentInboundProcessModel> { model });
@@ -625,15 +632,13 @@ namespace Service.Services.ShipmentInboundProcess
         }
 
         /// <summary>
-        /// Marks rows whose freight fee and handling fee are forced to zero by customer policy.
+        /// 套用客戶手續費規則，並依入庫日期與尺寸試算倉租。
         /// </summary>
-        /// <param name="data">Rows to mark.</param>
-        private void FillFeePolicyFlags(List<ShipmentInboundProcessModel> data)
+        private static void ApplyFeePolicy(ShipmentInboundProcessModel item, DateTime today)
         {
-            foreach (var item in data)
-            {
-                item.IsSpecialFeeCustomer = ShipmentInboundFeePolicy.IsSpecialFeeCustomer(item.CustCode);
-            }
+            item.IsSpecialFeeCustomer = ShipmentInboundFeePolicy.IsSpecialFeeCustomer(item.CustCode);
+            item.StorageChargeDays = ShipmentInboundFeePolicy.CalculateStorageDays(item.InboundDate, today);
+            item.DailyStorageFee = ShipmentInboundFeePolicy.GetDailyStorageFee(item.Size);
         }
 
         /// <summary>

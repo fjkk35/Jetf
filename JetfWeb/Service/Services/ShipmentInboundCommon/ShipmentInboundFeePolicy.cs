@@ -5,10 +5,38 @@ using System.Collections.Generic;
 namespace Service.Services.ShipmentInboundCommon
 {
     /// <summary>
-    /// 集中管理貨件入庫的手續費規則。
+    /// 集中管理貨件入庫的手續費與倉租規則。
     /// </summary>
     public static class ShipmentInboundFeePolicy
     {
+        private const int FreeStorageDays = 15;
+
+        /// <summary>
+        /// 入庫次日起免費寄存 15 天，第 16 天起按日計費，含計算當日。
+        /// </summary>
+        public static int CalculateStorageDays(DateTime inboundDate, DateTime asOfDate)
+        {
+            return Math.Max(0, (asOfDate.Date - inboundDate.Date).Days - FreeStorageDays);
+        }
+
+        /// <summary>
+        /// 依貨件尺寸取得每日倉租，尺寸不明時不推定費率。
+        /// </summary>
+        public static int? GetDailyStorageFee(string size)
+        {
+            switch (size?.Trim())
+            {
+                case "大":
+                    return 20;
+                case "中":
+                    return 10;
+                case "小":
+                    return 5;
+                default:
+                    return null;
+            }
+        }
+
         /// <summary>
         /// 特殊手續費規則的客戶代號。
         /// </summary>

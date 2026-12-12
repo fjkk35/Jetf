@@ -21,6 +21,26 @@ namespace Service.Services.ShipmentInboundProcess.Domain
         public DateTime InboundDate { get; set; }
 
         /// <summary>
+        /// 貨件尺寸
+        /// </summary>
+        public string Size { get; set; }
+
+        /// <summary>
+        /// 超過免費寄存期限的計費天數。
+        /// </summary>
+        public int StorageChargeDays { get; set; }
+
+        /// <summary>
+        /// 每日倉租，尺寸不明時為空值。
+        /// </summary>
+        public int? DailyStorageFee { get; set; }
+
+        /// <summary>
+        /// 截至今日累計倉租。
+        /// </summary>
+        public int? TotalStorageFee => StorageChargeDays == 0 ? 0 : StorageChargeDays * DailyStorageFee;
+
+        /// <summary>
         /// 進口方式(例如海運、空運)
         /// </summary>
         public string DataType { get; set; }
