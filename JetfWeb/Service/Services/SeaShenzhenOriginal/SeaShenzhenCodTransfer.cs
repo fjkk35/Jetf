@@ -8,7 +8,7 @@ using System.Linq;
 namespace Service.Services.SeaShenzhenOriginal
 {
     /// <summary>
-    /// 新遞託運資料上傳與物流代收檔下載共用的到付款轉入邏輯。
+    /// 新遞託運資料上傳、物流代收檔下載與轉棧板配送共用的到付款轉入邏輯。
     /// </summary>
     internal static class SeaShenzhenCodTransfer
     {

@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Service.Data
 {
     /// <summary>
-    /// 新遞貨件轉棧板配送紀錄，同一託運單號可輸入多次，查詢時以最新一筆為準。
+    /// 新遞貨件轉棧板配送紀錄，同一託運單號只有一筆。
     /// </summary>
     [Table("SeaShenzhenPalletDelivery", Schema = "dbo")]
     public class SeaShenzhenPalletDeliveryEntity

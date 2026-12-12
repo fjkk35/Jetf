@@ -291,8 +291,8 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
             return;
         }
 
-        if (value < 0) {
-            errors.push(fieldName + '不可小於 0');
+        if (value <= 0) {
+            errors.push(fieldName + '需大於 0');
         }
     }
 

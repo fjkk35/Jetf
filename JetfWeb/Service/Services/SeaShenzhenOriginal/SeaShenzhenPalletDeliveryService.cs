@@ -7,6 +7,7 @@ using Service.Models;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Globalization;
 using System.IO;
@@ -55,7 +56,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 新增一筆轉棧板配送。
+        /// 新增一筆轉棧板配送，並在同一交易內同步到付款應收未收明細；同一派送單號只能新增一次。
         /// </summary>
         public ResponseModel Create(SeaShenzhenPalletDeliveryCreateRequest request)
         {
@@ -66,10 +67,21 @@ namespace Service.Services.SeaShenzhenOriginal
                 return new ResponseModel(errorMessage);
             }
 
+            if (JetfDb.SeaShenzhenPalletDeliveries.Any(x => x.JetfSerial == entity.JetfSerial))
+            {
+                return new ResponseModel($"派送單號 {entity.JetfSerial} 已新增過轉棧板配送，請使用修改");
+            }
+
             entity.CreatedUser = GetUserId();
             entity.CreatedTime = DateTime.Now;
-            JetfDb.SeaShenzhenPalletDeliveries.Add(entity);
-            JetfDb.SaveChanges();
+
+            using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                JetfDb.SeaShenzhenPalletDeliveries.Add(entity);
+                JetfDb.SaveChanges();
+                SyncReceivableCod(entity);
+                transaction.Commit();
+            }
 
             return new ResponseModel
             {
@@ -78,7 +90,8 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 修改一筆轉棧板配送並記錄修改人員與修改時間；輸入時間與輸入人員維持原值。
+        /// 修改一筆轉棧板配送的金額並記錄修改人員與修改時間，並在同一交易內同步到付款應收未收明細。
+        /// 派送單號不可修改，避免原單號的到付款金額無法還原；輸入時間與輸入人員維持原值。
         /// </summary>
         public ResponseModel Update(SeaShenzhenPalletDeliveryUpdateRequest request)
         {
@@ -97,13 +110,23 @@ namespace Service.Services.SeaShenzhenOriginal
                 return new ResponseModel(errorMessage);
             }
 
-            entity.JetfSerial = validated.JetfSerial;
+            if (validated.JetfSerial != entity.JetfSerial)
+            {
+                return new ResponseModel("派送單號不可修改");
+            }
+
             entity.HctPalletFee = validated.HctPalletFee;
             entity.ShenzhenAgreedPalletFee = validated.ShenzhenAgreedPalletFee;
             entity.Cod = validated.Cod;
             entity.UpdatedUser = GetUserId();
             entity.UpdatedTime = DateTime.Now;
-            JetfDb.SaveChanges();
+
+            using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                JetfDb.SaveChanges();
+                SyncReceivableCod(entity);
+                transaction.Commit();
+            }
 
             return new ResponseModel
             {
@@ -112,7 +135,24 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 驗證新增或修改轉棧板配送的輸入：所有欄位必填、金額需為不小於 0 的整數，且派送單號需存在於新遞託運資料。
+        /// 以轉棧板配送的新竹代收金額同步到付款應收未收明細，與貨件轉棧板配送查詢的棧板費一致。
+        /// 尚無到付款資料時新增，未銷帳時更新金額，已銷帳的資料不異動。
+        /// 需在呼叫端的 Serializable 交易內執行。
+        /// </summary>
+        private void SyncReceivableCod(SeaShenzhenPalletDeliveryEntity palletDelivery)
+        {
+            var original = JetfDb.SeaShenzhenOriginals
+                .AsNoTracking()
+                .First(x => x.JetfSerial == palletDelivery.JetfSerial);
+
+            SeaShenzhenCodTransfer.SaveCollectibleRows(
+                JetfDb,
+                new[] { SeaShenzhenCodTransfer.CreateOriginalRow(original, palletDelivery.Cod) },
+                original.DataDate.Date);
+        }
+
+        /// <summary>
+        /// 驗證新增或修改轉棧板配送的輸入：所有欄位必填、金額需為大於 0 的整數，且派送單號需存在於新遞託運資料。
         /// 驗證通過時輸出驗證後的資料並回傳 null，否則回傳錯誤訊息。
         /// </summary>
         private string ValidateRequest(SeaShenzhenPalletDeliveryCreateRequest request, out SeaShenzhenPalletDeliveryEntity entity)
@@ -253,7 +293,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 查詢輸入託運單號的託運資料，依輸入順序排列；棧板費取該單號最新一筆轉棧板配送紀錄的新竹代收金額。
+        /// 查詢輸入託運單號的託運資料，依輸入順序排列；棧板費取該單號轉棧板配送紀錄的新竹代收金額。
         /// 沒有轉棧板配送紀錄或託運資料的單號不列入結果。
         /// </summary>
         private SeaShenzhenPalletDeliveryShipmentQueryResponse BuildShipmentResult(string jetfSerialList)
@@ -267,10 +307,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var palletFeeMap = JetfDb.SeaShenzhenPalletDeliveries
                 .AsNoTracking()
                 .WhereBulkContains(JetfDb, jetfSerials, x => x.JetfSerial, x => x)
-                .GroupBy(x => x.JetfSerial.Trim())
-                .ToDictionary(
-                    g => g.Key,
-                    g => g.OrderByDescending(x => x.CreatedTime).ThenByDescending(x => x.Id).First().Cod);
+                .ToDictionary(x => x.JetfSerial.Trim(), x => x.Cod);
 
             var originalMap = new Dictionary<string, List<SeaShenzhenOriginalEntity>>();
             if (palletFeeMap.Count > 0)
@@ -395,7 +432,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 驗證並轉換金額欄位，需為不小於 0 的整數；錯誤訊息加入 errors 並回傳 null。
+        /// 驗證並轉換金額欄位，需為大於 0 的整數；錯誤訊息加入 errors 並回傳 null。
         /// </summary>
         private static int? ParseFee(string text, string fieldName, List<string> errors)
         {
@@ -412,9 +449,9 @@ namespace Service.Services.SeaShenzhenOriginal
                 return null;
             }
 
-            if (value < 0)
+            if (value <= 0)
             {
-                errors.Add($"{fieldName}不可小於 0");
+                errors.Add($"{fieldName}需大於 0");
                 return null;
             }
 

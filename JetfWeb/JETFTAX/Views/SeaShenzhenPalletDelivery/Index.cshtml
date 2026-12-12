@@ -223,6 +223,7 @@
                                    id="seaShenzhenPalletJetfSerial"
                                    class="form-control"
                                    ng-model="editForm.jetfSerial"
+                                   ng-readonly="editForm.id !== null"
                                    maxlength="50" />
                         </div>
                     </div>
@@ -235,7 +236,7 @@
                                    id="seaShenzhenPalletHctFee"
                                    class="form-control"
                                    ng-model="editForm.hctPalletFee"
-                                   min="0"
+                                   min="1"
                                    step="1" />
                         </div>
                     </div>
@@ -248,7 +249,7 @@
                                    id="seaShenzhenPalletAgreedFee"
                                    class="form-control"
                                    ng-model="editForm.shenzhenAgreedPalletFee"
-                                   min="0"
+                                   min="1"
                                    step="1" />
                         </div>
                     </div>
@@ -261,7 +262,7 @@
                                    id="seaShenzhenPalletCod"
                                    class="form-control"
                                    ng-model="editForm.cod"
-                                   min="0"
+                                   min="1"
                                    step="1" />
                         </div>
                     </div>

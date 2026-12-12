@@ -190,8 +190,8 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
                 errors.push(fieldName + '需為整數');
                 return;
             }
-            if (value < 0) {
-                errors.push(fieldName + '不可小於 0');
+            if (value <= 0) {
+                errors.push(fieldName + '需大於 0');
             }
         }
         function buildRequest(pageIndex, pageSize) {
