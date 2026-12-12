@@ -588,5 +588,15 @@ namespace Service.EnumTax
         /// 3-1-6.海運稅金檢核
         /// </summary>
         SeaTaxCheck,
+
+        /// <summary>
+        /// 新增新遞轉棧板配送
+        /// </summary>
+        SeaShenzhenPalletDelivery,
+
+        /// <summary>
+        /// 新遞貨件轉棧板配送查詢
+        /// </summary>
+        SeaShenzhenPalletDeliveryQuery,
     }
 }

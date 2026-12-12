@@ -1,0 +1,89 @@
+using Service.EnumTax;
+using Service.Models;
+using Service.Services.SeaShenzhenOriginal;
+using Service.Services.SeaShenzhenOriginal.Domain;
+using System;
+using System.Web.Mvc;
+using static JETFTAX.Controllers.AccountController;
+
+namespace JETFTAX.Controllers
+{
+    /// <summary>
+    /// 新增新遞轉棧板配送控制器：新增、修改轉棧板配送與查詢輸入紀錄。
+    /// </summary>
+    public class SeaShenzhenPalletDeliveryController : Controller
+    {
+        private readonly SeaShenzhenPalletDeliveryService _seaShenzhenPalletDeliveryService;
+
+        public SeaShenzhenPalletDeliveryController(SeaShenzhenPalletDeliveryService seaShenzhenPalletDeliveryService)
+        {
+            _seaShenzhenPalletDeliveryService = seaShenzhenPalletDeliveryService;
+        }
+
+        [UserAuthorize(Authority.SeaShenzhenPalletDelivery)]
+        public ActionResult Index()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// 依輸入日期區間查詢轉棧板配送輸入紀錄。
+        /// </summary>
+        [HttpPost]
+        [UserAuthorize(Authority.SeaShenzhenPalletDelivery)]
+        public JsonResult SearchData(SeaShenzhenPalletDeliveryQueryRequest request)
+        {
+            try
+            {
+                var result = _seaShenzhenPalletDeliveryService.GetData(request);
+
+                return Json(new
+                {
+                    Data = result.Data,
+                    TotalCount = result.TotalCount
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    error = ex.Message
+                }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        /// <summary>
+        /// 新增一筆轉棧板配送。
+        /// </summary>
+        [HttpPost]
+        [UserAuthorize(Authority.SeaShenzhenPalletDelivery)]
+        public JsonResult Create(SeaShenzhenPalletDeliveryCreateRequest request)
+        {
+            try
+            {
+                return Json(_seaShenzhenPalletDeliveryService.Create(request));
+            }
+            catch (Exception ex)
+            {
+                return Json(new ResponseModel($"新增失敗：{ex.Message}"));
+            }
+        }
+
+        /// <summary>
+        /// 修改一筆轉棧板配送。
+        /// </summary>
+        [HttpPost]
+        [UserAuthorize(Authority.SeaShenzhenPalletDelivery)]
+        public JsonResult Update(SeaShenzhenPalletDeliveryUpdateRequest request)
+        {
+            try
+            {
+                return Json(_seaShenzhenPalletDeliveryService.Update(request));
+            }
+            catch (Exception ex)
+            {
+                return Json(new ResponseModel($"修改失敗：{ex.Message}"));
+            }
+        }
+    }
+}

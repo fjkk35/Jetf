@@ -1,0 +1,279 @@
+﻿@{
+    ViewBag.Title = "新增轉棧板配送";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sea-shenzhen-pallet-table-container {
+        max-height: 620px;
+        overflow: auto;
+        border: 1px solid #dee2e6;
+    }
+
+        .sea-shenzhen-pallet-table-container table {
+            min-width: 1100px;
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .sea-shenzhen-pallet-table-container thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #343a40;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .sea-shenzhen-pallet-table-container td,
+        .sea-shenzhen-pallet-table-container th {
+            padding: 8px;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            white-space: normal;
+            word-break: break-all;
+        }
+
+        .sea-shenzhen-pallet-table-container tbody tr:nth-of-type(odd) {
+            background-color: #f7f7f7;
+        }
+
+        .sea-shenzhen-pallet-table-container tbody tr:hover {
+            background-color: #eef5ff;
+        }
+
+    .sea-shenzhen-pallet-result {
+        padding: 0 18px 18px;
+        box-sizing: border-box;
+    }
+</style>
+
+<div ng-controller="SeaShenzhenPalletDeliveryController">
+    <span class="headtype">新增轉棧板配送</span>
+    <hr />
+
+    <div class="card bg-light rounded p-4 mb-4" style="border:none">
+        <div class="row mb-3 align-items-center">
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenPalletDateStart" class="col-lg-4 col-form-label text-right">輸入日期(起)</label>
+                <div class="col-lg-8">
+                    <input type="text"
+                           id="seaShenzhenPalletDateStart"
+                           class="datepicker-input form-control"
+                           ng-model="searchForm.createdDateStart"
+                           uib-datepicker-popup="yyyy-MM-dd"
+                           datepicker-options="dateOptions"
+                           is-open="startDatePopup.opened"
+                           ng-click="openStartDatePopup()"
+                           close-text="關閉"
+                           current-text="今天"
+                           show-button-bar="false"
+                           readonly />
+                </div>
+            </div>
+
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenPalletDateEnd" class="col-lg-4 col-form-label text-right">輸入日期(迄)</label>
+                <div class="col-lg-8">
+                    <input type="text"
+                           id="seaShenzhenPalletDateEnd"
+                           class="datepicker-input form-control"
+                           ng-model="searchForm.createdDateEnd"
+                           uib-datepicker-popup="yyyy-MM-dd"
+                           datepicker-options="dateOptions"
+                           is-open="endDatePopup.opened"
+                           ng-click="openEndDatePopup()"
+                           close-text="關閉"
+                           current-text="今天"
+                           show-button-bar="false"
+                           readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 text-right">
+                <button type="button"
+                        class="btn btn-primary"
+                        ng-click="search()"
+                        ng-disabled="loading || saving">
+                    <i class="fa fa-search"></i> 查詢
+                </button>
+                <button type="button"
+                        class="btn btn-secondary ml-2"
+                        ng-click="clearSearch()"
+                        ng-disabled="loading || saving">
+                    <i class="fa fa-eraser"></i> 清除
+                </button>
+                <button type="button"
+                        class="btn btn-info ml-2"
+                        ng-click="openCreateModal()"
+                        ng-disabled="loading || saving">
+                    <i class="fa fa-plus"></i> 新增轉棧板配送
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <hr />
+
+    <div ng-show="loading" class="text-center">
+        <i class="fa fa-spinner fa-spin fa-3x"></i>
+        <p>載入中...</p>
+    </div>
+
+    <div class="sea-shenzhen-pallet-result" ng-show="isSearched && !loading">
+        <div class="row mb-2">
+            <div class="col-lg-6">
+                <div class="form-inline">
+                    <label class="mr-2">每頁顯示</label>
+                    <select class="form-control" ng-model="pageSize" ng-change="changePageSize()">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <label class="ml-2">筆</label>
+                </div>
+            </div>
+            <div class="col-lg-6 text-right">
+                <span>{{recordsInfo}}</span>
+            </div>
+        </div>
+
+        <div class="sea-shenzhen-pallet-table-container mt-3">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>序號</th>
+                        <th>派送單號</th>
+                        <th>新竹物流棧板費</th>
+                        <th>新遞同意棧板費</th>
+                        <th>新竹代收金額</th>
+                        <th>輸入時間</th>
+                        <th>輸入人員</th>
+                        <th>修改時間</th>
+                        <th>修改人員</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-if="data.length === 0">
+                        <td colspan="10" class="text-center">查無資料</td>
+                    </tr>
+                    <tr ng-repeat="item in data track by item.Id">
+                        <td>{{(currentPage - 1) * parsePageSize() + $index + 1}}</td>
+                        <td>{{ item.JetfSerial }}</td>
+                        <td>{{ item.HctPalletFee }}</td>
+                        <td>{{ item.ShenzhenAgreedPalletFee }}</td>
+                        <td>{{ item.Cod }}</td>
+                        <td>{{ item.CreatedTimeText }}</td>
+                        <td>{{ item.CreatedUser }}</td>
+                        <td>{{ item.UpdatedTimeText }}</td>
+                        <td>{{ item.UpdatedUser }}</td>
+                        <td class="text-nowrap">
+                            <button type="button"
+                                    class="btn btn-sm btn-warning"
+                                    ng-click="openEditModal(item)"
+                                    ng-disabled="saving">
+                                <i class="fa fa-edit"></i> 修改
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-3" ng-show="totalPages > 1">
+            <div class="col-lg-12">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" ng-class="{disabled: currentPage === 1}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="previousPage()">上一頁</a>
+                        </li>
+                        <li class="page-item" ng-repeat="page in getPages()" ng-class="{active: page === currentPage}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(page)">{{page}}</a>
+                        </li>
+                        <li class="page-item" ng-class="{disabled: currentPage === totalPages}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="nextPage()">下一頁</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="seaShenzhenPalletDeliveryEditModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{ editForm.id ? '修改轉棧板配送' : '新增轉棧板配送' }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" ng-disabled="saving">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group row">
+                        <label for="seaShenzhenPalletJetfSerial" class="col-sm-4 col-form-label text-right text-nowrap">
+                            派送單號 <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-8">
+                            <input type="text"
+                                   id="seaShenzhenPalletJetfSerial"
+                                   class="form-control"
+                                   ng-model="editForm.jetfSerial"
+                                   maxlength="50" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="seaShenzhenPalletHctFee" class="col-sm-4 col-form-label text-right text-nowrap">
+                            新竹物流棧板費 <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-8">
+                            <input type="number"
+                                   id="seaShenzhenPalletHctFee"
+                                   class="form-control"
+                                   ng-model="editForm.hctPalletFee"
+                                   min="0"
+                                   step="1" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <label for="seaShenzhenPalletAgreedFee" class="col-sm-4 col-form-label text-right text-nowrap">
+                            新遞同意棧板費 <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-8">
+                            <input type="number"
+                                   id="seaShenzhenPalletAgreedFee"
+                                   class="form-control"
+                                   ng-model="editForm.shenzhenAgreedPalletFee"
+                                   min="0"
+                                   step="1" />
+                        </div>
+                    </div>
+                    <div class="form-group row mb-0">
+                        <label for="seaShenzhenPalletCod" class="col-sm-4 col-form-label text-right text-nowrap">
+                            新竹代收金額 <span class="text-danger">*</span>
+                        </label>
+                        <div class="col-sm-8">
+                            <input type="number"
+                                   id="seaShenzhenPalletCod"
+                                   class="form-control"
+                                   ng-model="editForm.cod"
+                                   min="0"
+                                   step="1" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" ng-disabled="saving">取消</button>
+                    <button type="button" class="btn btn-primary" ng-click="save()" ng-disabled="saving">
+                        <i class="fa fa-spinner fa-spin" ng-show="saving"></i>
+                        {{ saving ? '儲存中...' : '儲存' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

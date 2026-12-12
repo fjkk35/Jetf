@@ -304,6 +304,7 @@
     <Compile Include="Data\Models\Jetf\SeaClearanceStepDetailEntity.cs" />
     <Compile Include="Data\Models\Jetf\SeaClearanceStepEntity.cs" />
     <Compile Include="Data\Models\Jetf\ShenzhenFeeMasterManualToDlvCodEntity.cs" />
+    <Compile Include="Data\Models\Jetf\SeaShenzhenPalletDeliveryEntity.cs" />
     <Compile Include="Data\Models\Jetf\ShipmentInboundEditHistoryEntity.cs" />
     <Compile Include="Data\Models\Jetf\ShipmentInboundEntity.cs" />
     <Compile Include="Data\Models\Jetf\ShipmentInboundExceptionEntity.cs" />
@@ -877,6 +878,14 @@
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenHctSendLogRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalQueryRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenOriginalUploadRow.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryCreateRequest.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryQueryRequest.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryQueryResponse.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryQueryRow.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryShipmentQueryRequest.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryShipmentQueryResponse.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryShipmentRow.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryUpdateRequest.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenCodTransfer.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenFeeDownloadService.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeDownloadRow.cs" />
@@ -885,6 +894,7 @@
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenFeeTransferService.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenFeeTransferShared.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenOriginalService.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenPalletDeliveryService.cs" />
     <Compile Include="Services\SjlBilling\Domain\SjlBillingExportRowModel.cs" />
     <Compile Include="Services\SjlBilling\Domain\SjlBillingQueryRequest.cs" />
     <Compile Include="Services\SjlBilling\Domain\SjlBillingQueryRowModel.cs" />

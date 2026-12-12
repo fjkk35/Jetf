@@ -53,7 +53,9 @@ mainApp.controller('LayoutController', function ($scope, $http) {
                 { id: 'SeaShenzhenOriginalQuery', text: '託運資料查詢', url: '~/SeaShenzhenOriginalQuery/Index', auth: ['SeaShenzhenOriginalQuery'] },
                 { id: 'SeaShenzhenFeeManualToDlvCod', text: '金額人工調整', url: '~/SeaShenzhenFeeManualToDlvCod/Index', auth: ['SeaShenzhenFeeManualToDlvCod'] },
                 { id: 'SeaShenzhenFeeQuery', text: '稅金資料查詢', url: '~/SeaShenzhenFeeQuery/Index', auth: ['SeaShenzhenFeeQuery'] },
-                { id: 'SeaShenzhenFeeDownload', text: '物流代收檔下載', url: '~/SeaShenzhenFeeDownload/Index', auth: ['SeaShenzhenFeeDownload'] }
+                { id: 'SeaShenzhenFeeDownload', text: '物流代收檔下載', url: '~/SeaShenzhenFeeDownload/Index', auth: ['SeaShenzhenFeeDownload'] },
+                { id: 'SeaShenzhenPalletDelivery', text: '新增轉棧板配送', url: '~/SeaShenzhenPalletDelivery/Index', auth: ['SeaShenzhenPalletDelivery'] },
+                { id: 'SeaShenzhenPalletDeliveryQuery', text: '貨件轉棧板配送查詢', url: '~/SeaShenzhenPalletDeliveryQuery/Index', auth: ['SeaShenzhenPalletDeliveryQuery'] }
             ]
         },
         {

@@ -1,0 +1,460 @@
+﻿using NPOI.SS.UserModel;
+using NPOI.XSSF.UserModel;
+using Service.Data;
+using Service.EnumTax;
+using Service.Extensions;
+using Service.Models;
+using Service.Services.SeaShenzhenOriginal.Domain;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+
+namespace Service.Services.SeaShenzhenOriginal
+{
+    /// <summary>
+    /// 新遞轉棧板配送的新增、修改、輸入紀錄查詢與貨件轉棧板配送查詢服務。
+    /// </summary>
+    public class SeaShenzhenPalletDeliveryService : _BaseService
+    {
+        /// <summary>
+        /// 貨件轉棧板配送匯出欄位，順序需與 CreateShipmentWorkbook 寫入順序一致。
+        /// </summary>
+        private static readonly string[] ShipmentHeaders =
+        {
+            "報關號碼",
+            "提單號碼",
+            "訂單編號",
+            "託運單號(條碼號)",
+            "廠商交易時間",
+            "寄件通路",
+            "*收件人姓名",
+            "收件門市代碼/地址(含配送備註)",
+            "*收件人手機/電話",
+            "商品名稱",
+            "*代收金額",
+            "數量",
+            "材積",
+            "重量",
+            "備註",
+            "認領人",
+            "稅金支付方式",
+            "棧板費"
+        };
+
+        /// <summary>
+        /// 多筆託運單號的分隔字元，以換行為主，也接受直接貼上的逗號、Tab 與空白。
+        /// </summary>
+        private static readonly char[] JetfSerialSeparators = { '\r', '\n', ',', '\t', ' ' };
+
+        public SeaShenzhenPalletDeliveryService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+            : base(jetfDbContext, dataCenterDbContext)
+        {
+        }
+
+        /// <summary>
+        /// 新增一筆轉棧板配送。
+        /// </summary>
+        public ResponseModel Create(SeaShenzhenPalletDeliveryCreateRequest request)
+        {
+            SeaShenzhenPalletDeliveryEntity entity;
+            var errorMessage = ValidateRequest(request ?? new SeaShenzhenPalletDeliveryCreateRequest(), out entity);
+            if (errorMessage != null)
+            {
+                return new ResponseModel(errorMessage);
+            }
+
+            entity.CreatedUser = GetUserId();
+            entity.CreatedTime = DateTime.Now;
+            JetfDb.SeaShenzhenPalletDeliveries.Add(entity);
+            JetfDb.SaveChanges();
+
+            return new ResponseModel
+            {
+                msg = $"派送單號 {entity.JetfSerial} 新增成功"
+            };
+        }
+
+        /// <summary>
+        /// 修改一筆轉棧板配送並記錄修改人員與修改時間；輸入時間與輸入人員維持原值。
+        /// </summary>
+        public ResponseModel Update(SeaShenzhenPalletDeliveryUpdateRequest request)
+        {
+            request = request ?? new SeaShenzhenPalletDeliveryUpdateRequest();
+
+            var entity = JetfDb.SeaShenzhenPalletDeliveries.FirstOrDefault(x => x.Id == request.Id);
+            if (entity == null)
+            {
+                return new ResponseModel("轉棧板配送資料不存在");
+            }
+
+            SeaShenzhenPalletDeliveryEntity validated;
+            var errorMessage = ValidateRequest(request, out validated);
+            if (errorMessage != null)
+            {
+                return new ResponseModel(errorMessage);
+            }
+
+            entity.JetfSerial = validated.JetfSerial;
+            entity.HctPalletFee = validated.HctPalletFee;
+            entity.ShenzhenAgreedPalletFee = validated.ShenzhenAgreedPalletFee;
+            entity.Cod = validated.Cod;
+            entity.UpdatedUser = GetUserId();
+            entity.UpdatedTime = DateTime.Now;
+            JetfDb.SaveChanges();
+
+            return new ResponseModel
+            {
+                msg = $"派送單號 {entity.JetfSerial} 修改成功"
+            };
+        }
+
+        /// <summary>
+        /// 驗證新增或修改轉棧板配送的輸入：所有欄位必填、金額需為不小於 0 的整數，且派送單號需存在於新遞託運資料。
+        /// 驗證通過時輸出驗證後的資料並回傳 null，否則回傳錯誤訊息。
+        /// </summary>
+        private string ValidateRequest(SeaShenzhenPalletDeliveryCreateRequest request, out SeaShenzhenPalletDeliveryEntity entity)
+        {
+            entity = null;
+
+            var errors = new List<string>();
+            var jetfSerial = NullIfEmpty(request.JetfSerial);
+            if (jetfSerial == null)
+            {
+                errors.Add("派送單號必填");
+            }
+
+            var hctPalletFee = ParseFee(request.HctPalletFeeText, "新竹物流棧板費", errors);
+            var shenzhenAgreedPalletFee = ParseFee(request.ShenzhenAgreedPalletFeeText, "新遞同意棧板費", errors);
+            var cod = ParseFee(request.CodText, "新竹代收金額", errors);
+
+            if (errors.Any())
+            {
+                return string.Join("；", errors);
+            }
+
+            // 欄位格式都正確才查詢託運資料；以託運資料中的單號寫入，避免大小寫不一致。
+            var originalJetfSerial = JetfDb.SeaShenzhenOriginals
+                .AsNoTracking()
+                .Where(x => x.JetfSerial == jetfSerial)
+                .Select(x => x.JetfSerial)
+                .FirstOrDefault();
+
+            if (originalJetfSerial == null)
+            {
+                return $"派送單號 {jetfSerial} 不存在於新遞託運資料";
+            }
+
+            entity = new SeaShenzhenPalletDeliveryEntity
+            {
+                JetfSerial = originalJetfSerial.Trim(),
+                HctPalletFee = hctPalletFee.Value,
+                ShenzhenAgreedPalletFee = shenzhenAgreedPalletFee.Value,
+                Cod = cod.Value
+            };
+
+            return null;
+        }
+
+        /// <summary>
+        /// 依輸入日期區間查詢轉棧板配送輸入紀錄，依輸入時間由新到舊排序。
+        /// </summary>
+        public SeaShenzhenPalletDeliveryQueryResponse GetData(SeaShenzhenPalletDeliveryQueryRequest request)
+        {
+            request = request ?? new SeaShenzhenPalletDeliveryQueryRequest();
+
+            var pageIndex = request.PageIndex > 0 ? request.PageIndex : 1;
+            var pageSize = request.PageSize > 0 ? request.PageSize : 10;
+            pageSize = Math.Min(pageSize, 200);
+
+            var startDate = ParseDateOnly(request.CreatedDateStart);
+            var endDate = ParseDateOnly(request.CreatedDateEnd);
+
+            var query = JetfDb.SeaShenzhenPalletDeliveries.AsNoTracking().AsQueryable();
+
+            if (startDate.HasValue)
+            {
+                var start = startDate.Value;
+                query = query.Where(x => x.CreatedTime >= start);
+            }
+
+            if (endDate.HasValue)
+            {
+                var endExclusive = endDate.Value.AddDays(1);
+                query = query.Where(x => x.CreatedTime < endExclusive);
+            }
+
+            var totalCount = query.Count();
+            var data = query
+                .OrderByDescending(x => x.CreatedTime)
+                .ThenByDescending(x => x.Id)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new SeaShenzhenPalletDeliveryQueryRow
+                {
+                    Id = x.Id,
+                    JetfSerial = x.JetfSerial,
+                    HctPalletFee = x.HctPalletFee,
+                    ShenzhenAgreedPalletFee = x.ShenzhenAgreedPalletFee,
+                    Cod = x.Cod,
+                    CreatedTime = x.CreatedTime,
+                    CreatedUser = x.CreatedUser,
+                    UpdatedTime = x.UpdatedTime,
+                    UpdatedUser = x.UpdatedUser
+                })
+                .ToList();
+
+            return new SeaShenzhenPalletDeliveryQueryResponse
+            {
+                TotalCount = totalCount,
+                Data = data
+            };
+        }
+
+        /// <summary>
+        /// 依多筆託運單號查詢貨件轉棧板配送資料，結果在記憶體中分頁。
+        /// </summary>
+        public SeaShenzhenPalletDeliveryShipmentQueryResponse GetShipmentData(SeaShenzhenPalletDeliveryShipmentQueryRequest request)
+        {
+            request = request ?? new SeaShenzhenPalletDeliveryShipmentQueryRequest();
+
+            var pageIndex = request.PageIndex > 0 ? request.PageIndex : 1;
+            var pageSize = request.PageSize > 0 ? request.PageSize : 10;
+            pageSize = Math.Min(pageSize, 200);
+
+            var result = BuildShipmentResult(request.JetfSerialList);
+            result.Data = result.Data
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return result;
+        }
+
+        /// <summary>
+        /// 匯出貨件轉棧板配送查詢結果。
+        /// </summary>
+        public byte[] ExportShipmentExcel(SeaShenzhenPalletDeliveryShipmentQueryRequest request)
+        {
+            var result = BuildShipmentResult(request?.JetfSerialList);
+            if (result.Data.Count == 0)
+            {
+                throw new Exception("查無貨件轉棧板配送資料");
+            }
+
+            var workbook = CreateShipmentWorkbook(result.Data);
+            using (var stream = new MemoryStream())
+            {
+                workbook.Write(stream);
+                return stream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// 查詢輸入託運單號的託運資料，依輸入順序排列；棧板費取該單號最新一筆轉棧板配送紀錄的新竹代收金額。
+        /// 沒有轉棧板配送紀錄或託運資料的單號不列入結果。
+        /// </summary>
+        private SeaShenzhenPalletDeliveryShipmentQueryResponse BuildShipmentResult(string jetfSerialList)
+        {
+            var jetfSerials = ParseJetfSerials(jetfSerialList);
+            if (jetfSerials.Count == 0)
+            {
+                throw new Exception("請輸入託運單號");
+            }
+
+            var palletFeeMap = JetfDb.SeaShenzhenPalletDeliveries
+                .AsNoTracking()
+                .WhereBulkContains(JetfDb, jetfSerials, x => x.JetfSerial, x => x)
+                .GroupBy(x => x.JetfSerial.Trim())
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(x => x.CreatedTime).ThenByDescending(x => x.Id).First().Cod);
+
+            var originalMap = new Dictionary<string, List<SeaShenzhenOriginalEntity>>();
+            if (palletFeeMap.Count > 0)
+            {
+                originalMap = JetfDb.SeaShenzhenOriginals
+                    .AsNoTracking()
+                    .WhereBulkContains(JetfDb, palletFeeMap.Keys.ToList(), x => x.JetfSerial, x => x)
+                    .GroupBy(x => x.JetfSerial.Trim())
+                    .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Id).ToList());
+            }
+
+            var rows = new List<SeaShenzhenPalletDeliveryShipmentRow>();
+            foreach (var jetfSerial in jetfSerials)
+            {
+                int palletFee;
+                List<SeaShenzhenOriginalEntity> originals;
+                if (!palletFeeMap.TryGetValue(jetfSerial, out palletFee) || !originalMap.TryGetValue(jetfSerial, out originals))
+                {
+                    continue;
+                }
+
+                rows.AddRange(originals.Select(x => CreateShipmentRow(x, palletFee)));
+            }
+
+            return new SeaShenzhenPalletDeliveryShipmentQueryResponse
+            {
+                TotalCount = rows.Count,
+                Data = rows
+            };
+        }
+
+        /// <summary>
+        /// 將託運資料轉成貨件轉棧板配送列資料。
+        /// </summary>
+        private static SeaShenzhenPalletDeliveryShipmentRow CreateShipmentRow(SeaShenzhenOriginalEntity original, int palletFee)
+        {
+            return new SeaShenzhenPalletDeliveryShipmentRow
+            {
+                Id = original.Id,
+                TrackingNo = original.TrackingNo,
+                BlNo = original.BlNo,
+                OrderNo = original.OrderNo,
+                JetfSerial = original.JetfSerial,
+                TransTimeText = original.TransTime.HasValue ? original.TransTime.Value.ToString("yyyy-MM-dd HH:mm:ss") : string.Empty,
+                TransName = original.TransName,
+                Importer = original.Importer,
+                ImporterAddress = original.ImporterAddress,
+                ImporterPhone = original.ImporterPhone,
+                ItemName = original.ItemName,
+                Cc = original.Cc,
+                Quantity = original.Quantity,
+                Volume = original.Volume,
+                Gw = original.Gw,
+                Memo = original.Memo,
+                Claimant = original.Claimant,
+                TaxPayment = GetTaxPaymentDescription(original.TaxPayment),
+                PalletFee = palletFee
+            };
+        }
+
+        /// <summary>
+        /// 建立貨件轉棧板配送匯出 Excel。
+        /// </summary>
+        private static IWorkbook CreateShipmentWorkbook(IEnumerable<SeaShenzhenPalletDeliveryShipmentRow> rows)
+        {
+            var workbook = new XSSFWorkbook();
+            var sheet = workbook.CreateSheet("貨件轉棧板配送查詢");
+            var headerStyle = NpoiStyle.CreateHeaderStyle(workbook);
+            var dataStyle = NpoiStyle.CreateDataStyle(workbook);
+
+            var headerRow = sheet.CreateRow(0);
+            NpoiCell.CreateHeaderCells(headerRow, ShipmentHeaders, headerStyle);
+
+            var rowIndex = 1;
+            foreach (var item in rows)
+            {
+                var row = sheet.CreateRow(rowIndex++);
+                var column = 0;
+                NpoiCell.CreateCell(row, column++, item.TrackingNo, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.BlNo, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.OrderNo, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.JetfSerial, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.TransTimeText, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.TransName, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.Importer, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.ImporterAddress, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.ImporterPhone, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.ItemName, dataStyle);
+                NpoiCell.CreateDoubleCell(row, column++, item.Cc, dataStyle);
+                NpoiCell.CreateIntCell(row, column++, item.Quantity, dataStyle);
+                NpoiCell.CreateDoubleCell(row, column++, item.Volume.HasValue ? (double?)Convert.ToDouble(item.Volume.Value) : null, dataStyle);
+                NpoiCell.CreateDoubleCell(row, column++, Convert.ToDouble(item.Gw), dataStyle);
+                NpoiCell.CreateCell(row, column++, item.Memo, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.Claimant, dataStyle);
+                NpoiCell.CreateCell(row, column++, item.TaxPayment, dataStyle);
+                NpoiCell.CreateIntCell(row, column, item.PalletFee, dataStyle);
+            }
+
+            for (var index = 0; index < ShipmentHeaders.Length; index++)
+            {
+                sheet.AutoSizeColumn(index);
+                if (sheet.GetColumnWidth(index) < 3000)
+                {
+                    sheet.SetColumnWidth(index, 3000);
+                }
+            }
+
+            return workbook;
+        }
+
+        /// <summary>
+        /// 將輸入的多筆託運單號拆成不重複清單，保留輸入順序。
+        /// </summary>
+        private static List<string> ParseJetfSerials(string jetfSerialList)
+        {
+            return (jetfSerialList ?? string.Empty)
+                .Split(JetfSerialSeparators, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+        }
+
+        /// <summary>
+        /// 驗證並轉換金額欄位，需為不小於 0 的整數；錯誤訊息加入 errors 並回傳 null。
+        /// </summary>
+        private static int? ParseFee(string text, string fieldName, List<string> errors)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                errors.Add($"{fieldName}必填");
+                return null;
+            }
+
+            int value;
+            if (!int.TryParse(text.Trim(), NumberStyles.Integer | NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out value))
+            {
+                errors.Add($"{fieldName}需為整數");
+                return null;
+            }
+
+            if (value < 0)
+            {
+                errors.Add($"{fieldName}不可小於 0");
+                return null;
+            }
+
+            return value;
+        }
+
+        /// <summary>
+        /// 將查詢輸入的日期文字轉成只有日期的 DateTime；空白回傳 null，格式錯誤則拋出例外。
+        /// </summary>
+        private static DateTime? ParseDateOnly(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            DateTime dateValue;
+            if (DateTime.TryParse(text, out dateValue))
+            {
+                return dateValue.Date;
+            }
+
+            throw new Exception("日期格式錯誤");
+        }
+
+        /// <summary>
+        /// 將空白字串正規化為 null。
+        /// </summary>
+        private static string NullIfEmpty(string text)
+        {
+            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+        }
+
+        /// <summary>
+        /// 將稅金支付方式代碼轉成顯示用中文。
+        /// </summary>
+        private static string GetTaxPaymentDescription(string taxPayment)
+        {
+            var parsedValue = EnumerableExtensions.ParseNullableCode<ShenzhenTaxPayment>(taxPayment);
+            return parsedValue.HasValue ? parsedValue.Value.ToDescription() : string.Empty;
+        }
+    }
+}

@@ -121,6 +121,11 @@ namespace Service.Data
 
         public DbSet<ShenzhenFeeMasterManualToDlvCodEntity> ShenzhenFeeMasterManualToDlvCods { get; set; }
 
+        /// <summary>
+        /// 新遞貨件轉棧板配送紀錄。
+        /// </summary>
+        public DbSet<SeaShenzhenPalletDeliveryEntity> SeaShenzhenPalletDeliveries { get; set; }
+
         public DbSet<ErrorOrderSendEntity> ErrorOrderSends { get; set; }
 
         public DbSet<ErrorOrderSendDetailEntity> ErrorOrderSendDetails { get; set; }
