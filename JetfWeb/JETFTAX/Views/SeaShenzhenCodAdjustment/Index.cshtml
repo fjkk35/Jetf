@@ -31,7 +31,7 @@
             <form class="modal-content" ng-submit="save()" novalidate>
                 @Html.AntiForgeryToken()
                 <div class="modal-header">
-                    <h5 class="modal-title" id="codAdjustmentTitle">修改到付款</h5>
+                    <h5 class="modal-title" id="codAdjustmentTitle">修改代收金額</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="關閉" ng-disabled="saving">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -46,11 +46,11 @@
                         <dd class="col-8 text-break">{{item.TrackingNo}}</dd>
                         <dt class="col-4">託運單號</dt>
                         <dd class="col-8 text-break">{{item.JetfSerial}}</dd>
-                        <dt class="col-4">到付款</dt>
+                        <dt class="col-4">代收金額</dt>
                         <dd class="col-8">{{item.Cc === null ? '未填' : item.Cc + ' 元'}}</dd>
                     </dl>
                     <hr />
-                    <label for="codAmount">新到付款（元）</label>
+                    <label for="codAmount">新代收金額（元）</label>
                     <input id="codAmount" class="form-control" type="text" inputmode="numeric" autocomplete="off"
                            ng-model="ccText" ng-change="error = ''" ng-disabled="saving || submitted" />
                     <div ng-if="error" role="alert" class="alert alert-danger mt-3 mb-0">{{error}}</div>

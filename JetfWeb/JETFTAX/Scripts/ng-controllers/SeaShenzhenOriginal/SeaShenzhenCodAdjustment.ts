@@ -27,12 +27,12 @@ mainApp.controller('SeaShenzhenCodAdjustmentController', ['$scope', '$http', fun
 ) {
     const controller = 'SeaShenzhenCodAdjustment';
     const modal = $('#codAdjustmentModal');
-    // 等彈窗顯示完成再選取原金額，方便直接輸入新到付款。
+    // 等彈窗顯示完成再選取原金額，方便直接輸入新的代收金額。
     modal.on('shown.bs.modal', function () {
         $('#codAmount').focus().select();
     });
 
-    /** 依完整託運單號查詢原檔，保留資料版本並將目前的到付款帶入修改彈窗。 */
+    /** 依完整託運單號查詢原檔，保留資料版本並將目前的代收金額帶入修改彈窗。 */
     $scope.search = function (): void {
         if ($scope.loading || $scope.saving) {
             return;
@@ -69,7 +69,7 @@ mainApp.controller('SeaShenzhenCodAdjustmentController', ['$scope', '$http', fun
             });
     };
 
-    /** 驗證新到付款後連同查詢時的版本送出，待後端確認物流受理且原檔已更新才關閉彈窗。 */
+    /** 驗證新代收金額後連同查詢時的版本送出，待後端確認物流受理且原檔已更新才關閉彈窗。 */
     $scope.save = function (): void {
         if (!$scope.item || $scope.saving || $scope.submitted) {
             return;
@@ -77,11 +77,11 @@ mainApp.controller('SeaShenzhenCodAdjustmentController', ['$scope', '$http', fun
 
         const amount = ($scope.ccText || '').trim();
         if (!/^\d+$/.test(amount) || Number(amount) > 2147483647) {
-            $scope.error = '到付款須為 0 或正整數，且不可超過 2147483647 元';
+            $scope.error = '代收金額須為 0 或正整數，且不可超過 2147483647 元';
             return;
         }
         if (Number(amount) === $scope.item.Cc) {
-            $scope.error = '到付款未變更';
+            $scope.error = '代收金額未變更';
             return;
         }
 
@@ -106,7 +106,7 @@ mainApp.controller('SeaShenzhenCodAdjustmentController', ['$scope', '$http', fun
 
                 modal.modal('hide');
                 $scope.success = true;
-                $scope.message = '託運單號 ' + $scope.item.JetfSerial + ' 已傳送新竹物流，到付款已更新為 ' + Number(amount) + ' 元。';
+                $scope.message = '託運單號 ' + $scope.item.JetfSerial + ' 已傳送新竹物流，代收金額已更新為 ' + Number(amount) + ' 元。';
             })
             .catch(function () {
                 $scope.error = '無法確認調整結果，請先核對傳送紀錄及託運資料';

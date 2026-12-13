@@ -57,7 +57,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
             if (!matches[0].IsHct)
             {
-                return new ResponseModel("此託運單非新竹物流配送，無法調整到付款");
+                return new ResponseModel("此託運單非新竹物流配送，無法調整代收金額");
             }
 
             return new ResponseModel(new SeaShenzhenCodAdjustmentRow(matches[0]));
@@ -66,7 +66,7 @@ namespace Service.Services.SeaShenzhenOriginal
         /// <summary>
         /// 驗證調整請求及登入帳號後先保存申請，再嘗試取得傳送鎖，確保失敗時也有調整紀錄。
         /// </summary>
-        /// <param name="request">查詢時取得的原檔識別資訊、版本及本次輸入的到付款。</param>
+        /// <param name="request">查詢時取得的原檔識別資訊、版本及本次輸入的代收金額。</param>
         /// <returns>調整結果。若同一筆資料正在傳送，立即提示使用者稍後重新查詢。</returns>
         public async Task<ResponseModel> UpdateAsync(SeaShenzhenCodAdjustmentRequest request)
         {
@@ -80,7 +80,7 @@ namespace Service.Services.SeaShenzhenOriginal
             int cc;
             if (!int.TryParse(request.CcText?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out cc))
             {
-                return new ResponseModel("到付款須為 0 或正整數");
+                return new ResponseModel("代收金額須為 0 或正整數");
             }
 
             var userId = GetUserId();
@@ -120,7 +120,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 在持有傳送鎖期間核對原檔版本，將託運資料及新到付款送交新竹物流。
+        /// 在持有傳送鎖期間核對原檔版本，將託運資料及新代收金額送交新竹物流。
         /// 先保存物流回應，確認成功後才以同一交易更新託運原檔、財務到付款及調整紀錄的套用時間。
         /// </summary>
         /// <param name="request">用於核對託運單號、主鍵及原檔版本的請求。</param>
@@ -140,7 +140,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
             if (original.Cc == adjustment.RequestedCc)
             {
-                return new ResponseModel("到付款未變更");
+                return new ResponseModel("代收金額未變更");
             }
 
             var log = SeaShenzhenHctClient.CreateLog(original, adjustment.RequestedCc);
@@ -156,7 +156,7 @@ namespace Service.Services.SeaShenzhenOriginal
                 await JetfDb.SaveChangesAsync();
                 if (!SeaShenzhenHctClient.IsSuccess(log.Success))
                 {
-                    return new ResponseModel("未更新到付款。" + log.ErrMsg);
+                    return new ResponseModel("未更新代收金額。" + log.ErrMsg);
                 }
 
                 // 物流回應已獨立保存，財務同步失敗時只回滾本次資料異動。
@@ -174,14 +174,14 @@ namespace Service.Services.SeaShenzhenOriginal
                     transaction.Commit();
                 }
 
-                return new ResponseModel { msg = "新竹物流已確認，到付款已更新" };
+                return new ResponseModel { msg = "新竹物流已確認，代收金額已更新" };
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, $"新遞代收金額調整寫入失敗，傳送紀錄 {log.Id}，HCT 回應代碼 {log.Success}");
                 return new ResponseModel(SeaShenzhenHctClient.IsSuccess(log.Success)
-                    ? $"新竹物流已確認，但託運或財務到付款寫入異常。請核對傳送紀錄 {log.Id}，請勿重複送出"
-                    : $"物流回應寫入失敗，未更新到付款。請核對傳送紀錄 {log.Id}");
+                    ? $"新竹物流已確認，但代收金額寫入託運或財務資料時發生異常。請核對傳送紀錄 {log.Id}，請勿重複送出"
+                    : $"物流回應寫入失敗，未更新代收金額。請核對傳送紀錄 {log.Id}");
             }
         }
     }
