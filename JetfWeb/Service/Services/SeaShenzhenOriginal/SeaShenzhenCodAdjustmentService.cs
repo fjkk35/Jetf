@@ -162,14 +162,15 @@ namespace Service.Services.SeaShenzhenOriginal
                 // 物流回應已獨立保存，財務同步失敗時只回滾本次資料異動。
                 using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
+                    var now = DateTime.Now;
                     original.Cc = adjustment.RequestedCc;
                     original.IsHctSuccess = true;
                     original.ModifiedUser = adjustment.AdjustmentUser;
-                    original.ModifiedTime = adjustment.AppliedTime = DateTime.Now;
+                    original.ModifiedTime = adjustment.AppliedTime = now;
                     await JetfDb.SaveChangesAsync();
 
                     var row = SeaShenzhenCodTransfer.CreateOriginalRow(original, adjustment.RequestedCc);
-                    SeaShenzhenCodTransfer.SyncOriginalRows(JetfDb, new[] { row }, original.DataDate);
+                    SeaShenzhenCodTransfer.SyncOriginalRows(JetfDb, new[] { row }, now.Date);
                     transaction.Commit();
                 }
 

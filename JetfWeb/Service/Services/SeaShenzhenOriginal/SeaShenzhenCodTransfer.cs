@@ -36,7 +36,7 @@ namespace Service.Services.SeaShenzhenOriginal
         /// </summary>
         /// <param name="db">與託運原檔共用同一筆 Serializable 交易的資料庫連線。</param>
         /// <param name="rows">由託運原檔及本次到付款建立的代收資料。</param>
-        /// <param name="dataDate">託運資料日期，新增應收款時作為出倉日期。</param>
+        /// <param name="dataDate">新增應收款的出倉日期。託運上傳採用託運日期，人工調整採用調整當日。</param>
         /// <returns>因到付款為零而刪除的應收款筆數。</returns>
         public static int SyncOriginalRows(JetfDbContext db, IReadOnlyCollection<SeaShenzhenFeeDownloadRow> rows, DateTime dataDate)
         {

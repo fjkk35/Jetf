@@ -394,11 +394,11 @@ namespace Service.Services.SeaShenzhenOriginal
                     }
                     else
                     {
-                        // 尚無稅金主檔時，用託運資料及剛更新的到付運費建立一筆。
+                        // 人工調整新增稅金主檔時，資料日期採用本次匯入當日。
                         var feeMaster = SeaShenzhenFeeTransferShared.CreateTransferRow(
                             source,
                             row.Tax.Value,
-                            source.DataDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
+                            now.ToString("yyyyMMdd", CultureInfo.InvariantCulture),
                             customer: null,
                             dataType: source.DataType,
                             feeMasterId: null,
