@@ -380,7 +380,8 @@
                     <div class="card mb-3" ng-repeat="log in hctSendLog.logs track by log.Id" ng-show="!hctSendLog.loading">
                         <div class="card-header d-flex justify-content-between align-items-center">
                             <span>傳送時間：{{log.CreatedTimeText}}</span>
-                            <span class="badge" ng-class="log.IsSuccess ? 'badge-success' : 'badge-danger'">
+                            <span ng-if="log.Success === 'P'" class="badge badge-warning">尚未確認</span>
+                            <span ng-if="log.Success !== 'P'" class="badge" ng-class="log.IsSuccess ? 'badge-success' : 'badge-danger'">
                                 {{log.IsSuccess ? '成功' : '失敗'}} ({{log.Success}})
                             </span>
                         </div>

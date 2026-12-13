@@ -8,7 +8,7 @@ using System.Linq;
 namespace Service.Services.SeaShenzhenOriginal
 {
     /// <summary>
-    /// 新遞託運資料上傳、物流代收檔下載與轉棧板配送共用的到付款轉入邏輯。
+    /// 新遞託運資料上傳、代收金額調整、物流代收檔下載與轉棧板配送共用的到付款轉入邏輯。
     /// </summary>
     internal static class SeaShenzhenCodTransfer
     {
@@ -29,6 +29,19 @@ namespace Service.Services.SeaShenzhenOriginal
                 DlvCom = original.TransName,
                 IncludeTax = original.TaxPayment
             };
+        }
+
+        /// <summary>
+        /// 託運上傳與人工調整共用的財務同步規則。正額新增或更新應收款，零元移除未銷帳的新遞應收款。
+        /// </summary>
+        /// <param name="db">與託運原檔共用同一筆 Serializable 交易的資料庫連線。</param>
+        /// <param name="rows">由託運原檔及本次到付款建立的代收資料。</param>
+        /// <param name="dataDate">託運資料日期，新增應收款時作為出倉日期。</param>
+        /// <returns>因到付款為零而刪除的應收款筆數。</returns>
+        public static int SyncOriginalRows(JetfDbContext db, IReadOnlyCollection<SeaShenzhenFeeDownloadRow> rows, DateTime dataDate)
+        {
+            SaveCollectibleRows(db, rows.Where(x => x.ToDlvCod > 0), dataDate.Date);
+            return DeleteUnreceivedRows(db, rows.Where(x => x.ToDlvCod == 0).Select(x => x.DlvInv));
         }
 
         /// <summary>
@@ -101,7 +114,7 @@ namespace Service.Services.SeaShenzhenOriginal
         /// 已銷帳或已對應物流銷帳紀錄的資料不刪除。
         /// </summary>
         /// <returns>實際刪除筆數。</returns>
-        public static int DeleteUnreceivedRows(JetfDbContext db, IEnumerable<string> dlvInvs)
+        private static int DeleteUnreceivedRows(JetfDbContext db, IEnumerable<string> dlvInvs)
         {
             var keys = (dlvInvs ?? Enumerable.Empty<string>())
                 .Where(x => !string.IsNullOrWhiteSpace(x))

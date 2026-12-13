@@ -1,14 +1,10 @@
-﻿using Newtonsoft.Json;
-using Service.Data;
+﻿using Service.Data;
+using Service.Services.SeaShenzhenOriginal;
 using System;
-using System.Collections.Generic;
 using System.Data.Entity;
-using System.Globalization;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
-using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace Service.Services.Job.SeaShenzhenHctJob
 {
@@ -18,41 +14,29 @@ namespace Service.Services.Job.SeaShenzhenHctJob
     public class SeaShenzhenHctJobService : _BaseService
     {
         private const string JobName = "新遞 HCT 託運傳送";
-        private const string DefaultApiUrl = "https://hctrt.hct.com.tw/edi_webservice2/service1.asmx";
-        private const string DefaultSoapAction = "http://tempuri.org/TransData_Json";
-        //private const string DefaultCompany = "test";
-        //private const string DefaultPassword = "test1";
-        private const string DefaultCompany = "04974971408";
-        private const string DefaultPassword = "24951752";
-        private const string DefaultCustomerCode = "04742171291";
+        private const int MaxHctSendCount = 3;
+        private readonly SeaShenzhenHctClient _client;
 
         /// <summary>
-        /// 單筆託運資料最多傳送次數，達上限仍未成功即不再傳送。
+        /// 初始化新遞託運資料傳送排程，與人工調整共用新竹物流用戶端。
         /// </summary>
-        private const int MaxHctSendCount = 3;
-        private static readonly XNamespace SoapNamespace = "http://schemas.xmlsoap.org/soap/envelope/";
-        private static readonly XNamespace ServiceNamespace = "http://tempuri.org/";
-
-        public SeaShenzhenHctJobService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
-            : base(jetfDbContext, dataCenterDbContext)
+        public SeaShenzhenHctJobService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext,
+            SeaShenzhenHctClient client) : base(jetfDbContext, dataCenterDbContext)
         {
+            _client = client;
         }
 
         /// <summary>
-        /// 執行待送新遞深圳 HCT 託運資料，傳送次數已達上限的資料不再傳送。
+        /// 只預取待送主鍵。輪到該筆時可能已由人工調整成功，取得鎖後需重新查詢。
         /// </summary>
         public async Task RunSeaShenzhenHctJobAsync()
         {
             try
             {
-                var pendingItems = JetfDb.SeaShenzhenOriginals
-                    .Where(x => x.IsHct && !x.IsHctSuccess && x.HctSendCount < MaxHctSendCount)
-                    .OrderBy(x => x.Id)
-                    .ToList();
-
-                foreach (var original in pendingItems)
+                var pendingIds = await PendingOriginals().OrderBy(x => x.Id).Select(x => x.Id).ToListAsync();
+                foreach (var id in pendingIds)
                 {
-                    await ProcessOriginalAsync(original);
+                    await SeaShenzhenHctSendLock.TryRunAsync(JetfDb, id, () => ProcessOriginalAsync(id));
                 }
             }
             catch (Exception ex)
@@ -61,294 +45,44 @@ namespace Service.Services.Job.SeaShenzhenHctJob
             }
         }
 
-        private async Task ProcessOriginalAsync(SeaShenzhenOriginalEntity original)
+        /// <summary>
+        /// 篩選由新竹物流配送、尚未傳送成功且排程傳送次數未達上限的託運原檔。
+        /// </summary>
+        private IQueryable<SeaShenzhenOriginalEntity> PendingOriginals()
         {
+            return JetfDb.SeaShenzhenOriginals
+                .Where(x => x.IsHct && !x.IsHctSuccess && x.HctSendCount < MaxHctSendCount);
+        }
+
+        /// <summary>
+        /// 取得傳送鎖後重新確認貨件仍待傳送，再以原檔目前的到付款送交新竹物流。
+        /// 若傳送期間原檔已變更，只保留本次傳送紀錄，避免覆蓋新版資料的傳送狀態。
+        /// </summary>
+        /// <param name="id">本次排程要處理的託運原檔主鍵。</param>
+        private async Task ProcessOriginalAsync(int id)
+        {
+            var original = await PendingOriginals().SingleOrDefaultAsync(x => x.Id == id);
             if (original == null)
             {
                 return;
             }
 
-            var requestItem = BuildRequestItem(original);
-            var requestJson = JsonConvert.SerializeObject(new[] { requestItem });
-            var validationMessage = ValidateRequestItem(requestItem);
-            var successCode = "N";
-            string errMsg = validationMessage;
-            string responseJson = null;
-
-            if (string.IsNullOrWhiteSpace(validationMessage))
-            {
-                var soapEnvelope = BuildSoapEnvelope(DefaultCompany, DefaultPassword, requestJson);
-
-                using (var client = new HttpClient())
-                {
-                    client.Timeout = TimeSpan.FromSeconds(60);
-
-                    using (var request = new HttpRequestMessage(HttpMethod.Post, DefaultApiUrl))
-                    using (var content = new StringContent(soapEnvelope, Encoding.UTF8, "text/xml"))
-                    {
-                        request.Content = content;
-                        request.Headers.Add("SOAPAction", "\"" + DefaultSoapAction + "\"");
-
-                        using (var response = await client.SendAsync(request))
-                        {
-                            var rawResponse = await response.Content.ReadAsStringAsync();
-                            var parsedResponseJson = ExtractResponseJson(rawResponse);
-                            responseJson = !string.IsNullOrWhiteSpace(parsedResponseJson)
-                                ? parsedResponseJson
-                                : rawResponse;
-
-                            if (!response.IsSuccessStatusCode)
-                            {
-                                errMsg = string.Format(
-                                    CultureInfo.InvariantCulture,
-                                    "HCT API HTTP {0} {1}",
-                                    (int)response.StatusCode,
-                                    response.ReasonPhrase);
-                            }
-                            else if (string.IsNullOrWhiteSpace(parsedResponseJson))
-                            {
-                                errMsg = "HCT API 回傳內容無法解析";
-                            }
-                            else
-                            {
-                                var businessResult = ParseBusinessResult(parsedResponseJson);
-                                successCode = businessResult.Success;
-                                errMsg = businessResult.ErrMsg;
-
-                                if (IsBusinessSuccess(successCode))
-                                {
-                                    original.IsHctSuccess = true;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 每寫入一筆傳送紀錄算傳送一次，與紀錄在同一次 SaveChanges 儲存。
+            var log = SeaShenzhenHctClient.CreateLog(original, original.Cc);
+            await _client.SendAsync(log);
+            JetfDb.SeaShenzhenHctSendLogs.Add(log);
             original.HctSendCount++;
-
-            JetfDb.SeaShenzhenHctSendLogs.Add(new SeaShenzhenHctSendLogEntity
-            {
-                SeaShenzhenOriginalId = original.Id,
-                JetfSerial = original.JetfSerial,
-                Success = NormalizeSuccess(successCode),
-                ErrMsg = errMsg,
-                RequestJson = requestJson,
-                ResponseJson = responseJson,
-                CreatedTime = DateTime.Now
-            });
-
-            await JetfDb.SaveChangesAsync();
-        }
-
-        private static HctRequestItem BuildRequestItem(SeaShenzhenOriginalEntity original)
-        {
-            return new HctRequestItem
-            {
-                Epino = original.TrackingNo,
-                Ercsig = original.Importer,
-                Ertel1 = original.ImporterPhone,
-                Eraddr = original.ImporterAddress,
-                Ejamt = "1",
-                Eqamt = original.DlvGw.ToString("0.###", CultureInfo.InvariantCulture),
-                Escsno = DefaultCustomerCode,
-                Edelno = original.JetfSerial,
-                Eqmny = original.Cc.HasValue
-                    ? original.Cc.Value.ToString("0.##", CultureInfo.InvariantCulture)
-                    : "0"
-            };
-        }
-
-        private static string ValidateRequestItem(HctRequestItem item)
-        {
-            var missingFields = new List<string>();
-
-            if (string.IsNullOrWhiteSpace(item.Epino))
-            {
-                missingFields.Add("epino");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.Ercsig))
-            {
-                missingFields.Add("ercsig");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.Ertel1))
-            {
-                missingFields.Add("ertel1");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.Eraddr))
-            {
-                missingFields.Add("eraddr");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.Eqamt))
-            {
-                missingFields.Add("eqamt");
-            }
-
-            if (string.IsNullOrWhiteSpace(item.Edelno))
-            {
-                missingFields.Add("edelno");
-            }
-
-            return missingFields.Count == 0
-                ? null
-                : "必要欄位不足：" + string.Join("、", missingFields);
-        }
-
-        private static HctBusinessResult ParseBusinessResult(string responseJson)
-        {
-            try
-            {
-                var items = JsonConvert.DeserializeObject<List<HctResponseItem>>(responseJson) ?? new List<HctResponseItem>();
-                if (items.Count == 0)
-                {
-                    return new HctBusinessResult
-                    {
-                        Success = "N",
-                        ErrMsg = "HCT API 未回傳任何結果"
-                    };
-                }
-
-                var firstItem = items[0];
-                var successCode = NormalizeSuccess(firstItem.Success);
-                var errorMessage = NormalizeText(firstItem.ErrMsg);
-
-                if (!IsBusinessSuccess(successCode) && string.IsNullOrWhiteSpace(errorMessage))
-                {
-                    errorMessage = "HCT API 回傳失敗";
-                }
-
-                return new HctBusinessResult
-                {
-                    Success = successCode,
-                    ErrMsg = errorMessage
-                };
-            }
-            catch (JsonException ex)
-            {
-                return new HctBusinessResult
-                {
-                    Success = "N",
-                    ErrMsg = "HCT API 回應 JSON 解析失敗：" + ex.Message
-                };
-            }
-        }
-
-        private static string ExtractResponseJson(string rawResponse)
-        {
-            if (string.IsNullOrWhiteSpace(rawResponse))
-            {
-                return null;
-            }
+            original.IsHctSuccess = SeaShenzhenHctClient.IsSuccess(log.Success);
 
             try
             {
-                var document = XDocument.Parse(rawResponse);
-                var resultNode = document.Descendants()
-                    .FirstOrDefault(x => x.Name.LocalName == "TransData_JsonResult");
-
-                return resultNode == null
-                    ? null
-                    : NormalizeText(resultNode.Value);
+                await JetfDb.SaveChangesAsync();
             }
-            catch
+            catch (DbUpdateConcurrencyException)
             {
-                return null;
+                // 傳送期間重新上傳，僅保留舊版的傳送紀錄，新版仍由下次排程處理。
+                JetfDb.Entry(original).State = EntityState.Detached;
+                await JetfDb.SaveChangesAsync();
             }
-        }
-
-        private static string BuildSoapEnvelope(string company, string password, string requestJson)
-        {
-            var document = new XDocument(
-                new XDeclaration("1.0", "utf-8", null),
-                new XElement(SoapNamespace + "Envelope",
-                    new XAttribute(XNamespace.Xmlns + "xsi", "http://www.w3.org/2001/XMLSchema-instance"),
-                    new XAttribute(XNamespace.Xmlns + "xsd", "http://www.w3.org/2001/XMLSchema"),
-                    new XElement(SoapNamespace + "Body",
-                        new XElement(ServiceNamespace + "TransData_Json",
-                            new XElement(ServiceNamespace + "company", company),
-                            new XElement(ServiceNamespace + "password", password),
-                            new XElement(ServiceNamespace + "json", requestJson)))));
-
-            var declaration = document.Declaration == null
-                ? string.Empty
-                : document.Declaration + Environment.NewLine;
-
-            return declaration + document.ToString(SaveOptions.DisableFormatting);
-        }
-
-        private static bool IsBusinessSuccess(string successCode)
-        {
-            return string.Equals(successCode, "Y", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(successCode, "R", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string NormalizeSuccess(string successCode)
-        {
-            var value = NormalizeText(successCode);
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                return "N";
-            }
-
-            return value.Substring(0, 1).ToUpperInvariant();
-        }
-
-        private static string NormalizeText(string value)
-        {
-            return string.IsNullOrWhiteSpace(value)
-                ? null
-                : value.Trim();
-        }
-
-        private sealed class HctBusinessResult
-        {
-            public string Success { get; set; }
-
-            public string ErrMsg { get; set; }
-        }
-
-        private sealed class HctRequestItem
-        {
-            [JsonProperty("epino")]
-            public string Epino { get; set; }
-
-            [JsonProperty("ercsig")]
-            public string Ercsig { get; set; }
-
-            [JsonProperty("ertel1")]
-            public string Ertel1 { get; set; }
-
-            [JsonProperty("eraddr")]
-            public string Eraddr { get; set; }
-
-            [JsonProperty("ejamt")]
-            public string Ejamt { get; set; }
-
-            [JsonProperty("eqamt")]
-            public string Eqamt { get; set; }
-
-            [JsonProperty("escsno")]
-            public string Escsno { get; set; }
-
-            [JsonProperty("edelno")]
-            public string Edelno { get; set; }
-
-            [JsonProperty("eqmny")]
-            public string Eqmny { get; set; }
-        }
-
-        private sealed class HctResponseItem
-        {
-            [JsonProperty("success")]
-            public string Success { get; set; }
-
-            [JsonProperty("ErrMsg")]
-            public string ErrMsg { get; set; }
         }
     }
 }

@@ -598,5 +598,10 @@ namespace Service.EnumTax
         /// 新遞貨件轉棧板配送查詢
         /// </summary>
         SeaShenzhenPalletDeliveryQuery,
+
+        /// <summary>
+        /// 新遞代收金額調整
+        /// </summary>
+        SeaShenzhenCodAdjustment,
     }
 }

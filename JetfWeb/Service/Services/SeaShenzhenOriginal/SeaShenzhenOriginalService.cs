@@ -58,7 +58,7 @@ namespace Service.Services.SeaShenzhenOriginal
             .ToDictionary(x => x.Key, x => x.Value);
 
         /// <summary>
-        /// 傳送給 HCT 的欄位對應中文說明，對應 SeaShenzhenHctJobService 的送出欄位。
+        /// 傳送給 HCT 的欄位對應中文說明，對應 SeaShenzhenHctClient 的送出欄位。
         /// </summary>
         private static readonly Dictionary<string, string> HctRequestFieldLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -275,7 +275,9 @@ namespace Service.Services.SeaShenzhenOriginal
 
         /// <summary>
         /// 取得指定託運資料傳送新竹物流的紀錄，最新的在前。
+        /// 成功狀態僅代表新竹物流的回應，與本機的代收金額調整結果分開記錄。
         /// </summary>
+        /// <param name="seaShenzhenOriginalId">託運原檔主鍵。</param>
         public List<SeaShenzhenHctSendLogRow> GetHctSendLogs(int seaShenzhenOriginalId)
         {
             return JetfDb.SeaShenzhenHctSendLogs
@@ -289,7 +291,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     Id = x.Id,
                     CreatedTimeText = x.CreatedTime.ToString("yyyy-MM-dd HH:mm:ss"),
                     Success = x.Success,
-                    IsSuccess = IsHctSendSuccess(x.Success),
+                    IsSuccess = SeaShenzhenHctClient.IsSuccess(x.Success),
                     ErrMsg = x.ErrMsg,
                     RequestFields = ParseHctRequestFields(x.RequestJson),
                     RequestJson = FormatJson(x.RequestJson),
@@ -316,15 +318,6 @@ namespace Service.Services.SeaShenzhenOriginal
             return original.HctSendCount > 0
                 ? SeaShenzhenHctSendStatus.Failed
                 : SeaShenzhenHctSendStatus.NotSent;
-        }
-
-        /// <summary>
-        /// HCT 回傳 Y 或 R 視為傳送成功，與傳送排程判斷一致。
-        /// </summary>
-        private static bool IsHctSendSuccess(string success)
-        {
-            return string.Equals(success, "Y", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(success, "R", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>
@@ -745,7 +738,6 @@ namespace Service.Services.SeaShenzhenOriginal
                         .GroupBy(x => x.JetfSerial.TrimEnd(), StringComparer.OrdinalIgnoreCase)
                         .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
                     var collectibleRows = new List<SeaShenzhenFeeDownloadRow>();
-                    var zeroCodDlvInvs = new List<string>();
 
                     foreach (var row in uploadRows)
                     {
@@ -774,20 +766,14 @@ namespace Service.Services.SeaShenzhenOriginal
                             insertCount++;
                         }
 
-                        if (row.Cc > 0)
+                        if (row.Cc.HasValue)
                         {
                             collectibleRows.Add(SeaShenzhenCodTransfer.CreateOriginalRow(entity, row.Cc.Value));
-                        }
-                        else if (row.Cc == 0)
-                        {
-                            // 到付款改為 0 時，移除尚未銷帳的到付款應收資料。
-                            zeroCodDlvInvs.Add(key);
                         }
                     }
 
                     JetfDb.SaveChanges();
-                    SeaShenzhenCodTransfer.SaveCollectibleRows(JetfDb, collectibleRows, dataDate.Date);
-                    deleteCodCount = SeaShenzhenCodTransfer.DeleteUnreceivedRows(JetfDb, zeroCodDlvInvs);
+                    deleteCodCount = SeaShenzhenCodTransfer.SyncOriginalRows(JetfDb, collectibleRows, dataDate);
                     transaction.Commit();
                 }
                 catch

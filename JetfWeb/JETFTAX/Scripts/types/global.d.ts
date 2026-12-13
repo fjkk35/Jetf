@@ -10,7 +10,7 @@ declare const swal: (options: {
     icon?: string;
     timer?: number;
     [key: string]: any;
-}) => void;
+}) => Promise<unknown>;
 
 declare const moment: any;
 declare const $: any;

@@ -374,6 +374,7 @@
     <Compile Include="Controllers\ShipmentOutboundBatchImportController.cs" />
     <Compile Include="Controllers\ShipmentOutboundBatchImportRevokeController.cs" />
     <Compile Include="Controllers\SjlBatchImportController.cs" />
+    <Compile Include="Controllers\SeaShenzhenCodAdjustmentController.cs" />
     <Compile Include="Controllers\SeaShenzhenFeeDownloadController.cs" />
     <Compile Include="Controllers\SeaShenzhenFeeManualToDlvCodController.cs" />
     <Compile Include="Controllers\SeaShenzhenFeeQueryController.cs" />
@@ -569,6 +570,7 @@
     <Content Include="Scripts\ng-controllers\ShipmentOutboundBatchImport\ShipmentOutboundBatchImport.js" />
     <Content Include="Scripts\ng-controllers\SjlBatchImport\SjlBatchImport.js" />
     <Content Include="Scripts\ng-controllers\SjlBatchImport\SjlBatchImportSearch.js" />
+    <Content Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenCodAdjustment.js" />
     <Content Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeDownload.js" />
     <Content Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeManualToDlvCod.js" />
     <Content Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeQuery.js" />
@@ -2682,6 +2684,7 @@
     <Content Include="Views\MainTaxSearch\Index.cshtml" />
     <Content Include="Views\SjlBatchImport\Index.cshtml" />
     <Content Include="Views\SjlBatchImport\Search.cshtml" />
+    <Content Include="Views\SeaShenzhenCodAdjustment\Index.cshtml" />
     <Content Include="Views\SeaShenzhenFeeDownload\Index.cshtml" />
     <Content Include="Views\SeaShenzhenFeeManualToDlvCod\Index.cshtml" />
     <Content Include="Views\SeaShenzhenFeeQuery\Index.cshtml" />
@@ -2716,6 +2719,7 @@
     <TypeScriptCompile Include="Scripts\ng-controllers\EzwaySea\EzwaySea.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\SeaClearance\SeaClearance.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\SeaClearance\SeaClearanceDetail.ts" />
+    <TypeScriptCompile Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenCodAdjustment.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeDownload.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeManualToDlvCod.ts" />
     <TypeScriptCompile Include="Scripts\ng-controllers\SeaShenzhenOriginal\SeaShenzhenFeeQuery.ts" />

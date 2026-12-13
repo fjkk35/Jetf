@@ -20,6 +20,7 @@ using Service.Services.Job.SeaShenzhenHctJob;
 using Service.Services.Job.ShipmentInboundProcessStageTransferJob;
 using Service.Services.Job.SjlJob;
 using Service.Services.Job.TactWebClientJob;
+using Service.Services.SeaShenzhenOriginal;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -81,6 +82,9 @@ namespace JETFTAX
             GlobalConfiguration.Configuration.UseAutofacActivator(container);
         }
 
+        /// <summary>
+        /// 註冊網站與排程所需的服務，讓人工調整與背景排程共用同一個新竹物流用戶端。
+        /// </summary>
         private void RegisterAllServices(ContainerBuilder builder)
         {
             var requestScopeTag = MatchingScopeLifetimeTags.RequestLifetimeScopeTag;
@@ -125,6 +129,9 @@ namespace JETFTAX
                        .AsSelf()
                        .InstancePerRequest();
             }
+
+            // 代收金額調整與背景排程共用同一個新竹物流用戶端，避免每次傳送都重新建立 HttpClient。
+            builder.RegisterType<SeaShenzhenHctClient>().AsSelf().SingleInstance();
 
             // 排程作業 - 保持原有註冊方式
             builder.RegisterType<SeaTaxCheckJobService>().AsSelf().InstancePerLifetimeScope();

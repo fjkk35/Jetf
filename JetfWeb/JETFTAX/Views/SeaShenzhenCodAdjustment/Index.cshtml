@@ -1,0 +1,70 @@
+﻿@{
+    ViewBag.Title = "代收金額調整";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div ng-controller="SeaShenzhenCodAdjustmentController">
+    <span class="headtype">代收金額調整</span>
+    <hr />
+
+    <form class="card bg-light border-0 p-4 mb-4" ng-submit="search()" novalidate>
+        <div class="d-flex flex-wrap align-items-center" style="gap: .5rem;">
+            <label for="codSerial" class="mb-0">託運單號</label>
+            <div class="d-flex mw-100">
+                <input id="codSerial" class="form-control" style="min-width: 0;" type="text" maxlength="50" autocomplete="off"
+                       ng-model="jetfSerial" ng-disabled="loading || saving" ng-change="message = ''" />
+                <button type="submit" class="btn btn-primary ml-1 text-nowrap" ng-disabled="loading || saving">
+                    <i class="fa" ng-class="loading ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+                    {{ loading ? '查詢中…' : '查詢' }}
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div ng-if="message" role="status" class="alert mx-4" ng-class="success ? 'alert-success' : 'alert-warning'">
+        {{message}}
+    </div>
+
+    <div class="modal fade" id="codAdjustmentModal" tabindex="-1" role="dialog"
+         aria-labelledby="codAdjustmentTitle" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <form class="modal-content" ng-submit="save()" novalidate>
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="codAdjustmentTitle">修改到付款</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="關閉" ng-disabled="saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <dl class="row mb-0">
+                        <dt class="col-4">日期</dt>
+                        <dd class="col-8">{{item.DataDateText}}</dd>
+                        <dt class="col-4">報關行</dt>
+                        <dd class="col-8">{{item.DataTypeDisplay}}</dd>
+                        <dt class="col-4">報關號碼</dt>
+                        <dd class="col-8 text-break">{{item.TrackingNo}}</dd>
+                        <dt class="col-4">託運單號</dt>
+                        <dd class="col-8 text-break">{{item.JetfSerial}}</dd>
+                        <dt class="col-4">到付款</dt>
+                        <dd class="col-8">{{item.Cc === null ? '未填' : item.Cc + ' 元'}}</dd>
+                    </dl>
+                    <hr />
+                    <label for="codAmount">新到付款（元）</label>
+                    <input id="codAmount" class="form-control" type="text" inputmode="numeric" autocomplete="off"
+                           ng-model="ccText" ng-change="error = ''" ng-disabled="saving || submitted" />
+                    <div ng-if="error" role="alert" class="alert alert-danger mt-3 mb-0">{{error}}</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" ng-disabled="saving">
+                        {{ submitted ? '關閉' : '取消' }}
+                    </button>
+                    <button type="submit" class="btn btn-primary" ng-disabled="saving || submitted">
+                        <i class="fa fa-spinner fa-spin" ng-show="saving"></i>
+                        {{ saving ? '傳送中…' : '傳送並儲存' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

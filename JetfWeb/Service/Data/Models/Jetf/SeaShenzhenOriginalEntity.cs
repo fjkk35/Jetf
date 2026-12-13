@@ -173,6 +173,12 @@ namespace Service.Data
         public DateTime? ModifiedTime { get; set; }
 
         /// <summary>
+        /// 託運資料版本，避免傳送期間重新上傳的資料被舊回應覆蓋。
+        /// </summary>
+        [Timestamp]
+        public byte[] RowVersion { get; set; }
+
+        /// <summary>
         /// 建立人員。
         /// </summary>
         [Column("CreatedUser")]

@@ -371,6 +371,7 @@
     <Compile Include="Extensions\AliasAttribute.cs" />
     <Compile Include="Extensions\ConvertToEnumExtensions.cs" />
     <Compile Include="Extensions\ConvertToNumberExtensions.cs" />
+    <Compile Include="Extensions\EntityFrameworkAppLockExtensions.cs" />
     <Compile Include="Extensions\EntityFrameworkBulkExtensions.cs" />
     <Compile Include="Extensions\SqlBuilderExtensions.cs" />
     <Compile Include="Extensions\EnumerableExtensions.cs" />
@@ -864,6 +865,10 @@
     <Compile Include="Services\SjlBatchImport\Domain\SjlShippingDataUpdateTransNameRequest.cs" />
     <Compile Include="Services\SjlBatchImport\Domain\SjlShippingDataUploadModel.cs" />
     <Compile Include="Services\SjlBatchImport\SjlBatchImportService.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenCodAdjustmentRequest.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenCodAdjustmentRow.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenHctRequestItem.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenHctResponseItem.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeTransferRequest.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeTransferResponse.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeTransferExceptionExportRequest.cs" />
@@ -886,7 +891,10 @@
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryShipmentQueryResponse.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryShipmentRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenPalletDeliveryUpdateRequest.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenCodAdjustmentService.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenCodTransfer.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenHctClient.cs" />
+    <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenHctSendLock.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenFeeDownloadService.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\Domain\SeaShenzhenFeeDownloadRow.cs" />
     <Compile Include="Services\SeaShenzhenOriginal\SeaShenzhenFeeManualToDlvCodService.cs" />
@@ -984,6 +992,7 @@
     <Compile Include="Data\Models\Jetf\FeeMasterModifyEntity.cs" />
     <Compile Include="Data\JetfDbContext.cs" />
     <Compile Include="Data\Models\DataCenter\OriginalListEntity.cs" />
+    <Compile Include="Data\Models\Jetf\SeaShenzhenCodAdjustmentLogEntity.cs" />
     <Compile Include="Data\Models\Jetf\SeaShenzhenHctSendLogEntity.cs" />
     <Compile Include="Data\Models\Jetf\SeaShenzhenOriginalEntity.cs" />
     <Compile Include="Data\Models\Jetf\SeaShenzhenTrackingNoRangeEntity.cs" />
