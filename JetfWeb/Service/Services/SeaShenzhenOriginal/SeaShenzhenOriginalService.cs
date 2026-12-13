@@ -230,6 +230,7 @@ namespace Service.Services.SeaShenzhenOriginal
                 })
                 .ToList();
 
+            FillPalletFees(data);
             FillCargoSignReceiptFlags(data);
 
             return new SeaShenzhenOriginalQueryResponse
@@ -237,6 +238,42 @@ namespace Service.Services.SeaShenzhenOriginal
                 TotalCount = totalCount,
                 Data = data
             };
+        }
+
+        /// <summary>
+        /// 依當頁託運單號查詢棧板費。有棧板費時，查詢結果的代收金額、稅金及手續費顯示為零。
+        /// </summary>
+        /// <param name="data">已完成分頁的託運資料。</param>
+        private void FillPalletFees(List<SeaShenzhenOriginalQueryRow> data)
+        {
+            var serials = data
+                .Select(x => x.JetfSerial)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+
+            if (!serials.Any())
+            {
+                return;
+            }
+
+            // 每個託運單號只有一筆轉棧板配送紀錄，棧板費取新竹代收金額。
+            var palletFeeMap = JetfDb.SeaShenzhenPalletDeliveries
+                .AsNoTracking()
+                .Where(x => serials.Contains(x.JetfSerial))
+                .Select(x => new { x.JetfSerial, x.Cod })
+                .ToDictionary(x => x.JetfSerial, x => x.Cod);
+
+            foreach (var item in data)
+            {
+                if (item.JetfSerial != null && palletFeeMap.TryGetValue(item.JetfSerial, out var palletFee))
+                {
+                    item.PalletFee = palletFee;
+                    item.CcText = "0";
+                    item.Tax = 0;
+                    item.Fee = 0;
+                }
+            }
         }
 
         /// <summary>

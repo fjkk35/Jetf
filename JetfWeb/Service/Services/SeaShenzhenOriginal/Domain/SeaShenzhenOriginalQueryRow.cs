@@ -76,6 +76,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string ItemName { get; set; }
 
         /// <summary>
+        /// 棧板費，取轉棧板配送的新竹代收金額。未轉棧板時為空。
+        /// </summary>
+        public int? PalletFee { get; set; }
+
+        /// <summary>
         /// 代收金額。
         /// </summary>
         public string CcText { get; set; }

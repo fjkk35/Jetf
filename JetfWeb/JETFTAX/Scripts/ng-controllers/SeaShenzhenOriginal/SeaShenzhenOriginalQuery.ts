@@ -32,6 +32,7 @@ interface SeaShenzhenOriginalQueryRow {
     ImporterAddress: string;
     ImporterPhone: string;
     ItemName: string;
+    PalletFee: number | null;
     CcText: string;
     Tax: number | null;
     Fee: number | null;
