@@ -32,11 +32,11 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 託運上傳與人工調整共用的財務同步規則。正額新增或更新應收款，零元移除未銷帳的新遞應收款。
+        /// 託運上傳、代收金額調整與轉棧板配送共用的財務同步規則。正額新增或更新應收款，零元移除未銷帳的新遞應收款。
         /// </summary>
         /// <param name="db">與託運原檔共用同一筆 Serializable 交易的資料庫連線。</param>
         /// <param name="rows">由託運原檔及本次到付款建立的代收資料。</param>
-        /// <param name="dataDate">新增應收款的出倉日期。託運上傳採用託運日期，人工調整採用調整當日。</param>
+        /// <param name="dataDate">新增應收款的出倉日期。託運上傳及轉棧板配送採用託運日期，代收金額調整採用調整當日。</param>
         /// <returns>因到付款為零而刪除的應收款筆數。</returns>
         public static int SyncOriginalRows(JetfDbContext db, IReadOnlyCollection<SeaShenzhenFeeDownloadRow> rows, DateTime dataDate)
         {

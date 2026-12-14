@@ -136,7 +136,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
         /// <summary>
         /// 以轉棧板配送的新竹代收金額同步到付款應收未收明細。
-        /// 尚無到付款資料時新增，未銷帳時更新金額，已銷帳的資料不異動。
+        /// 正額新增或更新應收款，零元刪除同貨號未銷帳且未關聯物流銷帳紀錄的新遞應收款。
         /// 需在呼叫端的 Serializable 交易內執行。
         /// </summary>
         private void SyncReceivableCod(SeaShenzhenPalletDeliveryEntity palletDelivery)
@@ -145,14 +145,15 @@ namespace Service.Services.SeaShenzhenOriginal
                 .AsNoTracking()
                 .First(x => x.JetfSerial == palletDelivery.JetfSerial);
 
-            SeaShenzhenCodTransfer.SaveCollectibleRows(
+            SeaShenzhenCodTransfer.SyncOriginalRows(
                 JetfDb,
                 new[] { SeaShenzhenCodTransfer.CreateOriginalRow(original, palletDelivery.Cod) },
-                original.DataDate.Date);
+                original.DataDate);
         }
 
         /// <summary>
-        /// 驗證新增或修改轉棧板配送的輸入：所有欄位必填、金額需為大於 0 的整數，且派送單號需存在於新遞託運資料。
+        /// 新增或修改轉棧板配送時，所有欄位必填，派送單號須存在於新遞託運資料。
+        /// 兩項棧板費須為正整數，新竹代收金額可為 0 或正整數。
         /// 驗證通過時輸出驗證後的資料並回傳 null，否則回傳錯誤訊息。
         /// </summary>
         private string ValidateRequest(SeaShenzhenPalletDeliveryCreateRequest request, out SeaShenzhenPalletDeliveryEntity entity)
@@ -168,7 +169,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
             var hctPalletFee = ParseFee(request.HctPalletFeeText, "新竹物流棧板費", errors);
             var shenzhenAgreedPalletFee = ParseFee(request.ShenzhenAgreedPalletFeeText, "新遞同意棧板費", errors);
-            var cod = ParseFee(request.CodText, "新竹代收金額", errors);
+            var cod = ParseFee(request.CodText, "新竹代收金額", errors, allowZero: true);
 
             if (errors.Any())
             {
@@ -432,9 +433,9 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 驗證並轉換金額欄位，需為大於 0 的整數；錯誤訊息加入 errors 並回傳 null。
+        /// 驗證必填的整數金額。僅新竹代收金額允許為零，驗證失敗時記錄錯誤並回傳 null。
         /// </summary>
-        private static int? ParseFee(string text, string fieldName, List<string> errors)
+        private static int? ParseFee(string text, string fieldName, List<string> errors, bool allowZero = false)
         {
             if (string.IsNullOrWhiteSpace(text))
             {
@@ -449,9 +450,9 @@ namespace Service.Services.SeaShenzhenOriginal
                 return null;
             }
 
-            if (value <= 0)
+            if (value < 0 || (!allowZero && value == 0))
             {
-                errors.Add($"{fieldName}需大於 0");
+                errors.Add(allowZero ? $"{fieldName}不可小於 0" : $"{fieldName}需大於 0");
                 return null;
             }
 

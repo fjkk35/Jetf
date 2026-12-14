@@ -178,10 +178,12 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
             }
             validateFee(form.hctPalletFee, '新竹物流棧板費', errors);
             validateFee(form.shenzhenAgreedPalletFee, '新遞同意棧板費', errors);
-            validateFee(form.cod, '新竹代收金額', errors);
+            validateFee(form.cod, '新竹代收金額', errors, true);
             return errors;
         }
-        function validateFee(value, fieldName, errors) {
+        /** 棧板費須為正整數，僅新竹代收金額允許輸入 0。 */
+        function validateFee(value, fieldName, errors, allowZero) {
+            if (allowZero === void 0) { allowZero = false; }
             if (value === null || value === undefined) {
                 errors.push(fieldName + '必填');
                 return;
@@ -190,8 +192,8 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
                 errors.push(fieldName + '需為整數');
                 return;
             }
-            if (value <= 0) {
-                errors.push(fieldName + '需大於 0');
+            if (value < 0 || (!allowZero && value === 0)) {
+                errors.push(fieldName + (allowZero ? '不可小於 0' : '需大於 0'));
             }
         }
         function buildRequest(pageIndex, pageSize) {
