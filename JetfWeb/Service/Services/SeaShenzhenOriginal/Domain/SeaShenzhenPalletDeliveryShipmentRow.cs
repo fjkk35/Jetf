@@ -96,7 +96,7 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string TaxPayment { get; set; }
 
         /// <summary>
-        /// 棧板費，取該單號轉棧板配送紀錄的新竹代收金額。
+        /// 棧板費，取該單號轉棧板配送紀錄的新遞同意棧板費。
         /// </summary>
         public int PalletFee { get; set; }
     }

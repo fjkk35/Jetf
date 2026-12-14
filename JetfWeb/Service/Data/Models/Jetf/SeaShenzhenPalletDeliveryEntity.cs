@@ -29,13 +29,13 @@ namespace Service.Data
         public int HctPalletFee { get; set; }
 
         /// <summary>
-        /// 新遞同意棧板費。
+        /// 新遞同意棧板費，供貨件轉棧板配送查詢及匯出使用。
         /// </summary>
         [Column("ShenzhenAgreedPalletFee")]
         public int ShenzhenAgreedPalletFee { get; set; }
 
         /// <summary>
-        /// 新竹代收金額，貨件轉棧板配送查詢的棧板費使用此欄位。
+        /// 新竹代收金額，用於同步到付款應收未收明細。
         /// </summary>
         [Column("Cod")]
         public int Cod { get; set; }

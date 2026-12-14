@@ -135,7 +135,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 以轉棧板配送的新竹代收金額同步到付款應收未收明細，與貨件轉棧板配送查詢的棧板費一致。
+        /// 以轉棧板配送的新竹代收金額同步到付款應收未收明細。
         /// 尚無到付款資料時新增，未銷帳時更新金額，已銷帳的資料不異動。
         /// 需在呼叫端的 Serializable 交易內執行。
         /// </summary>
@@ -293,7 +293,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 查詢輸入託運單號的託運資料，依輸入順序排列；棧板費取該單號轉棧板配送紀錄的新竹代收金額。
+        /// 依託運單號的輸入順序查詢託運資料。查詢與匯出的棧板費均採用新遞同意棧板費。
         /// 沒有轉棧板配送紀錄或託運資料的單號不列入結果。
         /// </summary>
         private SeaShenzhenPalletDeliveryShipmentQueryResponse BuildShipmentResult(string jetfSerialList)
@@ -307,7 +307,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var palletFeeMap = JetfDb.SeaShenzhenPalletDeliveries
                 .AsNoTracking()
                 .WhereBulkContains(JetfDb, jetfSerials, x => x.JetfSerial, x => x)
-                .ToDictionary(x => x.JetfSerial.Trim(), x => x.Cod);
+                .ToDictionary(x => x.JetfSerial.Trim(), x => x.ShenzhenAgreedPalletFee);
 
             var originalMap = new Dictionary<string, List<SeaShenzhenOriginalEntity>>();
             if (palletFeeMap.Count > 0)
