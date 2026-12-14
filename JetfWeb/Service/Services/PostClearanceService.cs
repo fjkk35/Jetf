@@ -459,6 +459,8 @@ namespace Service.Services
                          item.CustName == "菜鳥網絡(自營翔碩)" ||
                          item.CustName == "菜鳥網絡(自營海絲達)" ||
                          item.CustName == "淘寶(飛迅馳)" ||
+                         item.CustName == "淘寶(躍港)" ||
+                         item.CustName == "新比銳" ||
                          item.CustName == "海克力斯" ||
                          item.CustName == "菜鳥網絡(中外運)" ||
                          item.CustName == "菜鳥網絡(自營中外運)" ||
@@ -577,11 +579,12 @@ namespace Service.Services
                 #region 機械使用費
                 if (item.ClearanceType == "移倉" || item.ClearanceType == "轉移倉")
                 {
-                    // 到港日自 2026/09/01 起，且客戶非菜鳥網絡(自營海絲達)、淘寶(飛迅馳)時，套用新價格
+                    // 到港日自 2026/09/01 起，且客戶非菜鳥網絡(自營海絲達)、淘寶(飛迅馳)、淘寶(躍港)時，套用新價格
                     bool useNewPrice = item.Eta.HasValue &&
                                        item.Eta.Value.Date > new DateTime(2026, 8, 31) &&
                                        item.CustName != "菜鳥網絡(自營海絲達)" &&
-                                       item.CustName != "淘寶(飛迅馳)";
+                                       item.CustName != "淘寶(飛迅馳)" &&
+                                       item.CustName != "淘寶(躍港)";
 
                     //機械使用費
                     item.MachineryUsageFee = useNewPrice ? 100 : 70;
