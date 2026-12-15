@@ -16,6 +16,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string CreatedDateEnd { get; set; }
 
         /// <summary>
+        /// 派送單號查詢字串，可輸入部分單號。
+        /// </summary>
+        public string JetfSerial { get; set; }
+
+        /// <summary>
         /// 頁碼。
         /// </summary>
         public int PageIndex { get; set; }

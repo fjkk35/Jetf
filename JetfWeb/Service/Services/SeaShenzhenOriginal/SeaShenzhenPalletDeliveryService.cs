@@ -200,7 +200,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 依輸入日期區間查詢轉棧板配送輸入紀錄，依輸入時間由新到舊排序。
+        /// 依輸入日期區間及派送單號查詢轉棧板配送輸入紀錄，依輸入時間由新到舊排序。
         /// </summary>
         public SeaShenzhenPalletDeliveryQueryResponse GetData(SeaShenzhenPalletDeliveryQueryRequest request)
         {
@@ -212,6 +212,7 @@ namespace Service.Services.SeaShenzhenOriginal
 
             var startDate = ParseDateOnly(request.CreatedDateStart);
             var endDate = ParseDateOnly(request.CreatedDateEnd);
+            var jetfSerial = request.JetfSerial?.Trim();
 
             var query = JetfDb.SeaShenzhenPalletDeliveries.AsNoTracking().AsQueryable();
 
@@ -225,6 +226,11 @@ namespace Service.Services.SeaShenzhenOriginal
             {
                 var endExclusive = endDate.Value.AddDays(1);
                 query = query.Where(x => x.CreatedTime < endExclusive);
+            }
+
+            if (!string.IsNullOrEmpty(jetfSerial))
+            {
+                query = query.Where(x => x.JetfSerial.Contains(jetfSerial));
             }
 
             var totalCount = query.Count();

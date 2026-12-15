@@ -27,7 +27,7 @@ namespace JETFTAX.Controllers
         }
 
         /// <summary>
-        /// 依輸入日期區間查詢轉棧板配送輸入紀錄。
+        /// 依輸入日期區間及派送單號查詢轉棧板配送輸入紀錄。
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.SeaShenzhenPalletDelivery)]

@@ -21,7 +21,8 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
         // 預設查詢今天輸入的資料。
         $scope.searchForm = {
             createdDateStart: new Date(),
-            createdDateEnd: new Date()
+            createdDateEnd: new Date(),
+            jetfSerial: ''
         };
         $scope.editForm = createEmptyEditForm();
         $scope.openStartDatePopup = function () {
@@ -37,7 +38,8 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
         $scope.clearSearch = function () {
             $scope.searchForm = {
                 createdDateStart: null,
-                createdDateEnd: null
+                createdDateEnd: null,
+                jetfSerial: ''
             };
             $scope.data = [];
             $scope.isSearched = false;
@@ -200,6 +202,7 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
             return {
                 CreatedDateStart: formatDate($scope.searchForm.createdDateStart),
                 CreatedDateEnd: formatDate($scope.searchForm.createdDateEnd),
+                JetfSerial: $scope.searchForm.jetfSerial,
                 PageIndex: pageIndex,
                 PageSize: pageSize
             };
