@@ -88,10 +88,9 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
         showWeeks: false
     };
 
-    // 預設查詢今天輸入的資料。
     $scope.searchForm = {
-        createdDateStart: new Date(),
-        createdDateEnd: new Date(),
+        createdDateStart: null,
+        createdDateEnd: null,
         jetfSerial: ''
     };
     $scope.editForm = createEmptyEditForm();
@@ -310,7 +309,6 @@ mainApp.controller('SeaShenzhenPalletDeliveryController', ['$scope', '$http', fu
         };
     }
 
-    // 只比較日期，避免預設日期帶有時間造成同一天被判定為起大於迄。
     function isValidDateRange(): boolean {
         var startDate = formatDate($scope.searchForm.createdDateStart);
         var endDate = formatDate($scope.searchForm.createdDateEnd);
