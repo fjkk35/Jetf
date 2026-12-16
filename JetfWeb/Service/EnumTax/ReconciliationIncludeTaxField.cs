@@ -109,7 +109,13 @@ namespace Service.EnumTax
         /// 空快代收銷帳進口稅。
         /// </summary>
         [Description("進口稅")]
-        ReconciliationAir_ImportTax
+        ReconciliationAir_ImportTax,
+
+        /// <summary>
+        /// 空運原單尾程單號。
+        /// </summary>
+        [Description("尾程單號")]
+        OriginalList_ExpressNo
     }
 
     /// <summary>

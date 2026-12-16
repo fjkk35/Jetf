@@ -78,7 +78,9 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
             }
 
             // Step 1：依日期、客戶及包稅註記查詢符合條件的費用明細。
-            var rows = QueryRows(request, startDate, endDate);
+            var format = _formatService.GetDetail(request.FormatId);
+            var rows = QueryRows(request, startDate, endDate, format);
+
             // Step 2：以客戶群組為優先合併資料；未加入群組的客戶各自建立檔案。
             var fileGroups = BuildFileGroups(rows);
             if (fileGroups.Count <= 1)
@@ -86,7 +88,7 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
                 var singleRows = fileGroups.Count == 1 ? fileGroups[0].Rows : rows;
                 return new ReconciliationIncludeTaxDownloadExportResult
                 {
-                    FileBytes = CreateExcelBytes(singleRows, request.FormatId),
+                    FileBytes = CreateExcelBytes(singleRows, format),
                     FileName = CreateExcelFileName(fileGroups.Count == 1 ? fileGroups[0].Name : "明細")
                 };
             }
@@ -94,7 +96,7 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
             // Step 3：多個客戶／群組各自產生 Excel，合併為單一 ZIP 供下載。
             return new ReconciliationIncludeTaxDownloadExportResult
             {
-                FileBytes = CreateZipBytes(fileGroups, request.FormatId),
+                FileBytes = CreateZipBytes(fileGroups, format),
                 FileName = $"包稅客戶明細_{DateTime.Now:yyyyMMddHHmmss}.zip"
             };
         }
@@ -256,11 +258,11 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
         /// <summary>
         /// 建立單一 Excel 檔案的位元組內容。
         /// </summary>
-        private byte[] CreateExcelBytes(
+        private static byte[] CreateExcelBytes(
             IReadOnlyList<ReconciliationIncludeTaxDownloadRow> rows,
-            int formatId)
+            ReconciliationIncludeTaxFormatDetail format)
         {
-            var workbook = CreateExcelWorkbook(rows, formatId);
+            var workbook = BuildExcelWorkbook(rows, format);
             using (var stream = new MemoryStream())
             {
                 try
@@ -278,9 +280,9 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
         /// <summary>
         /// 將多個客戶 Excel 檔案壓縮成 ZIP。
         /// </summary>
-        private byte[] CreateZipBytes(
+        private static byte[] CreateZipBytes(
             IReadOnlyList<ReconciliationIncludeTaxDownloadFileGroup> fileGroups,
-            int formatId)
+            ReconciliationIncludeTaxFormatDetail format)
         {
             using (var stream = new MemoryStream())
             {
@@ -291,7 +293,7 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
                     {
                         var fileName = CreateUniqueExcelFileName(fileGroup.Name, usedFileNames);
                         var entry = archive.CreateEntry(fileName, CompressionLevel.Fastest);
-                        var fileBytes = CreateExcelBytes(fileGroup.Rows, formatId);
+                        var fileBytes = CreateExcelBytes(fileGroup.Rows, format);
                         using (var entryStream = entry.Open())
                         {
                             entryStream.Write(fileBytes, 0, fileBytes.Length);
@@ -359,7 +361,13 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
             IReadOnlyList<ReconciliationIncludeTaxDownloadRow> rows,
             int formatId)
         {
-            var format = _formatService.GetDetail(formatId);
+            return BuildExcelWorkbook(rows, _formatService.GetDetail(formatId));
+        }
+
+        private static IWorkbook BuildExcelWorkbook(
+            IReadOnlyList<ReconciliationIncludeTaxDownloadRow> rows,
+            ReconciliationIncludeTaxFormatDetail format)
+        {
             var workbook = new XSSFWorkbook();
             var sheet = workbook.CreateSheet("明細");
             var headerStyle = NpoiStyle.CreateHeaderStyle(workbook);
@@ -390,16 +398,18 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
         }
 
         /// <summary>
-        /// 查詢 Download=1 且 INCLUDE_TAX 為 C 的費用明細。
+        /// 查詢費用明細，並依匯出格式補齊空運資料。
         /// </summary>
         /// <param name="request">下載查詢條件。</param>
         /// <param name="startDate">開始日期。</param>
         /// <param name="endDate">結束日期。</param>
+        /// <param name="format">匯出格式及欄位設定。</param>
         /// <returns>供 Excel 套用格式的資料列。</returns>
         private List<ReconciliationIncludeTaxDownloadRow> QueryRows(
             ReconciliationIncludeTaxDownloadRequest request,
             DateTime startDate,
-            DateTime endDate)
+            DateTime endDate,
+            ReconciliationIncludeTaxFormatDetail format)
         {
             var customerCodes = (request.CustomerCodes ?? new List<string>())
                 .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -440,7 +450,44 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
                 .ToList();
 
             SetReconciliationAirTaxes(rows);
+
+            // 僅在匯出格式選用「尾程單號」時，才批次查詢空運原單。
+            var expressNoKey = ReconciliationIncludeTaxField.OriginalList_ExpressNo.ToFieldKey();
+            if (format.Columns.Any(x => x.FieldKey == expressNoKey))
+            {
+                SetAirExpressNumbers(rows);
+            }
+
             return rows;
+        }
+
+        /// <summary>
+        /// 依分提單號批次比對空運原單，回填尾程單號。
+        /// </summary>
+        private void SetAirExpressNumbers(IReadOnlyList<ReconciliationIncludeTaxDownloadRow> rows)
+        {
+            var airRows = rows
+                .Where(x => IsReconciliationAirSource(x.Source) && !string.IsNullOrWhiteSpace(x.TrackingNo))
+                .ToList();
+            if (airRows.Count == 0)
+            {
+                return;
+            }
+
+            var expressNumbers = DataCenterDb.OriginalLists
+                .AsNoTracking()
+                .WhereBulkContains(
+                    DataCenterDb,
+                    airRows,
+                    x => x.TrackingNo,
+                    row => row.TrackingNo,
+                    x => new { x.TrackingNo, x.ExpressNo })
+                .ToLookup(x => x.TrackingNo, x => x.ExpressNo);
+
+            foreach (var row in airRows)
+            {
+                row.ExpressNo = expressNumbers[row.TrackingNo].FirstOrDefault();
+            }
         }
 
         /// <summary>
@@ -578,6 +625,8 @@ namespace Service.Services.ReconciliationIncludeTaxDownload
                     return row.TrackingNo ?? string.Empty;
                 case ReconciliationIncludeTaxField.FeeMasterDetail_DlvInv:
                     return row.DlvInv ?? string.Empty;
+                case ReconciliationIncludeTaxField.OriginalList_ExpressNo:
+                    return IsReconciliationAirSource(row.Source) ? row.ExpressNo ?? string.Empty : string.Empty;
                 case ReconciliationIncludeTaxField.FeeMasterDetail_TaxPayer:
                     return row.TaxPayer ?? string.Empty;
                 case ReconciliationIncludeTaxField.FeeMasterDetail_Recipient:

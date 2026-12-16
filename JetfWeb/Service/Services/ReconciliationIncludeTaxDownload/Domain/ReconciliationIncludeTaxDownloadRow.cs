@@ -63,6 +63,11 @@ namespace Service.Services.ReconciliationIncludeTaxDownload.Domain
         public string DlvInv { get; set; }
 
         /// <summary>
+        /// 空運原單尾程單號。
+        /// </summary>
+        public string ExpressNo { get; set; }
+
+        /// <summary>
         /// 納稅義務人。
         /// </summary>
         public string TaxPayer { get; set; }
