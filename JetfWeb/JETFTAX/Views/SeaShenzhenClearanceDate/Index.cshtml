@@ -1,0 +1,219 @@
+﻿@{
+    ViewBag.Title = "輸入清關日期";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sea-shenzhen-query-result {
+        padding: 0 18px 18px;
+        box-sizing: border-box;
+    }
+
+    .clearance-date-table td, .clearance-date-table th {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .clearance-date-table td:last-child {
+        width: 35%;
+    }
+</style>
+
+<div ng-controller="SeaShenzhenClearanceDateController" ng-cloak>
+    <span class="headtype">輸入清關日期</span>
+    <hr />
+
+    <form id="clearanceSearch" name="clearanceSearchForm" class="card bg-light rounded border-0 p-4 mb-4" ng-submit="search()">
+        @Html.AntiForgeryToken()
+        <fieldset ng-disabled="loading || exporting || edit">
+            <div class="row mb-3 align-items-center">
+                <div class="form-group row col-lg-3 mb-0">
+                    <label for="dataDateStart" class="col-lg-4 col-form-label text-right">匯入日期(起)</label>
+                    <div class="col-lg-8">
+                        <input type="text" id="dataDateStart" class="datepicker-input form-control"
+                               ng-model="filters.DataDateStart" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.dataDateStart"
+                               ng-click="datePopups.dataDateStart = true"
+                               close-text="關閉" current-text="今天" show-button-bar="false" readonly />
+                    </div>
+                </div>
+
+                <div class="form-group row col-lg-3 mb-0">
+                    <label for="dataDateEnd" class="col-lg-4 col-form-label text-right">匯入日期(迄)</label>
+                    <div class="col-lg-8">
+                        <input type="text" id="dataDateEnd" class="datepicker-input form-control"
+                               ng-model="filters.DataDateEnd" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.dataDateEnd"
+                               ng-click="datePopups.dataDateEnd = true"
+                               close-text="關閉" current-text="今天" show-button-bar="false" readonly />
+                    </div>
+                </div>
+
+                <div class="form-group row col-lg-3 mb-0">
+                    <label for="clearanceDateStart" class="col-lg-4 col-form-label text-right">清關日期(起)</label>
+                    <div class="col-lg-8">
+                        <input type="text" id="clearanceDateStart" class="datepicker-input form-control"
+                               ng-model="filters.ClearanceDateStart" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.clearanceDateStart"
+                               ng-click="datePopups.clearanceDateStart = true"
+                               ng-disabled="filters.HasClearanceDate === false"
+                               close-text="關閉" current-text="今天" show-button-bar="false" readonly />
+                    </div>
+                </div>
+
+                <div class="form-group row col-lg-3 mb-0">
+                    <label for="clearanceDateEnd" class="col-lg-4 col-form-label text-right">清關日期(迄)</label>
+                    <div class="col-lg-8">
+                        <input type="text" id="clearanceDateEnd" class="datepicker-input form-control"
+                               ng-model="filters.ClearanceDateEnd" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.clearanceDateEnd"
+                               ng-click="datePopups.clearanceDateEnd = true"
+                               ng-disabled="filters.HasClearanceDate === false"
+                               close-text="關閉" current-text="今天" show-button-bar="false" readonly />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="form-group row col-lg-3 mb-0">
+                    <label for="hasClearanceDate" class="col-lg-4 col-form-label text-right">清關日期</label>
+                    <div class="col-lg-8">
+                        <select id="hasClearanceDate" class="form-control" ng-model="filters.HasClearanceDate"
+                                ng-change="changeClearanceStatus()">
+                            <option value="">全部</option>
+                            <option ng-value="true">有</option>
+                            <option ng-value="false">無</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-12 text-right">
+                    <button type="submit" class="btn btn-primary" ng-disabled="clearanceSearchForm.$invalid">
+                        <i class="fa" ng-class="loading ? 'fa-spinner fa-spin' : 'fa-search'"></i>
+                        {{loading ? '查詢中' : '查詢'}}
+                    </button>
+                    <button type="button" class="btn btn-secondary ml-2" ng-click="reset()">
+                        <i class="fa fa-eraser"></i> 清除
+                    </button>
+                    <button type="button" class="btn btn-success ml-2" ng-click="exportExcel()" ng-disabled="clearanceSearchForm.$invalid">
+                        <i class="fas" ng-class="exporting ? 'fa-spinner fa-spin' : 'fa-file-excel'"></i>
+                        {{exporting ? '匯出中' : '匯出 Excel'}}
+                    </button>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+
+    <hr />
+
+    <div class="sea-shenzhen-query-result">
+        <div class="alert alert-danger" role="alert" ng-if="error && !edit">{{error}}</div>
+        <div class="alert alert-success" role="status" ng-if="message">{{message}}</div>
+        <div ng-show="result">
+            <div class="row mb-2">
+                <div class="col-lg-6">
+                    <div class="form-inline">
+                        <label for="clearancePageSize" class="mr-2">每頁顯示</label>
+                        <select id="clearancePageSize" class="form-control" ng-model="pageSize"
+                                ng-options="size for size in [10, 25, 50, 100]" ng-change="loadPage(1)"
+                                ng-disabled="loading || exporting || edit"></select>
+                        <label class="ml-2">筆</label>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-right">
+                    <span aria-live="polite">{{recordsInfo}}</span>
+                </div>
+            </div>
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered table-hover clearance-date-table mb-0">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th scope="col">匯入日期</th>
+                            <th scope="col">報關行</th>
+                            <th scope="col">主號</th>
+                            <th scope="col">清關日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-if="!result.TotalCount">
+                            <td colspan="4" class="text-center">查無資料</td>
+                        </tr>
+                        <tr ng-repeat="item in result.Data track by item.MainNumber">
+                            <td>{{item.DataDate}}</td>
+                            <td>{{item.DataTypeDisplay}}</td>
+                            <td>{{item.MainNumber}}</td>
+                            <td>
+                                <button type="button" class="btn btn-link p-0" ng-if="edit.row !== item"
+                                        ng-click="startEdit(item)" ng-disabled="loading || exporting || edit"
+                                        aria-label="編輯主號 {{item.MainNumber}} 的清關日期 {{item.ClearanceDate || '未填寫'}}">
+                                    <i class="fas fa-pen mr-1"></i> {{item.ClearanceDate || '輸入日期'}}
+                                </button>
+                                <form ng-if="edit.row === item" name="dateForm" ng-submit="dateForm.$valid && save()">
+                                    <div class="d-flex align-items-center">
+                                        <div class="input-group input-group-sm flex-nowrap" style="width: 10rem;">
+                                            <input type="text" name="clearanceDate" class="datepicker-input form-control"
+                                                   aria-label="清關日期" placeholder="yyyy-MM-dd" autocomplete="off"
+                                                   ng-model="edit.date" uib-datepicker-popup="yyyy-MM-dd"
+                                                   alt-input-formats="['yyyy/MM/dd', 'yyyyMMdd']"
+                                                   datepicker-options="dateOptions" is-open="edit.opened"
+                                                   datepicker-append-to-body="true" show-button-bar="false"
+                                                   ng-disabled="saving" required />
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-outline-secondary" aria-label="選擇清關日期"
+                                                        ng-click="edit.opened = !edit.opened" ng-disabled="saving">
+                                                    <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary btn-sm ml-1"
+                                                ng-disabled="saving || !edit.date || dateForm.$invalid">
+                                            {{saving ? '儲存中' : '儲存'}}
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm ml-1"
+                                                ng-click="cancelEdit()" ng-disabled="saving">取消</button>
+                                    </div>
+                                    <div ng-if="dateForm.clearanceDate.$touched && dateForm.clearanceDate.$invalid"
+                                         class="text-danger mt-1" role="alert">
+                                        {{dateForm.clearanceDate.$error.required ? '清關日期不可空白' : '請輸入有效日期，例如 2026-12-16'}}
+                                    </div>
+                                    <div ng-if="error && dateForm.$valid" class="text-danger mt-1" role="alert">{{error}}</div>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="row mt-3" ng-if="totalPages > 1">
+                <div class="col-lg-12">
+                    <nav aria-label="清關日期分頁">
+                        <ul class="pagination justify-content-center flex-wrap">
+                            <li class="page-item" ng-class="{disabled: result.PageIndex === 1}">
+                                <button type="button" class="page-link" ng-click="changePage(1)"
+                                        ng-disabled="loading || exporting || edit || result.PageIndex === 1">第一頁</button>
+                            </li>
+                            <li class="page-item" ng-class="{disabled: result.PageIndex === 1}">
+                                <button type="button" class="page-link" ng-click="changePage(result.PageIndex - 1)"
+                                        ng-disabled="loading || exporting || edit || result.PageIndex === 1">上一頁</button>
+                            </li>
+                            <li class="page-item" ng-repeat="page in pages" ng-class="{active: page === result.PageIndex}">
+                                <button type="button" class="page-link" ng-click="changePage(page)"
+                                        ng-attr-aria-current="{{page === result.PageIndex ? 'page' : undefined}}"
+                                        ng-disabled="loading || exporting || edit">{{page}}</button>
+                            </li>
+                            <li class="page-item" ng-class="{disabled: result.PageIndex === totalPages}">
+                                <button type="button" class="page-link" ng-click="changePage(result.PageIndex + 1)"
+                                        ng-disabled="loading || exporting || edit || result.PageIndex === totalPages">下一頁</button>
+                            </li>
+                            <li class="page-item" ng-class="{disabled: result.PageIndex === totalPages}">
+                                <button type="button" class="page-link" ng-click="changePage(totalPages)"
+                                        ng-disabled="loading || exporting || edit || result.PageIndex === totalPages">最後一頁</button>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

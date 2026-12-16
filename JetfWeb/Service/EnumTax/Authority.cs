@@ -603,5 +603,10 @@ namespace Service.EnumTax
         /// 新遞代收金額調整
         /// </summary>
         SeaShenzhenCodAdjustment,
+
+        /// <summary>
+        /// 新遞輸入清關日期
+        /// </summary>
+        SeaShenzhenClearanceDate,
     }
 }

@@ -113,6 +113,9 @@ namespace Service.Data
 
         public DbSet<SeaShenzhenOriginalEntity> SeaShenzhenOriginals { get; set; }
 
+        /// <summary>新遞託運主號的清關日期。</summary>
+        public DbSet<SeaShenzhenClearanceDateEntity> SeaShenzhenClearanceDates { get; set; }
+
         public DbSet<SeaShenzhenTrackingNoRangeEntity> SeaShenzhenTrackingNoRanges { get; set; }
 
         public DbSet<SeaShenzhenHctSendLogEntity> SeaShenzhenHctSendLogs { get; set; }

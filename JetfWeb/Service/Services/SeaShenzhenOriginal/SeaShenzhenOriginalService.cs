@@ -751,7 +751,7 @@ namespace Service.Services.SeaShenzhenOriginal
         }
 
         /// <summary>
-        /// 儲存託運資料，並在同一交易內轉入本次上傳的正額代收款；代收款為 0 時刪除尚未銷帳的到付款資料。
+        /// 在同一交易內儲存託運資料、同步主號清關資料及轉入代收款，代收款為 0 時刪除尚未銷帳的到付款資料。
         /// </summary>
         private SaveResult SaveUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate)
         {
@@ -810,6 +810,7 @@ namespace Service.Services.SeaShenzhenOriginal
                         }
                     }
 
+                    AddMissingClearanceDates(uploadRows, dataDate, userId, now);
                     JetfDb.SaveChanges();
                     deleteCodCount = SeaShenzhenCodTransfer.SyncOriginalRows(JetfDb, collectibleRows, dataDate);
                     transaction.Commit();
@@ -827,6 +828,40 @@ namespace Service.Services.SeaShenzhenOriginal
                 UpdateCount = updateCount,
                 DeleteCodCount = deleteCodCount
             };
+        }
+
+        /// <summary>
+        /// 每個新主號取本次上傳第一列的報關行，重傳時保留既有主號的所有欄位。
+        /// </summary>
+        private void AddMissingClearanceDates(IEnumerable<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate,
+            string userId, DateTime now)
+        {
+            var groups = uploadRows
+                .Where(x => !string.IsNullOrWhiteSpace(x.MainNumber))
+                .GroupBy(x => x.MainNumber.Trim(), StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (groups.Count == 0)
+            {
+                return;
+            }
+
+            var mainNumbers = groups.Select(g => g.Key).ToList();
+            var existing = JetfDb.SeaShenzhenClearanceDates
+                .AsNoTracking()
+                .Where(x => mainNumbers.Contains(x.MainNumber))
+                .Select(x => x.MainNumber)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            JetfDb.SeaShenzhenClearanceDates.AddRange(groups
+                .Where(g => !existing.Contains(g.Key))
+                .Select(g => new SeaShenzhenClearanceDateEntity
+                {
+                    MainNumber = g.Key,
+                    DataDate = dataDate.Date,
+                    DataType = g.First().DataType.Value,
+                    CreatedUser = userId,
+                    CreatedTime = now
+                }));
         }
 
         /// <summary>
