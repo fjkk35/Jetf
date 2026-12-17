@@ -1449,6 +1449,7 @@ namespace Service.Services.AirMainComparison
 
         /// <summary>
         /// 匯出未進倉明細中符合條件，且 A03、B6F 上傳表的 BL_NO 與 TrackingNo 都沒有出現的分號。
+        /// 一分號多件以一分號比對，比對不到時列出該一分號底下全部的分號。
         /// </summary>
         private void CreateAbnormalSheet(
             IWorkbook workbook,
@@ -1458,7 +1459,7 @@ namespace Service.Services.AirMainComparison
             ICellStyle dataStyle)
         {
             var sheet = workbook.CreateSheet("異常");
-            var headers = new[] { "進口日期", "客戶名稱", "航班", "主號", "分號", "錯單類別" };
+            var headers = new[] { "進口日期", "客戶名稱", "航班", "主號", "分號", "一分號多件", "錯單類別" };
             NpoiCell.CreateHeaderCells(sheet.CreateRow(0), headers, headerStyle);
             for (int column = 0; column < headers.Length; column++)
             {
@@ -1481,7 +1482,7 @@ namespace Service.Services.AirMainComparison
                 item => (item.Mwb ?? "").Trim(), item => item.Customer, StringComparer.OrdinalIgnoreCase);
 
             var rowIndex = 1;
-            foreach (var candidate in candidates.Where(candidate => !uploadedNumbers.Contains(candidate.Hwb)))
+            foreach (var candidate in candidates.Where(candidate => !uploadedNumbers.Contains(candidate.ComparisonNumber)))
             {
                 uploadSummaryByMwb.TryGetValue(candidate.Mwb, out var summary);
                 var row = sheet.CreateRow(rowIndex++);
@@ -1490,7 +1491,8 @@ namespace Service.Services.AirMainComparison
                 NpoiCell.CreateCell(row, 2, summary?.FlightNumber, dataStyle);
                 NpoiCell.CreateCell(row, 3, candidate.Mwb, dataStyle);
                 NpoiCell.CreateCell(row, 4, candidate.Hwb, dataStyle);
-                NpoiCell.CreateCell(row, 5, candidate.ErrorReasons, dataStyle);
+                NpoiCell.CreateCell(row, 5, candidate.MultiPieceHwb, dataStyle);
+                NpoiCell.CreateCell(row, 6, candidate.ErrorReasons, dataStyle);
             }
         }
 
@@ -1513,24 +1515,28 @@ namespace Service.Services.AirMainComparison
                     {
                         Mwb = (item.Mwb ?? "").Trim(),
                         Hwb = detail.Hwb.Trim(),
+                        MultiPieceHwb = "",
                         ErrorReasons = ""
                     };
                 }
 
+                // 上傳補列的袋號即分號；一分號多件的每一件都各自輸出一列，並保留所屬一分號供比對。
                 var unreceivedRows = (item.UnreceivedRows ?? Enumerable.Empty<AirMainUploadExcelRow>())
-                    .Where(row => string.IsNullOrWhiteSpace(row.Status) && string.IsNullOrWhiteSpace(row.Remark));
+                    .Where(row => string.IsNullOrWhiteSpace(row.Status) &&
+                        string.IsNullOrWhiteSpace(row.Remark) &&
+                        !string.IsNullOrWhiteSpace(row.BagNo));
                 foreach (var row in unreceivedRows)
                 {
-                    var numbers = SplitMultiPieceHwbs(row.OneHwbMultiPieceHwb)
-                        .DefaultIfEmpty((row.BagNo ?? "").Trim());
                     var mwb = (row.Mwb ?? "").Trim();
+                    var hwb = row.BagNo.Trim();
                     var errorReasons = GetPlinkErrorReasons(row.PlinkErrors);
-                    foreach (var number in numbers.Where(number => number.Length > 0))
+                    foreach (var multiPieceHwb in SplitMultiPieceHwbs(row.OneHwbMultiPieceHwb).DefaultIfEmpty(""))
                     {
                         yield return new AirMainUnreceivedHwbCandidate
                         {
                             Mwb = mwb,
-                            Hwb = number,
+                            Hwb = hwb,
+                            MultiPieceHwb = multiPieceHwb,
                             ErrorReasons = errorReasons
                         };
                     }
