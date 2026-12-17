@@ -21,6 +21,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string DataTypeDisplay { get; set; }
 
         /// <summary>
+        /// 主號。
+        /// </summary>
+        public string MainNumber { get; set; }
+
+        /// <summary>
         /// 報關號碼。
         /// </summary>
         public string TrackingNo { get; set; }

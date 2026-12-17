@@ -204,6 +204,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     Id = x.Original.Id,
                     DataDateText = x.Original.DataDate.ToString("yyyy-MM-dd"),
                     DataTypeDisplay = x.Original.DataType.ToDescription(),
+                    MainNumber = x.Original.MainNumber,
                     TrackingNo = x.Original.TrackingNo,
                     BlNo = x.Original.BlNo,
                     OrderNo = x.Original.OrderNo,

@@ -21,6 +21,7 @@ interface SeaShenzhenOriginalQueryRow {
     Id: number;
     DataDateText: string;
     DataTypeDisplay: string;
+    MainNumber: string | null;
     TrackingNo: string;
     BlNo: string;
     OrderNo: string;
