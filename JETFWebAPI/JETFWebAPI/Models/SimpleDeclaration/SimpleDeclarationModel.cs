@@ -31,7 +31,7 @@ namespace JETFWebAPI.Models.SimpleDeclaration
     public class SeaOrderEdit
     {
         /// <summary>
-        /// 分提單號
+        /// 報單列印的分提單號碼。空運以袋號查得製單時顯示袋號。
         /// </summary>
         public string Bl_No { get; set; }
 
@@ -171,6 +171,11 @@ namespace JETFWebAPI.Models.SimpleDeclaration
 
     public class ClearacceTaxModel
     {
+        /// <summary>
+        /// 主提單號
+        /// </summary>
+        public string Main_Number { get; set; }
+
         public string Data_Type { get; set; }
 
         /// <summary>

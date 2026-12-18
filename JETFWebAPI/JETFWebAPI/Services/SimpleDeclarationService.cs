@@ -23,10 +23,10 @@ namespace JETFWebAPI.Services
         iTextSharp.text.Font fontBody;
 
         /// <summary>
-        /// 簡易報單Pdf查詢
+        /// 確認稅金與製單明細皆存在後，產生簡易報單 PDF 下載連結。
         /// </summary>
-        /// <param name="body"></param>
-        /// <returns></returns>
+        /// <param name="body">包含分提單號或袋號的查詢請求。</param>
+        /// <returns>查詢結果。成功時包含下載連結，缺少稅金或製單明細時回傳結果代碼 N。</returns>
         public SimpleDeclarationPdfResponseModel PostSimpleDeclarationPdf(SimpleDeclarationPdfModel body)
         {
             string trackingNo = body.TrackingNo;
@@ -37,7 +37,7 @@ namespace JETFWebAPI.Services
 
                 var isEtl = IsEtl(clearacceTax.FirstOrDefault()?.Data_Type);
 
-                if (clearacceTax.Any() == false || GetOrderEdit(trackingNo, isEtl).Any() == false)
+                if (!clearacceTax.Any() || !GetOrderEdit(trackingNo, isEtl, clearacceTax).Any())
                 {
                     return new SimpleDeclarationPdfResponseModel()
                     {
@@ -77,8 +77,10 @@ namespace JETFWebAPI.Services
 
 
         /// <summary>
-        /// 取得簡易報單PDF
+        /// 依稅金與製單明細產生簡易報單 PDF。
         /// </summary>
+        /// <param name="trackingNo">查詢下載連結時使用的分提單號或袋號。</param>
+        /// <returns>PDF 檔案內容。缺少稅金或製單明細時回傳 <c>null</c>。</returns>
         public byte[] GetSimpleDeclarationPdf(string trackingNo)
         {
             FontFactory.Register(@"C:\windows\Fonts\msjh.ttc");
@@ -136,6 +138,11 @@ namespace JETFWebAPI.Services
 
         }
 
+        /// <summary>
+        /// 建立簡易報單頁首，列出主提單號、報單號碼及進口人資料。
+        /// </summary>
+        /// <param name="data">簡易報單資料。</param>
+        /// <returns>報單頁首表格。</returns>
         PdfPTable TableTitle(SimpleDeclarationModel data)
         {
             var date = DateTime.Now.ToString("yyyy/MM/dd");
@@ -172,6 +179,11 @@ namespace JETFWebAPI.Services
             return table;
         }
 
+        /// <summary>
+        /// 將本頁製單明細排成貨物項次表格。
+        /// </summary>
+        /// <param name="list">本頁要列印的製單明細。</param>
+        /// <returns>包含貨物名稱、數量、完稅價格及稅率的明細表格。</returns>
         PdfPTable TableBody(List<SeaOrderEdit> list)
         {
             var minimumHeight = 50;
@@ -252,6 +264,11 @@ namespace JETFWebAPI.Services
             return table;
         }
 
+        /// <summary>
+        /// 建立簡易報單末頁的稅費彙總表格。
+        /// </summary>
+        /// <param name="clearacceTax">已計算進口稅及營業稅的稅金資料。</param>
+        /// <returns>稅費彙總表格。</returns>
         PdfPTable TableFooter(ClearacceTaxModel clearacceTax)
         {
             PdfPTable table = new PdfPTable(new float[]
@@ -293,6 +310,11 @@ namespace JETFWebAPI.Services
             return table;
         }
 
+        /// <summary>
+        /// 依稅金資料判斷海空運別，彙整產生簡易報單所需的資料。
+        /// </summary>
+        /// <param name="blNo">分提單號或袋號。</param>
+        /// <returns>包含稅金、製單明細、報關及主提單資訊的報單資料。</returns>
         public SimpleDeclarationModel GetData(string blNo)
         {
             var result = new SimpleDeclarationModel();
@@ -307,7 +329,7 @@ namespace JETFWebAPI.Services
             //稅費帳號
             result.TaxAccount = isEtl ? "735324951752" : "681224951752";
 
-            result.SeaOrderEditList = GetOrderEdit(blNo, isEtl);
+            result.SeaOrderEditList = GetOrderEdit(blNo, isEtl, result.ClearacceTaxList);
 
             result.ClearacceInfo = GetClearacceInfo(blNo);
 
@@ -330,48 +352,29 @@ namespace JETFWebAPI.Services
         }
 
         /// <summary>
-        /// 製單
+        /// 查詢製單。空運優先使用分提單號，查無資料時才使用袋號。
         /// </summary>
-        /// <param name="blNo"></param>
-        /// <param name="isEtl"></param>
-        /// <returns></returns>
-        public List<SeaOrderEdit> GetOrderEdit(string blNo, bool isEtl)
+        /// <param name="blNo">分提單號或袋號。</param>
+        /// <param name="isEtl">是否為空運。</param>
+        /// <param name="taxes">已查得的稅金資料。若未提供，改查袋號時會另行查詢稅金資料以核對主提單號。</param>
+        /// <returns>已計算淨重並整理項次的製單明細。查無資料時回傳空清單。</returns>
+        public List<SeaOrderEdit> GetOrderEdit(string blNo, bool isEtl, IEnumerable<ClearacceTaxModel> taxes = null)
         {
-            var sqlQuery = @"
-select MAINNUMBER,BL_NO,IMPORTER_ID,IMPORTER,IM_ADD,EXPORTER,EX_COUNRTYCODE,PIECE,PIECE_UNIT,GW,NW,ITEM_NO,ITEM_NAME,MADEIN,CCC_CODE,TRADEMARK,QUANTITY,QUANTITY_UNIT,INVOICE_AMOUNT,b.Tax1 from DATA_CENTER.dbo.SEA_ORDER_EDIT a
-left join jetf.dbo.TaxData b on a.CCC_CODE =b.ProductNo
-where BL_NO=@BL_NO order by ITEM_NO";
-
-            //空運
-            if (isEtl)
+            var list = isEtl ? GetAirOrderEditByTrackingNo(blNo) : GetSeaOrderEdit(blNo);
+            if (isEtl && list.Count == 0 && !string.IsNullOrWhiteSpace(blNo))
             {
-                sqlQuery = @"
-select 
-TRACKINGNO as 'Bl_No',
-MainNumber,
-RECID as 'Importer_Id',
-RECIPIENT as 'Importer',
-RECADDRESS as 'Im_Add',
-SENDCOMPANY as 'Exporter',
-ORIGIN as 'MadeIn',
-PIECES as 'Piece',
-'CTN' as 'Piece_Unit',
-WEIGHT as 'Gw',
-ITEMS as  'Item_Name',
-QUANTITY,
-Unit as 'Quantity_Unit',
-UNITPRICE as 'Invoice_Amount',
-LOCID as 'Ccc_Code',
-b.Tax1
-from DATA_CENTER.dbo.MAKELIST a
-left join jetf.dbo.TaxData b on a.LOCID = b.ProductNo
-where TRACKINGNO=@BL_NO
-";
+                // 同一袋號可能有不同主提單的製單紀錄。
+                var mainNumbers = (taxes ?? GetClearacceTax(blNo))
+                    .Select(t => t.Main_Number)
+                    .Where(number => !string.IsNullOrWhiteSpace(number))
+                    .Distinct()
+                    .ToArray();
+
+                if (mainNumbers.Length > 0)
+                {
+                    list = GetAirOrderEditByBagNo(blNo, mainNumbers);
+                }
             }
-
-            var list = conn.Query<SeaOrderEdit>(sqlQuery, new { BL_NO = blNo })
-                        .OrderBy(r => r.Item_No).ToList();
-
 
             var i = 1;
 
@@ -393,6 +396,71 @@ where TRACKINGNO=@BL_NO
             return list;
         }
 
+        /// <summary>
+        /// 依分提單號查詢海運製單明細及進口稅率。
+        /// </summary>
+        /// <param name="blNo">海運分提單號，對應 <c>SEA_ORDER_EDIT.BL_NO</c>。</param>
+        /// <returns>依項次排序的海運製單明細。</returns>
+        private List<SeaOrderEdit> GetSeaOrderEdit(string blNo)
+        {
+            const string sql = @"
+                select a.MAINNUMBER, a.BL_NO, a.IMPORTER_ID, a.IMPORTER, a.IM_ADD, a.EXPORTER,
+                       a.EX_COUNRTYCODE, a.PIECE, a.PIECE_UNIT, a.GW, a.NW, a.ITEM_NO, a.ITEM_NAME,
+                       a.MADEIN, a.CCC_CODE, a.TRADEMARK, a.QUANTITY, a.QUANTITY_UNIT, a.INVOICE_AMOUNT, b.Tax1
+                from DATA_CENTER.dbo.SEA_ORDER_EDIT a
+                left join jetf.dbo.TaxData b on a.CCC_CODE = b.ProductNo
+                where a.BL_NO = @BlNo
+                order by a.ITEM_NO";
+
+            return conn.Query<SeaOrderEdit>(sql, new { BlNo = blNo }).OrderBy(r => r.Item_No).ToList();
+        }
+
+        /// <summary>
+        /// 依分提單號查詢空運製單明細及進口稅率。
+        /// </summary>
+        /// <param name="trackingNo">空運分提單號，對應 <c>MAKELIST.TRACKINGNO</c>。</param>
+        /// <returns>符合分提單號的製單明細。查無資料時回傳空清單，供呼叫端判斷是否改查袋號。</returns>
+        private List<SeaOrderEdit> GetAirOrderEditByTrackingNo(string trackingNo)
+        {
+            const string sql = @"
+                select a.TRACKINGNO as Bl_No, a.MAINNUMBER, a.RECID as Importer_Id, a.RECIPIENT as Importer,
+                       a.RECADDRESS as Im_Add, a.SENDCOMPANY as Exporter, a.ORIGIN as MadeIn,
+                       a.PIECES as Piece, 'CTN' as Piece_Unit, a.WEIGHT as Gw, a.ITEMS as Item_Name,
+                       a.QUANTITY, a.Unit as Quantity_Unit, a.UNITPRICE as Invoice_Amount, a.LOCID as Ccc_Code, b.Tax1
+                from DATA_CENTER.dbo.MAKELIST a
+                left join jetf.dbo.TaxData b on a.LOCID = b.ProductNo
+                where a.TRACKINGNO = @TrackingNo";
+
+            return conn.Query<SeaOrderEdit>(sql, new { TrackingNo = trackingNo }).AsList();
+        }
+
+        /// <summary>
+        /// 分提單號查無空運製單時，改以袋號查詢，並核對主提單號以排除同袋號的其他製單。
+        /// </summary>
+        /// <param name="bagNo">空運袋號，對應 <c>MAKELIST.BAGNO</c>。</param>
+        /// <param name="mainNumbers">從稅金資料取得的主提單號清單，對應 <c>MAKELIST.MAINNUMBER</c>。</param>
+        /// <returns>同時符合袋號與主提單號的製單明細，報單的「分提單號碼」欄顯示袋號。</returns>
+        private List<SeaOrderEdit> GetAirOrderEditByBagNo(string bagNo, string[] mainNumbers)
+        {
+            const string sql = @"
+                select a.BAGNO as Bl_No, a.MAINNUMBER, a.RECID as Importer_Id, a.RECIPIENT as Importer,
+                       a.RECADDRESS as Im_Add, a.SENDCOMPANY as Exporter, a.ORIGIN as MadeIn,
+                       a.PIECES as Piece, 'CTN' as Piece_Unit, a.WEIGHT as Gw, a.ITEMS as Item_Name,
+                       a.QUANTITY, a.Unit as Quantity_Unit, a.UNITPRICE as Invoice_Amount, a.LOCID as Ccc_Code, b.Tax1
+                from DATA_CENTER.dbo.MAKELIST a
+                left join jetf.dbo.TaxData b on a.LOCID = b.ProductNo
+                where a.BAGNO = @BagNo
+                  and a.MAINNUMBER in @MainNumbers";
+
+            return conn.Query<SeaOrderEdit>(sql, new { BagNo = bagNo, MainNumbers = mainNumbers }).AsList();
+        }
+
+        /// <summary>
+        /// 依運輸方式及主提單號查詢報單頁首所需的運輸資訊。
+        /// </summary>
+        /// <param name="mainNumber">主提單號。</param>
+        /// <param name="isEtl">是否為空運。</param>
+        /// <returns>主提單資料。查無資料時回傳 <c>null</c>。</returns>
         public CesMainOrderModel GetCesMainOrder(string mainNumber, bool isEtl)
         {
             var sqlQuery = @"
@@ -417,6 +485,11 @@ where MAINNUMBER=@MAIN_NUMBER
             return result;
         }
 
+        /// <summary>
+        /// 查詢報關資料，並將報單號碼第 3、4 碼的 X2 或 X3 替換為空白。
+        /// </summary>
+        /// <param name="blNo">分提單號或袋號，對應 <c>CLEARANCE_INFO.MERGE_NUMBER</c>。</param>
+        /// <returns>主提單號、報單號碼及報單類別。查無資料時回傳 <c>null</c>。</returns>
         public ClearacceInfoModel GetClearacceInfo(string blNo)
         {
             var sqlQuery = @"select MAIN_NUMBER,CLEARANCE_NUMBER,CLEARANCE_TYPE from DATA_CENTER.dbo.CLEARANCE_INFO
@@ -433,13 +506,19 @@ where MAINNUMBER=@MAIN_NUMBER
             return result;
         }
 
+        /// <summary>
+        /// 查詢稅費合計大於零的紀錄，並計算每筆的營業稅及進口稅。
+        /// </summary>
+        /// <param name="blNo">分提單號或袋號，對應 <c>CLEARANCE_TAX.MERGE_NUMBER</c>。</param>
+        /// <returns>包含場別及主提單號的稅金清單，供判斷海空運別及核對袋號所屬的主提單。</returns>
         public List<ClearacceTaxModel> GetClearacceTax(string blNo)
         {
-            var slqQuery = @"
-                            select DATA_TYPE,TAX_BASE,TAX_AMOUNT from  DATA_CENTER.dbo.CLEARANCE_TAX
-                            where MERGE_NUMBER=@MERGE_NUMBER and TAX_AMOUNT > 0";
+            const string sql = @"
+                select MAIN_NUMBER, DATA_TYPE, TAX_BASE, TAX_AMOUNT
+                from DATA_CENTER.dbo.CLEARANCE_TAX
+                where MERGE_NUMBER = @MERGE_NUMBER and TAX_AMOUNT > 0";
 
-            var result = conn.Query<ClearacceTaxModel>(slqQuery, new { MERGE_NUMBER = blNo }).ToList();
+            var result = conn.Query<ClearacceTaxModel>(sql, new { MERGE_NUMBER = blNo }).ToList();
 
             if (result.Any())
             {
@@ -462,10 +541,10 @@ where MAINNUMBER=@MAIN_NUMBER
         }
 
         /// <summary>
-        /// 取得空運起運國別
+        /// 依航班號碼查詢空運起運國別。
         /// </summary>
-        /// <param name="flightNumber"></param>
-        /// <returns></returns>
+        /// <param name="flightNumber">航班號碼，查詢前會移除空格。</param>
+        /// <returns>起運國別代碼。查無資料時回傳 <c>null</c>。</returns>
         public string GetFlightOrigin(string flightNumber) 
         {
             if(string.IsNullOrEmpty(flightNumber) == false)
@@ -479,6 +558,11 @@ where FlightNumber=@FlightNumber";
             return result;
         }
 
+        /// <summary>
+        /// 依稅金資料的場別判斷是否使用空運製單。
+        /// </summary>
+        /// <param name="type">稅金資料的場別，對應 <c>CLEARANCE_TAX.DATA_TYPE</c>。</param>
+        /// <returns>場別為 FTZ 或 TACT 時回傳 <c>true</c>，其餘回傳 <c>false</c>。</returns>
         public bool IsEtl(string type) 
         {
             return type == "FTZ" || type == "TACT" ? true : false;
