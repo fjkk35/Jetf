@@ -1,6 +1,7 @@
 ﻿using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
+using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal.Domain;
@@ -335,6 +336,7 @@ namespace Service.Services.SeaShenzhenOriginal
         {
             var now = DateTime.Now;
             var userId = GetUserId();
+            var taxPayment = ShenzhenTaxPayment.C.ToString();
 
             // 同一託運單號在檔案中出現多次時，以最後一列的金額為準。
             var rows = uploadRows
@@ -369,20 +371,22 @@ namespace Service.Services.SeaShenzhenOriginal
                         throw new InvalidOperationException($"{dlvInv}：找不到託運資料");
                     }
 
-                    // 取 Id 最小的託運資料作為來源，並同步更新同單號所有託運資料的到付運費。
+                    // 人工調整一律改為不包稅，新增稅金主檔也會沿用此託運資料的稅別。
                     var source = originals[0];
                     foreach (var original in originals)
                     {
                         original.Cc = row.Cod.Value;
+                        original.TaxPayment = taxPayment;
                         original.ModifiedUser = userId;
                         original.ModifiedTime = now;
                     }
 
-                    // 同單號的每筆稅金主檔都套用匯入金額，並依各自的稅金支付方式重算代收金額。
+                    // 同單號的每筆稅金主檔都以不包稅重算代收金額。
                     if (feeMasterDic.TryGetValue(dlvInv, out var feeMasters))
                     {
                         foreach (var feeMaster in feeMasters)
                         {
+                            feeMaster.IncludeTax = taxPayment;
                             feeMaster.Cod = row.Cod.Value;
                             feeMaster.Tax = row.Tax.Value;
                             feeMaster.Fee = row.Fee.Value;
