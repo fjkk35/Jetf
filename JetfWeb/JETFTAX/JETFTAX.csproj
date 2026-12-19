@@ -267,9 +267,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\DependencyConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.cs" />
+    <Compile Include="Infrastructure\JetfSettings.cs" />
     <Compile Include="Infrastructure\MvcCurrentUser.cs" />
     <Compile Include="Infrastructure\MvcExternalSessionStore.cs" />
     <Compile Include="Infrastructure\RequestTraceFilter.cs" />

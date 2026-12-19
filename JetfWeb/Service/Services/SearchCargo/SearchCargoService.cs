@@ -7,7 +7,6 @@ using Service.EnumTax;
 using Service.Extensions;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Data.Entity;
 using System.Linq;
@@ -344,7 +343,7 @@ namespace Service.Services.SearchCargo
                 where DLV_INV=@DLV_INV and DEL='0' 
                 order by CRTDATETIME desc";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 var result = connection.Query<ProcessInfoModel>(sql, new { DLV_INV = dlv_Inv }).ToList();
 
@@ -375,7 +374,7 @@ namespace Service.Services.SearchCargo
 
             try
             {
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     connection.Execute(sql, new
                     {
@@ -415,7 +414,7 @@ namespace Service.Services.SearchCargo
 
             try
             {
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     connection.Execute(sql, new
                     {
@@ -449,7 +448,7 @@ namespace Service.Services.SearchCargo
 
             try
             {
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     connection.Execute(sql, new
                     {
@@ -478,7 +477,7 @@ namespace Service.Services.SearchCargo
                 where DLV_INV=@DLV_INV and REMARK='貨況查詢'
                 order by SEARCH_TIME desc";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<LogCargoStatusModel>(sql, new { DLV_INV = dlv_inv }).ToList();
             }
@@ -489,7 +488,7 @@ namespace Service.Services.SearchCargo
         /// </summary>
         public List<CargoTargetBagNumberModel> GetCargoTargetBagNumber(string bagNumber)
         {
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 var result = connection.Query<CargoTargetBagNumberModel>(
                     "[jetf].[dbo].[USP_GetCargoTargetBagNumber]",
@@ -513,7 +512,7 @@ namespace Service.Services.SearchCargo
         /// </summary>
         public List<CargoTargetTrackingNoModel> GetCargoTargetTrackingNo(string bagNumber)
         {
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 var result = connection.Query<CargoTargetTrackingNoModel>(
                     "[jetf].[dbo].[USP_GetCargoTargetTrackingNo]",
@@ -542,7 +541,7 @@ namespace Service.Services.SearchCargo
                 FROM [jetf].[dbo].ShenzhenCargo 
                 WHERE TrackingNo = @TrackingNo";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<ShenzhenCargoModel>(sql, new { TrackingNo = trackingNo }).ToList();
             }
@@ -711,7 +710,7 @@ namespace Service.Services.SearchCargo
         {
             string sql = "select TrackingNo from ShenzhenCargo where DeliveryNo = @DeliveryNo";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.QueryFirstOrDefault<string>(sql, new { DeliveryNo = deliveryNo }) ?? "";
             }
@@ -825,7 +824,7 @@ namespace Service.Services.SearchCargo
 
             string sql = "select * from [DATA_CENTER].[dbo].[CARGO_STATUS_DETAIL] (nolock) where TRANS_NUMBER=@TRANS_NUMBER order by TRANS_MODIFY_TIME desc";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<CargoStatusDetailModel>(sql, new { TRANS_NUMBER = trans_number }).ToList();
             }
@@ -842,7 +841,7 @@ namespace Service.Services.SearchCargo
 
             try
             {
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     connection.Execute(sql, new
                     {
@@ -881,7 +880,7 @@ namespace Service.Services.SearchCargo
                 parameters = new { MERGE_NUMBER = bagNumber };
             }
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 var result = connection.Query<TaxNumberModel>(sql, parameters).ToList();
 
@@ -933,7 +932,7 @@ namespace Service.Services.SearchCargo
                 FROM DATA_CENTER.[dbo].[SEA_ORDER_EDIT]
                 WHERE MAINNUMBER = @MAINNUMBER AND BL_NO = @BL_NO";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<SeaOrderEditModel>(sql, new
                 {
@@ -953,7 +952,7 @@ namespace Service.Services.SearchCargo
                 FROM DATA_CENTER.dbo.MAKELIST
                 WHERE MAINNUMBER = @MAINNUMBER AND TRACKINGNO = @TRACKINGNO";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<AirMakeListModel>(sql, new
                 {
@@ -1025,7 +1024,7 @@ union
 order by CRTDATETIME desc";
             }
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.Query<ErrorReasonModel>(sql, new
                 {
@@ -1085,7 +1084,7 @@ order by CRTDATETIME desc";
 
             string sql = "SELECT MODEL FROM [DATA_CENTER].[dbo].[AIR_DETAIN] WHERE TRACKINGNO=@TRACKINGNO";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.QueryFirstOrDefault<string>(sql, new { TRACKINGNO = trackingNo }) ?? "";
             }
@@ -1462,7 +1461,7 @@ order by CRTDATETIME desc";
                 FROM [jetf].[dbo].[CptSeaMainNumberDetail]
                 WHERE MainNumber = @MainNumber AND BagNumber = @BagNumber";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 return connection.QueryFirstOrDefault<CptSeaMainNumberDetailModel>(sql, new
                 {

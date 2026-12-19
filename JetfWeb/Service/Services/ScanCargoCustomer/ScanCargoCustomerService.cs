@@ -4,7 +4,6 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -19,7 +18,7 @@ namespace Service.Services.ScanCargoCustomer
     /// </summary>
     public class ScanCargoCustomerService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
 
 
         IFont fontB;
@@ -29,9 +28,9 @@ namespace Service.Services.ScanCargoCustomer
         iTextSharp.text.Font font8, font9, font10, font11, font12, font14, font16, font18, font20, fontB18;
 
 
-        public ScanCargoCustomerService()
+        public ScanCargoCustomerService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

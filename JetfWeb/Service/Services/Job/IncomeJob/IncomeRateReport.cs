@@ -3,7 +3,6 @@ using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data.SqlClient;
 using System.Data;
 using System.IO;
@@ -20,9 +19,8 @@ namespace Service.Services.Job.IncomeJob
         static XSSFDataFormat format;
         static XSSFFont font1;
         static XSSFCellStyle cs_Title, cs_Title_Left, cs_Center, cs_Letf, cs_Right, cs_Center_Thick, cs_Center_Blue, cs_Center_Blue_Thick, cs_Int, cs_Int_Thick, cs_Int_Blue, cs_Int_Blue_Thick, cs_Double, cs_Percent, cs_Percent2, cs_Percent2_Blue;
-        static SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
 
-        public static void GetIncomeRateReportExcel(string sDate, string eDate, string filePath)
+        public static void GetIncomeRateReportExcel(string sDate, string eDate, string filePath, SqlConnection connection)
         {
             //日統計表營收去年比報表
             var sDateTime = DateTime.ParseExact(sDate, "yyyyMMdd", null);
@@ -31,8 +29,8 @@ namespace Service.Services.Job.IncomeJob
             var lastSDate = new DateTime(sDateTime.Year, sDateTime.Month, 1).AddYears(-1);
             //去年結束日期
             var lastEDate = lastSDate.AddMonths(+1).AddDays(-1);
-            var lastList = IncomeReportCustomerRate(lastSDate.ToString("yyyyMMdd"), lastEDate.ToString("yyyyMMdd"));
-            var list = IncomeReportCustomerRate(sDate, eDate);
+            var lastList = IncomeReportCustomerRate(connection, lastSDate.ToString("yyyyMMdd"), lastEDate.ToString("yyyyMMdd"));
+            var list = IncomeReportCustomerRate(connection, sDate, eDate);
 
             IWorkbook workbook = new XSSFWorkbook();
             //空快日統計表營收去年比報表
@@ -429,9 +427,10 @@ namespace Service.Services.Job.IncomeJob
         /// <summary>
         /// 空快、海快營收客戶去年比
         /// </summary>
+        /// <param name="conn">本次營收報表專用的連線。</param>
         /// <param name="sDate"></param>
         /// <param name="eDate"></param>
-        public static Tuple<List<IncomeReportCustomerRateModel>, List<IncomeReportCustomerRateModel>> IncomeReportCustomerRate(string sDate, string eDate)
+        private static Tuple<List<IncomeReportCustomerRateModel>, List<IncomeReportCustomerRateModel>> IncomeReportCustomerRate(SqlConnection conn, string sDate, string eDate)
         {
             DataTable dt = new DataTable();
             StringBuilder sb = new StringBuilder();

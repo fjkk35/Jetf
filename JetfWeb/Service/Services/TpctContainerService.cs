@@ -4,8 +4,6 @@ using NPOI.XSSF.UserModel;
 using Service.Models.TpctContainer;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -17,13 +15,6 @@ namespace Service.Services
 {
     public class TpctContainerService
     {
-        SqlConnection conn;
-
-        public TpctContainerService()
-        {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
-        }
-
         /// <summary>
         /// 查詢資料
         /// </summary>

@@ -7,7 +7,6 @@ using Service.Extensions;
 using Service.Models;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.Entity;
 using System.Data.SqlClient;
@@ -28,12 +27,12 @@ namespace Service.Services
         /// <summary>
         /// 建構式
         /// </summary>
-        public CargoService(GlobalService globalService, JetfDbContext jetfDb, DataCenterDbContext dataCenterDb)
+        public CargoService(GlobalService globalService, JetfDbContext jetfDb, DataCenterDbContext dataCenterDb, SqlConnection connection)
         {
             _globalService = globalService;
             _jetfDb = jetfDb;
             _dataCenterDb = dataCenterDb;
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

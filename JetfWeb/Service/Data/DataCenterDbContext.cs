@@ -1,7 +1,4 @@
-using System;
-using System.Configuration;
 using System.Data.Entity;
-using System.Data.SqlClient;
 
 namespace Service.Data
 {
@@ -12,8 +9,8 @@ namespace Service.Data
             Database.SetInitializer<DataCenterDbContext>(null);
         }
 
-        public DataCenterDbContext()
-            : base(BuildConnectionString())
+        public DataCenterDbContext(JetfConnectionFactory connections)
+            : base(connections.CreateDataCenterConnection(), contextOwnsConnection: true)
         {
             Configuration.ProxyCreationEnabled = false;
             Configuration.LazyLoadingEnabled = false;
@@ -79,21 +76,5 @@ namespace Service.Data
         public DbSet<SysCustEntity> SysCusts { get; set; }
 
         public DbSet<SysParamEntity> SysParams { get; set; }
-
-        private static string BuildConnectionString()
-        {
-            var settings = ConfigurationManager.ConnectionStrings["DefaultConnection"];
-            if (settings == null)
-            {
-                throw new InvalidOperationException("找不到 DefaultConnection。");
-            }
-
-            var builder = new SqlConnectionStringBuilder(settings.ConnectionString)
-            {
-                InitialCatalog = "DATA_CENTER"
-            };
-
-            return builder.ConnectionString;
-        }
     }
 }

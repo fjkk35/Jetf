@@ -4,7 +4,6 @@ using Service.Models;
 using Service.Models.Shenzhen;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -16,10 +15,10 @@ namespace Service.Services
 {
     public class ShenzhenService
     {
-        SqlConnection conn;
-        public ShenzhenService()
+        private readonly SqlConnection conn;
+        public ShenzhenService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         public ResponseModel Upload(string filePath, string userId)

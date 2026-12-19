@@ -9,9 +9,12 @@ namespace Service.Data
             Database.SetInitializer<JetfDbContext>(null);
         }
 
-        public JetfDbContext()
-            : base("name=DefaultConnection")
+        internal JetfConnectionFactory Connections { get; }
+
+        public JetfDbContext(JetfConnectionFactory connections)
+            : base(connections.CreateConnection(), contextOwnsConnection: true)
         {
+            Connections = connections;
             Configuration.ProxyCreationEnabled = false;
             Configuration.LazyLoadingEnabled = false;
         }

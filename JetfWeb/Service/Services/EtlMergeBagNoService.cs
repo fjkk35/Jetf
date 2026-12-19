@@ -1,7 +1,6 @@
 ﻿using Service.Models;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -13,13 +12,13 @@ namespace Service.Services
 {
     public class EtlMergeBagNoService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
         /// </summary>
-        public EtlMergeBagNoService()
+        public EtlMergeBagNoService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

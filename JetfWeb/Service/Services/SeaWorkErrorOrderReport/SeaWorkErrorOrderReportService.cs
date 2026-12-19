@@ -711,7 +711,7 @@ GROUP BY MAIN_NUMBER";
                 try
                 {
                     // 每個執行緒使用自己的連線
-                    using (var tempConn = new SqlConnection(conn.ConnectionString))
+                    using (var tempConn = CreateConnection())
                     {
                         tempConn.Open();
                         var total = tempConn.QueryFirstOrDefault<int?>(sql, new { MainNumber = mainNumber }, commandTimeout: 60);

@@ -3,7 +3,6 @@ using NPOI.XSSF.UserModel;
 using Service.Models;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -20,10 +19,10 @@ namespace Service.Services
         /// <summary>
         /// 建構式
         /// </summary>
-        public InvoiceService(CustomerService customerService)
+        public InvoiceService(CustomerService customerService, SqlConnection connection)
         {
             _customerService = customerService;
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

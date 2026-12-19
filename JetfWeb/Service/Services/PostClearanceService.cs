@@ -7,7 +7,6 @@ using Service.Models;
 using Service.Models.PostClearance;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -20,7 +19,7 @@ namespace Service.Services
 {
     public class PostClearanceService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
 
         IFont fontB;
         XSSFDataFormat format;
@@ -30,9 +29,9 @@ namespace Service.Services
         /// <summary>
         /// 建構式
         /// </summary>
-        public PostClearanceService()
+        public PostClearanceService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

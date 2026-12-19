@@ -225,7 +225,7 @@ OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;";
 
             var userId = _currentUser.UserId;
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 connection.Open();
 
@@ -483,7 +483,7 @@ SELECT [JetfSerial]
 FROM [jetf].[dbo].[SjlShippingData]
 WHERE [JetfSerial] IN @JetfSerials";
 
-            using (var connection = new SqlConnection(conn.ConnectionString))
+            using (var connection = CreateConnection())
             {
                 connection.Open();
 

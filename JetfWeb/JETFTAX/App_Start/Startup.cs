@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using JETFTAX.Infrastructure;
+using Service.Files;
 using Hangfire;
 using Hangfire.Dashboard;
 using Microsoft.AspNet.SignalR;
@@ -32,7 +33,7 @@ namespace JETFTAX.App_Start
             GlobalConfiguration.Configuration.UseInMemoryStorage();
 #else
             GlobalConfiguration.Configuration
-                .UseSqlServerStorage("Data Source=192.168.1.4;Initial Catalog=jetf;Persist Security Info=True;User ID=user_c1;Password=a*741jef*;");
+                .UseSqlServerStorage(JetfSettings.HangfireConnection);
 #endif
 
 #if !DEBUG

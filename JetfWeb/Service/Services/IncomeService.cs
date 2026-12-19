@@ -2,7 +2,6 @@
 using Service.Models.IncomeReport;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -13,13 +12,13 @@ namespace Service.Services
 {
     public class IncomeService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
         /// </summary>
-        public IncomeService()
+        public IncomeService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

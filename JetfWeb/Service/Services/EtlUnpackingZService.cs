@@ -6,7 +6,6 @@ using Service.Models.EtlUnpackingZ;
 using Service.Services.CptTradeVan;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -18,16 +17,17 @@ namespace Service.Services
     public class EtlUnpackingZService
     {
         private readonly CptPortalApi _cptPortalApi;
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
 
         /// <summary>
         /// 初始化拆櫃異常查詢服務。
         /// </summary>
         /// <param name="cptPortalApi">由相依性注入提供的關港貿 API 服務。</param>
-        public EtlUnpackingZService(CptPortalApi cptPortalApi)
+        /// <param name="connection">由 DI 管理的 JETF 資料庫連線。</param>
+        public EtlUnpackingZService(CptPortalApi cptPortalApi, SqlConnection connection)
         {
             _cptPortalApi = cptPortalApi ?? throw new ArgumentNullException(nameof(cptPortalApi));
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

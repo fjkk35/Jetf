@@ -33,7 +33,7 @@ namespace Service.Services.WorkDayArea
             {
                 string sql = @"SELECT [Id], [AreaName] FROM jetf.[dbo].[WorkArea]";
 
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     var result = connection.Query<WorkAreaModel>(sql).ToList();
                     return new ResponseModel(result);
@@ -71,7 +71,7 @@ namespace Service.Services.WorkDayArea
                     AND [DataDate] <= @EndDate";
 
                 Dictionary<string, int> dbData;
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     var dbResult = connection.Query(sql, new
                     {
@@ -151,7 +151,7 @@ namespace Service.Services.WorkDayArea
                     return new ResponseModel("日期類型不正確");
                 }
 
-                using (var connection = new SqlConnection(conn.ConnectionString))
+                using (var connection = CreateConnection())
                 {
                     connection.Open();
                     using (var transaction = connection.BeginTransaction())

@@ -3,7 +3,6 @@ using Service.Models;
 using Service.Models.CainiaoHiLifeTax;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
@@ -17,13 +16,13 @@ namespace Service.Services.CainiaoHiLifeTax
 {
     public class CainiaoHiLifeTaxService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
         /// </summary>
-        public CainiaoHiLifeTaxService()
+        public CainiaoHiLifeTaxService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

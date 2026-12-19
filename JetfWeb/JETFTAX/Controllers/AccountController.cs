@@ -5,7 +5,6 @@ using Service.Models;
 using Service.Services;
 using JETFTAX.Infrastructure;
 using System;
-using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using System.Net;
@@ -167,9 +166,9 @@ namespace JETFTAX.Controllers
         /// </summary>
         private static string ComputeSsoSign(string userId, string timestamp)
         {
-            var secretKey = ConfigurationManager.AppSettings["SsoLoginSecretKey"];
+            var secretKey = JetfSettings.SsoLoginSecretKey;
             var rawData = $"userId={userId}&timestamp={timestamp}";
-            var secretBytes = Encoding.UTF8.GetBytes(secretKey ?? string.Empty);
+            var secretBytes = Encoding.UTF8.GetBytes(secretKey);
             var rawDataBytes = Encoding.UTF8.GetBytes(rawData);
 
             using (var hmac = new HMACSHA256(secretBytes))

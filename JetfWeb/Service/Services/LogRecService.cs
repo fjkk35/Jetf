@@ -1,7 +1,6 @@
 ﻿using Service.Models;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
@@ -13,13 +12,13 @@ namespace Service.Services
 
     public class LogRecService
     {
-        private SqlConnection conn;
+        private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
         /// </summary>
-        public LogRecService()
+        public LogRecService(SqlConnection connection)
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 
         /// <summary>

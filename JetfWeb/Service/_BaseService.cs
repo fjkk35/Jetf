@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data.Entity;
 using System.Data.SqlClient;
 using System.IO;
@@ -19,7 +18,17 @@ namespace Service
         private readonly JetfDbContext _jetfDbContext;
         private readonly DataCenterDbContext _dataCenterDbContext;
         private bool _disposed;
-        public SqlConnection conn;
+        private readonly Lazy<SqlConnection> _connection;
+
+        /// <summary>每個服務各自持有連線，僅使用 EF 時不建立額外連線。</summary>
+        protected SqlConnection conn => _connection.Value;
+
+        /// <summary>需要獨立交易或並行查詢時使用，由呼叫端負責釋放。</summary>
+        protected SqlConnection CreateConnection()
+        {
+            if (_disposed) throw new ObjectDisposedException(GetType().Name);
+            return _jetfDbContext.Connections.CreateConnection();
+        }
 
         /// <summary>
         /// 建構式
@@ -28,7 +37,7 @@ namespace Service
         {
             _jetfDbContext = jetfDbContext ?? throw new ArgumentNullException(nameof(jetfDbContext));
             _dataCenterDbContext = dataCenterDbContext ?? throw new ArgumentNullException(nameof(dataCenterDbContext));
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+            _connection = new Lazy<SqlConnection>(CreateConnection);
         }
 
         /// <summary>
@@ -107,9 +116,9 @@ namespace Service
                 return;
             }
 
-            _jetfDbContext?.Dispose();
-            _dataCenterDbContext?.Dispose();
-            conn?.Dispose();
+            // DbContext 由 Autofac 於要求或背景工作結束時統一釋放。
+            if (_connection.IsValueCreated)
+                _connection.Value.Dispose();
             _disposed = true;
         }
 

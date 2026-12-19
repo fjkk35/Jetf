@@ -380,7 +380,10 @@ namespace Service.Services.Job.IncomeJob
                     string message_Etl = $"{eDate}空快日統計營收去年比報表(未稅)";
 
                     //取得營收去年比Excel
-                    IncomeRateReport.GetIncomeRateReportExcel(sDate, eDate, filePath);
+                    using (var connection = CreateConnection())
+                {
+                    IncomeRateReport.GetIncomeRateReportExcel(sDate, eDate, filePath, connection);
+                }
 
                     string jpg_Sea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Sea}.jpg";
                     string jpg_Etl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Etl}.jpg";
