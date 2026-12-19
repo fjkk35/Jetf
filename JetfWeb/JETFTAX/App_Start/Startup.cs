@@ -1,4 +1,5 @@
-﻿using Hangfire;
+﻿using Service.Files;
+using Hangfire;
 using Hangfire.Dashboard;
 using Microsoft.AspNet.SignalR;
 using Microsoft.Owin;
@@ -50,6 +51,9 @@ namespace JETFTAX.App_Start
                 TimeZone = TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time"),
                 MisfireHandling = MisfireHandlingMode.Strict
             };
+
+            RecurringJob.AddOrUpdate<DownloadFileStore>("清理下載暫存檔",
+                store => store.CleanPreviousDays(), Cron.Daily(3, 0), timeZoneOptions);
 
             RecurringJob.AddOrUpdate<TaxJobService>("捷利海運稅金",
                   service => service.RunSeaTaxJobAsync(), Cron.Daily(22, 00), timeZoneOptions);

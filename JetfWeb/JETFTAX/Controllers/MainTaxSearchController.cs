@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.MainTaxSearch;
 using Service.Services.MainTaxSearch.Domain;
@@ -11,10 +12,12 @@ namespace JETFTAX.Controllers
 {
     public class MainTaxSearchController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly MainTaxSearchService _mainTaxSearchService;
 
-        public MainTaxSearchController(MainTaxSearchService mainTaxSearchService)
+        public MainTaxSearchController(MainTaxSearchService mainTaxSearchService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _mainTaxSearchService = mainTaxSearchService;
         }
 
@@ -36,14 +39,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = _mainTaxSearchService.ExportExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"主號稅金查詢_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {

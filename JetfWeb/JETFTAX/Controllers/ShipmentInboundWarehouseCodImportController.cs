@@ -1,4 +1,6 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
 using Service.Models;
@@ -16,15 +18,19 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ShipmentInboundWarehouseCodImportController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseCodImportService _service;
 
         /// <summary>
         /// 建立倉庫代收上傳控制器。
         /// </summary>
         /// <param name="service">倉庫代收上傳服務。</param>
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
         public ShipmentInboundWarehouseCodImportController(
-            ShipmentInboundWarehouseCodImportService service)
+            ShipmentInboundWarehouseCodImportService service,
+            FileStorageService storage)
         {
+            _storage = storage;
             _service = service;
         }
 
@@ -92,10 +98,7 @@ namespace JETFTAX.Controllers
                 using (var stream = new MemoryStream())
                 {
                     workbook.Write(stream);
-                    return File(
-                        stream.ToArray(),
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "倉庫代收上傳_範例.xlsx");
+                    return stream.ToArray().ExcelDownload("倉庫代收上傳_範例.xlsx");
                 }
             }
             finally
@@ -116,7 +119,7 @@ namespace JETFTAX.Controllers
             var response = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     return Json(new ResponseModel("未選擇檔案"));
                 }
@@ -127,12 +130,9 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel("副檔名需為 xlsx"));
                 }
 
-                var uploadDirectory = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadDirectory);
                 var originalName = Path.GetFileNameWithoutExtension(file.FileName);
                 var fileName = $"{originalName}_{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
-                var filePath = Path.Combine(uploadDirectory, fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file, fileName);
 
                 response = _service.Upload(filePath);
             }

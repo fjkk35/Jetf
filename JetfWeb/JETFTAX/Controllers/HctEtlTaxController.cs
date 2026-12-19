@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CainiaoHiLifeTax;
 using JETFTAX.Models.CainiaoHiLifeTaxDetails;
 using JETFTAX.Models.HctEtlTax;
@@ -18,11 +19,13 @@ namespace JETFTAX.Controllers
 {
     public class HctEtlTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly HctEtlTaxService _hctEtlTaxService;
 
-        public HctEtlTaxController(HctEtlTaxService hctEtlTaxService, DropDownListService dropDownListService)
+        public HctEtlTaxController(HctEtlTaxService hctEtlTaxService, DropDownListService dropDownListService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _hctEtlTaxService = hctEtlTaxService;
             _dropDownListService = dropDownListService;
         }
@@ -49,18 +52,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.HctEtlTax)]
         public ActionResult GetExcel(HctEtlTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"空快客戶託運新竹明細表{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
             var msg = "";
             try
             {
                 var workbook = _hctEtlTaxService.GetWorkbook(vm.CustCode,vm.StartDate, vm.EndDate);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

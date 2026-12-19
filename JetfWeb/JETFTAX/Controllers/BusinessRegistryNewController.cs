@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using NPOI.SS.UserModel;
 using Service.Models;
 using Service.Services.BatchUploadProcess;
 using Service.Services.BusinessRegistryNew;
@@ -14,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class BusinessRegistryNewController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly BusinessRegistryNewService _businessRegistryNewService;
 
-        public BusinessRegistryNewController(BusinessRegistryNewService businessRegistryNewService)
+        public BusinessRegistryNewController(BusinessRegistryNewService businessRegistryNewService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _businessRegistryNewService = businessRegistryNewService;
         }
 
@@ -36,7 +39,6 @@ namespace JETFTAX.Controllers
         public async Task<ActionResult> GetExcel(string businessId)
         {
             string fileName = $"營業登記查詢結果.xlsx";
-            string handle = Guid.NewGuid().ToString();
             string msg = "";
             var result = await _businessRegistryNewService.GetExecl(businessId);
 
@@ -48,12 +50,8 @@ namespace JETFTAX.Controllers
                 };
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                var workbook = result.ReturnObject as IWorkbook;
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var workbook = result.ReturnObject as IWorkbook;
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

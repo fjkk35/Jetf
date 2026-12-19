@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.CustomerTaxStatistics;
 using System;
@@ -12,10 +13,12 @@ namespace JETFTAX.Controllers
 {
     public class CustomerTaxStatisticsController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly CustomerTaxStatisticsService _customerTaxStatisticsService;
 
-        public CustomerTaxStatisticsController(CustomerTaxStatisticsService customerTaxStatisticsService)
+        public CustomerTaxStatisticsController(CustomerTaxStatisticsService customerTaxStatisticsService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _customerTaxStatisticsService = customerTaxStatisticsService;
         }
 
@@ -62,8 +65,7 @@ namespace JETFTAX.Controllers
                 
                 if (result.Success)
                 {
-                    string handle = Guid.NewGuid().ToString();
-                    TempData[handle] = result.FileData;
+                    var handle = _downloads.Save(result.FileData);
                     
                     return Json(new { 
                         success = true, 

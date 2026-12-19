@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CainiaoSevenElevenSeaTax;
+﻿using Service.Files;
+using JETFTAX.Models.CainiaoSevenElevenSeaTax;
 using Service.EnumTax;
 using Service.Services.CainiaoSevenElevenSeaTax;
 using Service.Services.CainiaoTaixinStarSeaTax;
@@ -14,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoTaixinStarSeaTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly CainiaoTaixinStarSeaTaxService _cainiaoTaixinStarSeaTaxService;
 
-        public CainiaoTaixinStarSeaTaxController(CainiaoTaixinStarSeaTaxService cainiaoTaixinStarSeaTaxService)
+        public CainiaoTaixinStarSeaTaxController(CainiaoTaixinStarSeaTaxService cainiaoTaixinStarSeaTaxService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _cainiaoTaixinStarSeaTaxService = cainiaoTaixinStarSeaTaxService;
         }
 
@@ -31,17 +34,13 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CainiaoTaixinStarSeaTax)]
         public ActionResult Download(DateTime dataDate)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"菜鳥海運超峰稅金{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
             var msg = "";
             try
             {
                 var workbook = _cainiaoTaixinStarSeaTaxService.GetWorkbook(dataDate);
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

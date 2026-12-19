@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.FlightArrivalUpload;
@@ -16,6 +18,7 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.UploadFlightArrival)]
     public sealed class FlightArrivalUploadController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly FlightArrivalUploadService _service;
 
@@ -24,8 +27,10 @@ namespace JETFTAX.Controllers
         /// </summary>
         /// <param name="service">檔案上傳服務。</param>
         /// <param name="currentUser">目前登入者資訊。</param>
-        public FlightArrivalUploadController(FlightArrivalUploadService service, ICurrentUser currentUser)
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public FlightArrivalUploadController(FlightArrivalUploadService service, ICurrentUser currentUser, FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _service = service;
         }
@@ -51,7 +56,7 @@ namespace JETFTAX.Controllers
             var response = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     return Json(new ResponseModel("未選擇檔案"));
                 }
@@ -61,12 +66,9 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel("副檔名需為xlsx"));
                 }
 
-                var uploadDirectory = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadDirectory);
                 var originalName = Path.GetFileNameWithoutExtension(file.FileName);
                 var fileName = $"{originalName}_{DateTime.Now:yyyyMMddHHmmssfff}_{Guid.NewGuid():N}.xlsx";
-                var filePath = Path.Combine(uploadDirectory, fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file, fileName);
 
                 response = _service.UploadFile(filePath, _currentUser.UserId);
             }

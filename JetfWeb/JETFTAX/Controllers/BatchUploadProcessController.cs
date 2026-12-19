@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.BatchUploadProcess;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.BatchUploadProcess;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -14,11 +16,16 @@ namespace JETFTAX.Controllers
 {
     public class BatchUploadProcessController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly BatchUploadProcessService _batchUploadProcessService;
 
-        public BatchUploadProcessController(BatchUploadProcessService batchUploadProcessService, ICurrentUser currentUser)
+        public BatchUploadProcessController(
+            BatchUploadProcessService batchUploadProcessService,
+            ICurrentUser currentUser,
+            FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _batchUploadProcessService = batchUploadProcessService;
         }
@@ -48,26 +55,21 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //寫入資料
-                            resopnseModel = _batchUploadProcessService.BatchUploadProcess(vm.Status,filePath, fileName, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        //寫入資料
+                        resopnseModel = _batchUploadProcessService.BatchUploadProcess(vm.Status,filePath, Path.GetFileName(filePath), _currentUser.UserId);
                     }
                 }
                 else

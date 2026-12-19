@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models;
 using Service.Models;
 using System;
 using System.Collections.Generic;
@@ -17,12 +19,21 @@ namespace JETFTAX.Controllers
 {
     public class UploadController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly UploadService _uploadService;
         private readonly DropDownListService _dropDownListService;
 
-        public UploadController(DropDownListService dropDownListService, UploadService uploadService, ICurrentUser currentUser)
+        public UploadController(
+            DropDownListService dropDownListService,
+            UploadService uploadService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _uploadService = uploadService;
@@ -133,27 +144,22 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath, date;
+                string fileType, filePath, date;
                 date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-                if (file != null)
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+
+                    //驗證
+                    resopnseModel = ValidateSeaTaxFile(file.FileName, fileType, vm.taxType, date);
+
+                    if (resopnseModel.status != Status.error)
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        
-                        //驗證
-                        resopnseModel = ValidateSeaTaxFile(file.FileName, fileType, vm.taxType, date);
+                        filePath = _storage.SaveUpload(file);
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-
-                            resopnseModel = _uploadService.UploadFile(date, filePath, vm.taxType, _currentUser.UserId);
-                            //記錄LOG
-                            //InsertLog_Rec($"海運稅金{vm.taxType}", fileName);
-                        }
+                        resopnseModel = _uploadService.UploadFile(date, filePath, vm.taxType, _currentUser.UserId);
+                        //記錄LOG
+                        //InsertLog_Rec($"海運稅金{vm.taxType}", fileName);
                     }
                 }
                 else
@@ -202,29 +208,24 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath, date;
+                string fileType, filePath, date;
                 date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-                if (file != null)
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
 
-                            resopnseModel = _uploadService.UploadFileG(date, filePath, _currentUser.UserId);
-                            //記錄LOG
-                            //InsertLog_Rec($"海運G類{vm.taxType}", fileName);
-                        }
+                        resopnseModel = _uploadService.UploadFileG(date, filePath, _currentUser.UserId);
+                        //記錄LOG
+                        //InsertLog_Rec($"海運G類{vm.taxType}", fileName);
                     }
                 }
                 else
@@ -276,35 +277,30 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath,source, column;
+                string fileType, filePath,source, column;
                 source = vm.Source;
                 column = vm.Column;
 
-                if (file != null)
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (source == "Etl" && column == "JetfSerial")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "空運無上傳物流貨號欄位";
-                        }
+                    if (source == "Etl" && column == "JetfSerial")
+                    {
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "空運無上傳物流貨號欄位";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //寫入資料
-                            resopnseModel = _uploadService.CainiaoTaxEdit(filePath, fileName, source, column, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        //寫入資料
+                        resopnseModel = _uploadService.CainiaoTaxEdit(filePath, Path.GetFileName(filePath), source, column, _currentUser.UserId);
                     }
                 }
                 else
@@ -332,18 +328,14 @@ namespace JETFTAX.Controllers
         public ActionResult CainiaoTaxEditExcel(string source,string column,string upload_time, string upload_ope)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetCainiaoTaxEditWorkbook(source, column, upload_time, upload_ope);
                 fileName = $"菜鳥包稅稅金方式修改_{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

@@ -1,4 +1,6 @@
-﻿using Service.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.Models;
 using Service.Services.ShipmentOutboundBatchImportRevoke;
 using System;
 using System.IO;
@@ -9,10 +11,12 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentOutboundBatchImportRevokeController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ShipmentOutboundBatchImportRevokeService _service;
 
-        public ShipmentOutboundBatchImportRevokeController(ShipmentOutboundBatchImportRevokeService service)
+        public ShipmentOutboundBatchImportRevokeController(ShipmentOutboundBatchImportRevokeService service, FileStorageService storage)
         {
+            _storage = storage;
             _service = service;
         }
 
@@ -31,7 +35,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = "未選擇檔案";
@@ -46,9 +50,7 @@ namespace JETFTAX.Controllers
                     return Json(resopnseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 resopnseModel = _service.RevokeOutbound(filePath);
             }

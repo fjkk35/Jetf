@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.DownloadIncludeTax;
@@ -12,14 +13,17 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class DownloadIncludeTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DownloadIncludeTaxService _service;
 
         /// <summary>
         /// 建立控制器。
         /// </summary>
         /// <param name="service">稅金總表匯出服務。</param>
-        public DownloadIncludeTaxController(DownloadIncludeTaxService service)
+        /// <param name="downloads">一次性下載服務。</param>
+        public DownloadIncludeTaxController(DownloadIncludeTaxService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -45,8 +49,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _service.Export(request);
-                var fileGuid = Guid.NewGuid().ToString();
-                TempData[fileGuid] = result.FileBytes;
+                var fileGuid = _downloads.Save(result.FileBytes);
                 return Json(new
                 {
                     fileGuid,

@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
 using Service.Services.ShipmentInboundProcess;
@@ -18,14 +20,23 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundProcessController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ShipmentInboundProcessService _shipmentInboundProcessService;
 
         /// <summary>
         /// 初始化貨件回倉處理控制器。
         /// </summary>
         /// <param name="shipmentInboundProcessService">貨件回倉處理服務。</param>
-        public ShipmentInboundProcessController(ShipmentInboundProcessService shipmentInboundProcessService)
+        /// <param name="downloads">一次性下載服務。</param>
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public ShipmentInboundProcessController(
+            ShipmentInboundProcessService shipmentInboundProcessService,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _shipmentInboundProcessService = shipmentInboundProcessService;
         }
 
@@ -83,8 +94,7 @@ namespace JETFTAX.Controllers
                 string endDate = DateTime.TryParse(searchRequest.InboundDateEnd, out var ed) ? ed.ToString("yyyyMMdd") : "";
                 string fileName = $"貨件回倉處理_{startDate}_{endDate}.xlsx";
 
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = fileBytes;
+                var handle = _downloads.Save(fileBytes);
 
                 return Json(new { fileGuid = handle, fileName = fileName, msg = "" }, JsonRequestBehavior.AllowGet);
             }
@@ -292,7 +302,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = "未選擇檔案";
@@ -307,9 +317,7 @@ namespace JETFTAX.Controllers
                     return Json(resopnseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 resopnseModel = _shipmentInboundProcessService.BatchUpload(filePath);
             }
@@ -391,7 +399,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = "未選擇檔案";
@@ -406,9 +414,7 @@ namespace JETFTAX.Controllers
                     return Json(resopnseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 resopnseModel = _shipmentInboundProcessService.BatchUploadReturnReason(filePath);
             }

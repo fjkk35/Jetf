@@ -1,4 +1,6 @@
-﻿using Service.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.Models;
 using Service.Services;
 using System;
 using System.Collections.Generic;
@@ -11,11 +13,13 @@ namespace JETFTAX.Controllers
 {
     public class ShenzhenController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly ShenzhenService _shenzhenService;
 
-        public ShenzhenController(ShenzhenService shenzhenService, ICurrentUser currentUser)
+        public ShenzhenController(ShenzhenService shenzhenService, ICurrentUser currentUser, FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _shenzhenService = shenzhenService;
         }
@@ -32,25 +36,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _shenzhenService.Upload(filePath, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _shenzhenService.Upload(filePath, _currentUser.UserId);
                     }
                 }
                 else

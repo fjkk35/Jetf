@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationInvoice;
 using System;
@@ -14,6 +16,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ReconciliationInvoiceController : Controller
     {
+        private readonly FileStorageService _storage;
+
         /// <summary>
         /// 代收銷帳作業服務。
         /// </summary>
@@ -23,8 +27,10 @@ namespace JETFTAX.Controllers
         /// 建立代收銷帳作業控制器。
         /// </summary>
         /// <param name="reconciliationService">代收銷帳作業服務。</param>
-        public ReconciliationInvoiceController(ReconciliationInvoiceService reconciliationInvoiceService)
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public ReconciliationInvoiceController(ReconciliationInvoiceService reconciliationInvoiceService, FileStorageService storage)
         {
+            _storage = storage;
             _reconciliationInvoiceService = reconciliationInvoiceService;
         }
 
@@ -51,7 +57,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -66,9 +72,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _reconciliationInvoiceService.UploadInvoices(filePath);
             }
@@ -94,7 +98,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -109,13 +113,10 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var uploadDirectory = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadDirectory);
                 var fileName =
                     $"{Path.GetFileNameWithoutExtension(file.FileName)}_delete_" +
                     $"{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(uploadDirectory, fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file, fileName);
 
                 responseModel = _reconciliationInvoiceService.DeleteInvoices(filePath);
             }

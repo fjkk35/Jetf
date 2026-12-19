@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationTaxCustomerAdjustment;
@@ -14,15 +16,19 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationTaxCustomerAdjustmentController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ReconciliationTaxCustomerAdjustmentService _service;
 
         /// <summary>
         /// 建立稅金客戶調整控制器。
         /// </summary>
         /// <param name="service">稅金客戶調整服務。</param>
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
         public ReconciliationTaxCustomerAdjustmentController(
-            ReconciliationTaxCustomerAdjustmentService service)
+            ReconciliationTaxCustomerAdjustmentService service,
+            FileStorageService storage)
         {
+            _storage = storage;
             _service = service;
         }
 
@@ -45,10 +51,7 @@ namespace JETFTAX.Controllers
         public ActionResult DownloadTemplate()
         {
             var fileBytes = _service.ExportTemplate();
-            return File(
-                fileBytes,
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "稅金客戶調整_範例.xlsx");
+            return fileBytes.ExcelDownload("稅金客戶調整_範例.xlsx");
         }
 
         /// <summary>
@@ -60,7 +63,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.ReconciliationTaxCustomerAdjustment)]
         public JsonResult Upload(HttpPostedFileBase file)
         {
-            if (file == null || file.ContentLength == 0)
+            if (!file.HasContent())
             {
                 return Json(new ResponseModel("請選擇上傳檔案。"));
             }
@@ -73,13 +76,7 @@ namespace JETFTAX.Controllers
                 return Json(new ResponseModel("檔案格式必須為 .xlsx。"));
             }
 
-            var fileName = string.Format(
-                "{0}_{1}{2}",
-                Path.GetFileNameWithoutExtension(file.FileName),
-                DateTime.Now.ToString("yyyyMMddHHmmss"),
-                Path.GetExtension(file.FileName));
-            var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-            file.SaveAs(filePath);
+            var filePath = _storage.SaveUpload(file);
 
             return Json(_service.Upload(filePath));
         }

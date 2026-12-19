@@ -1,4 +1,6 @@
-﻿using Service.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.Models;
 using Service.Services.Tact;
 using Service.Services.Tact.Domain;
 using Service.Services.AirMainComparison.Domain;
@@ -14,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class TactController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly TactService _tactService;
 
-        public TactController(TactService tactService)
+        public TactController(TactService tactService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _tactService = tactService;
         }
 
@@ -71,14 +75,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = await _tactService.ExportExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Tact查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {
@@ -100,21 +99,16 @@ namespace JETFTAX.Controllers
             try
             {
                 AirMainUploadExcelData uploadData = null;
-                if (uploadFile != null && uploadFile.ContentLength > 0)
+                if (uploadFile.HasContent())
                 {
-                    uploadData = _tactService.ReadMainUploadData(uploadFile.InputStream);
+                    uploadData = _tactService.ReadMainUploadData(uploadFile.GetUploadStream());
                 }
 
                 var workbook = await _tactService.ExportMainExcel(request, uploadData);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Tact主號查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {
@@ -154,14 +148,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = await _tactService.ExportBagExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Tact併袋號查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {

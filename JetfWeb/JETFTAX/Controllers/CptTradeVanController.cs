@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CptTradeVan;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -20,13 +21,22 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.CptTradeVan)]
     public class CptTradeVanController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly CptTradeVanService _cptTradeVanService;
 
         private readonly DropDownListService _dropDownListService;
 
-        public CptTradeVanController(CptTradeVanService cptTradeVanService, DropDownListService dropDownListService, ICurrentUser currentUser)
+        public CptTradeVanController(
+            CptTradeVanService cptTradeVanService,
+            DropDownListService dropDownListService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _cptTradeVanService = cptTradeVanService;
             _dropDownListService = dropDownListService;
@@ -46,7 +56,7 @@ namespace JETFTAX.Controllers
         public async Task<JsonResult> Upload(HttpPostedFileBase file, CptTradeVanViewModel vm)
         {
             string fileType, fileName = "", filePath="", msg = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             try
             {
                 var cptTradeVans = new List<CptTradeVanEnum>
@@ -76,9 +86,8 @@ namespace JETFTAX.Controllers
                         };
                     }
 
-                    fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                    filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                    file.SaveAs(filePath);
+                    filePath = _storage.SaveUpload(file);
+                    fileName = Path.GetFileName(filePath);
                 }
 
                 if (cptTradeVans.Contains(vm.source))
@@ -100,11 +109,7 @@ namespace JETFTAX.Controllers
                 {
                     IWorkbook workbook = resopnseModel.ReturnObject as IWorkbook;
                     fileName = $"{DateTime.Now.ToString("yyyyMMddHHmmss")}{vm.source.ToDescription()}.xlsx";
-                    using (MemoryStream fileStream = new MemoryStream())
-                    {
-                        workbook.Write(fileStream);
-                        TempData[handle] = fileStream.ToArray();
-                    }
+                    handle = _downloads.Save(workbook);
                 }
 
                 return new JsonResult()

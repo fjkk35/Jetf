@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.UnpackingStatistics;
 using System;
@@ -74,7 +75,7 @@ namespace JETFTAX.Controllers
                     }
                     
                     // 直接返回檔案流給前端 Blob API 使用
-                    return File(data, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+                    return data.ExcelDownload(fileName);
                 }
             }
             catch (Exception ex)

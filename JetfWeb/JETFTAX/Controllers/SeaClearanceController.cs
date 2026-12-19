@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using Dapper;
 using Service.EnumTax;
 using Service.Models;
@@ -20,6 +21,7 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly SeaClearanceService _seaClearanceService;
         private readonly SeaClearanceDetailEditHistoryService _editHistoryService;
@@ -31,8 +33,10 @@ namespace JETFTAX.Controllers
             SeaClearanceDetailEditHistoryService editHistoryService,
             StepService stepService,
             Service.Services.AbnormalState.AbnormalStateService abnormalStateService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _currentUser = currentUser;
             _seaClearanceService = seaClearanceService;
             _editHistoryService = editHistoryService;
@@ -206,14 +210,9 @@ namespace JETFTAX.Controllers
         {
             var workbook = _seaClearanceService.SeaClearanceExcel(request);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = $"海快後段報關_{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

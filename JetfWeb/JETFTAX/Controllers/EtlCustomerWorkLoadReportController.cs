@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Models;
@@ -17,11 +18,16 @@ namespace JETFTAX.Controllers
 {
     public class EtlCustomerWorkLoadReportController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly EtlCustomerWorkLoadReportService _etlCustomerWorkLoadReportService;
         private readonly DropDownListService _dropDownListService;
 
-        public EtlCustomerWorkLoadReportController(EtlCustomerWorkLoadReportService etlCustomerWorkLoadReportService, DropDownListService dropDownListService)
+        public EtlCustomerWorkLoadReportController(
+            EtlCustomerWorkLoadReportService etlCustomerWorkLoadReportService,
+            DropDownListService dropDownListService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _etlCustomerWorkLoadReportService = etlCustomerWorkLoadReportService;
             _dropDownListService = dropDownListService;
         }
@@ -103,7 +109,7 @@ namespace JETFTAX.Controllers
         public JsonResult DownloadExcel(DownloadExcelRequest model)
         {
             string fileName = $"{model.sDate}~{model.eDate}-空快客戶作業量報表.xlsx";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
 
             try
@@ -115,11 +121,7 @@ namespace JETFTAX.Controllers
                     model.eDate,
                     model.mainNumbers);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

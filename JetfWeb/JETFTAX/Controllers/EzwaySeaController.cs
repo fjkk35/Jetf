@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using Service.Files;
+using Newtonsoft.Json;
 using NLog;
 using Service.EnumTax;
 using Service.Models;
@@ -19,14 +20,16 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class EzwaySeaController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly EzwaySeaService _ezwayService;
 
         /// <summary>
         /// 建立 EzwaySeaController。
         /// </summary>
-        public EzwaySeaController(EzwaySeaService ezwayService)
+        public EzwaySeaController(EzwaySeaService ezwayService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _ezwayService = ezwayService;
         }
 
@@ -344,15 +347,10 @@ namespace JETFTAX.Controllers
 
                 var workbook = await _ezwayService.ExportExcelAsync(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string queryTitle = ResolveExportQueryTitle(request?.QueryRequest?.QueryApiType);
                 string fileName = $"{queryTitle}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (var fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 LogActionResponse("匯出Excel", new { fileGuid = handle, fileName = fileName });
                 return Json(new { fileGuid = handle, fileName = fileName, msg = string.Empty });

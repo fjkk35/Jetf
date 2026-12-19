@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using FluentFTP;
 using JETFTAX.Models;
 using NPOI.SS.UserModel;
@@ -23,12 +24,21 @@ namespace JETFTAX.Controllers
 {
     public class CargoController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly CargoService _cargoService;
         private readonly CustomerService _customerService;
 
-        public CargoController(CargoService cargoService, CustomerService customerService, ICurrentUser currentUser)
+        public CargoController(
+            CargoService cargoService,
+            CustomerService customerService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _cargoService = cargoService;
             _customerService = customerService;
@@ -42,22 +52,13 @@ namespace JETFTAX.Controllers
         /// <summary>
         /// 貨況查詢-下載處置說明檔案
         /// </summary>
-        /// <param name="year"></param>
-        /// <param name="prjId"></param>
+        /// <param name="filePath">處置附件路徑。</param>
         /// <param name="fileName"></param>
         /// <returns></returns>
         [UserAuthorize(Authority.SearchCargo)]
         public ActionResult DownloadFile(string filePath, string fileName)
         {
-            //try
-            //{
-            FileStream stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return File(stream, "application/octet-stream", fileName); //MME 格式 可上網查 此為通用設定
-                                                                       //}
-                                                                       //catch (System.Exception)
-                                                                       //{
-                                                                       //return Content("<script>alert('查無此檔案');window.close()</script>");
-                                                                       //}
+            return _storage.OpenAttachment(filePath).DownloadAttachment(fileName);
         }
 
         /// <summary>
@@ -179,26 +180,21 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //寫入資料
-                            resopnseModel = _cargoService.BatchSearchCargo2(filePath, fileName, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        //寫入資料
+                        resopnseModel = _cargoService.BatchSearchCargo2(filePath, Path.GetFileName(filePath), _currentUser.UserId);
                     }
                 }
                 else
@@ -226,18 +222,14 @@ namespace JETFTAX.Controllers
         public ActionResult BatchSearchCargoShopeeExcel(string upload_time, string upload_ope)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetBatchSearchCargoShopeeWorkbook(upload_time, upload_ope);
                 fileName = $"CNCB Return List-{DateTime.Now.ToString("yyyyMMdd")}.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -414,16 +406,11 @@ namespace JETFTAX.Controllers
 
             IWorkbook workbook = GetProcessWorkbook(report.Rows);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
 
             fileName = $"{sDate}~{eDate}-處置說明.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

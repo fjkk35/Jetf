@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Services.SjlBilling;
 using Service.Services.SjlBilling.Domain;
@@ -11,10 +12,12 @@ namespace JETFTAX.Controllers
 {
     public class SjlBillingController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SjlBillingService _sjlBillingService;
 
-        public SjlBillingController(SjlBillingService sjlBillingService)
+        public SjlBillingController(SjlBillingService sjlBillingService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _sjlBillingService = sjlBillingService;
         }
 
@@ -37,7 +40,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SjlBilling)]
         public JsonResult DownloadExcel(SjlBillingQueryRequest request)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = string.Format("{0}_{1}_{2}_捷利帳單.xlsx", request.StartDate, request.EndDate, request.TransName);
             string msg = string.Empty;
 
@@ -45,11 +48,7 @@ namespace JETFTAX.Controllers
             {
                 IWorkbook workbook = _sjlBillingService.GetWorkbook(request);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

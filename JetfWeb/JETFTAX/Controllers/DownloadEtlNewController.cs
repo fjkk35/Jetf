@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models;
+﻿using Service.Files;
+using JETFTAX.Models;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
@@ -17,14 +18,20 @@ namespace JETFTAX.Controllers
 {
     public class DownloadEtlNewController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly DownloadEtlNewService _downloadEtlNewService;
         private static readonly SemaphoreSlim UploadEtlSemaphore = new SemaphoreSlim(1, 1);
         private static string UploadEtlExecutingUserId = string.Empty;
 
-        public DownloadEtlNewController(GlobalService globalService, DownloadEtlNewService downloadEtlNewService, ICurrentUser currentUser)
+        public DownloadEtlNewController(
+            GlobalService globalService,
+            DownloadEtlNewService downloadEtlNewService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _currentUser = currentUser;
             _globalService = globalService;
             _downloadEtlNewService = downloadEtlNewService;
@@ -72,7 +79,7 @@ namespace JETFTAX.Controllers
         public ActionResult EtlExcel(DownloadEtlViewModel vm)
         {
             var dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = string.Empty;
             var msg = string.Empty;
 
@@ -130,11 +137,7 @@ namespace JETFTAX.Controllers
                         var workbook = GetEtlWorkbook(reportResult.Rows, false);
                         fileName = fileName.Replace("票", string.Format("{0}票", reportResult.Rows.Count));
 
-                        using (var fileStream = new MemoryStream())
-                        {
-                            workbook.Write(fileStream);
-                            TempData[handle] = fileStream.ToArray();
-                        }
+                        handle = _downloads.Save(workbook);
                     }
                 }
             }
@@ -152,14 +155,9 @@ namespace JETFTAX.Controllers
             var reportResult = _downloadEtlNewService.GetEtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, string.Empty);
             var dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             var workbook = GetEtlWorkbook(reportResult.Rows, true);
-            var handle = Guid.NewGuid().ToString();
             var fileName = string.Format("{0}-空運-無客戶-{1}票.xlsx", dataDate, reportResult.Rows.Count);
 
-            using (var fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return Json(new { fileGuid = handle, fileName, msg = reportResult.msg }, JsonRequestBehavior.AllowGet);
         }
@@ -168,7 +166,7 @@ namespace JETFTAX.Controllers
         public ActionResult EtlSpecialDExcel(DownloadEtlViewModel vm)
         {
             var dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = string.Empty;
 
             switch (vm.timeBetween)
@@ -195,11 +193,7 @@ namespace JETFTAX.Controllers
                         var workbook = GetEtlSpecialWorkbook(reportResult.Rows);
                         fileName = fileName.Replace("票", string.Format("{0}票", reportResult.Rows.Count));
 
-                        using (var fileStream = new MemoryStream())
-                        {
-                            workbook.Write(fileStream);
-                            TempData[handle] = fileStream.ToArray();
-                        }
+                        handle = _downloads.Save(workbook);
                     }
                 }
             }

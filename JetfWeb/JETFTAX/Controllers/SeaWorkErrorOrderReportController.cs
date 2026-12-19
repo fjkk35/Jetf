@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.SeaWorkErrorOrderReport;
+﻿using Service.Files;
+using JETFTAX.Models.SeaWorkErrorOrderReport;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -15,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderReportController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaWorkErrorOrderReportService _seaWorkErrorOrderReportService;
 
-        public SeaWorkErrorOrderReportController(SeaWorkErrorOrderReportService seaWorkErrorOrderReportService)
+        public SeaWorkErrorOrderReportController(SeaWorkErrorOrderReportService seaWorkErrorOrderReportService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaWorkErrorOrderReportService = seaWorkErrorOrderReportService;
         }
 
@@ -32,7 +35,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaWorkErrorOrderReport)]
         public ActionResult Download(string mainNumber)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"海快錯單作業.xlsx";
             string msg = "";
 
@@ -45,12 +48,8 @@ namespace JETFTAX.Controllers
                     .Distinct()
                     .ToList();
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    var workbook = _seaWorkErrorOrderReportService.GetSeaWorkErrorOrderWorkbook(mainNumberList);
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var workbook = _seaWorkErrorOrderReportService.GetSeaWorkErrorOrderWorkbook(mainNumberList);
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

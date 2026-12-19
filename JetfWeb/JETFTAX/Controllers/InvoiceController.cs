@@ -1,4 +1,6 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
 using Service.Models;
@@ -16,12 +18,21 @@ namespace JETFTAX.Controllers
 {
     public class InvoiceController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly InvoiceService _invoiceService;
 
-        public InvoiceController(GlobalService globalService, InvoiceService invoiceService, ICurrentUser currentUser)
+        public InvoiceController(
+            GlobalService globalService,
+            InvoiceService invoiceService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _globalService = globalService;
             _invoiceService = invoiceService;
@@ -55,26 +66,21 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //寫入資料
-                            resopnseModel = _invoiceService.InvoiceWork(filePath, fileName, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        //寫入資料
+                        resopnseModel = _invoiceService.InvoiceWork(filePath, Path.GetFileName(filePath), _currentUser.UserId);
                     }
                 }
                 else
@@ -102,18 +108,14 @@ namespace JETFTAX.Controllers
         public ActionResult InvoiceWorkExcel(string upload_time, string upload_ope)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetInvoiceWorkWorkbook(upload_time, upload_ope);
                 fileName = $"{DateTime.Now.ToString("yyyyMMdd")}開立電子發票作業_{DateTime.Now.ToString("HHmmss")}.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Services.ShortOverUnload;
@@ -14,14 +16,17 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.ShortOverUnload)]
     public class ShortOverUnloadController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ShortOverUnloadService _service;
 
         /// <summary>
         /// 初始化短溢卸畫面與檔案處理控制器。
         /// </summary>
         /// <param name="service">短溢卸資料查詢及 Excel 產生服務。</param>
-        public ShortOverUnloadController(ShortOverUnloadService service)
+        /// <param name="downloads">一次性下載服務。</param>
+        public ShortOverUnloadController(ShortOverUnloadService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             // 範例下載與匯入匯出共用同一個短溢卸服務。
             _service = service;
         }
@@ -56,7 +61,7 @@ namespace JETFTAX.Controllers
         public ActionResult DownloadExample()
         {
             // 直接由服務在記憶體建立範例，不讀取實體範本。
-            return File(_service.CreateExample(), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "短卸匯入範例.xlsx");
+            return _service.CreateExample().ExcelDownload("短卸匯入範例.xlsx");
         }
 
         /// <summary>
@@ -76,7 +81,7 @@ namespace JETFTAX.Controllers
                     throw new InvalidDataException("請選擇台中-短卸或台中-溢卸。");
 
                 // 檔案存在且副檔名為支援的 Excel 格式後，才交由服務解析。
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                     throw new InvalidDataException("請選擇有資料的 Excel 檔案。");
                 var extension = Path.GetExtension(file.FileName);
                 if (!string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase)
@@ -86,10 +91,9 @@ namespace JETFTAX.Controllers
                 // 一次取得台北匯入時間，確保所有頁籤日期及檔名一致。
                 var importedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,
                     TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time"));
-                var result = await _service.GenerateAsync(file.InputStream, format.Value, importedAt);
+                var result = await _service.GenerateAsync(file.GetUploadStream(), format.Value, importedAt);
                 // 沿用共用下載流程，以 GUID 暫存報告，檔名直接回傳前端。
-                var fileGuid = Guid.NewGuid().ToString();
-                TempData[fileGuid] = result.Content;
+                var fileGuid = _downloads.Save(result.Content);
                 var fileName = $"{format.Value.ToDescription()}_{importedAt:yyyyMMddHHmmss}.xlsx";
                 // 服務已依主號、分號合併缺少欄位，直接回傳給畫面。
                 var response = Json(new { status = "success", fileGuid, fileName, missingData = result.MissingData });

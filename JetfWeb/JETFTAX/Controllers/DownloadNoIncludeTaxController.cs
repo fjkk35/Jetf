@@ -1,3 +1,4 @@
+using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
@@ -10,10 +11,12 @@ namespace JETFTAX.Controllers
 {
     public class DownloadNoIncludeTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DownloadNoIncludeTaxService _downloadNoIncludeTaxService;
 
-        public DownloadNoIncludeTaxController(DownloadNoIncludeTaxService downloadNoIncludeTaxService)
+        public DownloadNoIncludeTaxController(DownloadNoIncludeTaxService downloadNoIncludeTaxService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _downloadNoIncludeTaxService = downloadNoIncludeTaxService;
         }
 
@@ -48,8 +51,7 @@ namespace JETFTAX.Controllers
                 }
 
                 // step2: 暫存檔案內容，前端再使用既有 DownloadFile action 取得實體檔案。
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = exportResult.FileBytes;
+                var handle = _downloads.Save(exportResult.FileBytes);
 
                 // step3: 回傳一次性 handle，避免將大型 Excel 內容塞進 JSON response。
                 return Json(new

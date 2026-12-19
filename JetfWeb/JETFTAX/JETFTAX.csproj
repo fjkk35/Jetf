@@ -417,6 +417,7 @@
     <Compile Include="Controllers\WorkLoadController.cs" />
     <Compile Include="Controllers\FlightArrivalUploadController.cs" />
     <Compile Include="Extensions\CurrentUserExtensions.cs" />
+    <Compile Include="Extensions\FileExtensions.cs" />
     <Compile Include="Extensions\ObjectJsonExtensions.cs" />
     <Compile Include="Extensions\OptionExtensions.cs" />
     <Compile Include="Extensions\RequestExtensions.cs" />
@@ -2335,6 +2336,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="ExportTemp\" />
     <Folder Include="Excel\" />
     <Folder Include="Models\SeaTransRecord\" />
     <Folder Include="Models\WorkDayArea\" />

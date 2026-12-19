@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Services.CoupangReportForm;
 using System;
 using System.IO;
@@ -10,10 +12,17 @@ namespace JETFTAX.Controllers
 {
     public class CoupangReportFormController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly CoupangReportFormService _coupangReportFormService;
 
-        public CoupangReportFormController(CoupangReportFormService coupangReportFormService)
+        public CoupangReportFormController(
+            CoupangReportFormService coupangReportFormService,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _coupangReportFormService = coupangReportFormService;
         }
 
@@ -27,14 +36,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CoupangReportForm)]
         public JsonResult Upload(HttpPostedFileBase file)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = string.Empty;
             var msg = string.Empty;
 
             try
             {
                 // 前端只接受 xlsx，後端再做一次基本檔案驗證，避免非 Excel 檔進入 NPOI 處理。
-                if (file == null || file.ContentLength <= 0)
+                if (!file.HasContent())
                 {
                     msg = "未選擇檔案";
                 }
@@ -45,17 +54,11 @@ namespace JETFTAX.Controllers
                 else
                 {
                     fileName = Path.GetFileName(file.FileName);
-                    var uploadFileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                    var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), uploadFileName);
-                    file.SaveAs(filePath);
+                    var filePath = _storage.SaveUpload(file);
 
                     // Service 直接以原 workbook 補值，Controller 只負責暫存結果供既有 DownloadFile 下載。
                     var workbook = _coupangReportFormService.BuildWorkbook(filePath);
-                    using (var fileStream = new MemoryStream())
-                    {
-                        workbook.Write(fileStream);
-                        TempData[handle] = fileStream.ToArray();
-                    }
+                    handle = _downloads.Save(workbook);
                 }
             }
             catch (Exception ex)

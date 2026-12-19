@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
@@ -13,10 +14,12 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeTransferController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeTransferService _seaShenzhenFeeTransferService;
 
-        public SeaShenzhenFeeTransferController(SeaShenzhenFeeTransferService seaShenzhenFeeTransferService)
+        public SeaShenzhenFeeTransferController(SeaShenzhenFeeTransferService seaShenzhenFeeTransferService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaShenzhenFeeTransferService = seaShenzhenFeeTransferService;
         }
 
@@ -68,10 +71,9 @@ namespace JETFTAX.Controllers
             try
             {
                 var fileBytes = _seaShenzhenFeeTransferService.ExportExceptionExcel(request);
-                var fileGuid = Guid.NewGuid().ToString();
                 var fileName = BuildExceptionFileName(request?.DataDate);
 
-                TempData[fileGuid] = fileBytes;
+                var fileGuid = _downloads.Save(fileBytes);
 
                 return Json(new
                 {

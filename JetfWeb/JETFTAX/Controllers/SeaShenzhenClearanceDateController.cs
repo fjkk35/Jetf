@@ -1,4 +1,5 @@
-﻿using NLog;
+﻿using Service.Files;
+using NLog;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
@@ -15,11 +16,13 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.SeaShenzhenClearanceDate)]
     public class SeaShenzhenClearanceDateController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly SeaShenzhenClearanceDateService _service;
 
-        public SeaShenzhenClearanceDateController(SeaShenzhenClearanceDateService service)
+        public SeaShenzhenClearanceDateController(SeaShenzhenClearanceDateService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -66,9 +69,8 @@ namespace JETFTAX.Controllers
                     return Json(result);
                 }
 
-                var fileGuid = Guid.NewGuid().ToString();
                 var fileName = $"新遞清關日期_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-                TempData[fileGuid] = result.ReturnObject;
+                var fileGuid = _downloads.Save((byte[])result.ReturnObject);
                 return Json(new ResponseModel(new { fileGuid, fileName }));
             }
             catch (Exception ex)

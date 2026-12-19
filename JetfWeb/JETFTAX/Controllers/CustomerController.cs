@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.Customer.Domain;
@@ -83,7 +84,7 @@ namespace JETFTAX.Controllers
             {
                 var fileBytes = _customerService.ExportExcel(request);
                 string fileName = $"客戶查詢_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+                return fileBytes.ExcelDownload(fileName);
             }
             catch (Exception ex)
             {

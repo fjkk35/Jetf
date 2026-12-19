@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Services.ShipmentInboundExceptionRecord;
 using Service.Services.ShipmentInboundExceptionRecord.Domain;
@@ -12,14 +13,17 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundExceptionRecordController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundExceptionRecordService _service;
 
         /// <summary>
         /// 初始化貨件回倉異常紀錄查詢 Controller。
         /// </summary>
         /// <param name="service">貨件回倉異常紀錄服務。</param>
-        public ShipmentInboundExceptionRecordController(ShipmentInboundExceptionRecordService service)
+        /// <param name="downloads">一次性下載服務。</param>
+        public ShipmentInboundExceptionRecordController(ShipmentInboundExceptionRecordService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -89,8 +93,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _service.ExportExcelZip(searchRequest);
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = result.FileBytes;
+                var handle = _downloads.Save(result.FileBytes);
 
                 return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
             }

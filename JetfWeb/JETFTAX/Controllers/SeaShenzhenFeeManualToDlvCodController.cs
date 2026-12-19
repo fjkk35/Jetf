@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
@@ -15,10 +17,14 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeManualToDlvCodController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly SeaShenzhenFeeManualToDlvCodService _seaShenzhenFeeManualToDlvCodService;
 
-        public SeaShenzhenFeeManualToDlvCodController(SeaShenzhenFeeManualToDlvCodService seaShenzhenFeeManualToDlvCodService)
+        public SeaShenzhenFeeManualToDlvCodController(
+            SeaShenzhenFeeManualToDlvCodService seaShenzhenFeeManualToDlvCodService,
+            FileStorageService storage)
         {
+            _storage = storage;
             _seaShenzhenFeeManualToDlvCodService = seaShenzhenFeeManualToDlvCodService;
         }
 
@@ -61,7 +67,7 @@ namespace JETFTAX.Controllers
             var responseModel = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -76,9 +82,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _seaShenzhenFeeManualToDlvCodService.Upload(filePath);
             }
@@ -96,7 +100,7 @@ namespace JETFTAX.Controllers
         public ActionResult DownloadTemplate()
         {
             var fileBytes = _seaShenzhenFeeManualToDlvCodService.ExportTemplate();
-            return File(fileBytes, "application/octet-stream", "新遞金額人工調整_範例.xlsx");
+            return fileBytes.DownloadAttachment("新遞金額人工調整_範例.xlsx");
         }
     }
 }

@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
@@ -19,6 +21,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationLogisticsController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private const int UploadJsonMaxLength = 10 * 1024 * 1024;
         private readonly ReconciliationLogisticsService _service;
@@ -31,8 +35,16 @@ namespace JETFTAX.Controllers
         /// </summary>
         /// <param name="service">物流銷帳服務。</param>
         /// <param name="currentUser">目前登入者資訊。</param>
-        public ReconciliationLogisticsController(ReconciliationLogisticsService service, ICurrentUser currentUser)
+        /// <param name="downloads">一次性下載服務。</param>
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public ReconciliationLogisticsController(
+            ReconciliationLogisticsService service,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _service = service;
         }
@@ -160,7 +172,7 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel("請選擇物流公司"));
                 }
 
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     return Json(new ResponseModel("請選擇檔案"));
                 }
@@ -182,17 +194,14 @@ namespace JETFTAX.Controllers
                 var savedFileName =
                     $"{Path.GetFileNameWithoutExtension(file.FileName)}_" +
                     $"{DateTime.Now:yyyyMMddHHmmssfff}{uploadedExtension.ToLowerInvariant()}";
-                var uploadDirectory = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadDirectory);
-                var savedFilePath = Path.Combine(uploadDirectory, savedFileName);
-                file.SaveAs(savedFilePath);
+                var savedFilePath = _storage.SaveUpload(file, savedFileName);
 
                 ResponseModel response;
                 using (var fileStream = System.IO.File.OpenRead(savedFilePath))
                 {
                     response = _service.Upload(
                         fileStream,
-                        savedFileName,
+                        Path.GetFileName(savedFilePath),
                         company.Value,
                         repaymentDate.Value);
                 }
@@ -206,11 +215,9 @@ namespace JETFTAX.Controllers
                             result,
                             company.Value,
                             repaymentDate.Value);
-                        result.FileGuid = Guid.NewGuid().ToString();
                         result.FileName = $"物流銷帳結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                        // 下載端只需帶回識別碼及檔名，實際檔案暫存在伺服器端 TempData。
-                        TempData[result.FileGuid] = fileBytes;
+                        result.FileGuid = _downloads.Save(fileBytes);
                     }
                     catch (Exception ex)
                     {
@@ -302,7 +309,7 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel("請選擇物流公司"));
                 }
 
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     return Json(new ResponseModel("請選擇檔案"));
                 }
@@ -319,10 +326,9 @@ namespace JETFTAX.Controllers
                         $"{company.Value.ToDescription()}上傳檔案副檔名需為 {expectedExtension.TrimStart('.')}"));
                 }
 
-                var fileBytes = _service.CreateComparisonExcel(file.InputStream, company.Value);
-                var fileGuid = Guid.NewGuid().ToString();
+                var fileBytes = _service.CreateComparisonExcel(file.GetUploadStream(), company.Value);
                 var fileName = $"物流銷帳比對明細_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-                TempData[fileGuid] = fileBytes;
+                var fileGuid = _downloads.Save(fileBytes);
 
                 return Json(new ResponseModel(
                     new ReconciliationLogisticsComparisonFileResult

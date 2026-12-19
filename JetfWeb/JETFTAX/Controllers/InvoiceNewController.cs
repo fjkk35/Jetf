@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -15,11 +17,19 @@ namespace JETFTAX.Controllers
 {
     public class InvoiceNewController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly InvoiceNewService _invoiceNewService;
 
-        public InvoiceNewController(InvoiceNewService invoiceNewService, ICurrentUser currentUser)
+        public InvoiceNewController(
+            InvoiceNewService invoiceNewService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _invoiceNewService = invoiceNewService;
         }
@@ -49,50 +59,40 @@ namespace JETFTAX.Controllers
             
             try
             {
-                string fileType, uploadFileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                        return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+                    }
+
+                    filePath = _storage.SaveUpload(file);
+
+                    // 讀取檔案並直接產生 Excel
+                    resopnseModel = _invoiceNewService.InvoiceWorkNew(filePath, Path.GetFileName(filePath), _currentUser.UserId);
+
+                    if (resopnseModel.status == Status.success)
+                    {
+                        // 從 Service 取得已產生的 Workbook
+                        IWorkbook workbook = resopnseModel.ReturnObject as IWorkbook;
+
+                        if (workbook != null)
+                        {
+                            fileName = $"{DateTime.Now.ToString("yyyyMMdd")}開立電子發票作業New_{DateTime.Now.ToString("HHmmss")}.xlsx";
+
+                            handle = _downloads.Save(workbook);
+
+                            resopnseModel.msg = "處理成功";
+                            resopnseModel.ReturnObject = new { fileGuid = handle, fileName = fileName };
+                        }
+                        else
                         {
                             resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
-                        }
-
-                        uploadFileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                        filePath = Path.Combine(Server.MapPath("~/UploadFIle"), uploadFileName);
-                        file.SaveAs(filePath);
-                        
-                        // 讀取檔案並直接產生 Excel
-                        resopnseModel = _invoiceNewService.InvoiceWorkNew(filePath, uploadFileName, _currentUser.UserId);
-
-                        if (resopnseModel.status == Status.success)
-                        {
-                            // 從 Service 取得已產生的 Workbook
-                            IWorkbook workbook = resopnseModel.ReturnObject as IWorkbook;
-                            
-                            if (workbook != null)
-                            {
-                                fileName = $"{DateTime.Now.ToString("yyyyMMdd")}開立電子發票作業New_{DateTime.Now.ToString("HHmmss")}.xlsx";
-                                handle = Guid.NewGuid().ToString();
-
-                                using (MemoryStream fileStream = new MemoryStream())
-                                {
-                                    workbook.Write(fileStream);
-                                    TempData[handle] = fileStream.ToArray();
-                                }
-
-                                resopnseModel.msg = "處理成功";
-                                resopnseModel.ReturnObject = new { fileGuid = handle, fileName = fileName };
-                            }
-                            else
-                            {
-                                resopnseModel.status = Status.error;
-                                resopnseModel.msg = "產生檔案失敗";
-                            }
+                            resopnseModel.msg = "產生檔案失敗";
                         }
                     }
                 }

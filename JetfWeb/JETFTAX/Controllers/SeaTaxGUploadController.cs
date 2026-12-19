@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.Models;
 using Service.EnumTax;
 using Service.Services.SeaTaxGUpload;
@@ -15,14 +17,17 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaTaxGUploadController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly SeaTaxGUploadService _seaTaxGUploadService;
 
         /// <summary>
         /// 建立 G 類海運稅金資料上傳控制器。
         /// </summary>
         /// <param name="seaTaxGUploadService">G 類海運稅金資料上傳服務。</param>
-        public SeaTaxGUploadController(SeaTaxGUploadService seaTaxGUploadService)
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public SeaTaxGUploadController(SeaTaxGUploadService seaTaxGUploadService, FileStorageService storage)
         {
+            _storage = storage;
             _seaTaxGUploadService = seaTaxGUploadService;
         }
 
@@ -59,7 +64,7 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel("請選擇正確的日期"));
                 }
 
-                if (file == null || file.ContentLength <= 0)
+                if (!file.HasContent())
                 {
                     return Json(new ResponseModel("未選擇檔案"));
                 }
@@ -76,10 +81,7 @@ namespace JETFTAX.Controllers
                 var savedFileName =
                     $"{Path.GetFileNameWithoutExtension(file.FileName)}_" +
                     $"{DateTime.Now:yyyyMMddHHmmssfff}.xlsx";
-                var uploadDirectory = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadDirectory);
-                var savedFilePath = Path.Combine(uploadDirectory, savedFileName);
-                file.SaveAs(savedFilePath);
+                var savedFilePath = _storage.SaveUpload(file, savedFileName);
 
                 ResponseModel response;
                 using (var fileStream = System.IO.File.OpenRead(savedFilePath))

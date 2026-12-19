@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Extensions;
 using Service.Services.ShipmentInboundPick;
 using Service.Services.ShipmentInboundPick.Domain;
@@ -71,7 +72,7 @@ namespace JETFTAX.Controllers
                 var excelData = _shipmentInboundPickService.ExportToExcel(data);
 
                 var fileName = $"撿貨明細_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-                return File(excelData, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+                return excelData.ExcelDownload(fileName);
             }
             catch (Exception ex)
             {

@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CptStatusReport;
 using JETFTAX.Models.CptTradeVan;
 using NPOI.SS.Formula.Functions;
@@ -19,10 +20,12 @@ namespace JETFTAX.Controllers
 {
     public class CptStatusReportController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly CptStatusReportService _cptStatusReportService;
 
-        public CptStatusReportController(CptStatusReportService cptStatusReportService)
+        public CptStatusReportController(CptStatusReportService cptStatusReportService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _cptStatusReportService = cptStatusReportService;
         }
 
@@ -43,7 +46,6 @@ namespace JETFTAX.Controllers
         public ActionResult GetExcel(CptStatusReportViewModel vm)
         {
             string fileName = $"{vm.StartDate}～{vm.EndDate}-{vm.DataType.ToDescription()}主號查詢明細.xlsx";
-            string handle = Guid.NewGuid().ToString();
             string msg = "";
             var result = _cptStatusReportService.GetExecl(vm.DataType,vm.CptStatus, vm.StartDate, vm.EndDate);
 
@@ -55,12 +57,8 @@ namespace JETFTAX.Controllers
                 };
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                var workbook = result.ReturnObject as IWorkbook;
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var workbook = result.ReturnObject as IWorkbook;
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

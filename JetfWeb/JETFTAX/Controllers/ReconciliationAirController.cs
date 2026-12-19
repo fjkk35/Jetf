@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationAir;
@@ -14,6 +16,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ReconciliationAirController : Controller
     {
+        private readonly FileStorageService _storage;
+
         /// <summary>
         /// 空快代收銷帳服務。
         /// </summary>
@@ -23,8 +27,10 @@ namespace JETFTAX.Controllers
         /// 建立空快代收銷帳控制器。
         /// </summary>
         /// <param name="reconciliationAirService">空快代收銷帳服務。</param>
-        public ReconciliationAirController(ReconciliationAirService reconciliationAirService)
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        public ReconciliationAirController(ReconciliationAirService reconciliationAirService, FileStorageService storage)
         {
+            _storage = storage;
             _reconciliationAirService = reconciliationAirService;
         }
 
@@ -52,7 +58,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -74,9 +80,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _reconciliationAirService.UploadAir(filePath, type);
             }

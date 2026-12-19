@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models;
+﻿using Service.Files;
+using JETFTAX.Models;
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
@@ -20,11 +21,13 @@ namespace JETFTAX.Controllers
 {
     public class IncomeController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly GlobalService _globalService;
         private readonly IncomeService _incomeService;
 
-        public IncomeController(GlobalService globalService, IncomeService incomeService)
+        public IncomeController(GlobalService globalService, IncomeService incomeService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _globalService = globalService;
             _incomeService = incomeService;
         }
@@ -63,7 +66,7 @@ namespace JETFTAX.Controllers
             string eDate = Convert.ToDateTime(vm.eDate).ToString("yyyyMMdd");
 
             string msg = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = "";
 
             fileName = $"{sDate}~{eDate}-營收報表.xlsx";
@@ -98,11 +101,7 @@ namespace JETFTAX.Controllers
                 //明細
                 GetIncomeReportDetailsSheet(workbook, sDate, eDate);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -1221,16 +1220,11 @@ namespace JETFTAX.Controllers
 
             IWorkbook workbook = GetIncomeETAReportWorkbook(sDate, eDate);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
 
             fileName = $"{sDate}~{eDate}-營收報表-到港日.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -2058,16 +2052,11 @@ namespace JETFTAX.Controllers
             }
            
 
-            string handle = Guid.NewGuid().ToString();
       
 
          
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

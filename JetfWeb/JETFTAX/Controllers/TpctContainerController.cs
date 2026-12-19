@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Services;
 using System;
@@ -13,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class TpctContainerController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly TpctContainerService _tpctContainerService;
 
-        public TpctContainerController(TpctContainerService tpctContainerService)
+        public TpctContainerController(TpctContainerService tpctContainerService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _tpctContainerService = tpctContainerService;
         }
 
@@ -29,7 +32,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         public JsonResult Download(string data)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = $"{DateTime.Now.Date.ToString("yyyyMMdd")}TPCT貨櫃動態查詢.xlsx";
             string msg = "";
             try
@@ -41,11 +44,7 @@ namespace JETFTAX.Controllers
 
                 IWorkbook workbook = _tpctContainerService.Download(list);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

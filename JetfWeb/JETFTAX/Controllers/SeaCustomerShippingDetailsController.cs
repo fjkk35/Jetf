@@ -1,3 +1,4 @@
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
 using Service.EnumTax;
@@ -13,13 +14,16 @@ namespace JETFTAX.Controllers
 {
     public class SeaCustomerShippingDetailsController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly SeaCustomerShippingDetailsService _seaCustomerShippingDetailsService;
 
         public SeaCustomerShippingDetailsController(
             DropDownListService dropDownListService,
-            SeaCustomerShippingDetailsService seaCustomerShippingDetailsService)
+            SeaCustomerShippingDetailsService seaCustomerShippingDetailsService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _dropDownListService = dropDownListService;
             _seaCustomerShippingDetailsService = seaCustomerShippingDetailsService;
         }
@@ -72,8 +76,7 @@ namespace JETFTAX.Controllers
                     .Where(x => x.FileBytes != null && x.FileBytes.Length > 0)
                     .Select(x =>
                     {
-                        var handle = Guid.NewGuid().ToString();
-                        TempData[handle] = x.FileBytes;
+                        var handle = _downloads.Save(x.FileBytes);
 
                         return new
                         {

@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models;
 using JETFTAX.Models.CompanySeaTax;
 using NPOI.SS.UserModel;
@@ -19,11 +20,16 @@ namespace JETFTAX.Controllers
 {
     public class CompanySeaTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly CompanySeaTaxService _companySeaTaxService;
 
-        public CompanySeaTaxController(DropDownListService dropDownListService, CompanySeaTaxService companySeaTaxService)
+        public CompanySeaTaxController(
+            DropDownListService dropDownListService,
+            CompanySeaTaxService companySeaTaxService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _dropDownListService = dropDownListService;
             _companySeaTaxService = companySeaTaxService;
         }
@@ -44,7 +50,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.DownloadSeaTax)]
         public ActionResult SeaExcel(CompanySeaTaxViewModel vm)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = $"{vm.DataDate}{vm.Company}.xlsx";
             string msg = "";
 
@@ -54,11 +60,7 @@ namespace JETFTAX.Controllers
 
                 var workbook = _companySeaTaxService.GetWorkbook(vm.DataDate, vm.Company, vm.TaxType);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

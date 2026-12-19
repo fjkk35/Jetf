@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.SeaUnreceivedOrder;
+﻿using Service.Files;
+using JETFTAX.Models.SeaUnreceivedOrder;
 using NPOI.SS.UserModel;
 using Org.BouncyCastle.X509;
 using Service.Models;
@@ -15,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class BusinessRegistryController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly BusinessRegistryService _businessRegistryService;
 
-        public BusinessRegistryController(BusinessRegistryService businessRegistryService) 
+        public BusinessRegistryController(BusinessRegistryService businessRegistryService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _businessRegistryService = businessRegistryService;
         }
 
@@ -30,7 +33,6 @@ namespace JETFTAX.Controllers
         public ActionResult GetExcel(string businessId)
         {
             string fileName = $"營業登記查詢結果.xlsx";
-            string handle = Guid.NewGuid().ToString();
             string msg = "";
             var result = _businessRegistryService.GetExecl(businessId);
 
@@ -42,12 +44,8 @@ namespace JETFTAX.Controllers
                 };
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                var workbook = result.ReturnObject as IWorkbook;
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var workbook = result.ReturnObject as IWorkbook;
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

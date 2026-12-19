@@ -1,4 +1,6 @@
-﻿using Service.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.Models;
 using Service.Services.Ftz;
 using Service.Services.Ftz.Domain;
 using Service.Services.AirMainComparison.Domain;
@@ -14,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class FtzController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly FtzService _ftzService;
 
-        public FtzController(FtzService ftzService)
+        public FtzController(FtzService ftzService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _ftzService = ftzService;
         }
 
@@ -88,14 +92,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = await _ftzService.ExportExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Ftz查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {
@@ -118,21 +117,16 @@ namespace JETFTAX.Controllers
             {
                 AirMainUploadExcelData uploadData = null;
 
-                if (uploadFile != null && uploadFile.ContentLength > 0)
+                if (uploadFile.HasContent())
                 {
-                    uploadData = _ftzService.ReadMainUploadData(uploadFile.InputStream);
+                    uploadData = _ftzService.ReadMainUploadData(uploadFile.GetUploadStream());
                 }
 
                 var workbook = await _ftzService.ExportMainExcel(request, uploadData);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Ftz主號查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {
@@ -155,14 +149,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = await _ftzService.ExportBagExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"Ftz併袋號查詢結果_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {

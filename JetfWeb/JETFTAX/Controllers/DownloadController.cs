@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
@@ -17,6 +19,8 @@ namespace JETFTAX.Controllers
 {
     public class DownloadController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly DownloadService _downloadService;
@@ -26,8 +30,12 @@ namespace JETFTAX.Controllers
             DropDownListService dropDownListService,
             GlobalService globalService,
             DownloadService downloadService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _globalService = globalService;
@@ -55,7 +63,6 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.DownloadSeaTax)]
         public ActionResult SeaExcel(DownloadSeaViewModel vm)
         {
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
             string date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             string msg = "";
@@ -93,11 +100,7 @@ namespace JETFTAX.Controllers
                     fileName = $"{date}-基隆港務(捷豐)-{dt.Rows.Count}票.xlsx";
                     break;
             }
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -185,7 +188,6 @@ namespace JETFTAX.Controllers
             DataTable dt = dataTableModel.dt;
             IWorkbook workbook = GetSeaWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
             string date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             switch (vm.taxType)
@@ -213,11 +215,7 @@ namespace JETFTAX.Controllers
                     break;
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -238,7 +236,6 @@ namespace JETFTAX.Controllers
             DataTable dt = dataTableModel.dt;
             IWorkbook workbook = GetSeaSpecialWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
             string date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             switch (vm.taxType)
@@ -266,11 +263,7 @@ namespace JETFTAX.Controllers
                     break;
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -291,7 +284,6 @@ namespace JETFTAX.Controllers
             DataTable dt = dataTableModel.dt;
             IWorkbook workbook = GetSeaSpecialWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
             string date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             switch (vm.taxType)
@@ -307,11 +299,7 @@ namespace JETFTAX.Controllers
                     break;
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -439,7 +427,7 @@ namespace JETFTAX.Controllers
         public ActionResult EtlExcel(DownloadEtlViewModel vm)
         {
             string dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = "";
             string msg = "";
             switch (vm.timeBetween)
@@ -500,11 +488,7 @@ namespace JETFTAX.Controllers
                         IWorkbook workbook = GetEtlWorkbook(dt);
 
                         fileName = fileName.Replace("票", $"{dt.Rows.Count}票");
-                        using (MemoryStream fileStream = new MemoryStream())
-                        {
-                            workbook.Write(fileStream);
-                            TempData[handle] = fileStream.ToArray();
-                        }
+                        handle = _downloads.Save(workbook);
                     }
                 }
             }
@@ -534,14 +518,9 @@ namespace JETFTAX.Controllers
             string dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             IWorkbook workbook = GetEtlWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = $"{dataDate}-空運-無客戶-{dt.Rows.Count}票.xlsx"; ;
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -606,7 +585,7 @@ namespace JETFTAX.Controllers
         public ActionResult EtlSpecialDExcel(DownloadEtlViewModel vm)
         {
             string dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = "";
             switch (vm.timeBetween)
             {
@@ -634,11 +613,7 @@ namespace JETFTAX.Controllers
                         IWorkbook workbook = GetEtlSpecialWorkbook(dt);
 
                         fileName = fileName.Replace("票", $"{dt.Rows.Count}票");
-                        using (MemoryStream fileStream = new MemoryStream())
-                        {
-                            workbook.Write(fileStream);
-                            TempData[handle] = fileStream.ToArray();
-                        }
+                        handle = _downloads.Save(workbook);
                     }
                 }
             }
@@ -662,7 +637,7 @@ namespace JETFTAX.Controllers
         public ActionResult EtlSpecialCExcel(DownloadEtlViewModel vm)
         {
             string dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = "";
             switch (vm.timeBetween)
             {
@@ -690,11 +665,7 @@ namespace JETFTAX.Controllers
                         IWorkbook workbook = GetEtlSpecialWorkbook(dt);
 
                         fileName = fileName.Replace("票", $"{dt.Rows.Count}票");
-                        using (MemoryStream fileStream = new MemoryStream())
-                        {
-                            workbook.Write(fileStream);
-                            TempData[handle] = fileStream.ToArray();
-                        }
+                        handle = _downloads.Save(workbook);
                     }
                 }
             }
@@ -800,16 +771,11 @@ namespace JETFTAX.Controllers
 
             IWorkbook workbook = GetSeaModifyGWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
 
             fileName = $"{sDate}~{eDate}-G類稅金調整明細表-{dt.Rows.Count}票.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -952,16 +918,11 @@ namespace JETFTAX.Controllers
 
             IWorkbook workbook = GetSeaModifyWorkbook(dt);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = "";
 
             fileName = $"{sDate}~{eDate}-海快TPCT及TIPC稅金調整明細表-{dt.Rows.Count}票.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {
@@ -1031,17 +992,9 @@ namespace JETFTAX.Controllers
         [HttpGet]
         public virtual ActionResult DownloadFile(string fileGuid, string fileName)
         {
-            if (TempData[fileGuid] != null)
-            {
-                byte[] data = TempData[fileGuid] as byte[];
-                return File(data, "application/octet-stream", fileName);
-            }
-            else
-            {
-                // Problem - Log the error, generate a blank file,
-                //           redirect to another controller action - whatever fits with your application
-                return new EmptyResult();
-            }
+            var stream = _downloads.OpenOnce(fileGuid);
+            if (stream == null) return new EmptyResult();
+            return stream.DownloadAttachment(fileName);
         }
 
         /// <summary>
@@ -1054,8 +1007,7 @@ namespace JETFTAX.Controllers
         [HttpGet]
         public ActionResult DownloadExample(string filePath, string fileName)
         {
-            FileStream stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-            return File(stream, "application/octet-stream", fileName);
+            return _storage.OpenExample(filePath).DownloadAttachment(fileName);
         }
     }
 }

@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
 using Service.Services.ShipmentInboundProcessStage;
@@ -17,10 +19,12 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundProcessStageController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ShipmentInboundProcessStageService _service;
 
-        public ShipmentInboundProcessStageController(ShipmentInboundProcessStageService service)
+        public ShipmentInboundProcessStageController(ShipmentInboundProcessStageService service, FileStorageService storage)
         {
+            _storage = storage;
             _service = service;
         }
 
@@ -160,7 +164,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -175,9 +179,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _service.BatchUploadReturnReason(filePath);
             }

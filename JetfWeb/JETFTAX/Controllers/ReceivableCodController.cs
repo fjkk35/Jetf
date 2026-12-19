@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReceivableCod;
@@ -13,14 +14,17 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReceivableCodController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ReceivableCodService _service;
 
         /// <summary>
         /// 建立到付款應收未收明細控制器。
         /// </summary>
         /// <param name="service">到付款應收未收明細服務。</param>
-        public ReceivableCodController(ReceivableCodService service)
+        /// <param name="downloads">一次性下載服務。</param>
+        public ReceivableCodController(ReceivableCodService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -86,8 +90,7 @@ namespace JETFTAX.Controllers
             {
                 var fileBytes = _service.ExportExcel(request);
                 var fileName = $"到付款應收未收明細_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = fileBytes;
+                var handle = _downloads.Save(fileBytes);
 
                 return Json(new
                 {

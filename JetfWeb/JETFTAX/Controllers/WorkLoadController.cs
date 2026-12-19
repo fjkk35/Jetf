@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models;
 using JETFTAX.Models.WorkLoad;
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;
@@ -21,6 +23,8 @@ namespace JETFTAX.Controllers
 {
     public class WorkLoadController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly CargoService _cargoService;
         private readonly IncomeService _incomeService;
@@ -32,8 +36,12 @@ namespace JETFTAX.Controllers
             WorkLoadService workLoadService,
             CargoService cargoService,
             IncomeService incomeService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _workLoadService = workLoadService;
             _workDayService = workDayService;
@@ -81,7 +89,7 @@ namespace JETFTAX.Controllers
             string fileName = "";
             string sDate = Convert.ToDateTime(vm.sDate).ToString("yyyyMMdd");
             string eDate = Convert.ToDateTime(vm.eDate).ToString("yyyyMMdd");
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
@@ -97,11 +105,7 @@ namespace JETFTAX.Controllers
                     fileName = $"{sDate}~{eDate}-空快通關狀態彙總表.xlsx";
                 }
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -647,25 +651,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileEtlBagNo(filePath, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _workLoadService.UploadFileEtlBagNo(filePath, _currentUser.UserId);
                     }
                 }
                 else
@@ -694,18 +693,14 @@ namespace JETFTAX.Controllers
         public ActionResult EtlBagNoExcel(string upload_time, string upload_ope)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetEtlBagNoWorkbook(upload_time, upload_ope);
                 fileName = $"空快錯單袋號.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -796,25 +791,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileSeaBagNo(filePath, vm.DataDate, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _workLoadService.UploadFileSeaBagNo(filePath, vm.DataDate, _currentUser.UserId);
                     }
                 }
                 else
@@ -859,25 +849,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileSeaManifest(filePath, vm.DataDate, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _workLoadService.UploadFileSeaManifest(filePath, vm.DataDate, _currentUser.UserId);
                     }
                 }
                 else
@@ -939,7 +924,7 @@ namespace JETFTAX.Controllers
                 sDate = vm.sDate + " :00";
                 eDate = vm.eDate + " :59";
             }
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
@@ -950,11 +935,7 @@ namespace JETFTAX.Controllers
                     workbook.CreateSheet("工作表1");
                 }
                 fileName = $"{sDate}~{eDate}-海快錯單作業.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -990,7 +971,7 @@ namespace JETFTAX.Controllers
                 sDate = vm.sDate + " :00";
                 eDate = vm.eDate + " :59";
             }
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
@@ -1001,11 +982,7 @@ namespace JETFTAX.Controllers
                     workbook.CreateSheet("工作表1");
                 }
                 fileName = $"{sDate}~{eDate}-海快預委任.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -1042,7 +1019,7 @@ namespace JETFTAX.Controllers
                 eDate = vm.eDate + " :59";
             }
 
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
@@ -1053,11 +1030,7 @@ namespace JETFTAX.Controllers
                     workbook.CreateSheet("工作表1");
                 }
                 fileName = $"{sDate}~{eDate}-海快具結.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

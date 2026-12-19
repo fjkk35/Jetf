@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.PostClearance;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.PostClearance;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearanceCreate;
@@ -18,6 +20,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceCreateController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaClearanceCreateService _seaClearanceCreateService;
 
@@ -28,8 +32,12 @@ namespace JETFTAX.Controllers
         public SeaClearanceCreateController(
             SeaClearanceCreateService seaClearanceCreateService,
             SeaClearanceService seaClearanceService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _seaClearanceCreateService = seaClearanceCreateService;
             _seaClearanceService = seaClearanceService;
@@ -79,25 +87,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = await _seaClearanceCreateService.UploadFileAsync(filePath, dataDate, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = await _seaClearanceCreateService.UploadFileAsync(filePath, dataDate, _currentUser.UserId);
                     }
                 }
                 else
@@ -138,14 +141,9 @@ namespace JETFTAX.Controllers
         {
             var workbook = _seaClearanceService.SeaClearanceForIdExcel(id);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = $"{id}海快後段報關建檔_明細.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

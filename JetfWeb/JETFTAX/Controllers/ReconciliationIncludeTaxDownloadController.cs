@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationIncludeTaxDownload;
@@ -13,15 +14,19 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationIncludeTaxDownloadController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ReconciliationIncludeTaxDownloadService _service;
 
         /// <summary>
         /// 建立包稅客戶明細下載控制器。
         /// </summary>
         /// <param name="service">包稅客戶明細下載服務。</param>
+        /// <param name="downloads">一次性下載服務。</param>
         public ReconciliationIncludeTaxDownloadController(
-            ReconciliationIncludeTaxDownloadService service)
+            ReconciliationIncludeTaxDownloadService service,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -85,8 +90,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var exportResult = _service.Export(request);
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = exportResult.FileBytes;
+                var handle = _downloads.Save(exportResult.FileBytes);
                 return Json(new
                 {
                     fileGuid = handle,

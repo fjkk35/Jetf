@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.WorkLoad;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -18,11 +19,16 @@ namespace JETFTAX.Controllers
 {
     public class EtlErrorWorkController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly EtlErrorWorkService _etlErrorWorkService;
         private readonly DropDownListService _dropDownListService;
 
-        public EtlErrorWorkController(EtlErrorWorkService etlErrorWorkService, DropDownListService dropDownListService)
+        public EtlErrorWorkController(
+            EtlErrorWorkService etlErrorWorkService,
+            DropDownListService dropDownListService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _etlErrorWorkService = etlErrorWorkService;
             _dropDownListService = dropDownListService;
         }
@@ -130,7 +136,7 @@ namespace JETFTAX.Controllers
         public JsonResult DownloadExcel(string sDate, string eDate, List<string> custNames)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
@@ -143,11 +149,7 @@ namespace JETFTAX.Controllers
                 }
                 
                 fileName = $"{sDate}~{eDate}-空快錯單作業.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

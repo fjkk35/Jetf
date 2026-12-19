@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.SeaWorkErrorOrder;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.SeaWorkErrorOrder;
 using JETFTAX.Models.WorkLoad;
 using Service.EnumTax;
 using Service.Models;
@@ -17,11 +19,16 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaWorkErrorOrderService _seaWorkErrorOrderService;
 
-        public SeaWorkErrorOrderController(SeaWorkErrorOrderService seaWorkErrorOrderService, ICurrentUser currentUser)
+        public SeaWorkErrorOrderController(
+            SeaWorkErrorOrderService seaWorkErrorOrderService,
+            ICurrentUser currentUser,
+            FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _seaWorkErrorOrderService = seaWorkErrorOrderService;
         }
@@ -47,25 +54,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = await _seaWorkErrorOrderService.UploadAsync(filePath, vm.DataDate, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = await _seaWorkErrorOrderService.UploadAsync(filePath, vm.DataDate, _currentUser.UserId);
                     }
                 }
                 else

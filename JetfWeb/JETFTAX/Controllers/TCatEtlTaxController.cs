@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CainiaoFamilyTax;
+﻿using Service.Files;
+using JETFTAX.Models.CainiaoFamilyTax;
 using JETFTAX.Models.CainiaoTaixinStarTax;
 using JETFTAX.Models.SevenElevenEtlTax;
 using JETFTAX.Models.TCatEtlTax;
@@ -18,10 +19,12 @@ namespace JETFTAX.Controllers
 {
     public class TCatEtlTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly TCatEtlTaxService _tcatEtlTaxService;
 
-        public TCatEtlTaxController(TCatEtlTaxService tcatEtlTaxService)
+        public TCatEtlTaxController(TCatEtlTaxService tcatEtlTaxService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _tcatEtlTaxService = tcatEtlTaxService;
         }
 
@@ -45,18 +48,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CainiaoFamilyTax)]
         public ActionResult Download(TCatEtlTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"黑貓{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
             var msg = "";
             try
             {
                 var workbook = _tcatEtlTaxService.GetTCatEtlTax(vm.StartDate, vm.EndDate);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

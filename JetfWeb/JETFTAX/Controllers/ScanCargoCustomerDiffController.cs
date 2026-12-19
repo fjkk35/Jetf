@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using Service.Files;
+using Service.Models;
 using Service.Services.ScanCargoCustomerDiff;
 using System;
 using System.Web.Mvc;
@@ -7,10 +8,12 @@ namespace JETFTAX.Controllers
 {
     public class ScanCargoCustomerDiffController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ScanCargoCustomerDiffService _service;
 
-        public ScanCargoCustomerDiffController(ScanCargoCustomerDiffService service)
+        public ScanCargoCustomerDiffController(ScanCargoCustomerDiffService service, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _service = service;
         }
 
@@ -51,7 +54,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         public JsonResult ExportExcel(string startTime, string endTime, string dataType)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = $"{startTime}~{endTime}-刷槍作業差異表.xlsx";
             string msg = "";
 
@@ -59,11 +62,7 @@ namespace JETFTAX.Controllers
             {
                 var workbook = _service.ExportExcel(startTime, endTime, dataType);
 
-                using (var fileStream = new System.IO.MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

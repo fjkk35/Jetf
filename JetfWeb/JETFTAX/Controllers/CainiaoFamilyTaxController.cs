@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CainiaoFamilyTax;
 using Service.EnumTax;
 using Service.Extensions;
@@ -15,9 +16,11 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoFamilyTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly CainiaoFamilyTaxService _cainiaoFamilyTaxService;
-        public CainiaoFamilyTaxController(CainiaoFamilyTaxService cainiaoFamilyTaxService) 
+        public CainiaoFamilyTaxController(CainiaoFamilyTaxService cainiaoFamilyTaxService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _cainiaoFamilyTaxService = cainiaoFamilyTaxService;
         }
 
@@ -43,18 +46,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CainiaoFamilyTax)]
         public ActionResult Download(CainiaoFamilyTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"{vm.Customer.ToDescription()}{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
             var msg = "";
             try
             {
                 var workbook = _cainiaoFamilyTaxService.GetCainiaoFamilyTax(vm.StartDate, vm.EndDate, vm.Customer);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

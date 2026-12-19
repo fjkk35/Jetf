@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.BusinessRegistryNew;
 using Service.Services.Importer;
@@ -17,10 +18,12 @@ namespace JETFTAX.Controllers
 {
     public class ImporterController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ImporterService _importerService;
 
-        public ImporterController(ImporterService importerService)
+        public ImporterController(ImporterService importerService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _importerService = importerService;
         }
 
@@ -83,9 +86,7 @@ namespace JETFTAX.Controllers
 
                 if (result.success)
                 {
-                    // 將檔案內容存入 TempData 供下載使用
-                    string handle = Guid.NewGuid().ToString();
-                    TempData[handle] = result.fileData;
+                    var handle = _downloads.Save(result.fileData);
 
                     return Json(new
                     {

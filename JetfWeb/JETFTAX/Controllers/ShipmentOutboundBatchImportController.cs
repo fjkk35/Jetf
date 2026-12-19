@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.ShipmentOutboundBatchImport;
 using System;
@@ -11,10 +13,14 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentOutboundBatchImportController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ShipmentOutboundBatchImportService _shipmentOutboundBatchImportService;
 
-        public ShipmentOutboundBatchImportController(ShipmentOutboundBatchImportService shipmentOutboundBatchImportService)
+        public ShipmentOutboundBatchImportController(
+            ShipmentOutboundBatchImportService shipmentOutboundBatchImportService,
+            FileStorageService storage)
         {
+            _storage = storage;
             _shipmentOutboundBatchImportService = shipmentOutboundBatchImportService;
         }
 
@@ -37,7 +43,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = "未選擇檔案";
@@ -52,9 +58,7 @@ namespace JETFTAX.Controllers
                     return Json(resopnseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 resopnseModel = _shipmentOutboundBatchImportService.UploadShipmentOutbound(filePath);
             }

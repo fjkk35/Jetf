@@ -1,4 +1,5 @@
-﻿using Autofac;
+﻿using Service.Files;
+using Autofac;
 using Autofac.Core.Lifetime;
 using Autofac.Extensions.DependencyInjection;
 using Autofac.Integration.Mvc;
@@ -100,6 +101,21 @@ namespace JETFTAX
             builder.Register(scope => new MvcExternalSessionStore(GetRequestContext(scope)))
                    .As<IExternalSessionStore>()
                    .InstancePerMatchingLifetimeScope(requestScopeTag, backgroundJobScopeTag);
+
+            var root = AppDomain.CurrentDomain.BaseDirectory;
+#if DEBUG
+            const string attachmentDirectory = @"F:\UploadProcess";
+#else
+            const string attachmentDirectory = @"D:\UploadProcess";
+#endif
+            builder.RegisterInstance(new FileStorageService(
+                Path.Combine(root, "UploadFIle"), attachmentDirectory, Path.Combine(root, "Download")));
+            builder.RegisterInstance(new DownloadFileStore(Path.Combine(root, "ExportTemp")));
+            builder.Register(scope => new FileDownloadService(
+                       scope.Resolve<DownloadFileStore>(),
+                       scope.Resolve<ICurrentUser>(),
+                       HttpContext.Current?.Session?.SessionID))
+                   .InstancePerRequest();
 
             builder.RegisterType<JetfDbContext>()
                    .AsSelf()

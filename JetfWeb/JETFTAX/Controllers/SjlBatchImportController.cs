@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.SjlBatchImport;
 using System;
@@ -12,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class SjlBatchImportController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly SjlBatchImportService _sjlBatchImportService;
 
-        public SjlBatchImportController(SjlBatchImportService sjlBatchImportService)
+        public SjlBatchImportController(SjlBatchImportService sjlBatchImportService, FileStorageService storage)
         {
+            _storage = storage;
             _sjlBatchImportService = sjlBatchImportService;
         }
 
@@ -69,8 +73,6 @@ namespace JETFTAX.Controllers
                     }
                 }
 
-                var uploadFolder = Server.MapPath("~/UploadFIle");
-                Directory.CreateDirectory(uploadFolder);
 
                 var savedFiles = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                 var uploadTime = DateTime.Now;
@@ -78,8 +80,7 @@ namespace JETFTAX.Controllers
                 {
                     var file = uploadFiles[i];
                     var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{uploadTime:yyyyMMddHHmmssfff}_{i + 1}{Path.GetExtension(file.FileName)}";
-                    var filePath = Path.Combine(uploadFolder, fileName);
-                    file.SaveAs(filePath);
+                    var filePath = _storage.SaveUpload(file, fileName);
                     savedFiles.Add(filePath, Path.GetFileName(file.FileName));
                 }
 
@@ -101,7 +102,7 @@ namespace JETFTAX.Controllers
             {
                 foreach (var file in boundFiles)
                 {
-                    if (file != null && file.ContentLength > 0)
+                    if (file.HasContent())
                     {
                         boundFileList.Add(file);
                     }
@@ -112,7 +113,7 @@ namespace JETFTAX.Controllers
             for (var i = 0; i < Request.Files.Count; i++)
             {
                 var file = Request.Files[i];
-                if (file != null && file.ContentLength > 0)
+                if (file.HasContent())
                 {
                     requestFileList.Add(file);
                 }

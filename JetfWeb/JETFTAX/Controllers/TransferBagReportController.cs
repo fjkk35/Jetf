@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CCLWork;
+﻿using Service.Files;
+using JETFTAX.Models.CCLWork;
 using JETFTAX.Models.TransferBagReport;
 using NPOI.SS.UserModel;
 using Service.Services;
@@ -16,10 +17,12 @@ namespace JETFTAX.Controllers
 {
     public class TransferBagReportController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly TransferBagReportService _transferBagReportService;
 
-        public TransferBagReportController(TransferBagReportService transferBagReportService)
+        public TransferBagReportController(TransferBagReportService transferBagReportService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _transferBagReportService = transferBagReportService;
         }
 
@@ -36,19 +39,15 @@ namespace JETFTAX.Controllers
         public ActionResult Excel(TransferBagReportViewModel vm)
         {
             string fileName = $"接駁袋數統計表.xlsx";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
 
             try
             {
                 var result = _transferBagReportService.GetWorkbook(vm.StartDate, vm.EndDate);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    var workbook = result;
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var workbook = result;
+                handle = _downloads.Save(workbook);
 
             }
             catch (Exception ex)

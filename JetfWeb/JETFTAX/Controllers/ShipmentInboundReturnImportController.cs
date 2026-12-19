@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ShipmentInboundReturnImport;
@@ -11,10 +13,14 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentInboundReturnImportController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ShipmentInboundReturnImportService _shipmentInboundReturnImportService;
 
-        public ShipmentInboundReturnImportController(ShipmentInboundReturnImportService shipmentInboundReturnImportService)
+        public ShipmentInboundReturnImportController(
+            ShipmentInboundReturnImportService shipmentInboundReturnImportService,
+            FileStorageService storage)
         {
+            _storage = storage;
             _shipmentInboundReturnImportService = shipmentInboundReturnImportService;
         }
 
@@ -32,7 +38,7 @@ namespace JETFTAX.Controllers
             string filePath = null;
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = "未選擇檔案";
@@ -47,9 +53,7 @@ namespace JETFTAX.Controllers
                     return Json(resopnseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                filePath = _storage.SaveUpload(file);
 
                 resopnseModel = _shipmentInboundReturnImportService.UploadShipmentInbound(filePath, dataType);
             }
@@ -60,10 +64,7 @@ namespace JETFTAX.Controllers
             }
             finally
             {
-                if (!string.IsNullOrWhiteSpace(filePath) && System.IO.File.Exists(filePath))
-                {
-                    System.IO.File.Delete(filePath);
-                }
+                _storage.DeleteUpload(filePath);
             }
 
             return Json(resopnseModel);

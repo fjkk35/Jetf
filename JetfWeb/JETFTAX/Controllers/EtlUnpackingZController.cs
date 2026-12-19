@@ -1,4 +1,6 @@
-﻿using NPOI.SS.UserModel;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.EtlUnpackingZ;
@@ -17,11 +19,19 @@ namespace JETFTAX.Controllers
 {
     public class EtlUnpackingZController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly EtlUnpackingZService _etlUnpackingZService;
 
-        public EtlUnpackingZController(EtlUnpackingZService etlUnpackingZService, ICurrentUser currentUser)
+        public EtlUnpackingZController(
+            EtlUnpackingZService etlUnpackingZService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _etlUnpackingZService = etlUnpackingZService;
         }
@@ -44,7 +54,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileName, filePath;
+                string filePath;
                 if (files != null)
                 {
                     if (files.Length > 0)
@@ -63,9 +73,7 @@ namespace JETFTAX.Controllers
                             List<string> filePaths = new List<string>();
                             foreach (var file in files)
                             {
-                                fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                                filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                                file.SaveAs(filePath);
+                                filePath = _storage.SaveUpload(file);
 
                                 filePaths.Add(filePath);
                             }
@@ -98,7 +106,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.UploadEtlMergeBagNo)]
         public async Task<JsonResult> Download(string data)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName = $"{DateTime.Now.Date.ToString("yyyyMMdd")}空運進口貨物新艙單資料查詢.xlsx";
             string msg = "";
             try
@@ -110,11 +118,7 @@ namespace JETFTAX.Controllers
 
                 IWorkbook workbook = await _etlUnpackingZService.DownloadAsync(list);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

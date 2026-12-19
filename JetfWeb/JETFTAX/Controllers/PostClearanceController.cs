@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.PostClearance;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.PostClearance;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
@@ -16,11 +18,19 @@ namespace JETFTAX.Controllers
 {
     public class PostClearanceController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly PostClearanceService _postClearanceService;
 
-        public PostClearanceController(PostClearanceService postClearanceService, ICurrentUser currentUser)
+        public PostClearanceController(
+            PostClearanceService postClearanceService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _postClearanceService = postClearanceService;
         }
@@ -46,25 +56,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _postClearanceService.UploadFile(filePath, vm.DataDate, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _postClearanceService.UploadFile(filePath, vm.DataDate, _currentUser.UserId);
                     }
                 }
                 else
@@ -92,18 +97,14 @@ namespace JETFTAX.Controllers
         public ActionResult PostClearanceExcel(string upload_time, string upload_ope)
         {
             string fileName = "";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = _postClearanceService.GetPostClearanceWorkbook(upload_time, upload_ope);
                 fileName = $"{DateTime.Now.ToString("yyyyMMddHHmmss")}後段報關明細表.xlsx";
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
 using JETFTAX.Models.CCLWork;
@@ -25,6 +26,8 @@ namespace JETFTAX.Controllers
 {
     public class CCLWorkController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly ScanCargoCustomerService _scanCargoCustomerService;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
@@ -34,8 +37,12 @@ namespace JETFTAX.Controllers
             ScanCargoCustomerService scanCargoCustomerService,
             EtlClearanceDetailsService etlClearanceDetailsService,
             CCLWorkService cclWorkService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _scanCargoCustomerService = scanCargoCustomerService;
             _etlClearanceDetailsService = etlClearanceDetailsService;
@@ -75,17 +82,13 @@ namespace JETFTAX.Controllers
             string sDate = vm.sDate;
             string eDate = vm.eDate;
             string fileName = $"{sDate}～{eDate}-空快清關主號明細表.xlsx";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetETLCCLMainDetailsWorkbook(sDate, eDate);
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
 
                 //紀錄LOG
                 _etlClearanceDetailsService.InsertLog_ClearanceWork(new LogClearanceWork()
@@ -297,25 +300,20 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            resopnseModel = _cclWorkService.UploadFileB6F(filePath, vm.source, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        resopnseModel = _cclWorkService.UploadFileB6F(filePath, vm.source, _currentUser.UserId);
                     }
                 }
                 else
@@ -365,17 +363,13 @@ namespace JETFTAX.Controllers
             string sDate = vm.sDate;
             string eDate = vm.eDate;
             string fileName = $"{sDate}~{eDate}-B6F已拆袋明細表.xlsx";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetB6FUnpackingDetailsWorkbook(sDate, eDate, vm.dataType);
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -566,17 +560,13 @@ namespace JETFTAX.Controllers
             string sDate = vm.sDate;
             string eDate = vm.eDate;
             string fileName = $"{sDate}~{eDate}-拆袋明細表.xlsx";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 workbook = GetUnpackingDetailsWorkbook(dataType, sDate, eDate);
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
@@ -708,7 +698,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.ScanCargoDetails)]
         public ActionResult ScanCargoDetailsExcel(ScanCargoDetailsViewModel vm)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string dataDate = Convert.ToDateTime(vm.eDate).ToString("yyyy/MM/dd");
             string fileName = $"{dataDate}交接單統計表.xlsx";
 
@@ -729,11 +719,7 @@ namespace JETFTAX.Controllers
                 DataTable dt_Cust = _cclWorkService.GetClearanceInfoScanCargoCustomer(vm.dataType, vm.sDate, vm.eDate);
                 GetClearanceInfoScanCargoDetailsSheet(workbook, dt_Diff, dt_Cust);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

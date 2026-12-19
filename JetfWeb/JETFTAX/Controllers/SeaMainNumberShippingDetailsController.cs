@@ -1,3 +1,4 @@
+using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
@@ -11,10 +12,14 @@ namespace JETFTAX.Controllers
 {
     public class SeaMainNumberShippingDetailsController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaMainNumberShippingDetailsService _seaMainNumberShippingDetailsService;
 
-        public SeaMainNumberShippingDetailsController(SeaMainNumberShippingDetailsService seaMainNumberShippingDetailsService)
+        public SeaMainNumberShippingDetailsController(
+            SeaMainNumberShippingDetailsService seaMainNumberShippingDetailsService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaMainNumberShippingDetailsService = seaMainNumberShippingDetailsService;
         }
 
@@ -48,8 +53,7 @@ namespace JETFTAX.Controllers
                     .Where(x => x.FileBytes != null && x.FileBytes.Length > 0)
                     .Select(x =>
                     {
-                        var handle = Guid.NewGuid().ToString();
-                        TempData[handle] = x.FileBytes;
+                        var handle = _downloads.Save(x.FileBytes);
 
                         return new
                         {

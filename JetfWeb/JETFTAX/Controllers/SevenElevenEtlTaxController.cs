@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CainiaoFamilyTax;
 using JETFTAX.Models.SevenElevenEtlTax;
 using NPOI.SS.UserModel;
@@ -24,11 +25,19 @@ namespace JETFTAX.Controllers
 {
     public class SevenElevenEtlTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SevenElevenEtlTaxService _sevenElevenEtlTaxTaxService;
 
-        public SevenElevenEtlTaxController(SevenElevenEtlTaxService sevenElevenEtlTaxTaxService, ICurrentUser currentUser)
+        public SevenElevenEtlTaxController(
+            SevenElevenEtlTaxService sevenElevenEtlTaxTaxService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _sevenElevenEtlTaxTaxService = sevenElevenEtlTaxTaxService;
         }
@@ -55,7 +64,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SevenElevenEtlTax)]
         public ActionResult Download(SevenElevenEtlTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string fileName;
 
             switch (vm.Customer)
@@ -76,10 +85,7 @@ namespace JETFTAX.Controllers
             {
                 var bytes = _sevenElevenEtlTaxTaxService.GetSevenElevenTax(vm.StartDate, vm.EndDate, vm.Customer);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    TempData[handle] = bytes.ToArray();
-                }
+                handle = _downloads.Save(bytes);
             }
             catch (Exception ex)
             {
@@ -99,7 +105,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
+                string fileType, filePath;
                 if (file != null)
                 {
                     fileType = Path.GetExtension(file.FileName);
@@ -111,9 +117,7 @@ namespace JETFTAX.Controllers
 
                     if (resopnseModel.status != Status.error)
                     {
-                        fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                        filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                        file.SaveAs(filePath);
+                        filePath = _storage.SaveUpload(file);
                         resopnseModel = _sevenElevenEtlTaxTaxService.Upload(filePath, _currentUser.UserId);
                     }
                 }

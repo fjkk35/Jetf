@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.EtlClearanceDetails;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -19,13 +20,16 @@ namespace JETFTAX.Controllers
 {
     public class EtlClearanceDetailsController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
 
         public EtlClearanceDetailsController(
             EtlClearanceDetailsService etlClearanceDetailsService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _currentUser = currentUser;
             _etlClearanceDetailsService = etlClearanceDetailsService;
         }
@@ -57,13 +61,13 @@ namespace JETFTAX.Controllers
             string eDate = vm.eDate;
             string dataTime = vm.dataTime;
             string fileName = $"{sDate}～{eDate}-空快清關明細表.zip";
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             string msg = "";
             IWorkbook workbook;
             try
             {
                 var bytes = _etlClearanceDetailsService.GetExcels(sDate, eDate, dataTime);
-                TempData[handle] = bytes;
+                handle = _downloads.Save(bytes);
 
                 //紀錄LOG
                 _etlClearanceDetailsService.InsertLog_ClearanceWork(new LogClearanceWork()

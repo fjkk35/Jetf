@@ -1,3 +1,5 @@
+using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationTaxDlvInvAdjustment;
@@ -14,6 +16,7 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationTaxDlvInvAdjustmentController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ReconciliationTaxDlvInvAdjustmentService
             _reconciliationTaxDlvInvAdjustmentService;
 
@@ -23,10 +26,13 @@ namespace JETFTAX.Controllers
         /// <param name="reconciliationTaxDlvInvAdjustmentService">
         /// 稅金物流貨號調整服務。
         /// </param>
+        /// <param name="storage">上傳檔案與範例檔案管理。</param>
         public ReconciliationTaxDlvInvAdjustmentController(
             ReconciliationTaxDlvInvAdjustmentService
-                reconciliationTaxDlvInvAdjustmentService)
+                reconciliationTaxDlvInvAdjustmentService,
+            FileStorageService storage)
         {
+            _storage = storage;
             _reconciliationTaxDlvInvAdjustmentService =
                 reconciliationTaxDlvInvAdjustmentService;
         }
@@ -50,10 +56,7 @@ namespace JETFTAX.Controllers
         public ActionResult DownloadTemplate()
         {
             var fileBytes = _reconciliationTaxDlvInvAdjustmentService.ExportTemplate();
-            return File(
-                fileBytes,
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "稅金物流貨號調整_範例.xlsx");
+            return fileBytes.ExcelDownload("稅金物流貨號調整_範例.xlsx");
         }
 
         /// <summary>
@@ -65,7 +68,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.ReconciliationTaxDlvInvAdjustment)]
         public JsonResult Upload(HttpPostedFileBase file)
         {
-            if (file == null || file.ContentLength == 0)
+            if (!file.HasContent())
             {
                 return Json(new ResponseModel("請選擇上傳檔案。"));
             }
@@ -78,10 +81,7 @@ namespace JETFTAX.Controllers
                 return Json(new ResponseModel("檔案格式必須為 .xlsx。"));
             }
 
-            var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_" +
-                $"{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-            var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-            file.SaveAs(filePath);
+            var filePath = _storage.SaveUpload(file);
 
             var response = _reconciliationTaxDlvInvAdjustmentService.Upload(
                 filePath);

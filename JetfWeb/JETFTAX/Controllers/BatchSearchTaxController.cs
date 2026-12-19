@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.BatchSearchTax;
 using Service.Services.BatchSearchTax.Domain;
@@ -14,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class BatchSearchTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly BatchSearchTaxService _batchSearchTaxService;
 
-        public BatchSearchTaxController(BatchSearchTaxService batchSearchTaxService)
+        public BatchSearchTaxController(BatchSearchTaxService batchSearchTaxService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _batchSearchTaxService = batchSearchTaxService;
         }
 
@@ -38,14 +41,9 @@ namespace JETFTAX.Controllers
             {
                 var workbook = _batchSearchTaxService.ExportExcel(request);
 
-                string handle = Guid.NewGuid().ToString();
                 string fileName = $"批量稅金查詢_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var handle = _downloads.Save(workbook);
 
                 return new JsonResult()
                 {

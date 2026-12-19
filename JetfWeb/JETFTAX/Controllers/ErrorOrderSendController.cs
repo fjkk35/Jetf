@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models;
 using JETFTAX.Models.BatchUploadProcess;
 using JETFTAX.Models.ErrorOrderSend;
@@ -22,6 +23,8 @@ namespace JETFTAX.Controllers
 {
     public class ErrorOrderSendController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly DropDownListService _dropDownListService;
         private readonly ErrorOrderSendService _errorOrderSendService;
@@ -32,8 +35,12 @@ namespace JETFTAX.Controllers
         public ErrorOrderSendController(
             DropDownListService dropDownListService,
             ErrorOrderSendService errorOrderSendService,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _errorOrderSendService = errorOrderSendService;
@@ -57,26 +64,21 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
-                if (file != null)
+                string fileType, filePath;
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                    fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                        fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
-                        {
-                            fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //寫入資料
-                            resopnseModel = _errorOrderSendService.Upload(filePath, vm.SmsMessageId, _currentUser.UserId);
-                        }
+                    if (resopnseModel.status != Status.error)
+                    {
+                        filePath = _storage.SaveUpload(file);
+                        //寫入資料
+                        resopnseModel = _errorOrderSendService.Upload(filePath, vm.SmsMessageId, _currentUser.UserId);
                     }
                 }
                 else
@@ -121,14 +123,9 @@ namespace JETFTAX.Controllers
         {
             var workbook = _errorOrderSendService.ErrorOrderSendDetailExcel(id);
 
-            string handle = Guid.NewGuid().ToString();
             string fileName = $"{id}簡訊發送錯單_明細.xlsx";
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

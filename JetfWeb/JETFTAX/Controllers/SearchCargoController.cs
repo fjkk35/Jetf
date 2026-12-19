@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -16,11 +17,13 @@ namespace JETFTAX.Controllers
 {
     public class SearchCargoController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SearchCargoService _searchCargoService;
 
-        public SearchCargoController(SearchCargoService searchCargoService, ICurrentUser currentUser)
+        public SearchCargoController(SearchCargoService searchCargoService, ICurrentUser currentUser, FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _searchCargoService = searchCargoService;
         }
@@ -126,15 +129,9 @@ namespace JETFTAX.Controllers
                     User_Id = _currentUser.UserId
                 };
 
-                if (file != null && file.ContentLength > 0)
+                if (file.HasContent())
                 {
-                    var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                    var filePath = Path.Combine(@"D:\UploadProcess", fileName);
-                    #if DEBUG
-                         filePath = Path.Combine(@"F:\UploadProcess", fileName);
-                    #endif
-                    file.SaveAs(filePath);
-
+                    var filePath = _storage.SaveAttachment(file.GetUploadStream(), file.FileName);
                     model.FileName = file.FileName;
                     model.FilePath = filePath;
                 }

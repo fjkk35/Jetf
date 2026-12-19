@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using JETFTAX.Models.CptStatusReport;
 using JETFTAX.Models.CptTradeVan;
 using JETFTAX.Models.SeaUnreceivedOrder;
@@ -20,9 +21,11 @@ namespace JETFTAX.Controllers
 {
     public class SeaUnreceivedOrderController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaUnreceivedOrderService _seaUnreceivedOrderService;
-        public SeaUnreceivedOrderController(SeaUnreceivedOrderService seaUnreceivedOrderService)
+        public SeaUnreceivedOrderController(SeaUnreceivedOrderService seaUnreceivedOrderService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaUnreceivedOrderService = seaUnreceivedOrderService;
         }
 
@@ -40,7 +43,6 @@ namespace JETFTAX.Controllers
         public ActionResult GetExcel(SeaUnreceivedOrderViewModel vm)
         {
             string fileName = $"海快{vm.DataType.ToDescription()}.xlsx";
-            string handle = Guid.NewGuid().ToString();
             string msg = "";
             var result = _seaUnreceivedOrderService.GetExecl(vm.MainNumber,vm.DataType);
 
@@ -52,12 +54,8 @@ namespace JETFTAX.Controllers
                 };
             }
 
-            using (MemoryStream fileStream = new MemoryStream())
-            {
-                var workbook = result.ReturnObject as IWorkbook;
-                workbook.Write(fileStream);
-                TempData[handle] = fileStream.ToArray();
-            }
+            var workbook = result.ReturnObject as IWorkbook;
+            var handle = _downloads.Save(workbook);
 
             return new JsonResult()
             {

@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.DeliveryAssistant;
 using Service.Services.DeliveryAssistant.Domain;
@@ -12,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class DeliveryAssistantController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly DeliveryAssistantService _deliveryAssistantService;
 
-        public DeliveryAssistantController(DeliveryAssistantService deliveryAssistantService)
+        public DeliveryAssistantController(DeliveryAssistantService deliveryAssistantService, FileStorageService storage)
         {
+            _storage = storage;
             _deliveryAssistantService = deliveryAssistantService;
         }
 
@@ -73,7 +77,7 @@ namespace JETFTAX.Controllers
                 string endDate = DateTime.TryParse(request.EndDate, out var ed) ? ed.ToString("yyyyMMdd") : "";
                 string fileName = $"派送助理_{startDate}_{endDate}.xlsx";
 
-                return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+                return fileBytes.ExcelDownload(fileName);
             }
             catch (Exception ex)
             {
@@ -90,7 +94,7 @@ namespace JETFTAX.Controllers
             ResponseModel result = new ResponseModel();
             try
             {
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     result.status = Status.error;
                     result.msg = "未選擇檔案";
@@ -104,9 +108,7 @@ namespace JETFTAX.Controllers
                     return Json(result);
                 }
 
-                string fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                string filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                string filePath = _storage.SaveUpload(file);
 
                 result = _deliveryAssistantService.UploadOrderInfo(filePath);
             }

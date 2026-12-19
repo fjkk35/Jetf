@@ -1,3 +1,4 @@
+using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
@@ -11,14 +12,17 @@ namespace JETFTAX.Controllers
 {
     public class DownloadSeaNewController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly DownloadSeaNewService _downloadSeaNewService;
 
         /// <summary>
         /// 初始化海運新版下載控制器。
         /// </summary>
         /// <param name="downloadSeaNewService">海運新版下載服務。</param>
-        public DownloadSeaNewController(DownloadSeaNewService downloadSeaNewService)
+        /// <param name="downloads">一次性下載服務。</param>
+        public DownloadSeaNewController(DownloadSeaNewService downloadSeaNewService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _downloadSeaNewService = downloadSeaNewService;
         }
 
@@ -81,13 +85,13 @@ namespace JETFTAX.Controllers
         }
 
         /// <summary>
-        /// 將 service 準備好的檔案內容掛到 TempData，供前端後續下載。
+        /// 將匯出檔案暫存並回傳下載識別碼。
         /// </summary>
         /// <param name="exportResult">service 回傳的匯出結果。</param>
         /// <returns>前端下載用的回應資料。</returns>
         private object CreateDownloadResponse(DownloadSeaNewExportResult exportResult)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
 
             try
             {
@@ -96,7 +100,7 @@ namespace JETFTAX.Controllers
                     exportResult.FileBytes != null &&
                     exportResult.FileBytes.Length > 0)
                 {
-                    TempData[handle] = exportResult.FileBytes;
+                    handle = _downloads.Save(exportResult.FileBytes);
                 }
             }
             catch (Exception ex)

@@ -1,3 +1,4 @@
+using Service.Files;
 using Service.EnumTax;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
@@ -12,10 +13,12 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeDownloadController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeDownloadService _seaShenzhenFeeDownloadService;
 
-        public SeaShenzhenFeeDownloadController(SeaShenzhenFeeDownloadService seaShenzhenFeeDownloadService)
+        public SeaShenzhenFeeDownloadController(SeaShenzhenFeeDownloadService seaShenzhenFeeDownloadService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaShenzhenFeeDownloadService = seaShenzhenFeeDownloadService;
         }
 
@@ -35,10 +38,9 @@ namespace JETFTAX.Controllers
             try
             {
                 var fileBytes = _seaShenzhenFeeDownloadService.ExportCollectibleExcel(request);
-                var fileGuid = Guid.NewGuid().ToString();
                 var fileName = $"新遞物流代收檔_{request?.DataDate}.xlsx";
 
-                TempData[fileGuid] = fileBytes;
+                var fileGuid = _downloads.Save(fileBytes);
 
                 return Json(new
                 {

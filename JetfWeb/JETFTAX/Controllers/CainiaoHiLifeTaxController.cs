@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.CainiaoHiLifeTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.CainiaoHiLifeTax;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -16,11 +18,19 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoHiLifeTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly CainiaoHiLifeTaxService _cainiaoHiLifeTaxService;
 
-        public CainiaoHiLifeTaxController(CainiaoHiLifeTaxService cainiaoHiLifeTaxService, ICurrentUser currentUser)
+        public CainiaoHiLifeTaxController(
+            CainiaoHiLifeTaxService cainiaoHiLifeTaxService,
+            ICurrentUser currentUser,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _currentUser = currentUser;
             _cainiaoHiLifeTaxService = cainiaoHiLifeTaxService;
         }
@@ -45,17 +55,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CainiaoHiLifeTax)]
         public ActionResult Download(CainiaoHiLifeTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"菜鳥空快萊爾富稅金{DateTime.Now.ToString("yyyyMMddHHmmss")}.txt";
             var msg = "";
             try
             {
                 byte[] bytes = _cainiaoHiLifeTaxService.GetCainiaoHiLifeTax(vm.StartDate, vm.EndDate);
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    TempData[handle] = bytes.ToArray();
-                }
+                handle = _downloads.Save(bytes);
             }
             catch (Exception ex)
             {
@@ -75,7 +82,7 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                string fileType, fileName, filePath;
+                string fileType, filePath;
                 if (file != null)
                 {
                     fileType = Path.GetExtension(file.FileName);
@@ -87,9 +94,7 @@ namespace JETFTAX.Controllers
 
                     if (resopnseModel.status != Status.error)
                     {
-                        fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                        filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                        file.SaveAs(filePath);
+                        filePath = _storage.SaveUpload(file);
                         resopnseModel = _cainiaoHiLifeTaxService.Upload(filePath, _currentUser.UserId);
                     }
                 }

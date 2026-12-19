@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using Service.Files;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -15,12 +16,18 @@ namespace JETFTAX.Controllers
 {
     public class SeaTaxUploadController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly DropDownListService _dropDownListService;
         private readonly SeaTaxUploadService _seaTaxUploadService;
 
-        public SeaTaxUploadController(DropDownListService dropDownListService, SeaTaxUploadService seaTaxUploadService, ICurrentUser currentUser)
+        public SeaTaxUploadController(
+            DropDownListService dropDownListService,
+            SeaTaxUploadService seaTaxUploadService,
+            ICurrentUser currentUser,
+            FileStorageService storage)
         {
+            _storage = storage;
             _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _seaTaxUploadService = seaTaxUploadService;
@@ -99,14 +106,7 @@ namespace JETFTAX.Controllers
                 }
 
                 var uploadDate = Convert.ToDateTime(date).ToString("yyyyMMdd");
-                if (file == null)
-                {
-                    responseModel.status = Status.error;
-                    responseModel.msg = "未選擇檔案";
-                    return Json(responseModel, JsonRequestBehavior.AllowGet);
-                }
-
-                if (file.ContentLength <= 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -120,9 +120,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel, JsonRequestBehavior.AllowGet);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _seaTaxUploadService.UploadFile(uploadDate, filePath, taxType.Value, _currentUser.UserId);
             }

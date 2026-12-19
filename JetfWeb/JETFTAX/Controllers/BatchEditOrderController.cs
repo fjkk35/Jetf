@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models.BatchEditOrder;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using JETFTAX.Models.BatchEditOrder;
 using JETFTAX.Models.WorkLoad;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -18,11 +20,19 @@ namespace JETFTAX.Controllers
 {
     public class BatchEditOrderController : Controller
     {
+        private readonly FileDownloadService _downloads;
+        private readonly FileStorageService _storage;
         private readonly BatchEditOrderService _batchEditOrderService;
         private readonly CargoService _cargoService;
 
-        public BatchEditOrderController(BatchEditOrderService batchEditOrderService, CargoService cargoService) 
+        public BatchEditOrderController(
+            BatchEditOrderService batchEditOrderService,
+            CargoService cargoService,
+            FileDownloadService downloads,
+            FileStorageService storage)
         {
+            _downloads = downloads;
+            _storage = storage;
             _batchEditOrderService = batchEditOrderService;
             _cargoService = cargoService;
         }
@@ -63,37 +73,27 @@ namespace JETFTAX.Controllers
             ResponseModel resopnseModel = new ResponseModel();
             try
             {
-                if (file != null)
+                if (file.HasContent())
                 {
-                    if (file.ContentLength > 0)
+                   var fileType = Path.GetExtension(file.FileName);
+                    if (fileType != ".xlsx")
                     {
-                       var fileType = Path.GetExtension(file.FileName);
-                        if (fileType != ".xlsx")
-                        {
-                            resopnseModel.status = Status.error;
-                            resopnseModel.msg = "副檔名需為xlsx";
-                        }
+                        resopnseModel.status = Status.error;
+                        resopnseModel.msg = "副檔名需為xlsx";
+                    }
 
-                        if (resopnseModel.status != Status.error)
+                    if (resopnseModel.status != Status.error)
+                    {
+                        string msg = "";
+                        var filePath = _storage.SaveUpload(file);
+                        //Excel
+                        var workbook = _batchEditOrderService.Search(source, filePath);
+                        var fileName = $"{DateTime.Now.ToString("yyyyMMdd")}批量製單申報資料查詢.xlsx";
+                        var handle = _downloads.Save(workbook);
+                        return new JsonResult()
                         {
-                            string msg = "";
-                            string handle = Guid.NewGuid().ToString();
-                            var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-                            var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                            file.SaveAs(filePath);
-                            //Excel
-                            var workbook = _batchEditOrderService.Search(source, filePath);
-                            fileName = $"{DateTime.Now.ToString("yyyyMMdd")}批量製單申報資料查詢.xlsx";
-                            using (MemoryStream fileStream = new MemoryStream())
-                            {
-                                workbook.Write(fileStream);
-                                TempData[handle] = fileStream.ToArray();
-                            }
-                            return new JsonResult()
-                            {
-                                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-                            };
-                        }
+                            Data = new { fileGuid = handle, fileName = fileName, msg = msg }
+                        };
                     }
                 }
                 else

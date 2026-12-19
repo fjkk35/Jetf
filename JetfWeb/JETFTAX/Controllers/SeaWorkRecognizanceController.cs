@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using Service.EnumTax;
 using Service.Services.SeaWorkErrorOrderReport;
 using Service.Services.SeaWorkRecognizance;
 using System;
@@ -13,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkRecognizanceController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly SeaWorkRecognizanceService _seaWorkRecognizanceService;
 
-        public SeaWorkRecognizanceController(SeaWorkRecognizanceService seaWorkRecognizanceService)
+        public SeaWorkRecognizanceController(SeaWorkRecognizanceService seaWorkRecognizanceService, FileDownloadService downloads)
         {
+            _downloads = downloads;
             _seaWorkRecognizanceService = seaWorkRecognizanceService;
         }
 
@@ -30,7 +33,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaWorkRecognizance)]
         public ActionResult Download(string mainNumber)
         {
-            string handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"海快作業具結.xlsx";
             string msg = "";
 
@@ -43,12 +46,8 @@ namespace JETFTAX.Controllers
                     .Distinct()
                     .ToList();
 
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    var workbook = _seaWorkRecognizanceService.GetExcel(mainNumberList);
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                var workbook = _seaWorkRecognizanceService.GetExcel(mainNumberList);
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {

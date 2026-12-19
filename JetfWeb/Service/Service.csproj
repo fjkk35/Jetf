@@ -944,6 +944,9 @@
     <Compile Include="Services\SeaTaxGUpload\SeaTaxGUploadService.cs" />
     <Compile Include="Services\TaxTransferGuard\TaxTransferGuardService.cs" />
     <Compile Include="Services\UploadService.cs" />
+    <Compile Include="Files\DownloadFileStore.cs" />
+    <Compile Include="Files\FileDownloadService.cs" />
+    <Compile Include="Files\FileStorageService.cs" />
     <Compile Include="Services\ICurrentUser.cs" />
     <Compile Include="Services\IExternalSessionStore.cs" />
     <Compile Include="Services\UserMaster\Domain\UserMasterDto.cs" />

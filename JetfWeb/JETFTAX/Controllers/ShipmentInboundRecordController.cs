@@ -1,4 +1,5 @@
-﻿using Service.Extensions;
+﻿using Service.Files;
+using Service.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ShipmentInboundCommon;
@@ -13,6 +14,7 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentInboundRecordController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundRecordService _shipmentInboundRecordService;
         private readonly ShipmentInboundExceptionImageStorageService _imageStorageService;
         private readonly HctTrackingQueryService _hctTrackingQueryService;
@@ -20,8 +22,10 @@ namespace JETFTAX.Controllers
         public ShipmentInboundRecordController(
             ShipmentInboundRecordService shipmentInboundRecordService,
             ShipmentInboundExceptionImageStorageService imageStorageService,
-            HctTrackingQueryService hctTrackingQueryService)
+            HctTrackingQueryService hctTrackingQueryService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _shipmentInboundRecordService = shipmentInboundRecordService;
             _imageStorageService = imageStorageService;
             _hctTrackingQueryService = hctTrackingQueryService;
@@ -276,8 +280,7 @@ namespace JETFTAX.Controllers
             {
                 var result = _shipmentInboundRecordService.GetExportExcel(searchRequest);
 
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = result.FileBytes;
+                var handle = _downloads.Save(result.FileBytes);
 
                 return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
             }
@@ -300,8 +303,7 @@ namespace JETFTAX.Controllers
             {
                 var result = _shipmentInboundRecordService.GetCustomerExportExcel(searchRequest);
 
-                var handle = Guid.NewGuid().ToString();
-                TempData[handle] = result.FileBytes;
+                var handle = _downloads.Save(result.FileBytes);
 
                 return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
             }

@@ -1,4 +1,6 @@
-﻿using Service.EnumTax;
+﻿using Service.Files;
+using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
 using System;
@@ -11,10 +13,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaShenzhenOriginalController : Controller
     {
+        private readonly FileStorageService _storage;
         private readonly SeaShenzhenOriginalService _seaShenzhenOriginalService;
 
-        public SeaShenzhenOriginalController(SeaShenzhenOriginalService seaShenzhenOriginalService)
+        public SeaShenzhenOriginalController(SeaShenzhenOriginalService seaShenzhenOriginalService, FileStorageService storage)
         {
+            _storage = storage;
             _seaShenzhenOriginalService = seaShenzhenOriginalService;
         }
 
@@ -45,7 +49,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                if (file == null || file.ContentLength == 0)
+                if (!file.HasContent())
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
@@ -60,9 +64,7 @@ namespace JETFTAX.Controllers
                     return Json(responseModel);
                 }
 
-                var fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(file.FileName)}";
-                var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-                file.SaveAs(filePath);
+                var filePath = _storage.SaveUpload(file);
 
                 responseModel = _seaShenzhenOriginalService.Upload(filePath, dataDateValue);
             }
@@ -83,7 +85,7 @@ namespace JETFTAX.Controllers
         public ActionResult DownloadTemplate()
         {
             var fileBytes = _seaShenzhenOriginalService.ExportTemplate();
-            return File(fileBytes, "application/octet-stream", "新遞託運資料_範例.xlsx");
+            return fileBytes.DownloadAttachment("新遞託運資料_範例.xlsx");
         }
     }
 }

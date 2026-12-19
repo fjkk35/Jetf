@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CainiaoSevenElevenSeaTax;
+﻿using Service.Files;
+using JETFTAX.Models.CainiaoSevenElevenSeaTax;
 using Service.EnumTax;
 using Service.Services.CainiaoSevenElevenSeaTax;
 using System;
@@ -13,10 +14,14 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoSevenElevenSeaTaxController : Controller
     {
+        private readonly FileDownloadService _downloads;
         private readonly CainiaoSevenElevenSeaTaxService _cainiaoSevenElevenSeaTaxService;
 
-        public CainiaoSevenElevenSeaTaxController(CainiaoSevenElevenSeaTaxService cainiaoSevenElevenSeaTaxService) 
+        public CainiaoSevenElevenSeaTaxController(
+            CainiaoSevenElevenSeaTaxService cainiaoSevenElevenSeaTaxService,
+            FileDownloadService downloads)
         {
+            _downloads = downloads;
             _cainiaoSevenElevenSeaTaxService = cainiaoSevenElevenSeaTaxService;
         }
 
@@ -32,18 +37,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.CainiaoSevenElevenSeaTax)]
         public ActionResult Download(CainiaoSevenElevenSeaTaxViewModel vm)
         {
-            var handle = Guid.NewGuid().ToString();
+            var handle = string.Empty;
             var fileName = $"菜鳥7-11海運稅金{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
             var msg = "";
             try
             {
                 string dataDate = Convert.ToDateTime(vm.DataDate).ToString("yyyyMMdd");
                 var workbook = _cainiaoSevenElevenSeaTaxService.GetCainiaoSevenElevenSeaTax(dataDate);
-                using (MemoryStream fileStream = new MemoryStream())
-                {
-                    workbook.Write(fileStream);
-                    TempData[handle] = fileStream.ToArray();
-                }
+                handle = _downloads.Save(workbook);
             }
             catch (Exception ex)
             {
