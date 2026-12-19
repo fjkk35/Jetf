@@ -1,3 +1,4 @@
+using JETFTAX.Extensions;
 using System.Net;
 using System.Web.Mvc;
 
@@ -12,8 +13,7 @@ namespace JETFTAX.Infrastructure
 
         protected override bool AuthorizeCore(System.Web.HttpContextBase httpContext)
         {
-            var userId = httpContext?.Session?["user_id"]?.ToString();
-            return !string.IsNullOrWhiteSpace(userId);
+            return httpContext.GetCurrentUser().IsAuthenticated;
         }
 
         protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)

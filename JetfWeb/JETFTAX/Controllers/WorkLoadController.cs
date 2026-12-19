@@ -21,13 +21,20 @@ namespace JETFTAX.Controllers
 {
     public class WorkLoadController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly CargoService _cargoService;
         private readonly IncomeService _incomeService;
         private readonly WorkDayService _workDayService;
         private readonly WorkLoadService _workLoadService;
 
-        public WorkLoadController(WorkDayService workDayService, WorkLoadService workLoadService, CargoService cargoService, IncomeService incomeService)
+        public WorkLoadController(
+            WorkDayService workDayService,
+            WorkLoadService workLoadService,
+            CargoService cargoService,
+            IncomeService incomeService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _workLoadService = workLoadService;
             _workDayService = workDayService;
             _cargoService = cargoService;
@@ -657,7 +664,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileEtlBagNo(filePath, UserContextService.GetUserId());
+                            resopnseModel = _workLoadService.UploadFileEtlBagNo(filePath, _currentUser.UserId);
                         }
                     }
                 }
@@ -806,7 +813,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileSeaBagNo(filePath, vm.DataDate, UserContextService.GetUserId());
+                            resopnseModel = _workLoadService.UploadFileSeaBagNo(filePath, vm.DataDate, _currentUser.UserId);
                         }
                     }
                 }
@@ -869,7 +876,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _workLoadService.UploadFileSeaManifest(filePath, vm.DataDate, UserContextService.GetUserId());
+                            resopnseModel = _workLoadService.UploadFileSeaManifest(filePath, vm.DataDate, _currentUser.UserId);
                         }
                     }
                 }

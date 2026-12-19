@@ -14,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaUnboxingRecordController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SeaUnboxingRecordService _seaUnboxingRecordService;
 
-        public SeaUnboxingRecordController(SeaUnboxingRecordService seaUnboxingRecordService)
+        public SeaUnboxingRecordController(SeaUnboxingRecordService seaUnboxingRecordService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _seaUnboxingRecordService = seaUnboxingRecordService;
         }
 
@@ -51,7 +53,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _seaUnboxingRecordService.Upload(filePath, UserContextService.GetUserId());
+                            resopnseModel = _seaUnboxingRecordService.Upload(filePath, _currentUser.UserId);
                         }
                     }
                 }

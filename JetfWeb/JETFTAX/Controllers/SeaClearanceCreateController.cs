@@ -18,14 +18,19 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceCreateController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SeaClearanceCreateService _seaClearanceCreateService;
 
         private readonly SeaClearanceService _seaClearanceService;
 
         
 
-        public SeaClearanceCreateController(SeaClearanceCreateService seaClearanceCreateService, SeaClearanceService seaClearanceService)
+        public SeaClearanceCreateController(
+            SeaClearanceCreateService seaClearanceCreateService,
+            SeaClearanceService seaClearanceService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _seaClearanceCreateService = seaClearanceCreateService;
             _seaClearanceService = seaClearanceService;
         }
@@ -91,7 +96,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = await _seaClearanceCreateService.UploadFileAsync(filePath, dataDate, UserContextService.GetUserId());
+                            resopnseModel = await _seaClearanceCreateService.UploadFileAsync(filePath, dataDate, _currentUser.UserId);
                         }
                     }
                 }

@@ -17,11 +17,13 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenClearanceDateService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string VersionConflict = "此主號的資料已異動，請重新查詢後再修改";
 
-        public SeaShenzhenClearanceDateService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        public SeaShenzhenClearanceDateService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         private static string ValidateDateRange(SeaShenzhenClearanceDateQueryRequest request)
@@ -163,7 +165,7 @@ namespace Service.Services.SeaShenzhenOriginal
             }
 
             entity.ClearanceDate = clearanceDate.Date;
-            entity.ModifiedUser = GetUserId();
+            entity.ModifiedUser = _currentUser.UserId;
             entity.ModifiedTime = DateTime.Now;
             try
             {

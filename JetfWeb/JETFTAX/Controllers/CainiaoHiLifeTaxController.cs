@@ -16,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoHiLifeTaxController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly CainiaoHiLifeTaxService _cainiaoHiLifeTaxService;
 
-        public CainiaoHiLifeTaxController(CainiaoHiLifeTaxService cainiaoHiLifeTaxService)
+        public CainiaoHiLifeTaxController(CainiaoHiLifeTaxService cainiaoHiLifeTaxService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _cainiaoHiLifeTaxService = cainiaoHiLifeTaxService;
         }
 
@@ -88,7 +90,7 @@ namespace JETFTAX.Controllers
                         fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                         filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                         file.SaveAs(filePath);
-                        resopnseModel = _cainiaoHiLifeTaxService.Upload(filePath, UserContextService.GetUserId());
+                        resopnseModel = _cainiaoHiLifeTaxService.Upload(filePath, _currentUser.UserId);
                     }
                 }
                 else

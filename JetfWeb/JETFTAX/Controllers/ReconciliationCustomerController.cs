@@ -15,6 +15,7 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationCustomerController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ReconciliationCustomerService _service;
         private static readonly SemaphoreSlim ConfirmSemaphore =
             new SemaphoreSlim(1, 1);
@@ -24,8 +25,10 @@ namespace JETFTAX.Controllers
         /// 建立客戶銷帳控制器。
         /// </summary>
         /// <param name="service">客戶銷帳服務。</param>
-        public ReconciliationCustomerController(ReconciliationCustomerService service)
+        /// <param name="currentUser">目前登入者資訊。</param>
+        public ReconciliationCustomerController(ReconciliationCustomerService service, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _service = service;
         }
 
@@ -98,7 +101,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                ConfirmExecutingUserId = UserContextService.GetUserId();
+                ConfirmExecutingUserId = _currentUser.UserId;
                 return Json(new ResponseModel(_service.Confirm(request)));
             }
             catch (Exception ex)

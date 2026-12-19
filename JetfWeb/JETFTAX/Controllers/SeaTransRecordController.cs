@@ -15,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaTransRecordController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SeaTransRecordService _seaTransRecordService;
 
-        public SeaTransRecordController(SeaTransRecordService seaTransRecordService)
+        public SeaTransRecordController(SeaTransRecordService seaTransRecordService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _seaTransRecordService = seaTransRecordService;
         }
 
@@ -53,7 +55,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _seaTransRecordService.Upload(filePath, UserContextService.GetUserId());
+                            resopnseModel = _seaTransRecordService.Upload(filePath, _currentUser.UserId);
                         }
                     }
                 }

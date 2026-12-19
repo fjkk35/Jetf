@@ -42,7 +42,7 @@ namespace Service.Services.SeaClearance
                         DataDate = today,
                         SeaClearanceDetailId = seaClearanceDetailId,
                         AbnormalStateId = abnormalStateId,
-                        CrtUser = GetUserId()
+                        CrtUser = _currentUser.UserId
                     }, transaction);
 
                     if (abnormalStateDetailIds != null && abnormalStateDetailIds.Any())

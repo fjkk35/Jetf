@@ -160,7 +160,7 @@ namespace Service.Services.SeaClearance
                         DataDate = today,
                         SeaClearanceDetailId = seaClearanceDetailId,
                         StepId = stepId,
-                        CrtUser = GetUserId()
+                        CrtUser = _currentUser.UserId
                     }, transaction);
 
                     // 2. 新增步驟詳細記錄

@@ -20,6 +20,8 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenPalletDeliveryService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
+
         /// <summary>
         /// 貨件轉棧板配送匯出欄位，順序需與 CreateShipmentWorkbook 寫入順序一致。
         /// </summary>
@@ -50,9 +52,10 @@ namespace Service.Services.SeaShenzhenOriginal
         /// </summary>
         private static readonly char[] JetfSerialSeparators = { '\r', '\n', ',', '\t', ' ' };
 
-        public SeaShenzhenPalletDeliveryService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        public SeaShenzhenPalletDeliveryService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -72,7 +75,7 @@ namespace Service.Services.SeaShenzhenOriginal
                 return new ResponseModel($"派送單號 {entity.JetfSerial} 已新增過轉棧板配送，請使用修改");
             }
 
-            entity.CreatedUser = GetUserId();
+            entity.CreatedUser = _currentUser.UserId;
             entity.CreatedTime = DateTime.Now;
 
             using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
@@ -118,7 +121,7 @@ namespace Service.Services.SeaShenzhenOriginal
             entity.HctPalletFee = validated.HctPalletFee;
             entity.ShenzhenAgreedPalletFee = validated.ShenzhenAgreedPalletFee;
             entity.Cod = validated.Cod;
-            entity.UpdatedUser = GetUserId();
+            entity.UpdatedUser = _currentUser.UserId;
             entity.UpdatedTime = DateTime.Now;
 
             using (var transaction = JetfDb.Database.BeginTransaction(IsolationLevel.Serializable))

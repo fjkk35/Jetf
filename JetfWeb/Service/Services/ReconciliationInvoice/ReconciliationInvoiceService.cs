@@ -17,14 +17,18 @@ namespace Service.Services.ReconciliationInvoice
     /// </summary>
     public class ReconciliationInvoiceService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
+
         /// <summary>
         /// 建立代收銷帳服務。
         /// </summary>
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
-        public ReconciliationInvoiceService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        /// <param name="currentUser">目前登入者資訊。</param>
+        public ReconciliationInvoiceService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -488,7 +492,7 @@ namespace Service.Services.ReconciliationInvoice
         /// <returns>寫入結果。</returns>
         private ReconciliationInvoiceUploadResult UpsertInvoices(List<ReconciliationInvoiceUploadRow> uploadRows)
         {
-            var currentUserId = GetUserId() ?? "system";
+            var currentUserId = _currentUser.UserId ?? "system";
             var currentTime = DateTime.Now;
 
             var existingEntities = JetfDb.ReconciliationInvoices

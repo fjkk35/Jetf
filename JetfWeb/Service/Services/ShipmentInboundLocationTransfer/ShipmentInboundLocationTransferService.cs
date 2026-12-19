@@ -9,9 +9,15 @@ namespace Service.Services.ShipmentInboundLocationTransfer
 {
     public class ShipmentInboundLocationTransferService : _BaseService
     {
-        public ShipmentInboundLocationTransferService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentInboundLocationTransferService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -65,7 +71,7 @@ namespace Service.Services.ShipmentInboundLocationTransfer
                 throw new Exception("新儲位不可為空");
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 using (var transaction = JetfDb.Database.BeginTransaction())

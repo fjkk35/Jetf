@@ -14,11 +14,13 @@ namespace JETFTAX.Controllers
 {
     public class SeaTaxUploadController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly DropDownListService _dropDownListService;
         private readonly SeaTaxUploadService _seaTaxUploadService;
 
-        public SeaTaxUploadController(DropDownListService dropDownListService, SeaTaxUploadService seaTaxUploadService)
+        public SeaTaxUploadController(DropDownListService dropDownListService, SeaTaxUploadService seaTaxUploadService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _seaTaxUploadService = seaTaxUploadService;
         }
@@ -121,7 +123,7 @@ namespace JETFTAX.Controllers
                 var filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                 file.SaveAs(filePath);
 
-                responseModel = _seaTaxUploadService.UploadFile(uploadDate, filePath, taxType.Value, UserContextService.GetUserId());
+                responseModel = _seaTaxUploadService.UploadFile(uploadDate, filePath, taxType.Value, _currentUser.UserId);
             }
             catch (Exception ex)
             {

@@ -18,6 +18,7 @@ namespace Service.Services.ReconciliationTaxCustomerAdjustment
     /// </summary>
     public sealed class ReconciliationTaxCustomerAdjustmentService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private static readonly string[] RequiredHeaders =
         {
             "分提單號",
@@ -30,11 +31,14 @@ namespace Service.Services.ReconciliationTaxCustomerAdjustment
         /// </summary>
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public ReconciliationTaxCustomerAdjustmentService(
             JetfDbContext jetfDbContext,
-            DataCenterDbContext dataCenterDbContext)
+            DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -455,7 +459,7 @@ namespace Service.Services.ReconciliationTaxCustomerAdjustment
         /// <returns>使用者代號。</returns>
         private string GetCurrentUserId()
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             if (string.IsNullOrWhiteSpace(userId))
             {
                 userId = "system";

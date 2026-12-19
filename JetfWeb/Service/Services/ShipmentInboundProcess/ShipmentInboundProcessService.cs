@@ -19,9 +19,15 @@ namespace Service.Services.ShipmentInboundProcess
     /// </summary>
     public class ShipmentInboundProcessService : _BaseService
     {
-        public ShipmentInboundProcessService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentInboundProcessService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -97,7 +103,7 @@ namespace Service.Services.ShipmentInboundProcess
         /// <returns>更新是否成功。</returns>
         public bool UpdateProcessType(ShipmentInboundProcessUpdateRequest request)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 using (var tx = JetfDb.Database.BeginTransaction())
@@ -374,7 +380,7 @@ namespace Service.Services.ShipmentInboundProcess
         /// <returns>最新的單筆列表資料。</returns>
         public ShipmentInboundProcessModel BeginProcessEdit(int id)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 var entity = JetfDb.ShipmentInbounds.FirstOrDefault(x => x.Id == id);
@@ -412,7 +418,7 @@ namespace Service.Services.ShipmentInboundProcess
         /// <returns>最新的單筆列表資料。</returns>
         public ShipmentInboundProcessModel ReleaseProcessEdit(int id)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 var entity = JetfDb.ShipmentInbounds.FirstOrDefault(x => x.Id == id);
@@ -905,7 +911,7 @@ namespace Service.Services.ShipmentInboundProcess
                 return res;
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             var trackingNos = rows.Select(x => x.TrackingNo).Distinct().ToList();
             {
@@ -1217,7 +1223,7 @@ namespace Service.Services.ShipmentInboundProcess
         /// <param name="returnReason">新的退件原因。</param>
         public void UpdateReturnReason(int id, string returnReason)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var entity = JetfDb.ShipmentInbounds.FirstOrDefault(x => x.Id == id);
             if (entity == null)
             {
@@ -1247,7 +1253,7 @@ namespace Service.Services.ShipmentInboundProcess
         /// <param name="remark">新的備註。</param>
         public void UpdateRemark(int id, string remark)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var entity = JetfDb.ShipmentInbounds.FirstOrDefault(x => x.Id == id);
             if (entity == null)
             {
@@ -1298,7 +1304,7 @@ namespace Service.Services.ShipmentInboundProcess
         public ResponseModel BatchUploadReturnReason(string filePath)
         {
             var res = new ResponseModel { status = Status.success, msg = "上傳成功" };
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             var rows = ReadReturnReasonBatchUploadExcel(filePath);
             if (rows.Count == 0)

@@ -15,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class InvoiceNewController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly InvoiceNewService _invoiceNewService;
 
-        public InvoiceNewController(InvoiceNewService invoiceNewService)
+        public InvoiceNewController(InvoiceNewService invoiceNewService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _invoiceNewService = invoiceNewService;
         }
 
@@ -65,7 +67,7 @@ namespace JETFTAX.Controllers
                         file.SaveAs(filePath);
                         
                         // 讀取檔案並直接產生 Excel
-                        resopnseModel = _invoiceNewService.InvoiceWorkNew(filePath, uploadFileName, UserContextService.GetUserId());
+                        resopnseModel = _invoiceNewService.InvoiceWorkNew(filePath, uploadFileName, _currentUser.UserId);
 
                         if (resopnseModel.status == Status.success)
                         {

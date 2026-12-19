@@ -15,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class WorkDayController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly WorkDayService _workDayService;
 
-        public WorkDayController(WorkDayService workDayService) 
+        public WorkDayController(WorkDayService workDayService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _workDayService = workDayService;
         }
 
@@ -53,7 +55,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.WorkDay)]
         public ActionResult UpdateType(DateTime date,DateType type) 
         {
-            var resopnseModel = _workDayService.UpdateType(date, type, UserContextService.GetUserId());
+            var resopnseModel = _workDayService.UpdateType(date, type, _currentUser.UserId);
 
             return Json(resopnseModel, JsonRequestBehavior.AllowGet);
         }

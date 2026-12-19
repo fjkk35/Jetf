@@ -24,13 +24,20 @@ namespace JETFTAX.Controllers
 {
     public class CCLWorkController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ScanCargoCustomerService _scanCargoCustomerService;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
         private readonly GlobalService _globalService;
         private readonly CCLWorkService _cclWorkService;
 
-        public CCLWorkController(ScanCargoCustomerService scanCargoCustomerService, EtlClearanceDetailsService etlClearanceDetailsService, GlobalService globalService, CCLWorkService cclWorkService) 
+        public CCLWorkController(
+            ScanCargoCustomerService scanCargoCustomerService,
+            EtlClearanceDetailsService etlClearanceDetailsService,
+            GlobalService globalService,
+            CCLWorkService cclWorkService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _scanCargoCustomerService = scanCargoCustomerService;
             _etlClearanceDetailsService = etlClearanceDetailsService;
             _globalService = globalService;
@@ -88,7 +95,7 @@ namespace JETFTAX.Controllers
                     WorkName = "空快清關主號明細表",
                     DownloadTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                     Ip = _globalService.GetIPAddress(),
-                    UserId = UserContextService.GetUserId()
+                    UserId = _currentUser.UserId
                 });
             }
             catch (Exception ex)
@@ -309,7 +316,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _cclWorkService.UploadFileB6F(filePath, vm.source, UserContextService.GetUserId());
+                            resopnseModel = _cclWorkService.UploadFileB6F(filePath, vm.source, _currentUser.UserId);
                         }
                     }
                 }

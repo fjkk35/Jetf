@@ -18,14 +18,18 @@ namespace Service.Services.ReconciliationAir
     /// </summary>
     public class ReconciliationAirService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
+
         /// <summary>
         /// 建立空快代收銷帳服務。
         /// </summary>
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
-        public ReconciliationAirService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        /// <param name="currentUser">目前登入者資訊。</param>
+        public ReconciliationAirService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -682,7 +686,7 @@ namespace Service.Services.ReconciliationAir
         /// <returns>寫入結果。</returns>
         private ReconciliationAirUploadResult UpsertAir(List<ReconciliationAirUploadRow> uploadRows)
         {
-            var currentUserId = GetUserId();
+            var currentUserId = _currentUser.UserId;
             var currentTime = DateTime.Now;
 
             var trackingNos = uploadRows

@@ -15,10 +15,12 @@ namespace JETFTAX.Controllers
 {
     public class SearchCargoController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SearchCargoService _searchCargoService;
 
-        public SearchCargoController(SearchCargoService searchCargoService)
+        public SearchCargoController(SearchCargoService searchCargoService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _searchCargoService = searchCargoService;
         }
 
@@ -120,7 +122,7 @@ namespace JETFTAX.Controllers
                     Process_Type = process_type,
                     DataDate = DateTime.Now.ToString("yyyyMMdd"),
                     Remark = remark,
-                    User_Id = UserContextService.GetUserId()
+                    User_Id = _currentUser.UserId
                 };
 
                 if (file != null && file.ContentLength > 0)
@@ -154,7 +156,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var result = _searchCargoService.FinishProcess(dlv_inv, UserContextService.GetUserId());
+                var result = _searchCargoService.FinishProcess(dlv_inv, _currentUser.UserId);
                 return Json(result);
             }
             catch (Exception ex)
@@ -172,7 +174,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var result = _searchCargoService.DeleteProcess(id, UserContextService.GetUserId());
+                var result = _searchCargoService.DeleteProcess(id, _currentUser.UserId);
                 return Json(result);
             }
             catch (Exception ex)

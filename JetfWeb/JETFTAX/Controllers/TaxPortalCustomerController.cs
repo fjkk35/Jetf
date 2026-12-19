@@ -11,10 +11,12 @@ namespace JETFTAX.Controllers
 {
     public class TaxPortalCustomerController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly TaxPortalCustomerService _taxPortalCustomerService;
 
-        public TaxPortalCustomerController(TaxPortalCustomerService taxPortalCustomerService)
+        public TaxPortalCustomerController(TaxPortalCustomerService taxPortalCustomerService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _taxPortalCustomerService = taxPortalCustomerService;
         }
 
@@ -90,7 +92,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                string createOpe = UserContextService.GetUserId();
+                string createOpe = _currentUser.UserId;
                 var result = _taxPortalCustomerService.CreateUser(request, createOpe);
                 return Json(result);
             }
@@ -106,7 +108,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                string createOpe = UserContextService.GetUserId();
+                string createOpe = _currentUser.UserId;
                 var result = _taxPortalCustomerService.UpdateUser(request, createOpe);
                 return Json(result);
             }

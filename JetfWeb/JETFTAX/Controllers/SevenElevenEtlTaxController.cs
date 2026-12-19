@@ -23,10 +23,12 @@ namespace JETFTAX.Controllers
 {
     public class SevenElevenEtlTaxController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SevenElevenEtlTaxService _sevenElevenEtlTaxTaxService;
 
-        public SevenElevenEtlTaxController(SevenElevenEtlTaxService sevenElevenEtlTaxTaxService)
+        public SevenElevenEtlTaxController(SevenElevenEtlTaxService sevenElevenEtlTaxTaxService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _sevenElevenEtlTaxTaxService = sevenElevenEtlTaxTaxService;
         }
 
@@ -111,7 +113,7 @@ namespace JETFTAX.Controllers
                         fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                         filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                         file.SaveAs(filePath);
-                        resopnseModel = _sevenElevenEtlTaxTaxService.Upload(filePath, UserContextService.GetUserId());
+                        resopnseModel = _sevenElevenEtlTaxTaxService.Upload(filePath, _currentUser.UserId);
                     }
                 }
                 else

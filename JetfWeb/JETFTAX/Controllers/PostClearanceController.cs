@@ -16,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class PostClearanceController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly PostClearanceService _postClearanceService;
 
-        public PostClearanceController(PostClearanceService postClearanceService)
+        public PostClearanceController(PostClearanceService postClearanceService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _postClearanceService = postClearanceService;
         }
 
@@ -61,7 +63,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _postClearanceService.UploadFile(filePath, vm.DataDate, UserContextService.GetUserId());
+                            resopnseModel = _postClearanceService.UploadFile(filePath, vm.DataDate, _currentUser.UserId);
                         }
                     }
                 }

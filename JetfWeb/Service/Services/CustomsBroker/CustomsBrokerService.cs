@@ -13,9 +13,15 @@ namespace Service.Services.CustomsBroker
 {
     public class CustomsBrokerService : _BaseService
     {
-        public CustomsBrokerService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public CustomsBrokerService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -125,7 +131,7 @@ namespace Service.Services.CustomsBroker
                     Name = model.Name,
                     PortArea = model.PortArea,
                     UpdateDateTime = DateTime.Now,
-                    UpdateOperator = GetUserId(),
+                    UpdateOperator = _currentUser.UserId,
                 };
 
                 conn.Execute(sql, parameters);
@@ -261,7 +267,7 @@ namespace Service.Services.CustomsBroker
                     Phone = model.Phone,
                     Category = model.Category,
                     UpdateDateTime = DateTime.Now,
-                    UpdateOperator = GetUserId(),
+                    UpdateOperator = _currentUser.UserId,
                 };
 
                 conn.Execute(sql, parameters);

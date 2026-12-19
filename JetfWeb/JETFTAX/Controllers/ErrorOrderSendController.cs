@@ -21,14 +21,19 @@ namespace JETFTAX.Controllers
 {
     public class ErrorOrderSendController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly DropDownListService _dropDownListService;
         private readonly ErrorOrderSendService _errorOrderSendService;
 
         private static readonly object _sendLock = new object();
 
 
-        public ErrorOrderSendController(DropDownListService dropDownListService, ErrorOrderSendService errorOrderSendService)
+        public ErrorOrderSendController(
+            DropDownListService dropDownListService,
+            ErrorOrderSendService errorOrderSendService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _errorOrderSendService = errorOrderSendService;
         }
@@ -69,7 +74,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
                             //寫入資料
-                            resopnseModel = _errorOrderSendService.Upload(filePath, vm.SmsMessageId, UserContextService.GetUserId());
+                            resopnseModel = _errorOrderSendService.Upload(filePath, vm.SmsMessageId, _currentUser.UserId);
                         }
                     }
                 }
@@ -103,7 +108,7 @@ namespace JETFTAX.Controllers
                     }, JsonRequestBehavior.AllowGet);
                 }
 
-                var response = _errorOrderSendService.Send(id, UserContextService.GetUserId());
+                var response = _errorOrderSendService.Send(id, _currentUser.UserId);
 
                 return Json(response, JsonRequestBehavior.AllowGet);
             }
@@ -145,7 +150,7 @@ namespace JETFTAX.Controllers
                     }, JsonRequestBehavior.AllowGet);
                 }
 
-                var response = _errorOrderSendService.Delete(id, UserContextService.GetUserId());
+                var response = _errorOrderSendService.Delete(id, _currentUser.UserId);
 
                 return Json(response, JsonRequestBehavior.AllowGet);
             }

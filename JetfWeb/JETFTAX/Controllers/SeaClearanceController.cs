@@ -19,13 +19,20 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SeaClearanceService _seaClearanceService;
         private readonly SeaClearanceDetailEditHistoryService _editHistoryService;
         private readonly StepService _stepService;
         private readonly Service.Services.AbnormalState.AbnormalStateService _abnormalStateService;
 
-        public SeaClearanceController(SeaClearanceService seaClearanceService, SeaClearanceDetailEditHistoryService editHistoryService, StepService stepService, Service.Services.AbnormalState.AbnormalStateService abnormalStateService)
+        public SeaClearanceController(
+            SeaClearanceService seaClearanceService,
+            SeaClearanceDetailEditHistoryService editHistoryService,
+            StepService stepService,
+            Service.Services.AbnormalState.AbnormalStateService abnormalStateService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _seaClearanceService = seaClearanceService;
             _editHistoryService = editHistoryService;
             _stepService = stepService;
@@ -243,7 +250,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 var categoryList = categoryIds?.ToList() ?? new List<int>();
                 var result = _seaClearanceService.UpdateDetailApprovalCategories(seaClearanceDetailId, categoryList, userId);
                 return Json(result);

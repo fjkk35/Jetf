@@ -13,10 +13,12 @@ namespace JETFTAX.Controllers
 {
     public class ExportClearanceController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ExportClearanceService _exportClearanceService;
 
-        public ExportClearanceController(ExportClearanceService exportClearanceService)
+        public ExportClearanceController(ExportClearanceService exportClearanceService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _exportClearanceService = exportClearanceService;
         }
 
@@ -61,7 +63,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _exportClearanceService.UploadExportFlight(filePath, UserContextService.GetUserId());
+                            resopnseModel = _exportClearanceService.UploadExportFlight(filePath, _currentUser.UserId);
                         }
                     }
                 }

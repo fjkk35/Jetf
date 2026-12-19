@@ -17,10 +17,12 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly SeaWorkErrorOrderService _seaWorkErrorOrderService;
 
-        public SeaWorkErrorOrderController(SeaWorkErrorOrderService seaWorkErrorOrderService)
+        public SeaWorkErrorOrderController(SeaWorkErrorOrderService seaWorkErrorOrderService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _seaWorkErrorOrderService = seaWorkErrorOrderService;
         }
 
@@ -62,7 +64,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = await _seaWorkErrorOrderService.UploadAsync(filePath, vm.DataDate, UserContextService.GetUserId());
+                            resopnseModel = await _seaWorkErrorOrderService.UploadAsync(filePath, vm.DataDate, _currentUser.UserId);
                         }
                     }
                 }

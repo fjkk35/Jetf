@@ -20,6 +20,7 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenFeeManualToDlvCodService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string DlvInvHeader = "託運單號(條碼號)";
 
         private const string CodHeader = "到付运费金额";
@@ -36,9 +37,13 @@ namespace Service.Services.SeaShenzhenOriginal
             FeeHeader
         };
 
-        public SeaShenzhenFeeManualToDlvCodService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        public SeaShenzhenFeeManualToDlvCodService(
+            JetfDbContext jetfDbContext,
+            DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -335,7 +340,7 @@ namespace Service.Services.SeaShenzhenOriginal
         private int SaveUploadRows(List<SeaShenzhenFeeManualToDlvCodUploadRow> uploadRows)
         {
             var now = DateTime.Now;
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var taxPayment = ShenzhenTaxPayment.C.ToString();
 
             // 同一託運單號在檔案中出現多次時，以最後一列的金額為準。

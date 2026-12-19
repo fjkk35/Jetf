@@ -22,6 +22,7 @@ namespace Service.Services.ReconciliationLogistics
     /// </summary>
     public sealed class ReconciliationLogisticsService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private static readonly string[] HctCollectionHeaders =
         {
             "查貨號碼", "客戶代號", "代收貨款金額"
@@ -77,11 +78,14 @@ namespace Service.Services.ReconciliationLogistics
         /// </summary>
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public ReconciliationLogisticsService(
             JetfDbContext jetfDbContext,
-            DataCenterDbContext dataCenterDbContext)
+            DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -190,7 +194,7 @@ namespace Service.Services.ReconciliationLogistics
                     return new ResponseModel("物流公司選項不正確");
                 }
 
-                var currentUserId = GetUserId();
+                var currentUserId = _currentUser.UserId;
                 if (string.IsNullOrWhiteSpace(currentUserId))
                 {
                     return new ResponseModel("無法取得目前登入人員");
@@ -304,7 +308,7 @@ namespace Service.Services.ReconciliationLogistics
                     return new ResponseModel("請選擇物流公司");
                 }
 
-                var currentUserId = GetUserId();
+                var currentUserId = _currentUser.UserId;
 
                 var endDateExclusive = endDate.Value.AddDays(1);
                 var company = request.Company.Value;

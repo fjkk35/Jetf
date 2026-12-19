@@ -22,12 +22,14 @@ namespace JETFTAX.Controllers
 {
     public class CargoController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly CargoService _cargoService;
         private readonly CustomerService _customerService;
 
-        public CargoController(GlobalService globalService, CargoService cargoService, CustomerService customerService)
+        public CargoController(GlobalService globalService, CargoService cargoService, CustomerService customerService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _globalService = globalService;
             _cargoService = cargoService;
             _customerService = customerService;
@@ -78,7 +80,7 @@ namespace JETFTAX.Controllers
                     Remark = "稅單查詢",
                     Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                     User_Ip = _globalService.GetIPAddress(),
-                    User_Id = UserContextService.GetUserId()
+                    User_Id = _currentUser.UserId
                 });
 
                 HttpResponseMessage result = new HttpResponseMessage(System.Net.HttpStatusCode.OK);
@@ -149,7 +151,7 @@ namespace JETFTAX.Controllers
                 Remark = "簽收單查詢",
                 Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 User_Ip = _globalService.GetIPAddress(),
-                User_Id = UserContextService.GetUserId()
+                User_Id = _currentUser.UserId
             });
 
             return View(vm);
@@ -196,7 +198,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
                             //寫入資料
-                            resopnseModel = _cargoService.BatchSearchCargo2(filePath, fileName, UserContextService.GetUserId());
+                            resopnseModel = _cargoService.BatchSearchCargo2(filePath, fileName, _currentUser.UserId);
                         }
                     }
                 }

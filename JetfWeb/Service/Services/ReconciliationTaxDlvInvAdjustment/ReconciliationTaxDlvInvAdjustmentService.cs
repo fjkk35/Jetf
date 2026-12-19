@@ -17,6 +17,7 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
     /// </summary>
     public sealed class ReconciliationTaxDlvInvAdjustmentService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private static readonly string[] RequiredHeaders =
         {
             "分提單號",
@@ -29,11 +30,14 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
         /// </summary>
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public ReconciliationTaxDlvInvAdjustmentService(
             JetfDbContext jetfDbContext,
-            DataCenterDbContext dataCenterDbContext)
+            DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -337,7 +341,7 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
             }
 
             var currentTime = DateTime.Now;
-            var currentUserId = GetUserId();
+            var currentUserId = _currentUser.UserId;
             var logEntities = CreateLogEntities(
                 uploadRows,
                 currentUserId,
@@ -393,7 +397,7 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
             List<ReconciliationTaxDlvInvAdjustmentUploadRow> uploadRows)
         {
             var currentTime = DateTime.Now;
-            var currentUserId = GetUserId() ?? "system";
+            var currentUserId = _currentUser.UserId ?? "system";
             currentUserId = currentUserId.Length > 10
                 ? currentUserId.Substring(0, 10)
                 : currentUserId;

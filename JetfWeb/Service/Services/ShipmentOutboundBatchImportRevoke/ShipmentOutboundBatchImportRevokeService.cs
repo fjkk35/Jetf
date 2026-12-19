@@ -13,9 +13,15 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
 {
     public class ShipmentOutboundBatchImportRevokeService : _BaseService
     {
-        public ShipmentOutboundBatchImportRevokeService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentOutboundBatchImportRevokeService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -210,7 +216,7 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
                                 OldValue = item.OutboundDate.HasValue ? item.OutboundDate.Value.ToString("yyyy/MM/dd") : string.Empty,
                                 NewValue = string.Empty,
                                 EditTime = DateTime.Now,
-                                EditUser = GetUserId()
+                                EditUser = _currentUser.UserId
                             });
                         }
 

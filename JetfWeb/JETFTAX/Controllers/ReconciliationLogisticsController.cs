@@ -19,6 +19,7 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationLogisticsController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private const int UploadJsonMaxLength = 10 * 1024 * 1024;
         private readonly ReconciliationLogisticsService _service;
         private static readonly SemaphoreSlim UploadSemaphore =
@@ -29,8 +30,10 @@ namespace JETFTAX.Controllers
         /// 建立物流銷帳控制器。
         /// </summary>
         /// <param name="service">物流銷帳服務。</param>
-        public ReconciliationLogisticsController(ReconciliationLogisticsService service)
+        /// <param name="currentUser">目前登入者資訊。</param>
+        public ReconciliationLogisticsController(ReconciliationLogisticsService service, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _service = service;
         }
 
@@ -144,7 +147,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                UploadExecutingUserId = UserContextService.GetUserId();
+                UploadExecutingUserId = _currentUser.UserId;
 
                 if (!repaymentDate.HasValue)
                 {
@@ -258,7 +261,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                UploadExecutingUserId = UserContextService.GetUserId();
+                UploadExecutingUserId = _currentUser.UserId;
                 return Json(_service.RetryFeeMasterNotFound(request));
             }
             catch (Exception ex)

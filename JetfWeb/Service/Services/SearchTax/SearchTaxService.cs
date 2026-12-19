@@ -14,6 +14,8 @@ namespace Service.Services.SearchTax
     /// </summary>
     public sealed class SearchTaxService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
+
         /// <summary>
         /// 查詢紀錄的備註分類。
         /// </summary>
@@ -27,12 +29,15 @@ namespace Service.Services.SearchTax
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
         /// <param name="globalService">共用服務。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public SearchTaxService(
             JetfDbContext jetfDbContext,
             DataCenterDbContext dataCenterDbContext,
-            GlobalService globalService)
+            GlobalService globalService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _globalService = globalService;
         }
 
@@ -211,7 +216,7 @@ namespace Service.Services.SearchTax
                     new SqlParameter("@DlvInv", SqlDbType.NVarChar) { Value = dlvInv },
                     new SqlParameter("@SearchTime", SqlDbType.NVarChar) { Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") },
                     new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogRemark },
-                    new SqlParameter("@UserId", SqlDbType.NVarChar) { Value = (object)GetUserId() ?? DBNull.Value },
+                    new SqlParameter("@UserId", SqlDbType.NVarChar) { Value = (object)_currentUser.UserId ?? DBNull.Value },
                     new SqlParameter("@UserIp", SqlDbType.NVarChar) { Value = (object)_globalService.GetIPAddress() ?? DBNull.Value });
             }
             catch (Exception)

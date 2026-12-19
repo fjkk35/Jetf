@@ -13,10 +13,12 @@ namespace JETFTAX.Controllers
 {
     public class EtlMergeBagNoController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly EtlMergeBagNoService _etlMergeBagNoService;
 
-        public EtlMergeBagNoController(EtlMergeBagNoService etlMergeBagNoService)
+        public EtlMergeBagNoController(EtlMergeBagNoService etlMergeBagNoService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _etlMergeBagNoService = etlMergeBagNoService;
         }
 
@@ -56,7 +58,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _etlMergeBagNoService.Upload(filePath, UserContextService.GetUserId());
+                            resopnseModel = _etlMergeBagNoService.Upload(filePath, _currentUser.UserId);
                         }
                     }
                 }

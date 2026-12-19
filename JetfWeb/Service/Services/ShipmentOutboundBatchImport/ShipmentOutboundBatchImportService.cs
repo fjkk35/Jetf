@@ -15,9 +15,15 @@ namespace Service.Services.ShipmentOutboundBatchImport
 {
     public class ShipmentOutboundBatchImportService : _BaseService
     {
-        public ShipmentOutboundBatchImportService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentOutboundBatchImportService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -96,7 +102,7 @@ namespace Service.Services.ShipmentOutboundBatchImport
                         OutboundDate = ParseDate(row.GetCellData(1)),
                         OutboundTrackingNo = row.GetCellData(2),
                         WarehouseProcessTypeText = row.GetCellData(3),
-                        OutboundOpe = GetUserId()
+                        OutboundOpe = _currentUser.UserId
                     };
 
                     if (string.IsNullOrWhiteSpace(model.TrackingNo) && model.OutboundDate == DateTime.MinValue)
@@ -243,7 +249,7 @@ namespace Service.Services.ShipmentOutboundBatchImport
         private void UpdateShipmentOutbound(List<ShipmentOutboundModel> shipmentOutboundList)
         {
             var trackingNos = shipmentOutboundList.Select(x => x.TrackingNo).Distinct().ToList();
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 using (var transaction = JetfDb.Database.BeginTransaction())

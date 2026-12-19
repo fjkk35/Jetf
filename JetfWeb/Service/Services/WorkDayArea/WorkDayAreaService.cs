@@ -13,9 +13,15 @@ namespace Service.Services.WorkDayArea
 {
     public class WorkDayAreaService : _BaseService
     {
-        public WorkDayAreaService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public WorkDayAreaService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -181,7 +187,7 @@ namespace Service.Services.WorkDayArea
                                 {
                                     DateType = request.DateType,
                                     WorkAreaId = request.WorkAreaId,
-                                    UpdateOpe = GetUserId(),
+                                    UpdateOpe = _currentUser.UserId,
                                     Date = request.Date.Date
                                 }, transaction);
                             }
@@ -198,7 +204,7 @@ namespace Service.Services.WorkDayArea
                                     WorkAreaId = request.WorkAreaId,
                                     Date = request.Date.Date,
                                     DateType = request.DateType,
-                                    UpdateOpe = GetUserId(),
+                                    UpdateOpe = _currentUser.UserId,
                                 }, transaction);
                             }
 

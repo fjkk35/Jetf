@@ -19,12 +19,14 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.CptTradeVan)]
     public class CptTradeVanController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly CptTradeVanService _cptTradeVanService;
 
         private readonly DropDownListService _dropDownListService;
 
-        public CptTradeVanController(CptTradeVanService cptTradeVanService, DropDownListService dropDownListService)
+        public CptTradeVanController(CptTradeVanService cptTradeVanService, DropDownListService dropDownListService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _cptTradeVanService = cptTradeVanService;
             _dropDownListService = dropDownListService;
         }
@@ -90,7 +92,7 @@ namespace JETFTAX.Controllers
                 }
 
                 //查詢資料
-                ResponseModel resopnseModel = await _cptTradeVanService.UploadAsync(filePath, vm.source,vm.Data, UserContextService.GetUserId());
+                ResponseModel resopnseModel = await _cptTradeVanService.UploadAsync(filePath, vm.source,vm.Data, _currentUser.UserId);
                 msg = resopnseModel.msg;
 
                 if (vm.source != CptTradeVanEnum.DeleteSeaMainNumber && resopnseModel.status == Status.success)

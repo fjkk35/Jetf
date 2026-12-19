@@ -18,11 +18,17 @@ namespace Service.Services.ShipmentInboundRecord
 {
     public class ShipmentInboundRecordService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
 
-        public ShipmentInboundRecordService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, ShipmentInboundTrackingNoService trackingNoService)
+        public ShipmentInboundRecordService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ShipmentInboundTrackingNoService trackingNoService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _trackingNoService = trackingNoService;
         }
 
@@ -971,7 +977,7 @@ namespace Service.Services.ShipmentInboundRecord
                 }
 
                 var editTime = DateTime.Now;
-                var editUser = GetUserId();
+                var editUser = _currentUser.UserId;
 
                 var targetDataType = string.IsNullOrWhiteSpace(dataType) ? entity.DataType : dataType;
                 var newCustomerDisplay = (hasCustCodeInput || isDataTypeChanged)
@@ -1154,7 +1160,7 @@ namespace Service.Services.ShipmentInboundRecord
                     OldValue = oldTrackingNo,
                     NewValue = shipment.TrackingNo,
                     EditTime = DateTime.Now,
-                    EditUser = GetUserId()
+                    EditUser = _currentUser.UserId
                 });
 
                 JetfDb.SaveChanges();
@@ -1207,7 +1213,7 @@ namespace Service.Services.ShipmentInboundRecord
                 oldSourceTypeText,
                 newSourceTypeText,
                 DateTime.Now,
-                GetUserId(),
+                _currentUser.UserId,
                 true);
 
             entity.SourceType = newSourceType;

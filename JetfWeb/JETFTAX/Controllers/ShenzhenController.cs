@@ -11,10 +11,12 @@ namespace JETFTAX.Controllers
 {
     public class ShenzhenController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ShenzhenService _shenzhenService;
 
-        public ShenzhenController(ShenzhenService shenzhenService)
+        public ShenzhenController(ShenzhenService shenzhenService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _shenzhenService = shenzhenService;
         }
 
@@ -47,7 +49,7 @@ namespace JETFTAX.Controllers
                             fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
-                            resopnseModel = _shenzhenService.Upload(filePath, UserContextService.GetUserId());
+                            resopnseModel = _shenzhenService.Upload(filePath, _currentUser.UserId);
                         }
                     }
                 }

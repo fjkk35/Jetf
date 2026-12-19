@@ -14,9 +14,15 @@ namespace Service.Services.SeaClearanceDetailEditHistory
 {
     public class SeaClearanceDetailEditHistoryService : _BaseService
     {
-        public SeaClearanceDetailEditHistoryService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public SeaClearanceDetailEditHistoryService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -50,7 +56,7 @@ namespace Service.Services.SeaClearanceDetailEditHistory
                 OldValue = oldName,
                 NewValue = newName,
                 EditTime = DateTime.Now,
-                EditUser = GetUserId()
+                EditUser = _currentUser.UserId
             });
         }
 
@@ -71,7 +77,7 @@ namespace Service.Services.SeaClearanceDetailEditHistory
                 (@SeaClearanceDetailId, @FieldName, @NewValue, @Memo, @EditTime, @EditUser)
             ";
 
-            user = string.IsNullOrEmpty(user) ? GetUserId() : user;
+            user = string.IsNullOrEmpty(user) ? _currentUser.UserId : user;
 
             cn.Execute(sql, new
             {

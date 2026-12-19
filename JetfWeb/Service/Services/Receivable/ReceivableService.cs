@@ -21,6 +21,7 @@ namespace Service.Services.Receivable
     /// </summary>
     public sealed class ReceivableService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ReconciliationCustomerSelectionService _customerSelectionService;
 
         /// <summary>
@@ -29,12 +30,15 @@ namespace Service.Services.Receivable
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
         /// <param name="customerSelectionService">共用客戶選擇服務。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public ReceivableService(
             JetfDbContext jetfDbContext,
             DataCenterDbContext dataCenterDbContext,
-            ReconciliationCustomerSelectionService customerSelectionService)
+            ReconciliationCustomerSelectionService customerSelectionService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _customerSelectionService = customerSelectionService;
         }
 
@@ -77,7 +81,7 @@ namespace Service.Services.Receivable
                 throw new ArgumentException("缺少有效的應收未收明細識別碼。");
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             if (string.IsNullOrWhiteSpace(userId))
             {
                 throw new InvalidOperationException("無法取得目前登入人員。");

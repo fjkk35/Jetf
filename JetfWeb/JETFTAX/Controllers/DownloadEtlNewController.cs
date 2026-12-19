@@ -17,13 +17,15 @@ namespace JETFTAX.Controllers
 {
     public class DownloadEtlNewController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly DownloadEtlNewService _downloadEtlNewService;
         private static readonly SemaphoreSlim UploadEtlSemaphore = new SemaphoreSlim(1, 1);
         private static string UploadEtlExecutingUserId = string.Empty;
 
-        public DownloadEtlNewController(GlobalService globalService, DownloadEtlNewService downloadEtlNewService)
+        public DownloadEtlNewController(GlobalService globalService, DownloadEtlNewService downloadEtlNewService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _globalService = globalService;
             _downloadEtlNewService = downloadEtlNewService;
         }
@@ -48,7 +50,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 UploadEtlExecutingUserId = userId;
                 responseModel = _downloadEtlNewService.UploadEtl(vm.date, vm.timeBetween, vm.sTime, vm.eTime, userId);
             }

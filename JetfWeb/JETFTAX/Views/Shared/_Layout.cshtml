@@ -1,4 +1,5 @@
-﻿@using Service.EnumTax
+﻿@using JETFTAX.Extensions
+@using Service.EnumTax
 @using Newtonsoft.Json
 <!DOCTYPE html>
 <html lang="en" ng-app="mainApp">
@@ -46,11 +47,10 @@
     </style>
 </head>
 @{
-    var partners = Session["user_partner"] as List<string> ?? new List<string>();
-    var authorities = Session["user_auth"] as List<string> ?? new List<string>();
-    var partnersJson = JsonConvert.SerializeObject(partners);
-    var authoritiesJson = JsonConvert.SerializeObject(authorities);
-    var userName = Convert.ToString(Session["user_name"]) ?? string.Empty;
+    var currentUser = Context.GetCurrentUser();
+    var partnersJson = JsonConvert.SerializeObject(currentUser.Partners);
+    var authoritiesJson = JsonConvert.SerializeObject(currentUser.Authorities);
+    var userName = currentUser.UserName;
 }
 <body id="page-top" ng-controller="LayoutController" ng-cloak>
     <script>

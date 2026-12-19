@@ -3,6 +3,7 @@ using Autofac.Core.Lifetime;
 using Autofac.Extensions.DependencyInjection;
 using Autofac.Integration.Mvc;
 using Hangfire;
+using JETFTAX.Extensions;
 using JETFTAX.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using NLog;
@@ -28,6 +29,7 @@ using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
@@ -89,6 +91,17 @@ namespace JETFTAX
         {
             var requestScopeTag = MatchingScopeLifetimeTags.RequestLifetimeScopeTag;
             var backgroundJobScopeTag = AutofacJobActivator.LifetimeScopeTag;
+
+            // 排程沒有登入者，即使由網站觸發也不可沿用要求中的帳號。
+            builder.Register(scope =>
+                   {
+                       var isJob = Equals(scope.Resolve<ILifetimeScope>().Tag, backgroundJobScopeTag);
+                       var context = isJob ? null : HttpContext.Current;
+                       return new MvcCurrentUser(context == null ? null : new HttpContextWrapper(context));
+                   })
+                   .AsSelf()
+                   .As<ICurrentUser>()
+                   .InstancePerMatchingLifetimeScope(requestScopeTag, backgroundJobScopeTag);
 
             builder.RegisterType<JetfDbContext>()
                    .AsSelf()
@@ -196,21 +209,9 @@ namespace JETFTAX
 
         private void SetUserIdLogContext()
         {
-            MappedDiagnosticsLogicalContext.Set("userId", ResolveCurrentUserId());
-        }
-
-        private string ResolveCurrentUserId()
-        {
-            try
-            {
-                var hasSessionState = Context?.Handler is IRequiresSessionState || Context?.Handler is IReadOnlySessionState;
-                var userId = hasSessionState ? Session?["user_id"]?.ToString() : null;
-                return string.IsNullOrWhiteSpace(userId) ? "Unknown" : userId.Trim();
-            }
-            catch
-            {
-                return "Unknown";
-            }
+            var hasSessionState = Context?.Handler is IRequiresSessionState || Context?.Handler is IReadOnlySessionState;
+            var context = hasSessionState ? new HttpContextWrapper(Context) : null;
+            MappedDiagnosticsLogicalContext.Set("userId", context.GetLogUserId());
         }
 
         private static void CleanupExpiredLogFolders()

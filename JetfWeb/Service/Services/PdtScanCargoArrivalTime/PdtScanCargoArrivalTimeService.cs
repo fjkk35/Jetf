@@ -12,9 +12,15 @@ namespace Service.Services.PdtScanCargoArrivalTime
 {
     public class PdtScanCargoArrivalTimeService : _BaseService
     {
-        public PdtScanCargoArrivalTimeService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public PdtScanCargoArrivalTimeService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         public List<SelectListModel> GetDataTypeList()
@@ -103,7 +109,7 @@ FROM [jetf].[dbo].[PdtTrans]";
                 }
 
                 var updateArrivalTime = DateTime.Now;
-                var updateArrivalTimeOpe = GetUserId();
+                var updateArrivalTimeOpe = _currentUser.UserId;
 
                 const string updateSql = @"
 UPDATE [jetf].[dbo].[PdtScanCargoUpload]

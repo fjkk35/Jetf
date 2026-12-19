@@ -16,6 +16,7 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenCodAdjustmentService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly SeaShenzhenHctClient _client;
 
@@ -23,8 +24,10 @@ namespace Service.Services.SeaShenzhenOriginal
         /// 初始化代收金額調整服務，與排程共用新竹物流用戶端。
         /// </summary>
         public SeaShenzhenCodAdjustmentService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext,
-            SeaShenzhenHctClient client) : base(jetfDbContext, dataCenterDbContext)
+            SeaShenzhenHctClient client,
+            ICurrentUser currentUser) : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _client = client;
         }
 
@@ -83,7 +86,7 @@ namespace Service.Services.SeaShenzhenOriginal
                 return new ResponseModel("代收金額須為 0 或正整數");
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return new ResponseModel("請重新登入");

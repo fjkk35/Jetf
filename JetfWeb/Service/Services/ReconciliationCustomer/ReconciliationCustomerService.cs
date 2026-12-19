@@ -16,6 +16,7 @@ namespace Service.Services.ReconciliationCustomer
     /// </summary>
     public sealed class ReconciliationCustomerService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ReconciliationCustomerSelectionService _customerSelectionService;
 
         /// <summary>
@@ -24,12 +25,15 @@ namespace Service.Services.ReconciliationCustomer
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
         /// <param name="customerSelectionService">共用客戶選擇服務。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public ReconciliationCustomerService(
             JetfDbContext jetfDbContext,
             DataCenterDbContext dataCenterDbContext,
-            ReconciliationCustomerSelectionService customerSelectionService)
+            ReconciliationCustomerSelectionService customerSelectionService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _customerSelectionService = customerSelectionService;
         }
 
@@ -77,7 +81,7 @@ namespace Service.Services.ReconciliationCustomer
                 throw new ArgumentException("銷帳金額必須大於 0。");
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             if (string.IsNullOrWhiteSpace(userId))
             {
                 throw new InvalidOperationException("無法取得目前登入人員。");

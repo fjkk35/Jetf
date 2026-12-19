@@ -15,6 +15,7 @@ namespace Service.Services.SjlTaxResponse
     /// </summary>
     public class SjlTaxResponseService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string SeaTaxType = "海運";
         private const string AirTaxType = "空運";
         private const int MaxManualDeliveryNumberCount = 2000;
@@ -27,12 +28,15 @@ namespace Service.Services.SjlTaxResponse
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">Data Center 資料庫內容。</param>
         /// <param name="taxJobService">捷利稅金共用 API 服務。</param>
+        /// <param name="currentUser">目前登入者資訊。</param>
         public SjlTaxResponseService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
-            TaxJobService taxJobService)
+            TaxJobService taxJobService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _taxJobService = taxJobService;
         }
 
@@ -43,7 +47,7 @@ namespace Service.Services.SjlTaxResponse
         /// <returns>手動回傳結果。</returns>
         public async Task<ResponseModel> SendManualTaxAsync(SjlTaxManualRequestModel request)
         {
-            var createdOpe = GetUserId();
+            var createdOpe = _currentUser.UserId;
             var taxType = request?.Type?.Trim();
             if (taxType != SeaTaxType && taxType != AirTaxType)
             {

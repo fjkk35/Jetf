@@ -18,11 +18,16 @@ namespace JETFTAX.Controllers
 {
     public class EtlClearanceDetailsController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
         private readonly GlobalService _globalService;
 
-        public EtlClearanceDetailsController(EtlClearanceDetailsService etlClearanceDetailsService, GlobalService globalService) 
+        public EtlClearanceDetailsController(
+            EtlClearanceDetailsService etlClearanceDetailsService,
+            GlobalService globalService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _etlClearanceDetailsService = etlClearanceDetailsService;
             _globalService = globalService;
         }
@@ -68,7 +73,7 @@ namespace JETFTAX.Controllers
                     WorkName = "空快清關明細表",
                     DownloadTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                     Ip = _globalService.GetIPAddress(),
-                    UserId = UserContextService.GetUserId()
+                    UserId = _currentUser.UserId
                 });
             }
             catch (Exception ex)

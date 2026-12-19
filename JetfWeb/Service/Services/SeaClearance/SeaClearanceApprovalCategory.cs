@@ -225,7 +225,7 @@ namespace Service.Services.SeaClearance
                             DataDate = DateTime.Now.ToString("yyyy/MM/dd"),
                             Type = type,
                             SeaClearanceDetailId = seaClearanceDetailId,
-                            CrtUser = GetUserId(),
+                            CrtUser = _currentUser.UserId,
                         }, transaction);
 
                         // 新增明細記錄

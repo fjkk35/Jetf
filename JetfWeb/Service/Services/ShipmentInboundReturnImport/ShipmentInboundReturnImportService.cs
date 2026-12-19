@@ -14,9 +14,15 @@ namespace Service.Services.ShipmentInboundReturnImport
 {
     public class ShipmentInboundReturnImportService : _BaseService
     {
-        public ShipmentInboundReturnImportService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentInboundReturnImportService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         public ResponseModel UploadShipmentInbound(string filePath, string dataType)
@@ -121,7 +127,7 @@ namespace Service.Services.ShipmentInboundReturnImport
                         Size = row.GetCellData(12),
                         OutboundTrackingNo = row.GetCellData(13),
                         UnknownShipmentFlag = row.GetCellData(14),
-                        UploadOpe = GetUserId()
+                        UploadOpe = _currentUser.UserId
                     };
 
                     if (IsEmptyRow(model))

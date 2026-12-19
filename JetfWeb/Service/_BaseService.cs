@@ -9,7 +9,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Service.Data;
-using Service.Services;
 
 namespace Service
 {
@@ -41,16 +40,6 @@ namespace Service
         /// 取得目前服務所使用的 DATA_CENTER DbContext。
         /// </summary>
         protected DataCenterDbContext DataCenterDb => _dataCenterDbContext;
-
-        /// <summary>
-        /// 取得當前使用者ID
-        /// </summary>
-        /// <param name="defaultValue">預設值，當無法取得使用者ID時使用</param>
-        /// <returns>使用者ID</returns>
-        protected string GetUserId()
-        {
-            return UserContextService.GetUserId();
-        }
 
         protected Dictionary<string, string> GetAirCustomerNames(IEnumerable<string> custCodes)
         {

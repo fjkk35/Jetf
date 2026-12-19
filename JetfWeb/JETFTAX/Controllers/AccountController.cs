@@ -1,10 +1,10 @@
-﻿using JETFTAX.Models;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using JETFTAX.Infrastructure;
 using System;
-using System.Collections.Generic;
 using System.Configuration;
 using System.Globalization;
 using System.Linq;
@@ -23,9 +23,11 @@ namespace JETFTAX.Controllers
         // SSO 連結允許的最大時間差，超過 30 秒視為過期。
         private const int SsoTimestampToleranceSeconds = 30;
         private readonly AccountService _accountService;
+        private readonly MvcCurrentUser _currentUser;
 
-        public AccountController(AccountService accountService)
+        public AccountController(AccountService accountService, MvcCurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _accountService = accountService;
         }
 
@@ -47,21 +49,12 @@ namespace JETFTAX.Controllers
         public JsonResult Login(AccountViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
-            //resopnseModel.status = Status.success;
-            //resopnseModel.msg = "";
-            //Session["user_id"] = "admin";
-            //Session["user_name"] = "admin";
-            //return Json(resopnseModel, JsonRequestBehavior.AllowGet);
 #if DEBUG
             resopnseModel.status = Status.success;
             resopnseModel.msg = "";
-            Session["user_id"] = "admin";
-            Session["user_name"] = "admin";
-            Session["user_partner"] = _accountService.GetAuthority("admin").Item1;
-            Session["user_auth"] = _accountService.GetAuthority("admin").Item2;
+            SignInUser("admin", "admin");
             return Json(resopnseModel, JsonRequestBehavior.AllowGet);
 #endif
-
 
             if (TempData["codeLogin"] == null || vm.code != TempData["codeLogin"].ToString())
             {
@@ -142,11 +135,7 @@ namespace JETFTAX.Controllers
         [AllowAnonymous]
         public ActionResult LogOff()
         {
-            //清除Session
-            Session.Remove("user_id");
-            Session.Remove("user_name");
-            Session.Remove("user_partner");
-            Session.Remove("user_auth");
+            _currentUser.SignOut();
             return RedirectToAction("Login", "Account");
         }
 
@@ -157,10 +146,7 @@ namespace JETFTAX.Controllers
         {
             var authority = _accountService.GetAuthority(userId);
 
-            Session["user_id"] = userId;
-            Session["user_name"] = userName;
-            Session["user_partner"] = authority.Item1;
-            Session["user_auth"] = authority.Item2;
+            _currentUser.SignIn(userId, userName, authority.Item1, authority.Item2);
         }
 
         /// <summary>
@@ -223,9 +209,7 @@ namespace JETFTAX.Controllers
         {
             public void OnAuthorization(AuthorizationContext filterContext)
             {
-                var loginUser = UserContextService.GetUserId();
-                //When user has not login yet
-                if (string.IsNullOrEmpty(loginUser))
+                if (!filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
                 {
                     filterContext.Result = SessionAuthorizeFilter.CreateLoginRequiredResult(filterContext);
                     return;
@@ -244,33 +228,16 @@ namespace JETFTAX.Controllers
             {
                 this.allowedroles = roles;
             }
+
             protected override bool AuthorizeCore(HttpContextBase httpContext)
             {
-                bool authorize = false;
-                var userId = httpContext?.Session?["user_id"]?.ToString();
-                if (string.IsNullOrWhiteSpace(userId))
-                {
-                    return false;
-                }
-
-                var userAuth = httpContext.Session["user_auth"] as List<string>;
-
-                if (userAuth != null)
-                {
-                    foreach (var role in allowedroles)
-                    {
-                        if (userAuth.IndexOf(role.ToString()) > -1) 
-                            return true;
-                    }
-                }
-
-                return authorize;
+                var currentUser = httpContext.GetCurrentUser();
+                return allowedroles.Any(currentUser.HasAuthority);
             }
 
             protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
             {
-                var userId = filterContext?.HttpContext?.Session?["user_id"]?.ToString();
-                if (string.IsNullOrWhiteSpace(userId))
+                if (!filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
                 {
                     filterContext.Result = SessionAuthorizeFilter.CreateLoginRequiredResult(filterContext);
                     return;

@@ -42,7 +42,7 @@ namespace Service.Services.SeaClearance
                     {
                         SeaClearanceDetailId = seaClearanceDetailId,
                         Remark = remark.Trim(),
-                        CrtUser = GetUserId(),
+                        CrtUser = _currentUser.UserId,
                         CreateTime = DateTime.Now
                     }, transaction);
 

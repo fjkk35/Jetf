@@ -1,4 +1,5 @@
 ﻿@model JETFTAX.Models.WorkDay.WorkDayViewModel
+@using JETFTAX.Extensions
 @using Service.Extensions;
 @using Service.EnumTax;
 
@@ -19,8 +20,8 @@
 </style>
 
 @{ 
-    var authorities = Session["user_auth"] as List<string> ?? new List<string>();
-    var workDay = (authorities.IndexOf(Authority.WorkDay.ToString()) > -1) ? "visible" : "hidden";
+    var currentUser = Context.GetCurrentUser();
+    var workDay = currentUser.HasAuthority(Authority.WorkDay) ? "visible" : "hidden";
 }
 
 <span class="headtype">工作天</span>

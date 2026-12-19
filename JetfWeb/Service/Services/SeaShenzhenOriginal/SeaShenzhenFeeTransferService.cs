@@ -16,11 +16,13 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenFeeTransferService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string TargetCustomer = "CN00132";
 
-        public SeaShenzhenFeeTransferService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        public SeaShenzhenFeeTransferService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -40,7 +42,7 @@ namespace Service.Services.SeaShenzhenOriginal
             // 先用分提單號批次查出原始託運資料，避免逐筆查詢造成大量 DB round trip。
             var originalLookup = SeaShenzhenFeeTransferShared.GetOriginalLookup(JetfDb, feeMasters.Select(x => x.TrackingNo));
             var now = DateTime.Now;
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var transferRows = new List<ShenzhenFeeMasterEntity>();
             var exceptions = new List<SeaShenzhenFeeTransferExceptionRow>();
 

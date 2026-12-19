@@ -12,10 +12,12 @@ namespace JETFTAX.Controllers
 {
     public class BatchSearchCargo2Controller : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly BatchSearchCargo2Service _batchSearchCargo2Service;
 
-        public BatchSearchCargo2Controller(BatchSearchCargo2Service batchSearchCargo2Service)
+        public BatchSearchCargo2Controller(BatchSearchCargo2Service batchSearchCargo2Service, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _batchSearchCargo2Service = batchSearchCargo2Service;
         }
 
@@ -31,7 +33,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 if (string.IsNullOrWhiteSpace(userId))
                 {
                     return Json(new ResponseModel("登入狀態已失效，請重新登入"));

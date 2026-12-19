@@ -37,6 +37,7 @@ namespace Service.Services.SeaClearance
 {
     public partial class SeaClearanceService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         // SeaClearanceListQueryItem moved to Service.Services.SeaClearance.Domain.SeaClearanceListQueryItem
 
         private readonly SeaClearanceDetailEditHistoryService _editHistoryService;
@@ -47,9 +48,11 @@ namespace Service.Services.SeaClearance
             Service.Data.DataCenterDbContext dataCenterDbContext,
             CustomsBrokerService customsBrokerService,
             SeaClearanceDetailEditHistoryService editHistoryService,
-            CptPortalApi cptPortalApi)
+            CptPortalApi cptPortalApi,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _editHistoryService = editHistoryService;
             _customsBrokerService = customsBrokerService;
             _cptPortalApi = cptPortalApi;

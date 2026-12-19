@@ -16,11 +16,13 @@ namespace JETFTAX.Controllers
 {
     public class InvoiceController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly InvoiceService _invoiceService;
 
-        public InvoiceController(GlobalService globalService, InvoiceService invoiceService)
+        public InvoiceController(GlobalService globalService, InvoiceService invoiceService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _globalService = globalService;
             _invoiceService = invoiceService;
         }
@@ -71,7 +73,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
                             //寫入資料
-                            resopnseModel = _invoiceService.InvoiceWork(filePath, fileName, UserContextService.GetUserId());
+                            resopnseModel = _invoiceService.InvoiceWork(filePath, fileName, _currentUser.UserId);
                         }
                     }
                 }

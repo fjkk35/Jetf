@@ -11,9 +11,15 @@ namespace Service.Services.UserMaster
 {
     public class UserMasterService : _BaseService
     {
-        public UserMasterService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public UserMasterService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -229,7 +235,7 @@ namespace Service.Services.UserMaster
 
                         // 加密密碼
                         var encryptedPassword = AesEncrypt(password);
-                        var currentUser = GetUserId();
+                        var currentUser = _currentUser.UserId;
                         var currentTime = DateTime.Now;
 
                         // 新增會員（移除 AuthorityGroupId 欄位）
@@ -333,7 +339,7 @@ namespace Service.Services.UserMaster
                             return new ResponseModel("請選擇有效的PDT作業地區");
                         }
 
-                        var currentUser = GetUserId();
+                        var currentUser = _currentUser.UserId;
                         var currentTime = DateTime.Now;
 
                         string updateSql;

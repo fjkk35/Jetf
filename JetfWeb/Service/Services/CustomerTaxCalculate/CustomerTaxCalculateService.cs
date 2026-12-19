@@ -18,9 +18,15 @@ namespace Service.Services.CustomerTaxCalculate
 {
     public class CustomerTaxCalculateService : _BaseService
     {
-        public CustomerTaxCalculateService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public CustomerTaxCalculateService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -800,7 +806,7 @@ and CUSTOMER IN @CUSTOMER
                             RECPHONE = data.RECPHONE,
                             DLV_COM = data.DLV_COM,
                             DIFF_AMOUNT = data.DIFF_AMOUNT,
-                            CREATEOPE = GetUserId(),
+                            CREATEOPE = _currentUser.UserId,
                         }).ToList();
 
                         conn.Execute(insertSql, insertData, transaction);

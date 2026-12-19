@@ -14,9 +14,15 @@ namespace Service.Services.ShipmentInboundWarehouseProcess
 {
     public class ShipmentInboundWarehouseProcessService : _BaseService
     {
-        public ShipmentInboundWarehouseProcessService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public ShipmentInboundWarehouseProcessService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -55,7 +61,7 @@ namespace Service.Services.ShipmentInboundWarehouseProcess
         /// </summary>
         public void UpdateProcessType(ShipmentInboundWarehouseProcessUpdateRequest request)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             {
                 using (var tx = JetfDb.Database.BeginTransaction())
@@ -103,7 +109,7 @@ namespace Service.Services.ShipmentInboundWarehouseProcess
         /// </summary>
         public void DeleteProcessType(int id)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             using (var tx = JetfDb.Database.BeginTransaction())
             {
@@ -165,7 +171,7 @@ namespace Service.Services.ShipmentInboundWarehouseProcess
                 return res;
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             var trackingNos = rows
                 .Select(x => x.TrackingNo.Trim())

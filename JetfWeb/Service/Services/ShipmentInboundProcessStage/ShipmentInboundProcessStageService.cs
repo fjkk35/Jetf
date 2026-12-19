@@ -20,14 +20,17 @@ namespace Service.Services.ShipmentInboundProcessStage
     /// </summary>
     public class ShipmentInboundProcessStageService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
 
         public ShipmentInboundProcessStageService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
-            ShipmentInboundTrackingNoService trackingNoService)
+            ShipmentInboundTrackingNoService trackingNoService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _trackingNoService = trackingNoService;
         }
 
@@ -214,7 +217,7 @@ namespace Service.Services.ShipmentInboundProcessStage
         /// </summary>
         public ShipmentInboundProcessStageModel SaveProcess(ShipmentInboundProcessStageSaveRequest request)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var processType = ValidateAndNormalizeRequest(request);
 
             {
@@ -292,7 +295,7 @@ namespace Service.Services.ShipmentInboundProcessStage
                 .Where(x => !invalidRowNos.Contains(x.RowNo))
                 .ToList();
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var now = DateTime.Now;
             var entities = validRows.Select(row => new ShipmentInboundProcessStageEntity
             {

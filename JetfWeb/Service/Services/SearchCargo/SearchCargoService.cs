@@ -17,13 +17,19 @@ namespace Service.Services.SearchCargo
 {
     public class SearchCargoService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string AirSource = "Air";
         private const string SeaSource = "Sea";
         private readonly GlobalService _globalService;
 
-        public SearchCargoService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, GlobalService globalService)
+        public SearchCargoService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            GlobalService globalService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _globalService = globalService;
         }
 
@@ -316,7 +322,7 @@ namespace Service.Services.SearchCargo
                 Remark = "貨況查詢",
                 Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                 User_Ip = GetIPAddress(),
-                User_Id = GetUserId()
+                User_Id = _currentUser.UserId
             });
 
             return detail;

@@ -14,11 +14,17 @@ namespace Service.Services.ShipmentInboundBatchImport
 {
     public class ShipmentInboundBatchImportService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
 
-        public ShipmentInboundBatchImportService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, ShipmentInboundTrackingNoService trackingNoService)
+        public ShipmentInboundBatchImportService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ShipmentInboundTrackingNoService trackingNoService,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
             _trackingNoService = trackingNoService;
         }
 
@@ -105,7 +111,7 @@ namespace Service.Services.ShipmentInboundBatchImport
                         Size = row.GetCellData(6),
                         ReturnReason = row.GetCellData(7),
                         Remark = row.GetCellData(8),
-                        UploadOpe = GetUserId()
+                        UploadOpe = _currentUser.UserId
                     };
 
                     if (model.InboundDate == DateTime.MinValue)

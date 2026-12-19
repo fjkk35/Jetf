@@ -17,11 +17,13 @@ namespace JETFTAX.Controllers
 {
     public class UploadController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly UploadService _uploadService;
         private readonly DropDownListService _dropDownListService;
 
-        public UploadController(DropDownListService dropDownListService, UploadService uploadService) 
+        public UploadController(DropDownListService dropDownListService, UploadService uploadService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _uploadService = uploadService;
         }
@@ -148,7 +150,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
 
-                            resopnseModel = _uploadService.UploadFile(date, filePath, vm.taxType, UserContextService.GetUserId());
+                            resopnseModel = _uploadService.UploadFile(date, filePath, vm.taxType, _currentUser.UserId);
                             //記錄LOG
                             //InsertLog_Rec($"海運稅金{vm.taxType}", fileName);
                         }
@@ -219,7 +221,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
 
-                            resopnseModel = _uploadService.UploadFileG(date, filePath, UserContextService.GetUserId());
+                            resopnseModel = _uploadService.UploadFileG(date, filePath, _currentUser.UserId);
                             //記錄LOG
                             //InsertLog_Rec($"海運G類{vm.taxType}", fileName);
                         }
@@ -301,7 +303,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
                             //寫入資料
-                            resopnseModel = _uploadService.CainiaoTaxEdit(filePath, fileName, source, column, UserContextService.GetUserId());
+                            resopnseModel = _uploadService.CainiaoTaxEdit(filePath, fileName, source, column, _currentUser.UserId);
                         }
                     }
                 }
@@ -531,7 +533,7 @@ namespace JETFTAX.Controllers
         //                    filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
         //                    file.SaveAs(filePath);
 
-        //                    resopnseModel = _uploadService.UploadFileAgainCargo(filePath, Session["user_id"].ToString());
+        //                    resopnseModel = _uploadService.UploadFileAgainCargo(filePath, _currentUser.UserId);
         //                }
         //            }
         //        }

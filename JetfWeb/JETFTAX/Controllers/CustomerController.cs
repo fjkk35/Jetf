@@ -10,10 +10,12 @@ namespace JETFTAX.Controllers
 {
     public class CustomerController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly CustomerService _customerService;
 
-        public CustomerController(CustomerService customerService)
+        public CustomerController(CustomerService customerService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _customerService = customerService;
         }
 
@@ -115,7 +117,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                string userId = UserContextService.GetUserId();
+                string userId = _currentUser.UserId;
                 var result = _customerService.SaveCustomer(request, userId);
                 return Json(result);
             }

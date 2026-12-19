@@ -14,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class BatchUploadProcessController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly BatchUploadProcessService _batchUploadProcessService;
 
-        public BatchUploadProcessController(BatchUploadProcessService batchUploadProcessService)
+        public BatchUploadProcessController(BatchUploadProcessService batchUploadProcessService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _batchUploadProcessService = batchUploadProcessService;
         }
 
@@ -64,7 +66,7 @@ namespace JETFTAX.Controllers
                             filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
                             file.SaveAs(filePath);
                             //寫入資料
-                            resopnseModel = _batchUploadProcessService.BatchUploadProcess(vm.Status,filePath, fileName, UserContextService.GetUserId());
+                            resopnseModel = _batchUploadProcessService.BatchUploadProcess(vm.Status,filePath, fileName, _currentUser.UserId);
                         }
                     }
                 }

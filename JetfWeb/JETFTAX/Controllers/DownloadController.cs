@@ -17,12 +17,18 @@ namespace JETFTAX.Controllers
 {
     public class DownloadController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly GlobalService _globalService;
         private readonly DownloadService _downloadService;
         private readonly DropDownListService _dropDownListService;
 
-        public DownloadController(DropDownListService dropDownListService, GlobalService globalService, DownloadService downloadService)
+        public DownloadController(
+            DropDownListService dropDownListService,
+            GlobalService globalService,
+            DownloadService downloadService,
+            ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _dropDownListService = dropDownListService;
             _globalService = globalService;
             _downloadService = downloadService;
@@ -412,7 +418,7 @@ namespace JETFTAX.Controllers
 
             try
             {
-                resopnseModel = _downloadService.UploadEtl(vm.date, vm.timeBetween, vm.sTime, vm.eTime, UserContextService.GetUserId());
+                resopnseModel = _downloadService.UploadEtl(vm.date, vm.timeBetween, vm.sTime, vm.eTime, _currentUser.UserId);
             }
             catch (Exception ex)
             {
@@ -484,7 +490,7 @@ namespace JETFTAX.Controllers
                 if (fileName != "")
                 {
                     //取得資料
-                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "N", UserContextService.GetUserId());
+                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "N", _currentUser.UserId);
                     msg = dataTableModel.msg;
 
                     if (dataTableModel.status == Status.success)
@@ -523,7 +529,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.DownloadEtlTax)]
         public ActionResult EtlErrorExcel(DownloadEtlViewModel vm)
         {
-            DataTableModel dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "", UserContextService.GetUserId());
+            DataTableModel dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "", _currentUser.UserId);
             DataTable dt = dataTableModel.dt;
             string dataDate = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
             IWorkbook workbook = GetEtlWorkbook(dt);
@@ -620,7 +626,7 @@ namespace JETFTAX.Controllers
                 if (fileName != "")
                 {
                     //取得資料
-                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "D", UserContextService.GetUserId());
+                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "D", _currentUser.UserId);
                     if (dataTableModel.status == Status.success)
                     {
                         DataTable dt = dataTableModel.dt;
@@ -676,7 +682,7 @@ namespace JETFTAX.Controllers
                 if (fileName != "")
                 {
                     //取得資料
-                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "C", UserContextService.GetUserId());
+                    dataTableModel = _downloadService.EtlReport(vm.date, vm.timeBetween, vm.sTime, vm.eTime, vm.company, "C", _currentUser.UserId);
                     if (dataTableModel.status == Status.success)
                     {
                         DataTable dt = dataTableModel.dt;

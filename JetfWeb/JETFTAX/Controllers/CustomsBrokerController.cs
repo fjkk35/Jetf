@@ -14,10 +14,12 @@ namespace JETFTAX.Controllers
 {
     public class CustomsBrokerController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly CustomsBrokerService _customsBrokerService;
 
-        public CustomsBrokerController(CustomsBrokerService customsBrokerService)
+        public CustomsBrokerController(CustomsBrokerService customsBrokerService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _customsBrokerService = customsBrokerService;
         }
 
@@ -124,7 +126,7 @@ namespace JETFTAX.Controllers
                 }
 
                 // 透過共用方法取得當前使用者ID
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 
                 var result = _customsBrokerService.Update(model, userId);
                 return Json(result);
@@ -146,7 +148,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 var result = _customsBrokerService.Delete(id, userId);
                 return Json(result);
             }
@@ -269,7 +271,7 @@ namespace JETFTAX.Controllers
                     return Json(new ResponseModel(string.Join(", ", errors)));
                 }
 
-                var userId = UserContextService.GetUserId();
+                var userId = _currentUser.UserId;
                 var result = _customsBrokerService.UpdateContact(model, userId);
                 return Json(result);
             }

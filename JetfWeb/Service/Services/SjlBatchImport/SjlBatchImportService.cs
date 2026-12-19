@@ -15,9 +15,15 @@ namespace Service.Services.SjlBatchImport
 {
     public class SjlBatchImportService : _BaseService
     {
-        public SjlBatchImportService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public SjlBatchImportService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         private static readonly string[] RequiredHeaders =
@@ -217,7 +223,7 @@ OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY;";
                 return new ResponseModel("派件公司僅能為大榮、捷通或捷穩通");
             }
 
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
 
             using (var connection = new SqlConnection(conn.ConnectionString))
             {
@@ -469,7 +475,7 @@ VALUES
         /// </summary>
         private void SaveUploadRows(List<SjlShippingDataUploadModel> uploadRows)
         {
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var jetfSerials = uploadRows.Select(x => x.JetfSerial.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
             const string selectSql = @"

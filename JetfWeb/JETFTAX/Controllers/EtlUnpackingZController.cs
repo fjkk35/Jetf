@@ -17,10 +17,12 @@ namespace JETFTAX.Controllers
 {
     public class EtlUnpackingZController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly EtlUnpackingZService _etlUnpackingZService;
 
-        public EtlUnpackingZController(EtlUnpackingZService etlUnpackingZService)
+        public EtlUnpackingZController(EtlUnpackingZService etlUnpackingZService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _etlUnpackingZService = etlUnpackingZService;
         }
 
@@ -67,7 +69,7 @@ namespace JETFTAX.Controllers
 
                                 filePaths.Add(filePath);
                             }
-                            resopnseModel = _etlUnpackingZService.Upload(filePaths, UserContextService.GetUserId());
+                            resopnseModel = _etlUnpackingZService.Upload(filePaths, _currentUser.UserId);
                         }
                     }
                 }

@@ -270,6 +270,7 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.cs" />
+    <Compile Include="Infrastructure\MvcCurrentUser.cs" />
     <Compile Include="Infrastructure\RequestTraceFilter.cs" />
     <Compile Include="Infrastructure\SessionAuthorizeFilter.cs" />
     <Compile Include="Hubs\MainHub.cs" />
@@ -414,6 +415,7 @@
     <Compile Include="Controllers\WorkDayController.cs" />
     <Compile Include="Controllers\WorkLoadController.cs" />
     <Compile Include="Controllers\FlightArrivalUploadController.cs" />
+    <Compile Include="Extensions\CurrentUserExtensions.cs" />
     <Compile Include="Extensions\ObjectJsonExtensions.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>

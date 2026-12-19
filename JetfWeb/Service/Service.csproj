@@ -965,7 +965,7 @@
     <Compile Include="Services\SeaTaxGUpload\SeaTaxGUploadService.cs" />
     <Compile Include="Services\TaxTransferGuard\TaxTransferGuardService.cs" />
     <Compile Include="Services\UploadService.cs" />
-    <Compile Include="Services\UserContextService.cs" />
+    <Compile Include="Services\ICurrentUser.cs" />
     <Compile Include="Services\UserMaster\Domain\UserMasterDto.cs" />
     <Compile Include="Services\UserMaster\UserMasterService.cs" />
     <Compile Include="Services\WorkDayArea\Domain\WorkAreaModel.cs" />

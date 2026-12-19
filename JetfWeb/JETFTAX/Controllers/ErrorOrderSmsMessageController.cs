@@ -16,10 +16,12 @@ namespace JETFTAX.Controllers
 {
     public class ErrorOrderSmsMessageController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly ErrorOrderSmsMessageService _errorOrderSmsMessageService;
 
-        public ErrorOrderSmsMessageController(ErrorOrderSmsMessageService errorOrderSmsMessageService)
+        public ErrorOrderSmsMessageController(ErrorOrderSmsMessageService errorOrderSmsMessageService, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _errorOrderSmsMessageService = errorOrderSmsMessageService;
         }
 
@@ -49,7 +51,7 @@ namespace JETFTAX.Controllers
                 return Json(new ResponseModel("簡訊內容沒有輸入：＜分提單號＞"));
             }
 
-            var userId = UserContextService.GetUserId();
+            var userId = _currentUser.UserId;
 
             var result = _errorOrderSmsMessageService.Create(model, userId);
 
@@ -71,7 +73,7 @@ namespace JETFTAX.Controllers
                 return Json(new ResponseModel("簡訊內容沒有輸入：＜分提單號＞"));
             }
 
-            var userId = UserContextService.GetUserId();
+            var userId = _currentUser.UserId;
 
             var result = _errorOrderSmsMessageService.Update(model, userId);
 

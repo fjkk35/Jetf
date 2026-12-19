@@ -16,14 +16,17 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.UploadFlightArrival)]
     public sealed class FlightArrivalUploadController : Controller
     {
+        private readonly ICurrentUser _currentUser;
         private readonly FlightArrivalUploadService _service;
 
         /// <summary>
         /// 建立檔案上傳控制器。
         /// </summary>
         /// <param name="service">檔案上傳服務。</param>
-        public FlightArrivalUploadController(FlightArrivalUploadService service)
+        /// <param name="currentUser">目前登入者資訊。</param>
+        public FlightArrivalUploadController(FlightArrivalUploadService service, ICurrentUser currentUser)
         {
+            _currentUser = currentUser;
             _service = service;
         }
 
@@ -65,7 +68,7 @@ namespace JETFTAX.Controllers
                 var filePath = Path.Combine(uploadDirectory, fileName);
                 file.SaveAs(filePath);
 
-                response = _service.UploadFile(filePath, UserContextService.GetUserId());
+                response = _service.UploadFile(filePath, _currentUser.UserId);
             }
             catch (Exception ex)
             {

@@ -22,6 +22,7 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenOriginalService : _BaseService
     {
+        private readonly ICurrentUser _currentUser;
         private const string HctTransName = "新竹";
 
         private static readonly string[] RequiredHeaders =
@@ -73,9 +74,10 @@ namespace Service.Services.SeaShenzhenOriginal
             { "eqmny", "代收金額" }
         };
 
-        public SeaShenzhenOriginalService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
+        public SeaShenzhenOriginalService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext, ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
@@ -757,7 +759,7 @@ namespace Service.Services.SeaShenzhenOriginal
         private SaveResult SaveUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows, DateTime dataDate)
         {
             var now = DateTime.Now;
-            var userId = GetUserId();
+            var userId = _currentUser.UserId;
             var jetfSerials = uploadRows
                 .Select(x => x.JetfSerial.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
