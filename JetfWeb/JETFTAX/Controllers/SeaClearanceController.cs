@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using JETFTAX.Extensions;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -59,7 +60,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaClearance)]
         public ActionResult GetSeaCustomerList()
         {
-            var result = _seaClearanceService.GetSeaCustomerList();
+            var result = _seaClearanceService.GetSeaCustomerList().ToSelectListItems();
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }

@@ -29,8 +29,6 @@ using System.Runtime.Caching;
 using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
-using System.Web.UI;
 using TelegramLibrary.Model;
 
 namespace Service.Services.SeaClearance
@@ -1019,14 +1017,14 @@ namespace Service.Services.SeaClearance
         ///  取得海運客戶
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetSeaCustomerList()
+        public IEnumerable<OptionModel> GetSeaCustomerList()
         {
             var sql = @"
                         select Cust_Code,Cust_Name from jetf.dbo.SeaClearanceCustomer
                         order by Cust_Code
                         ";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.Cust_Code,
                 Text = $"{item.Cust_Code}-{item.Cust_Name}"

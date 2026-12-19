@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CptStatusReport;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.CptStatusReport;
 using JETFTAX.Models.CptTradeVan;
 using JETFTAX.Models.SeaUnreceivedOrder;
 using NPOI.SS.UserModel;
@@ -30,7 +31,7 @@ namespace JETFTAX.Controllers
         {
           SeaUnreceivedOrderViewModel vm = new SeaUnreceivedOrderViewModel()
           {
-              DataTypeList = EnumHelper.ToSelectList<SeaErrorReportEnum>(),
+              DataTypeList = EnumHelper.GetOptions<SeaErrorReportEnum>().ToSelectListItems(),
           };
           return View(vm);
         }

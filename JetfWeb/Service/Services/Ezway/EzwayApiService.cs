@@ -21,7 +21,6 @@ using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace Service.Services.Ezway
 {
@@ -153,12 +152,18 @@ namespace Service.Services.Ezway
             { BatchQueryUrl, "v1/realname/preverify-result-batch 整批查詢" }
         };
 
+        private readonly IExternalSessionStore _session;
+
         /// <summary>
         /// 建立 Ezway 服務實例。
         /// </summary>
-        public EzwayApiService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        protected EzwayApiService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            IExternalSessionStore session)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _session = session ?? throw new ArgumentNullException(nameof(session));
         }
 
         /// <summary>
@@ -789,7 +794,7 @@ namespace Service.Services.Ezway
         {
             ValidateQuerySession();
 
-            string url = QuerySettingUrl + "?userId=" + HttpUtility.UrlEncode(GetStoredUserId());
+            string url = QuerySettingUrl + "?userId=" + WebUtility.UrlEncode(GetStoredUserId());
 
             using (var httpClient = CreateHttpClient(GetStoredJwtToken()))
             using (var requestMessage = CreateJsonRequest(HttpMethod.Get, url))
@@ -1069,7 +1074,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private async Task<List<EzwaySeaBrokerOption>> FetchAttorneyGroupOptionsAsync(string storedUserId)
         {
-            string url = AttorneyGroupUrl + "?userId=" + HttpUtility.UrlEncode(storedUserId) + "&lang=TW";
+            string url = AttorneyGroupUrl + "?userId=" + WebUtility.UrlEncode(storedUserId) + "&lang=TW";
 
             using (var httpClient = CreateHttpClient(GetStoredJwtToken()))
             using (var requestMessage = CreateJsonRequest(HttpMethod.Get, url))
@@ -1143,7 +1148,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private async Task<List<EzwaySeaConsolidatorOption>> FetchConsolidatorOptionsAsync(string storedUserId)
         {
-            string url = BrokerAttorneyGroupEcUrl + "?userId=" + HttpUtility.UrlEncode(storedUserId) + "&lang=TW";
+            string url = BrokerAttorneyGroupEcUrl + "?userId=" + WebUtility.UrlEncode(storedUserId) + "&lang=TW";
 
             using (var httpClient = CreateHttpClient(GetStoredJwtToken()))
             using (var requestMessage = CreateJsonRequest(HttpMethod.Get, url))
@@ -2105,7 +2110,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private string GetActiveAccountKey()
         {
-            return NormalizeAccountSessionKey(HttpContext.Current?.Session?[SessionActiveAccountKey] as string);
+            return NormalizeAccountSessionKey(_session.Get<string>(SessionActiveAccountKey));
         }
 
         /// <summary>
@@ -2113,10 +2118,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private void SetActiveAccountKey(string accountSessionKey)
         {
-            if (HttpContext.Current?.Session != null)
-            {
-                HttpContext.Current.Session[SessionActiveAccountKey] = NormalizeAccountSessionKey(accountSessionKey);
-            }
+            _session.Set(SessionActiveAccountKey, NormalizeAccountSessionKey(accountSessionKey));
         }
 
         /// <summary>
@@ -2124,10 +2126,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private void ClearActiveAccount()
         {
-            if (HttpContext.Current?.Session != null)
-            {
-                HttpContext.Current.Session[SessionActiveAccountKey] = null;
-            }
+            _session.Set(SessionActiveAccountKey, null);
         }
 
         /// <summary>
@@ -2160,12 +2159,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private List<EzwayLoggedInAccount> GetLoggedInAccounts()
         {
-            if (HttpContext.Current?.Session == null)
-            {
-                return new List<EzwayLoggedInAccount>();
-            }
-
-            return HttpContext.Current.Session[SessionLoggedInAccountsKey] as List<EzwayLoggedInAccount>
+            return _session.Get<List<EzwayLoggedInAccount>>(SessionLoggedInAccountsKey)
                 ?? new List<EzwayLoggedInAccount>();
         }
 
@@ -2174,10 +2168,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private void StoreLoggedInAccounts(List<EzwayLoggedInAccount> accounts)
         {
-            if (HttpContext.Current?.Session != null)
-            {
-                HttpContext.Current.Session[SessionLoggedInAccountsKey] = accounts ?? new List<EzwayLoggedInAccount>();
-            }
+            _session.Set(SessionLoggedInAccountsKey, accounts ?? new List<EzwayLoggedInAccount>());
         }
 
         /// <summary>
@@ -2218,7 +2209,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private string GetStoredAnonymousToken()
         {
-            return HttpContext.Current?.Session?[SessionAnonymousTokenKey] as string;
+            return _session.Get<string>(SessionAnonymousTokenKey);
         }
 
         /// <summary>
@@ -2232,7 +2223,7 @@ namespace Service.Services.Ezway
                 return null;
             }
 
-            return HttpContext.Current?.Session?[SessionJwtTokenKeyPrefix + targetAccountKey] as string;
+            return _session.Get<string>(SessionJwtTokenKeyPrefix + targetAccountKey);
         }
 
         /// <summary>
@@ -2246,7 +2237,7 @@ namespace Service.Services.Ezway
                 return null;
             }
 
-            return HttpContext.Current?.Session?[SessionUserIdKeyPrefix + targetAccountKey] as string;
+            return _session.Get<string>(SessionUserIdKeyPrefix + targetAccountKey);
         }
 
         /// <summary>
@@ -2260,7 +2251,7 @@ namespace Service.Services.Ezway
                 return null;
             }
 
-            return HttpContext.Current?.Session?[SessionBrokerBanKeyPrefix + targetAccountKey] as string;
+            return _session.Get<string>(SessionBrokerBanKeyPrefix + targetAccountKey);
         }
 
         /// <summary>
@@ -2268,10 +2259,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private void StoreAnonymousToken(string token)
         {
-            if (HttpContext.Current?.Session != null)
-            {
-                HttpContext.Current.Session[SessionAnonymousTokenKey] = NormalizeBearerToken(token);
-            }
+            _session.Set(SessionAnonymousTokenKey, NormalizeBearerToken(token));
         }
 
         /// <summary>
@@ -2279,10 +2267,7 @@ namespace Service.Services.Ezway
         /// </summary>
         private void ClearAnonymousToken()
         {
-            if (HttpContext.Current?.Session != null)
-            {
-                HttpContext.Current.Session[SessionAnonymousTokenKey] = null;
-            }
+            _session.Set(SessionAnonymousTokenKey, null);
         }
 
         /// <summary>
@@ -2290,15 +2275,15 @@ namespace Service.Services.Ezway
         /// </summary>
         private void StoreAuthenticatedSession(EzwayLoggedInAccount currentAccount, string jwtToken, string userId, string brokerBan)
         {
-            if (HttpContext.Current?.Session == null || currentAccount == null)
+            if (currentAccount == null)
             {
                 return;
             }
 
             string accountSessionKey = NormalizeAccountSessionKey(currentAccount.AccountSessionKey);
-            HttpContext.Current.Session[SessionJwtTokenKeyPrefix + accountSessionKey] = NormalizeBearerToken(jwtToken);
-            HttpContext.Current.Session[SessionUserIdKeyPrefix + accountSessionKey] = userId?.Trim();
-            HttpContext.Current.Session[SessionBrokerBanKeyPrefix + accountSessionKey] = brokerBan?.Trim();
+            _session.Set(SessionJwtTokenKeyPrefix + accountSessionKey, NormalizeBearerToken(jwtToken));
+            _session.Set(SessionUserIdKeyPrefix + accountSessionKey, userId?.Trim());
+            _session.Set(SessionBrokerBanKeyPrefix + accountSessionKey, brokerBan?.Trim());
             UpsertLoggedInAccount(currentAccount);
             SetActiveAccountKey(accountSessionKey);
         }
@@ -2308,20 +2293,15 @@ namespace Service.Services.Ezway
         /// </summary>
         private void ClearAuthenticatedSession(string accountSessionKey = null)
         {
-            if (HttpContext.Current?.Session == null)
-            {
-                return;
-            }
-
             string targetAccountKey = ResolveTargetAccountKey(accountSessionKey);
             if (string.IsNullOrWhiteSpace(targetAccountKey))
             {
                 return;
             }
 
-            HttpContext.Current.Session[SessionJwtTokenKeyPrefix + targetAccountKey] = null;
-            HttpContext.Current.Session[SessionUserIdKeyPrefix + targetAccountKey] = null;
-            HttpContext.Current.Session[SessionBrokerBanKeyPrefix + targetAccountKey] = null;
+            _session.Set(SessionJwtTokenKeyPrefix + targetAccountKey, null);
+            _session.Set(SessionUserIdKeyPrefix + targetAccountKey, null);
+            _session.Set(SessionBrokerBanKeyPrefix + targetAccountKey, null);
 
             List<EzwayLoggedInAccount> accounts = GetLoggedInAccounts()
                 .Where(item => item != null && !string.Equals(item.AccountSessionKey, targetAccountKey, StringComparison.OrdinalIgnoreCase))

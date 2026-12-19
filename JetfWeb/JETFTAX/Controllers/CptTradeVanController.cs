@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CptTradeVan;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.CptTradeVan;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Extensions;
@@ -36,7 +37,7 @@ namespace JETFTAX.Controllers
         {
             CptTradeVanViewModel vm = new CptTradeVanViewModel()
             {
-                ddlSourceList = _dropDownListService.GetCptTradeVanEnumList(),
+                ddlSourceList = _dropDownListService.GetCptTradeVanEnumList().ToSelectListItems(),
             };
             return View(vm);
         }

@@ -137,8 +137,9 @@ namespace Service.Services.SearchTax
         /// 取得物流貨號的費用明細與配送進度，並寫入貨況查詢紀錄。
         /// </summary>
         /// <param name="dlvInv">物流貨號。</param>
+        /// <param name="clientIp">查詢來源 IP。</param>
         /// <returns>明細資料。</returns>
-        public SearchTaxDetail GetDetail(string dlvInv)
+        public SearchTaxDetail GetDetail(string dlvInv, string clientIp)
         {
             dlvInv = dlvInv?.Trim();
             if (string.IsNullOrEmpty(dlvInv))
@@ -163,7 +164,7 @@ namespace Service.Services.SearchTax
                     .ToList()
             };
 
-            InsertCargoStatusLog(dlvInv);
+            InsertCargoStatusLog(dlvInv, clientIp);
 
             return detail;
         }
@@ -203,7 +204,8 @@ namespace Service.Services.SearchTax
         /// 寫入貨況查詢紀錄；寫入失敗不影響查詢。
         /// </summary>
         /// <param name="dlvInv">物流貨號。</param>
-        private void InsertCargoStatusLog(string dlvInv)
+        /// <param name="clientIp">查詢來源 IP。</param>
+        private void InsertCargoStatusLog(string dlvInv, string clientIp)
         {
             const string sql = @"
                 INSERT [jetf].[dbo].[LOG_CARGO_STATUS]([DLV_INV],[SEARCH_TIME],[REMARK],[USER_ID],[USER_IP])
@@ -217,7 +219,7 @@ namespace Service.Services.SearchTax
                     new SqlParameter("@SearchTime", SqlDbType.NVarChar) { Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") },
                     new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogRemark },
                     new SqlParameter("@UserId", SqlDbType.NVarChar) { Value = (object)_currentUser.UserId ?? DBNull.Value },
-                    new SqlParameter("@UserIp", SqlDbType.NVarChar) { Value = (object)_globalService.GetIPAddress() ?? DBNull.Value });
+                    new SqlParameter("@UserIp", SqlDbType.NVarChar) { Value = (object)clientIp ?? DBNull.Value });
             }
             catch (Exception)
             {

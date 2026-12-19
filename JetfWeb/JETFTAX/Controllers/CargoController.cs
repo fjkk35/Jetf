@@ -1,4 +1,5 @@
-﻿using FluentFTP;
+﻿using JETFTAX.Extensions;
+using FluentFTP;
 using JETFTAX.Models;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -23,14 +24,12 @@ namespace JETFTAX.Controllers
     public class CargoController : Controller
     {
         private readonly ICurrentUser _currentUser;
-        private readonly GlobalService _globalService;
         private readonly CargoService _cargoService;
         private readonly CustomerService _customerService;
 
-        public CargoController(GlobalService globalService, CargoService cargoService, CustomerService customerService, ICurrentUser currentUser)
+        public CargoController(CargoService cargoService, CustomerService customerService, ICurrentUser currentUser)
         {
             _currentUser = currentUser;
-            _globalService = globalService;
             _cargoService = cargoService;
             _customerService = customerService;
         }
@@ -79,7 +78,7 @@ namespace JETFTAX.Controllers
                     Dlv_Inv = taxNumber,
                     Remark = "稅單查詢",
                     Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    User_Ip = _globalService.GetIPAddress(),
+                    User_Ip = Request.GetClientIpAddress(),
                     User_Id = _currentUser.UserId
                 });
 
@@ -150,7 +149,7 @@ namespace JETFTAX.Controllers
                 Dlv_Inv = cargoNumber,
                 Remark = "簽收單查詢",
                 Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = _globalService.GetIPAddress(),
+                User_Ip = Request.GetClientIpAddress(),
                 User_Id = _currentUser.UserId
             });
 

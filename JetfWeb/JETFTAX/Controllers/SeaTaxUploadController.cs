@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.SeaTaxUpload;
@@ -69,7 +70,7 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.UploadSeaTax, Authority.DownloadSeaTax)]
         public JsonResult GetSeaTaxTypeList()
         {
-            var list = _dropDownListService.GetSeaTaxTypeList();
+            var list = _dropDownListService.GetSeaTaxTypeList().ToSelectListItems();
             return Json(list, JsonRequestBehavior.AllowGet);
         }
 

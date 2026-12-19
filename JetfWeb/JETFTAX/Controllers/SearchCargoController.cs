@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.SearchCargo;
@@ -68,7 +69,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-            var detail = _searchCargoService.GetCargoDetail(source, id);
+                var detail = _searchCargoService.GetCargoDetail(source, id, Request.GetClientIpAddress());
 
                 if (detail == null)
                 {

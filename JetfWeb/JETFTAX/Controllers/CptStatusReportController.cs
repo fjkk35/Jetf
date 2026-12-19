@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CptStatusReport;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.CptStatusReport;
 using JETFTAX.Models.CptTradeVan;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
@@ -30,8 +31,8 @@ namespace JETFTAX.Controllers
         {
             var vm = new CptStatusReportViewModel()
             {
-                DataTypeList = EnumHelper.ToSelectList<DataTypeEnum>(),
-                CptStatusList = EnumHelper.ToSelectList<CptStatusEnum>(),
+                DataTypeList = EnumHelper.GetOptions<DataTypeEnum>().ToSelectListItems(),
+                CptStatusList = EnumHelper.GetOptions<CptStatusEnum>().ToSelectListItems(),
                 StartDate = DateTime.Now.ToString("yyyy-MM-dd"),
                 EndDate = DateTime.Now.ToString("yyyy-MM-dd"),
             };

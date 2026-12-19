@@ -1,4 +1,5 @@
-﻿using Service.Services;
+﻿using JETFTAX.Extensions;
+using Service.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,7 +24,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         public ActionResult GetSeaCustomerList()
         {
-           var result = _dropDownListService.GetSeaCustomerList();
+           var result = _dropDownListService.GetSeaCustomerList().ToSelectListItems();
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }
@@ -34,7 +35,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         public ActionResult GetSeaWarehouseTypeList()
         {
-            var result = _dropDownListService.GetSeaWarehouseTypeList();
+            var result = _dropDownListService.GetSeaWarehouseTypeList().ToSelectListItems();
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }
@@ -45,7 +46,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         public ActionResult GetPostEntryTypeList()
         {
-            var result = _dropDownListService.GetPostEntryTypeList();
+            var result = _dropDownListService.GetPostEntryTypeList().ToSelectListItems();
 
             return Json(result, JsonRequestBehavior.AllowGet);
         }

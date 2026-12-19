@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using JETFTAX.Extensions;
+using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -82,7 +83,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                var customerList = _dropDownListService.GetAirCustomerList();
+                var customerList = _dropDownListService.GetAirCustomerList().ToSelectListItems();
 
                 return Json(customerList, JsonRequestBehavior.AllowGet);
             }

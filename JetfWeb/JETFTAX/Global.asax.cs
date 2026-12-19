@@ -92,15 +92,13 @@ namespace JETFTAX
             var requestScopeTag = MatchingScopeLifetimeTags.RequestLifetimeScopeTag;
             var backgroundJobScopeTag = AutofacJobActivator.LifetimeScopeTag;
 
-            // 排程沒有登入者，即使由網站觸發也不可沿用要求中的帳號。
-            builder.Register(scope =>
-                   {
-                       var isJob = Equals(scope.Resolve<ILifetimeScope>().Tag, backgroundJobScopeTag);
-                       var context = isJob ? null : HttpContext.Current;
-                       return new MvcCurrentUser(context == null ? null : new HttpContextWrapper(context));
-                   })
+            builder.Register(scope => new MvcCurrentUser(GetRequestContext(scope)))
                    .AsSelf()
                    .As<ICurrentUser>()
+                   .InstancePerMatchingLifetimeScope(requestScopeTag, backgroundJobScopeTag);
+
+            builder.Register(scope => new MvcExternalSessionStore(GetRequestContext(scope)))
+                   .As<IExternalSessionStore>()
                    .InstancePerMatchingLifetimeScope(requestScopeTag, backgroundJobScopeTag);
 
             builder.RegisterType<JetfDbContext>()
@@ -160,6 +158,14 @@ namespace JETFTAX
             builder.RegisterType<SjlJobService>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<SeaShenzhenHctJobService>().AsSelf().InstancePerLifetimeScope();
             builder.RegisterType<ShipmentInboundProcessStageTransferJobService>().AsSelf().InstancePerLifetimeScope();
+        }
+
+        /// <summary>背景排程不沿用網站要求的登入者或外部系統 Session。</summary>
+        private static HttpContextBase GetRequestContext(IComponentContext scope)
+        {
+            var isJob = Equals(scope.Resolve<ILifetimeScope>().Tag, AutofacJobActivator.LifetimeScopeTag);
+            var context = isJob ? null : HttpContext.Current;
+            return context == null ? null : new HttpContextWrapper(context);
         }
 
         private void ConfigureServices(ServiceCollection services)

@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CainiaoHiLifeTax;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.CainiaoHiLifeTax;
 using JETFTAX.Models.CainiaoHiLifeTaxDetails;
 using JETFTAX.Models.HctEtlTax;
 using Service.EnumTax;
@@ -39,7 +40,7 @@ namespace JETFTAX.Controllers
             vm.StartDate = $"{DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd")} 22:00:00";
             vm.EndDate = $"{DateTime.Now.ToString("yyyy-MM-dd")} 08:00:00";
 
-            vm.CustomerList = _dropDownListService.GetEtlCustomerList();
+            vm.CustomerList = _dropDownListService.GetEtlCustomerList().ToSelectListItems();
 
 
             return View(vm);

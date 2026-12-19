@@ -1,3 +1,4 @@
+using JETFTAX.Extensions;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
@@ -33,14 +34,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaCustomerShippingDetails)]
         public JsonResult GetWarehouseList()
         {
-            return Json(_dropDownListService.GetSeaTaxTypeList(), JsonRequestBehavior.AllowGet);
+            return Json(_dropDownListService.GetSeaTaxTypeList().ToSelectListItems(), JsonRequestBehavior.AllowGet);
         }
 
         [HttpGet]
         [UserAuthorize(Authority.SeaCustomerShippingDetails)]
         public JsonResult GetCustomerList()
         {
-            return Json(_dropDownListService.GetSeaCustomerList(), JsonRequestBehavior.AllowGet);
+            return Json(_dropDownListService.GetSeaCustomerList().ToSelectListItems(), JsonRequestBehavior.AllowGet);
         }
 
         [HttpPost]

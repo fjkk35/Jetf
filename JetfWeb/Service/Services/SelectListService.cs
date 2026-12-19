@@ -1,11 +1,9 @@
-﻿using Service.EnumTax;
+﻿using Service.Models;
+using Service.EnumTax;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.Mvc;
 
 namespace Service.Services
 {
@@ -15,10 +13,10 @@ namespace Service.Services
         /// 取得空運稅金種類
         /// </summary>
         /// <returns></returns>
-        public static IEnumerable<SelectListItem> GetEtlTaxTypeList()
+        public static IEnumerable<OptionModel> GetEtlTaxTypeList()
         {
             var etlTaxTypeList = Enum.GetValues(typeof(EtlTaxType)).Cast<EtlTaxType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)
@@ -30,10 +28,10 @@ namespace Service.Services
         /// 取得華儲查詢-華儲Url
         /// </summary>
         /// <returns></returns>
-        public static IEnumerable<SelectListItem> GetTactReptileUrlList()
+        public static IEnumerable<OptionModel> GetTactReptileUrlList()
         {
             var list = Enum.GetValues(typeof(TactReptileUrl)).Cast<TactReptileUrl>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)
@@ -45,10 +43,10 @@ namespace Service.Services
         /// 取得遠雄查詢-遠雄Url
         /// </summary>
         /// <returns></returns>
-        public static IEnumerable<SelectListItem> GetFtzReptileUrlList()
+        public static IEnumerable<OptionModel> GetFtzReptileUrlList()
         {
             var list = Enum.GetValues(typeof(FtzReptileUrl)).Cast<FtzReptileUrl>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)

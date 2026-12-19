@@ -15,20 +15,22 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace Service.Services.Ftz
 {
     public partial class FtzService : _BaseService
     {
         private readonly AirMainComparisonService _airMainComparisonService;
+        private readonly IExternalSessionStore _session;
 
         public FtzService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
-            AirMainComparisonService airMainComparisonService)
+            AirMainComparisonService airMainComparisonService,
+            IExternalSessionStore session)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _session = session ?? throw new ArgumentNullException(nameof(session));
             _airMainComparisonService = airMainComparisonService
                 ?? throw new ArgumentNullException(nameof(airMainComparisonService));
         }
@@ -47,17 +49,11 @@ namespace Service.Services.Ftz
         /// </summary>
         private HttpClient GetHttpClient()
         {
-            var session = HttpContext.Current?.Session;
-            if (session == null)
-            {
-                return CreateHttpClient(new CookieContainer());
-            }
-
-            var cookieContainer = session[SESSION_COOKIE_CONTAINER] as CookieContainer;
+            var cookieContainer = _session.Get<CookieContainer>(SESSION_COOKIE_CONTAINER);
             if (cookieContainer == null)
             {
                 cookieContainer = new CookieContainer();
-                session[SESSION_COOKIE_CONTAINER] = cookieContainer;
+                _session.Set(SESSION_COOKIE_CONTAINER, cookieContainer);
             }
 
             return CreateHttpClient(cookieContainer);

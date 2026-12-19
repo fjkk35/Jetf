@@ -121,7 +121,7 @@ namespace Service.Services.SearchCargo
         /// <summary>
         /// 取得貨況明細
         /// </summary>
-        public CargoDetailResponse GetCargoDetail(string source, string id)
+        public CargoDetailResponse GetCargoDetail(string source, string id, string clientIp)
         {
             var data = GetCargoRowBySourceAndId(source, id);
             if (data == null)
@@ -321,7 +321,7 @@ namespace Service.Services.SearchCargo
                 Dlv_Inv = detail.Dlv_Inv,
                 Remark = "貨況查詢",
                 Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = GetIPAddress(),
+                User_Ip = clientIp,
                 User_Id = _currentUser.UserId
             });
 

@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.EtlClearanceDetails;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.EtlClearanceDetails;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
@@ -20,16 +21,13 @@ namespace JETFTAX.Controllers
     {
         private readonly ICurrentUser _currentUser;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
-        private readonly GlobalService _globalService;
 
         public EtlClearanceDetailsController(
             EtlClearanceDetailsService etlClearanceDetailsService,
-            GlobalService globalService,
             ICurrentUser currentUser)
         {
             _currentUser = currentUser;
             _etlClearanceDetailsService = etlClearanceDetailsService;
-            _globalService = globalService;
         }
 
         /// <summary>
@@ -72,7 +70,7 @@ namespace JETFTAX.Controllers
                 {
                     WorkName = "空快清關明細表",
                     DownloadTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    Ip = _globalService.GetIPAddress(),
+                    Ip = Request.GetClientIpAddress(),
                     UserId = _currentUser.UserId
                 });
             }

@@ -17,8 +17,11 @@ namespace Service.Services.Ezway
         /// <summary>
         /// 建立 Ezway 海運服務實例。
         /// </summary>
-        public EzwaySeaService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
-            : base(jetfDbContext, dataCenterDbContext)
+        public EzwaySeaService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            IExternalSessionStore session)
+            : base(jetfDbContext, dataCenterDbContext, session)
         {
         }
 

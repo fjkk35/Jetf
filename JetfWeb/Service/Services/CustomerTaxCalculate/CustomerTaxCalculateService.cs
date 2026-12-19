@@ -12,7 +12,6 @@ using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.UI.WebControls;
 
 namespace Service.Services.CustomerTaxCalculate
 {

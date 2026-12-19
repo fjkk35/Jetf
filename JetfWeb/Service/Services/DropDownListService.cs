@@ -1,17 +1,11 @@
-﻿using Service.EnumTax;
+﻿using Service.Models;
+using Service.EnumTax;
 using System;
-using System.Collections;
-using System.Web;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.Mvc;
 using Dapper;
 using Service.Extensions;
-using System.Data.SqlClient;
-using System.Data;
 
 namespace Service.Services
 {
@@ -27,10 +21,10 @@ namespace Service.Services
         /// 取得空運稅金種類
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetEtlTaxTypeList()
+        public IEnumerable<OptionModel> GetEtlTaxTypeList()
         {
             var etlTaxTypeList = Enum.GetValues(typeof(EtlTaxType)).Cast<EtlTaxType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)
@@ -42,10 +36,10 @@ namespace Service.Services
         /// 取得海運稅金種類
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetSeaTaxTypeList()
+        public IEnumerable<OptionModel> GetSeaTaxTypeList()
         {
             var etlTaxTypeList = Enum.GetValues(typeof(SeaTaxType)).Cast<SeaTaxType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = item.ToDescription()
@@ -57,10 +51,10 @@ namespace Service.Services
         /// 海運倉別
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetSeaWarehouseTypeList()
+        public IEnumerable<OptionModel> GetSeaWarehouseTypeList()
         {
             return Enum.GetValues(typeof(SeaWarehouseType)).Cast<SeaWarehouseType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = item.ToDescription()
@@ -71,10 +65,10 @@ namespace Service.Services
         /// 報關方式
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetPostEntryTypeList()
+        public IEnumerable<OptionModel> GetPostEntryTypeList()
         {
             return Enum.GetValues(typeof(PostEntryType)).Cast<PostEntryType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = item.ToDescription()
@@ -87,11 +81,11 @@ namespace Service.Services
         /// 取得物流公司
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetCompanyList()
+        public IEnumerable<OptionModel> GetCompanyList()
         {
             var sql = @" select * from jetf.[dbo].[CompanyList] order by COMPANY_NO";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.COMPANY,
                 Text = item.COMPANY
@@ -104,13 +98,13 @@ namespace Service.Services
         /// 取得罐頭簡訊
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetErrorOrderSmsMessages()
+        public IEnumerable<OptionModel> GetErrorOrderSmsMessages()
         {
             var sql = @"
                         select * from jetf.[dbo].[ErrorOrderSmsMessage]
                         ";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.Id.ToString(),
                 Text = item.Name
@@ -123,10 +117,10 @@ namespace Service.Services
         /// 取得稅金收費方式
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetTaxPaymentTypeList()
+        public IEnumerable<OptionModel> GetTaxPaymentTypeList()
         {
             var list = Enum.GetValues(typeof(TaxPaymentType)).Cast<TaxPaymentType>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)
@@ -138,10 +132,10 @@ namespace Service.Services
         /// 取得Cpt單一入口網站查詢
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetCptTradeVanEnumList()
+        public IEnumerable<OptionModel> GetCptTradeVanEnumList()
         {
             var list = Enum.GetValues(typeof(CptTradeVanEnum)).Cast<CptTradeVanEnum>()
-                                .Select(item => new SelectListItem
+                                .Select(item => new OptionModel
                                 {
                                     Value = item.ToString(),
                                     Text = GetDescription(item)
@@ -153,7 +147,7 @@ namespace Service.Services
         /// 取得海運客戶
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetSeaCustomerList()
+        public IEnumerable<OptionModel> GetSeaCustomerList()
         {
             var sql = @"
                         select Cust_Code,Cust_Name from DATA_CENTER.dbo.SYS_CUST
@@ -161,7 +155,7 @@ namespace Service.Services
                         order by Cust_Code
                         ";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.Cust_Code,
                 Text =$"{item.Cust_Code}-{item.Cust_Name}"
@@ -174,7 +168,7 @@ namespace Service.Services
         /// 取得空運客戶
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetAirCustomerList()
+        public IEnumerable<OptionModel> GetAirCustomerList()
         {
             var sql = @"
                         select Cust_Code,Cust_Name from DATA_CENTER.dbo.SYS_CUST
@@ -182,7 +176,7 @@ namespace Service.Services
                         ORDER BY Cust_Code
                         ";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.Cust_Code,
                 Text = item.Cust_Name
@@ -195,7 +189,7 @@ namespace Service.Services
         /// 取得空運客戶
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<SelectListItem> GetEtlCustomerList()
+        public IEnumerable<OptionModel> GetEtlCustomerList()
         {
             var sql = @"
                        select distinct CUST_ID,CUSTOMER from jetf.dbo.customer_master
@@ -203,7 +197,7 @@ namespace Service.Services
                        order by CUST_ID
                         ";
 
-            var list = conn.Query(sql).Select(item => new SelectListItem
+            var list = conn.Query(sql).Select(item => new OptionModel
             {
                 Value = item.CUST_ID,
                 Text = $"{item.CUST_ID}-{item.CUSTOMER}"

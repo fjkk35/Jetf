@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models;
 using JETFTAX.Models.BatchUploadProcess;
 using JETFTAX.Models.ErrorOrderSend;
 using NPOI.SS.UserModel;
@@ -42,7 +43,7 @@ namespace JETFTAX.Controllers
         public ActionResult Index()
         {
             var vm = new ErrorOrderSendViewModel();
-            vm.SmsMessageList = _dropDownListService.GetErrorOrderSmsMessages();
+            vm.SmsMessageList = _dropDownListService.GetErrorOrderSmsMessages().ToSelectListItems();
             vm.ErrorOrderSendList = _errorOrderSendService.GetErrorOrderSend();
 
             return View(vm);

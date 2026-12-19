@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.ErrorOrderSendCustomer;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.ErrorOrderSendCustomer;
 using JETFTAX.Models.SeaClearanceCustTaxPayment;
 using Service.EnumTax;
 using Service.Models;
@@ -35,8 +36,8 @@ namespace JETFTAX.Controllers
             var vm = new SeaClearanceCustTaxPaymentViewModel() 
             {
                 List = _seaClearanceCustTaxPaymentService.GetSeaClearanceCustTaxPayment(),
-                CustList = _dropDownListService.GetSeaCustomerList(),
-                TaxPaymentTypeList = _dropDownListService.GetTaxPaymentTypeList()
+                CustList = _dropDownListService.GetSeaCustomerList().ToSelectListItems(),
+                TaxPaymentTypeList = _dropDownListService.GetTaxPaymentTypeList().ToSelectListItems()
             };
             
             return View(vm);

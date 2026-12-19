@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.SeaClearanceCustTaxPayment;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.SeaClearanceCustTaxPayment;
 using JETFTAX.Models.SeaClearanceFee;
 using Service.EnumTax;
 using Service.Models;
@@ -32,7 +33,7 @@ namespace JETFTAX.Controllers
         {
             var vm = new SeaClearanceFeeViewModel() 
             {
-                CustList = _dropDownListService.GetSeaCustomerList(),
+                CustList = _dropDownListService.GetSeaCustomerList().ToSelectListItems(),
                 List = _seaClearanceFeeService.GetSeaClearanceFee()
             };
             return View(vm);

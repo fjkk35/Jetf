@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.CainiaoFamilyTax;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models.CainiaoFamilyTax;
 using JETFTAX.Models.SevenElevenEtlTax;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -45,7 +46,7 @@ namespace JETFTAX.Controllers
             vm.StartDate = $"{DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd")} 22:00:00";
             vm.EndDate = $"{DateTime.Now.ToString("yyyy-MM-dd")} 08:00:00";
 
-            vm.CustomerList = EnumHelper.ToSelectList<EtlSevenElevenTax>();
+            vm.CustomerList = EnumHelper.GetOptions<EtlSevenElevenTax>().ToSelectListItems();
 
             return View(vm);
         }

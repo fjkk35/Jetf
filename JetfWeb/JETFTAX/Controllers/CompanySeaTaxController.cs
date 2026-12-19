@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models;
+﻿using JETFTAX.Extensions;
+using JETFTAX.Models;
 using JETFTAX.Models.CompanySeaTax;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -33,8 +34,8 @@ namespace JETFTAX.Controllers
             var vm = new CompanySeaTaxViewModel()
             {
                 DataDate = DateTime.Now.ToString("yyyy-MM-dd"),
-                TaxTypeList = _dropDownListService.GetSeaTaxTypeList(),
-                CompanyList = _dropDownListService.GetCompanyList()
+                TaxTypeList = _dropDownListService.GetSeaTaxTypeList().ToSelectListItems(),
+                CompanyList = _dropDownListService.GetCompanyList().ToSelectListItems()
             };
 
             return View(vm);

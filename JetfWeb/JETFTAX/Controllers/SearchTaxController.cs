@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Extensions;
+using Service.EnumTax;
 using Service.Services.SearchTax;
 using System;
 using System.Web.Mvc;
@@ -59,7 +60,7 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(new { Data = _searchTaxService.GetDetail(dlvInv) });
+                return Json(new { Data = _searchTaxService.GetDetail(dlvInv, Request.GetClientIpAddress()) });
             }
             catch (Exception ex)
             {

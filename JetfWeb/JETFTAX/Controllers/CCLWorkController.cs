@@ -1,4 +1,5 @@
-﻿using iTextSharp.text;
+﻿using JETFTAX.Extensions;
+using iTextSharp.text;
 using iTextSharp.text.pdf;
 using JETFTAX.Models.CCLWork;
 using JETFTAX.Models.EtlClearanceDetails;
@@ -27,20 +28,17 @@ namespace JETFTAX.Controllers
         private readonly ICurrentUser _currentUser;
         private readonly ScanCargoCustomerService _scanCargoCustomerService;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
-        private readonly GlobalService _globalService;
         private readonly CCLWorkService _cclWorkService;
 
         public CCLWorkController(
             ScanCargoCustomerService scanCargoCustomerService,
             EtlClearanceDetailsService etlClearanceDetailsService,
-            GlobalService globalService,
             CCLWorkService cclWorkService,
             ICurrentUser currentUser)
         {
             _currentUser = currentUser;
             _scanCargoCustomerService = scanCargoCustomerService;
             _etlClearanceDetailsService = etlClearanceDetailsService;
-            _globalService = globalService;
             _cclWorkService = cclWorkService;
         }
 
@@ -94,7 +92,7 @@ namespace JETFTAX.Controllers
                 {
                     WorkName = "空快清關主號明細表",
                     DownloadTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    Ip = _globalService.GetIPAddress(),
+                    Ip = Request.GetClientIpAddress(),
                     UserId = _currentUser.UserId
                 });
             }
