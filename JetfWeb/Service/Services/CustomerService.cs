@@ -709,21 +709,6 @@ ORDER BY COMPANY_NO";
             return dt;
         }
 
-        /// <summary>
-        /// 特殊客戶，用電話號碼和客戶收錢
-        /// </summary>
-        /// <returns></returns>
-        public DataTable GetCustomer_Special(string tran_type)
-        {
-            DataTable dt = new DataTable();
-            using (SqlDataAdapter da = new SqlDataAdapter("SELECT * FROM [jetf].[dbo].[customer_special] where TRAN_TYPE=@TRAN_TYPE", conn))
-            {
-                da.SelectCommand.Parameters.Add("@TRAN_TYPE", SqlDbType.NVarChar).Value = tran_type;
-                da.Fill(dt);
-            }
-            return dt;
-        }
-
         //取得客戶
         public DataTable GetCustomerList()
         {

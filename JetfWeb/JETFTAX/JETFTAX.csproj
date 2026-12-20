@@ -2542,7 +2542,6 @@
     <Content Include="Scripts\vendor\jquery\jquery.min.map" />
     <Content Include="Scripts\vendor\jquery\jquery.slim.min.map" />
     <Content Include="Views\Account\Login.cshtml" />
-    <Content Include="Views\Upload\Seatax.cshtml" />
     <Content Include="Views\SeaTaxUpload\Index.cshtml" />
     <Content Include="Views\SeaTaxGUpload\Index.cshtml" />
     <Content Include="Views\DownloadEtlNew\Index.cshtml" />
@@ -2552,8 +2551,6 @@
     <Content Include="Views\SeaMainNumberShippingDetails\Index.cshtml" />
     <Content Include="Views\SeaCustomerShippingDetails\Index.cshtml" />
     <Content Include="Views\Upload\SeataxG.cshtml" />
-    <Content Include="Views\Download\DownloadSea.cshtml" />
-    <Content Include="Views\Download\DownloadEtl.cshtml" />
     <Content Include="Views\Customer\SearchCustomer.cshtml" />
     <Content Include="Views\DownloadIncludeTax\Index.cshtml" />
     <Content Include="Views\Customer\DialogCustomer.cshtml" />

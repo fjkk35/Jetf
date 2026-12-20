@@ -9,10 +9,8 @@ mainApp.controller('LayoutController', function ($scope, $http) {
     var menus = [
         {
             id: 'tax', title: '稅金操作', icon: 'fas fa-fw fa-file-invoice-dollar', partner: 'Tax', children: [
-                //{ id: 'Seatax', text: '1-1.海運稅金資料上傳', url: '~/Upload/Seatax', auth: ['UploadSeaTax'] },
                 { id: 'SeaTaxUploadNew', text: '1-1.海運稅金資料上傳', url: '~/SeaTaxUpload/Index', auth: ['UploadSeaTax'] },
                 { id: 'SeataxG', text: '2-1.G類資料上傳', url: '~/SeaTaxGUpload/Index', auth: ['UploadSeaTaxG'] },
-                //{ id: 'DownloadSea', text: '3-1.物流代收檔下載-海運', url: '~/Download/DownloadSea', auth: ['DownloadSeaTax'] },
                 { id: 'DownloadSeaNew', text: '3-1.物流代收檔下載-海運', url: '~/DownloadSeaNew/Index', auth: ['DownloadSeaTax'] },
                 { id: 'CainiaoSevenElevenSeaTax', text: '3-1-1.菜鳥7-11海運稅金', url: '~/CainiaoSevenElevenSeaTax/Index', auth: ['CainiaoSevenElevenSeaTax'] },
                 { id: 'CainiaoYtoSeaTax', text: '3-1-2.淘寶圓通海運稅金', url: '~/CainiaoYtoSeaTax/Index', auth: ['CainiaoSevenElevenSeaTax'] },
@@ -20,7 +18,6 @@ mainApp.controller('LayoutController', function ($scope, $http) {
                 { id: 'CompanySeaTax', text: '3-1-4.物流公司海運稅金', url: '~/CompanySeaTax/Index', auth: ['DownloadSeaTax'] },
                 { id: 'CainiaoTaixinStarSeaTax', text: '3-1-5.菜鳥海運超峰稅金', url: '~/CainiaoTaixinStarSeaTax/Index', auth: ['CainiaoTaixinStarSeaTax'] },
                 { id: 'SeaTaxCheck', text: '3-1-6.海運稅金檢核', url: '~/SeaTaxCheck/Index', auth: ['SeaTaxCheck'] },
-                //{ id: 'DownloadEtl', text: '3-2.物流代收檔下載-空運', url: '~/Download/DownloadEtl', auth: ['DownloadEtlTax'] },
                 { id: 'DownloadEtlNew', text: '3-2.物流代收檔下載-空運', url: '~/DownloadEtlNew/Index', auth: ['DownloadEtlTax'] },
                 { id: 'CainiaoHiLifeTax', text: '3-2-1.菜鳥空快萊爾富稅金', url: '~/CainiaoHiLifeTax/Index', auth: ['CainiaoHiLifeTax'] },
                 { id: 'CainiaoFamilyTax', text: '3-2-2.菜鳥空快全家稅金', url: '~/CainiaoFamilyTax/Index', auth: ['CainiaoFamilyTax'] },

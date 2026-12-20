@@ -5,7 +5,6 @@ using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using Service.Services;
@@ -23,10 +22,8 @@ namespace JETFTAX.Controllers
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly UploadService _uploadService;
-        private readonly DropDownListService _dropDownListService;
 
         public UploadController(
-            DropDownListService dropDownListService,
             UploadService uploadService,
             ICurrentUser currentUser,
             FileDownloadService downloads,
@@ -35,7 +32,6 @@ namespace JETFTAX.Controllers
             _downloads = downloads;
             _storage = storage;
             _currentUser = currentUser;
-            _dropDownListService = dropDownListService;
             _uploadService = uploadService;
         }
 
@@ -43,139 +39,6 @@ namespace JETFTAX.Controllers
         XSSFDataFormat format;
         XSSFFont font1;
         XSSFCellStyle cs_Title, cs_Title_Left, cs_Center, cs_Center_Blue, cs_Int, cs_Int_Blue, cs_Double, cs_Percent2, dateStyle, date2Style;
-
-        #region 海運稅金驗證配置
-
-        /// <summary>
-        /// 海運稅金類型驗證規則
-        /// </summary>
-        private class SeaTaxValidationRule
-        {
-            public string DisplayName { get; set; }
-            public string[] FileNameKeywords { get; set; }
-
-            public SeaTaxValidationRule(string displayName, params string[] keywords)
-            {
-                DisplayName = displayName;
-                FileNameKeywords = keywords;
-            }
-        }
-
-        /// <summary>
-        /// 取得稅金類型驗證規則
-        /// </summary>
-        private Dictionary<SeaTaxType, SeaTaxValidationRule> SeaTaxValidationRules = new Dictionary<SeaTaxType, SeaTaxValidationRule>
-        {
-            { SeaTaxType.TPCT, new SeaTaxValidationRule("台北貨櫃", "tpct", "TPCT") },
-            { SeaTaxType.TIPC, new SeaTaxValidationRule("台灣港務", "港務") },
-            { SeaTaxType.IPOST, new SeaTaxValidationRule("高雄郵聯", "高雄") },
-            { SeaTaxType.CHWN, new SeaTaxValidationRule("高雄郵聯(全旺)", "全旺") },
-            { SeaTaxType.JFKH, new SeaTaxValidationRule("高雄郵聯(捷豐)", "捷豐") },
-            { SeaTaxType.WAHA, new SeaTaxValidationRule("萬海","萬海") },
-            { SeaTaxType.UNIJ, new SeaTaxValidationRule("連捷","連捷") },
-            { SeaTaxType.JFKL, new SeaTaxValidationRule("基隆港務(捷豐)", "基隆港") }
-        };
-
-        /// <summary>
-        /// 驗證檔案格式和檔名
-        /// </summary>
-        private ResponseModel ValidateSeaTaxFile(string fileName, string fileType, SeaTaxType taxType, string date)
-        {
-            var response = new ResponseModel();
-
-            // 驗證副檔名
-            if (fileType != ".xlsx")
-            {
-                response.status = Status.error;
-                response.msg = $"海運-[{SeaTaxValidationRules[taxType].DisplayName}]副檔名需為xlsx";
-                return response;
-            }
-
-            // 驗證檔名關鍵字
-            var rule = SeaTaxValidationRules[taxType];
-            bool containsKeyword = rule.FileNameKeywords.Any(keyword => fileName.IndexOf(keyword) >= 0);
-            
-            if (!containsKeyword)
-            {
-                string keywords = string.Join("或", rule.FileNameKeywords);
-                response.status = Status.error;
-                response.msg = $"海運-[{rule.DisplayName}]檔名不包含{keywords}，請確認";
-                return response;
-            }
-
-            // 驗證日期
-            if (fileName.IndexOf(date.Substring(4, 4)) < 0)
-            {
-                response.status = Status.error;
-                response.msg = "海運-檔名日期需和上傳日期相同";
-                return response;
-            }
-
-            return response;
-        }
-
-        #endregion
-
-
-        /// <summary>
-        /// 1-1.海運稅金資料上傳
-        /// </summary>
-        /// <returns></returns>
-        //[UserAuthorize("1", "2", Authority.UploadSeaTax)]
-        //[UserAuthorize(Authority.UploadSeaTax)]
-        //public ActionResult Seatax()
-        //{
-        //    SeataxViewModel vm = new SeataxViewModel();
-        //    vm.ddlTaxTypeList = _dropDownListService.GetSeaTaxTypeList();
-        //    vm.date = DateTime.Now.ToString("yyyy-MM-dd");
-        //    return View(vm);
-        //}
-
-        /// <summary>
-        /// 1-1.海運稅金資料上傳-檔案
-        /// </summary>
-        /// <param name="file"></param>
-        /// <param name="vm"></param>
-        /// <returns></returns>
-        //[UserAuthorize("1", "2")]
-        [UserAuthorize(Authority.UploadSeaTax)]
-        public JsonResult UploadFile(HttpPostedFileBase file, SeataxViewModel vm)
-        {
-            ResponseModel resopnseModel = new ResponseModel();
-            try
-            {
-                string fileType, filePath, date;
-                date = Convert.ToDateTime(vm.date).ToString("yyyyMMdd");
-                if (file.HasContent())
-                {
-                    fileType = Path.GetExtension(file.FileName);
-
-                    //驗證
-                    resopnseModel = ValidateSeaTaxFile(file.FileName, fileType, vm.taxType, date);
-
-                    if (resopnseModel.status != Status.error)
-                    {
-                        filePath = _storage.SaveUpload(file);
-
-                        resopnseModel = _uploadService.UploadFile(date, filePath, vm.taxType, _currentUser.UserId);
-                        //記錄LOG
-                        //InsertLog_Rec($"海運稅金{vm.taxType}", fileName);
-                    }
-                }
-                else
-                {
-                    resopnseModel.status = Status.error;
-                    resopnseModel.msg = "未選擇檔案";
-                }
-            }
-            catch (Exception ex)
-            {
-                resopnseModel.status = Status.error;
-                resopnseModel.msg = ex.Message;
-            }
-
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
-        }
 
         /// <summary>
         /// 2-1.G類資料上傳
@@ -186,11 +49,6 @@ namespace JETFTAX.Controllers
         public ActionResult SeataxG()
         {
             SeataxViewModel vm = new SeataxViewModel();
-            //List<SelectListItem> taxTypeList = new List<SelectListItem>();
-            //taxTypeList.Add(new SelectListItem() { Text = "G類TPCT-台北貨櫃", Value = "TPCT" });
-            //taxTypeList.Add(new SelectListItem() { Text = "G類TIPC-台灣港務", Value = "TIPC" });
-            //taxTypeList.Add(new SelectListItem() { Text = "G類IPOST-高雄郵聯", Value = "IPOST" });
-            //vm.ddlTaxTypeList = taxTypeList;
             vm.date = DateTime.Now.ToString("yyyy-MM-dd");
             return View(vm);
         }
@@ -224,8 +82,6 @@ namespace JETFTAX.Controllers
                         filePath = _storage.SaveUpload(file);
 
                         resopnseModel = _uploadService.UploadFileG(date, filePath, _currentUser.UserId);
-                        //記錄LOG
-                        //InsertLog_Rec($"海運G類{vm.taxType}", fileName);
                     }
                 }
                 else
