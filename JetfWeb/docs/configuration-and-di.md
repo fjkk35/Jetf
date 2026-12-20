@@ -6,7 +6,7 @@ MVC 5 主機由 `JETFTAX/Infrastructure/JetfSettings.cs` 讀取下列設定。�
 
 | 設定鍵 | Web.config 區段 | 用途及預設行為 |
 | --- | --- | --- |
-| `DefaultConnection` | `connectionStrings` | 必填。供 JetfDbContext、ADO.NET 與 Dapper 使用。 |
+| `DefaultConnection` | `connectionStrings` | 必填。供 JetfDbContext、ADO.NET、Dapper 與 Telegram 查詢使用。 |
 | `HangfireConnection` | `connectionStrings` | 選填。Release 預設使用主連線。Debug 使用記憶體儲存，不啟動排程伺服器。 |
 | `SsoLoginSecretKey` | `appSettings` | URL 單一登入需要的簽章密鑰。沒有有效設定時無法使用單一登入。 |
 | `DebugAttachmentDirectory` | `appSettings` | Debug 處置附件目錄，預設為 `F:\UploadProcess`。 |
@@ -28,3 +28,5 @@ MVC 5 主機由 `JETFTAX/Infrastructure/JetfSettings.cs` 讀取下列設定。�
 每次 HTTP 要求或背景工作都有獨立作用域。同一作用域共用各自的 JetfDbContext 與 DataCenterDbContext，交由容器釋放。注入服務的 `SqlConnection` 每次解析都會建立新物件，由容器釋放。
 
 `_BaseService` 的 `conn` 在第一次使用時建立，僅供該服務使用。並行操作或獨立交易請透過 `CreateConnection()` 建立另一條連線，並用 `using` 在操作完成後釋放。不要將連線或 DbContext 存入靜態欄位。
+
+`TelegramBot` 由主機提供連線工廠。JetfWeb 的 MVC 和 Hangfire 都使用 `JetfConnectionFactory.CreateConnection`，套用相同的 `JETF_DefaultConnection` 覆寫規則。PDTWebAPI 和 TelegramPortalApi 各自沿用其 `Web.config` 的 `DefaultConnection`。每次查詢群組或 Bot Token 都會建立獨立連線，查詢結束後立即釋放。

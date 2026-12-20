@@ -29,12 +29,13 @@ namespace PDTWebAPI.Services
         TelegramBot _telegramBot;
         private SqlConnection conn;
         /// <summary>
-        /// 建構式
+        /// 拆袋作業與 Telegram 查詢沿用相同的主連線設定，分別建立獨立連線。
         /// </summary>
         public UnpackingService()
         {
-            conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
-            _telegramBot = new TelegramBot();
+            var connectionString = ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString;
+            conn = new SqlConnection(connectionString);
+            _telegramBot = new TelegramBot(() => new SqlConnection(connectionString));
         }
 
         ~UnpackingService()

@@ -10,7 +10,6 @@ using TelegramLibrary.Model;
 using Newtonsoft.Json;
 using System.Data.SqlClient;
 using System.Data;
-using System.Configuration;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -28,7 +27,7 @@ namespace TelegramLibrary
         };
 
         private static readonly HttpClient httpClient = CreateHttpClient();
-        private readonly SqlConnection conn = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString);
+        private readonly Func<SqlConnection> _createConnection;
 
         //var chatId = "-1002741936670";
 
@@ -36,6 +35,13 @@ namespace TelegramLibrary
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             ServicePointManager.DefaultConnectionLimit = Math.Max(ServicePointManager.DefaultConnectionLimit, 20);
+        }
+
+        /// <summary>使用主機提供的連線工廠查詢 Telegram 群組及 Bot Token。</summary>
+        /// <param name="createConnection">每次呼叫都需建立獨立的連線，由 TelegramBot 在查詢結束後釋放。</param>
+        public TelegramBot(Func<SqlConnection> createConnection)
+        {
+            _createConnection = createConnection ?? throw new ArgumentNullException(nameof(createConnection));
         }
 
         private static HttpClient CreateHttpClient()
@@ -46,10 +52,11 @@ namespace TelegramLibrary
             };
         }
 
-        private static string GetBotToken()
+        /// <summary>每次發送時讀取目前的 Bot Token，讓資料庫中的異動即時生效。</summary>
+        private string GetBotToken()
         {
             var dataTable = new DataTable();
-            using (var connection = new SqlConnection(ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+            using (var connection = _createConnection())
             using (var adapter = new SqlDataAdapter(
                 "SELECT TOP (1) [BotToken] FROM [jetf].[dbo].[TelegramBotConfig]",
                 connection))
@@ -316,11 +323,13 @@ namespace TelegramLibrary
         }
 
 
+        /// <summary>依群組代碼查詢 Telegram Chat ID，查無資料時回傳空字串。</summary>
         public string GetChatId(string groupId)
         {
             string chatId = "";
             DataTable dt = new DataTable();
-            using (SqlDataAdapter da = new SqlDataAdapter("select * from jetf.[dbo].[TelegramGroup] where GroupId=@GroupId", conn))
+            using (var connection = _createConnection())
+            using (SqlDataAdapter da = new SqlDataAdapter("select * from jetf.[dbo].[TelegramGroup] where GroupId=@GroupId", connection))
             {
                 da.SelectCommand.Parameters.Add("@GroupId", SqlDbType.NVarChar).Value = groupId;
                 da.Fill(dt);

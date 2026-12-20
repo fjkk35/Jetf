@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -13,9 +15,11 @@ namespace TelegramPortalApi.Service
     {
         private readonly TelegramBot _telegramBot;
 
+        /// <summary>使用本 API 的主連線設定，讓 Telegram 每次查詢都使用獨立連線。</summary>
         public TelegramService()
         {
-            _telegramBot = new TelegramBot();
+            var connectionString = ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString;
+            _telegramBot = new TelegramBot(() => new SqlConnection(connectionString));
         }
 
         public async Task<TelegramLibrary.Model.TelegramResponse> SendMessageAsync(TelegramRequest request)

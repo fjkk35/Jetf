@@ -121,7 +121,8 @@ namespace JETFTAX
                    .AsSelf()
                    .InstancePerMatchingLifetimeScope(ServiceScopes);
 
-            builder.RegisterType<TelegramBot>().InstancePerMatchingLifetimeScope(ServiceScopes);
+            builder.Register(scope => new TelegramBot(scope.Resolve<JetfConnectionFactory>().CreateConnection))
+                   .InstancePerMatchingLifetimeScope(ServiceScopes);
         }
     }
 }
