@@ -5,7 +5,7 @@ using System.IO;
 namespace Service.Files
 {
     /// <summary>
-    /// 管理匯入原檔、處置附件和範例檔。三者的保存位置與下載暫存目錄分開。
+    /// 管理匯入原檔、處置附件、範例檔與排程報表，保存位置與下載暫存目錄分開。
     /// </summary>
     public sealed class FileStorageService
     {
@@ -17,12 +17,24 @@ namespace Service.Files
         private readonly string _uploadDirectory;
         private readonly string _attachmentDirectory;
         private readonly string _exampleDirectory;
+        private readonly string _reportDirectory;
 
-        public FileStorageService(string uploadDirectory, string attachmentDirectory, string exampleDirectory)
+        public FileStorageService(string uploadDirectory, string attachmentDirectory, string exampleDirectory, string reportDirectory)
         {
             _uploadDirectory = Path.GetFullPath(uploadDirectory);
             _attachmentDirectory = Path.GetFullPath(attachmentDirectory);
             _exampleDirectory = Path.GetFullPath(exampleDirectory);
+            _reportDirectory = Path.GetFullPath(reportDirectory);
+        }
+
+        /// <summary>取得排程報表的完整路徑，目錄不存在時自動建立，保留原始檔名供後續排程讀取。</summary>
+        public string GetReportPath(string fileName)
+        {
+            if (!IsValidFileName(fileName))
+                throw new InvalidDataException("無效的報表檔名。");
+
+            Directory.CreateDirectory(_reportDirectory);
+            return Path.Combine(_reportDirectory, fileName);
         }
 
         /// <summary>匯入功能可保留原有的特殊命名規則，回傳實際寫入路徑。</summary>
@@ -47,11 +59,17 @@ namespace Service.Files
             return $"{Path.GetFileNameWithoutExtension(originalName)}_{DateTime.Now:yyyyMMddHHmmss}{Path.GetExtension(originalName)}";
         }
 
+        /// <summary>僅接受單一檔名，避免上傳檔或報表寫入指定目錄之外。</summary>
+        private static bool IsValidFileName(string name)
+        {
+            return !string.IsNullOrWhiteSpace(name) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
+                   !name.EndsWith(".") && !name.EndsWith(" ");
+        }
+
         private static string Save(string directory, Stream source, string name)
         {
             if (source == null || !source.CanRead) throw new InvalidDataException("無法讀取上傳檔案。");
-            if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                name.EndsWith(".") || name.EndsWith(" "))
+            if (!IsValidFileName(name))
                 throw new InvalidDataException("無效的上傳檔名。");
 
             if (source.CanSeek) source.Position = 0;

@@ -100,7 +100,10 @@ namespace JETFTAX
         {
             var root = AppDomain.CurrentDomain.BaseDirectory;
             builder.RegisterInstance(new FileStorageService(
-                Path.Combine(root, "UploadFIle"), JetfSettings.AttachmentDirectory, Path.Combine(root, "Download")));
+                Path.Combine(root, "UploadFIle"),
+                JetfSettings.AttachmentDirectory,
+                Path.Combine(root, "Download"),
+                Path.Combine(root, "Excel")));
             builder.RegisterInstance(new DownloadFileStore(Path.Combine(root, "ExportTemp")));
             builder.Register(scope => new FileDownloadService(
                        scope.Resolve<DownloadFileStore>(),

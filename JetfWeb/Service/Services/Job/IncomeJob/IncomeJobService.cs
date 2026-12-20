@@ -5,6 +5,7 @@ using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
 using Renci.SshNet.Messages;
+using Service.Files;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -21,16 +22,19 @@ namespace Service.Services.Job.IncomeJob
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly TelegramBot _telegramBot;
+        private readonly FileStorageService _fileStorage;
 
         IFont fontB;
         XSSFDataFormat format;
         XSSFFont font1;
         XSSFCellStyle cs_Title, cs_Title_Left, cs_Center, cs_Letf, cs_Center_Thick, cs_Center_Blue, cs_Center_Blue_Thick, cs_Int, cs_Int_Thick, cs_Int_Blue, cs_Int_Blue_Thick, cs_Double, cs_Percent, cs_Percent2;
         
-        public IncomeJobService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, TelegramBot telegramBot)
+        public IncomeJobService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext,
+            TelegramBot telegramBot, FileStorageService fileStorage)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _telegramBot = telegramBot;
+            _fileStorage = fileStorage;
         }
 
         /// <summary>
@@ -93,8 +97,8 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-海運-營收總表及明細表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
-                    string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海運-營收總表及明細表.jpg";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
+                    string jpg = _fileStorage.GetReportPath($"{eDate}海運-營收總表及明細表.jpg");
                     //取得總表及明細表Excel
                     GetIncomeDetailsSeaReportExcel(sDate, eDate, filePath);
                     IncomeReportRenderer.SaveImages(filePath, jpg);
@@ -145,8 +149,8 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-空運-營收總表及明細表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
-                    string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}空運-營收總表及明細表.jpg";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
+                    string jpg = _fileStorage.GetReportPath($"{eDate}空運-營收總表及明細表.jpg");
                     DataTable dt_Report = IncomeDetailsReport("ETL2", sDate + "080000", eDate + "200000");
                     //取得總表及明細表Excel
                     GetIncomeDetailsEtlReportExcel(dt_Report, sDate, eDate, filePath);
@@ -197,8 +201,8 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-空運-營收總表及明細表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
-                    string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}空運-營收總表及明細表.jpg";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
+                    string jpg = _fileStorage.GetReportPath($"{eDate}空運-營收總表及明細表.jpg");
                     DataTable dt_Report = IncomeDetailsReport("ETL2", sDate + "200000", eDate + "080000");
                     //取得總表及明細表Excel
                     GetIncomeDetailsEtlReportExcel(dt_Report, sDate, eDate, filePath);
@@ -249,14 +253,14 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-營收報表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
                     string message_Sea = $"{eDate}海快營收日統計表(未稅)";
                     string message_Etl = $"{eDate}空快營收日統計表(未稅)";
                     //取得營收總表Excel
                     GetIncomeReportExcel(sDate, eDate, filePath);
-                    string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海空快日倉儲營收報表(未稅).jpg";
-                    string jpg_Sea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Sea}.jpg";
-                    string jpg_Etl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Etl}.jpg";
+                    string jpg = _fileStorage.GetReportPath($"{eDate}海空快日倉儲營收報表(未稅).jpg");
+                    string jpg_Sea = _fileStorage.GetReportPath($"{message_Sea}.jpg");
+                    string jpg_Etl = _fileStorage.GetReportPath($"{message_Etl}.jpg");
 
                     IncomeReportRenderer.SaveImages(filePath, jpg, jpg_Sea, jpg_Etl);
 
@@ -308,8 +312,8 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-營收報表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
-                    string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海空快日倉儲營收報表(未稅)2.jpg";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
+                    string jpg = _fileStorage.GetReportPath($"{eDate}海空快日倉儲營收報表(未稅)2.jpg");
                     if (File.Exists(filePath))
                     {
                         IncomeReportRenderer.SaveSummaryImage(filePath, jpg);
@@ -361,7 +365,7 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{sDate}~{eDate}-日統計營收去年比報表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
                     string message_Sea = $"{eDate}海快日統計營收去年比報表(未稅)";
                     string message_Etl = $"{eDate}空快日統計營收去年比報表(未稅)";
 
@@ -371,8 +375,8 @@ namespace Service.Services.Job.IncomeJob
                         IncomeRateReport.GetIncomeRateReportExcel(sDate, eDate, filePath, connection);
                     }
 
-                    string jpg_Sea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Sea}.jpg";
-                    string jpg_Etl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Etl}.jpg";
+                    string jpg_Sea = _fileStorage.GetReportPath($"{message_Sea}.jpg");
+                    string jpg_Etl = _fileStorage.GetReportPath($"{message_Etl}.jpg");
 
                     IncomeReportRenderer.SaveImages(filePath, jpg_Etl, jpg_Sea);
 
@@ -422,12 +426,12 @@ namespace Service.Services.Job.IncomeJob
                     bool success = false;
                     string id, token;
                     string fileName = $"{eDate}-海空快稅金統計表";
-                    string filePath = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{fileName}.xlsx";
+                    string filePath = _fileStorage.GetReportPath($"{fileName}.xlsx");
                     //取得稅金統計表Excel
                     GetTaxReportExcel(sDate, eDate, filePath);
 
-                    string jpgEtl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}空快稅金統計表.jpg";
-                    string jpgSea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海快稅金統計表.jpg";
+                    string jpgEtl = _fileStorage.GetReportPath($"{eDate}空快稅金統計表.jpg");
+                    string jpgSea = _fileStorage.GetReportPath($"{eDate}海快稅金統計表.jpg");
 
                     IncomeReportRenderer.SaveImages(filePath, jpgEtl, jpgSea);
 
