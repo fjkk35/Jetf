@@ -1447,6 +1447,7 @@ namespace Service.Services.Job.IncomeJob
             try
             {
                 DateTime lastCompleteDate = DateTime.Today.AddDays(-1);
+                conn.InfoMessage += LogSeaIncomeTiming;
                 conn.Open();
                 for (int dayOffset = 0; dayOffset < 7; dayOffset++)
                 {
@@ -1482,10 +1483,22 @@ namespace Service.Services.Job.IncomeJob
             }
             finally
             {
+                conn.InfoMessage -= LogSeaIncomeTiming;
                 if (conn.State == ConnectionState.Open)
                 {
                     conn.Close();
                 }
+            }
+        }
+
+        /// <summary>只記錄海運營收預存程序回傳的分段耗時，保留原本的 SQL 例外處理。</summary>
+        private static void LogSeaIncomeTiming(object sender, SqlInfoMessageEventArgs args)
+        {
+            const string prefix = "[IncomeSea] ";
+            foreach (SqlError message in args.Errors)
+            {
+                if (message.Message.StartsWith(prefix, StringComparison.Ordinal))
+                    Logger.Info("海運營收轉檔分段耗時，" + message.Message.Substring(prefix.Length));
             }
         }
 
