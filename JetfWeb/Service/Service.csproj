@@ -136,17 +136,9 @@
     <Reference Include="Renci.SshNet, Version=2024.0.0.0, Culture=neutral, PublicKeyToken=1cee9f8bde3db106, processorArchitecture=MSIL">
       <HintPath>..\packages\SSH.NET.2024.0.0\lib\net462\Renci.SshNet.dll</HintPath>
     </Reference>
-    <Reference Include="Spire.License, Version=1.3.8.20, Culture=neutral, PublicKeyToken=b1144360237c8b3f, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\Spire.License.dll</HintPath>
-    </Reference>
-    <Reference Include="Spire.Pdf, Version=6.10.0.0, Culture=neutral, PublicKeyToken=663f351905198cb3, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\Spire.Pdf.dll</HintPath>
-    </Reference>
-    <Reference Include="Spire.XLS, Version=10.10.1.0, Culture=neutral, PublicKeyToken=663f351905198cb3, processorArchitecture=MSIL">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\Debug\Spire.XLS.dll</HintPath>
+    <Reference Include="SkiaSharp">
+      <HintPath>..\packages\SkiaSharp.3.119.2\lib\net462\SkiaSharp.dll</HintPath>
+      <Private>True</Private>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -624,6 +616,7 @@
     <Compile Include="Services\Job\FeeMasterCodJob\Domain\FeeMasterCodSourceRow.cs" />
     <Compile Include="Services\Job\IncomeJob\IncomeJobService.cs" />
     <Compile Include="Services\Job\IncomeJob\IncomeRateReport.cs" />
+    <Compile Include="Services\Job\IncomeJob\IncomeReportRenderer.cs" />
     <Compile Include="Services\LineLogin\LineUserProfile.cs" />
     <Compile Include="Services\LineService.cs" />
     <Compile Include="Services\LineLogin\LineLoginService.cs" />
@@ -1020,10 +1013,12 @@
       <Name>TelegramLibrary</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="Lib\Spire.License.dll" />
-    <Content Include="Lib\Spire.Pdf.dll" />
-    <Content Include="Lib\Spire.XLS.dll" />
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <PropertyGroup>
+    <SkiaSharpNativeTargets>..\packages\SkiaSharp.NativeAssets.Win32.3.119.2\build\net462\SkiaSharp.NativeAssets.Win32.targets</SkiaSharpNativeTargets>
+  </PropertyGroup>
+  <Import Project="$(SkiaSharpNativeTargets)" Condition="Exists('$(SkiaSharpNativeTargets)')" />
+  <Target Name="EnsureSkiaSharpNativeAssets" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(SkiaSharpNativeTargets)')" Text="缺少 SkiaSharp Windows 原生套件，請先還原 NuGet 套件。" />
+  </Target>
 </Project>

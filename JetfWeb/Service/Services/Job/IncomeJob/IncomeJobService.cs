@@ -5,7 +5,6 @@ using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
 using Renci.SshNet.Messages;
-using Spire.Xls;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -35,8 +34,9 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// 營收發送訊息
+        /// 依序檢查各項營收報表的發送排程，將符合條件的報表傳送至指定的 Telegram 群組。
         /// </summary>
+        /// <returns>代表本次營收排程的非同步工作。</returns>
         public async Task RunIncomeJobAsync()
         {
             try
@@ -75,10 +75,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// LINE發送 海運-營收總表及明細表
+        /// 彙整海運通關狀態，將第一個頁籤繪製成 JPEG，透過 Telegram 以照片發送。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">報表起始日期（yyyyMMdd）。</param>
+        /// <param name="eDate">報表結束日期（yyyyMMdd）。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeDetailsSeaReportAsync(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -93,11 +97,7 @@ namespace Service.Services.Job.IncomeJob
                     string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海運-營收總表及明細表.jpg";
                     //取得總表及明細表Excel
                     GetIncomeDetailsSeaReportExcel(sDate, eDate, filePath);
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheet = workbook.Worksheets[0];
-                    sheet.SaveToImage(jpg);
-                    sheet.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpg);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
@@ -127,10 +127,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// LINE發送 空運-營收總表及明細表(0800-2000)
+        /// 彙整空運日班的通關狀態，透過 Telegram 發送彙總表照片。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">查詢起始日（yyyyMMdd），從當日 08:00 起算。</param>
+        /// <param name="eDate">查詢結束日（yyyyMMdd），統計至當日 20:00。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeDetailsEtlReportAsync(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -146,11 +150,7 @@ namespace Service.Services.Job.IncomeJob
                     DataTable dt_Report = IncomeDetailsReport("ETL2", sDate + "080000", eDate + "200000");
                     //取得總表及明細表Excel
                     GetIncomeDetailsEtlReportExcel(dt_Report, sDate, eDate, filePath);
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheet = workbook.Worksheets[0];
-                    sheet.SaveToImage(jpg);
-                    sheet.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpg);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
@@ -179,10 +179,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// LINE發送 空運-營收總表及明細表(2000-0800)
+        /// 彙整空運夜班跨日的通關狀態，透過 Telegram 發送彙總表照片。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">夜班起始日（yyyyMMdd），從當日 20:00 起算。</param>
+        /// <param name="eDate">夜班結束日（yyyyMMdd），統計至當日 08:00。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeDetailsEtlReport2Async(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -198,11 +202,7 @@ namespace Service.Services.Job.IncomeJob
                     DataTable dt_Report = IncomeDetailsReport("ETL2", sDate + "200000", eDate + "080000");
                     //取得總表及明細表Excel
                     GetIncomeDetailsEtlReportExcel(dt_Report, sDate, eDate, filePath);
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheet = workbook.Worksheets[0];
-                    sheet.SaveToImage(jpg);
-                    sheet.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpg);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
@@ -231,10 +231,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// LINE發送 營收報表
+        /// 依頁籤順序繪製日倉儲營收、海快及空快營收日統計表，透過 Telegram 以三個 JPEG 附件發送。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">報表起始日期（yyyyMMdd）。</param>
+        /// <param name="eDate">報表結束日期（yyyyMMdd）。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeReport(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -251,22 +255,10 @@ namespace Service.Services.Job.IncomeJob
                     //取得營收總表Excel
                     GetIncomeReportExcel(sDate, eDate, filePath);
                     string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海空快日倉儲營收報表(未稅).jpg";
-                    string jpg2 = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海空快日倉儲營收報表(未稅)2.jpg";
                     string jpg_Sea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Sea}.jpg";
                     string jpg_Etl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Etl}.jpg";
 
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheet = workbook.Worksheets[0];
-                    sheet.SaveToImage(jpg);
-                    sheet.Dispose();
-                    Worksheet sheet2 = workbook.Worksheets[1];
-                    sheet2.SaveToImage(jpg_Sea);
-                    sheet2.Dispose();
-                    Worksheet sheet3 = workbook.Worksheets[2];
-                    sheet3.SaveToImage(jpg_Etl);
-                    sheet3.Dispose();
-                    workbook.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpg, jpg_Sea, jpg_Etl);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
@@ -298,10 +290,14 @@ namespace Service.Services.Job.IncomeJob
 
 
         /// <summary>
-        /// LINE發送 營收報表2
+        /// 從既有的營收報表繪製隱藏收入明細欄位的精簡版，透過 Telegram 以照片發送。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">用於尋找原始報表的起始日期（yyyyMMdd）。</param>
+        /// <param name="eDate">用於尋找原始報表及命名圖片的結束日期（yyyyMMdd）。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeReport2(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -316,21 +312,7 @@ namespace Service.Services.Job.IncomeJob
                     string jpg = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海空快日倉儲營收報表(未稅)2.jpg";
                     if (File.Exists(filePath))
                     {
-                        Workbook workbook = new Workbook();
-                        workbook.LoadFromFile(filePath);
-                        Worksheet sheet4 = workbook.Worksheets[0];
-                        sheet4.HideColumn(3);
-                        sheet4.HideColumn(4);
-                        sheet4.HideColumn(5);
-                        sheet4.HideColumn(6);
-                        sheet4.HideColumn(7);
-                        sheet4.HideColumn(12);
-                        sheet4.HideColumn(13);
-                        sheet4.HideColumn(14);
-                        sheet4.HideColumn(15);
-                        sheet4.HideColumn(16);
-                        sheet4.SaveToImage(jpg);
-                        sheet4.Dispose();
+                        IncomeReportRenderer.SaveSummaryImage(filePath, jpg);
 
                         id = dt.Rows[0]["Id"].ToString();
                         //取得發送群組token
@@ -361,10 +343,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// LINE發送 營收報表-去年比
+        /// 分別繪製空快與海快營收去年比報表，透過 Telegram 以 JPEG 附件發送。
         /// </summary>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">報表起始日期（yyyyMMdd）。</param>
+        /// <param name="eDate">報表結束日期（yyyyMMdd）。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineIncomeRateReportAsync(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -381,21 +367,14 @@ namespace Service.Services.Job.IncomeJob
 
                     //取得營收去年比Excel
                     using (var connection = CreateConnection())
-                {
-                    IncomeRateReport.GetIncomeRateReportExcel(sDate, eDate, filePath, connection);
-                }
+                    {
+                        IncomeRateReport.GetIncomeRateReportExcel(sDate, eDate, filePath, connection);
+                    }
 
                     string jpg_Sea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Sea}.jpg";
                     string jpg_Etl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{message_Etl}.jpg";
 
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheet = workbook.Worksheets[0];
-                    sheet.SaveToImage(jpg_Etl);
-                    sheet.Dispose();
-                    Worksheet sheet2 = workbook.Worksheets[1];
-                    sheet2.SaveToImage(jpg_Sea);
-                    sheet2.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpg_Etl, jpg_Sea);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
@@ -425,13 +404,14 @@ namespace Service.Services.Job.IncomeJob
         }
 
         /// <summary>
-        /// 稅金統計表
+        /// 分別繪製空快與海快稅金統計表，透過 Telegram 以照片發送。
         /// </summary>
-        /// <param name="sendName"></param>
-        /// <param name="sendDate"></param>
-        /// <param name="sendTime"></param>
-        /// <param name="sDate"></param>
-        /// <param name="eDate"></param>
+        /// <param name="sendName">查詢發送設定的報表名稱。</param>
+        /// <param name="sendDate">用來判斷當日是否已發送的日期（yyyyMMdd）。</param>
+        /// <param name="sendTime">用來判斷是否已到發送時間的目前時刻（HHmm）。</param>
+        /// <param name="sDate">報表起始日期（yyyyMMdd）。</param>
+        /// <param name="eDate">報表結束日期（yyyyMMdd）。</param>
+        /// <returns>代表本次排程檢查與報表發送作業的非同步工作。</returns>
         async Task SendLineTaxReportAsync(string sendName, string sendDate, string sendTime, string sDate, string eDate)
         {
             try
@@ -449,14 +429,7 @@ namespace Service.Services.Job.IncomeJob
                     string jpgEtl = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}空快稅金統計表.jpg";
                     string jpgSea = AppDomain.CurrentDomain.BaseDirectory + $"Excel\\{eDate}海快稅金統計表.jpg";
 
-                    Workbook workbook = new Workbook();
-                    workbook.LoadFromFile(filePath);
-                    Worksheet sheetEtl = workbook.Worksheets[0];
-                    sheetEtl.SaveToImage(jpgEtl);
-                    sheetEtl.Dispose();
-                    Worksheet sheetSea = workbook.Worksheets[1];
-                    sheetSea.SaveToImage(jpgSea);
-                    sheetSea.Dispose();
+                    IncomeReportRenderer.SaveImages(filePath, jpgEtl, jpgSea);
 
                     id = dt.Rows[0]["Id"].ToString();
                     //取得發送群組token
