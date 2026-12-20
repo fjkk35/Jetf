@@ -4,6 +4,7 @@ using Microsoft.VisualBasic.FileIO;
 using Service.Data;
 using Service.EnumTax;
 using Service.Extensions;
+using Service.Helpers;
 using Service.Models;
 using Service.Services.ReconciliationLogistics.Domain;
 using System;
@@ -12,7 +13,6 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Service.Services.ReconciliationLogistics
@@ -558,6 +558,17 @@ namespace Service.Services.ReconciliationLogistics
             }
         }
 
+        /// <summary>大榮上傳與比對共用相同的 CSV 格式。優先辨識 BOM，無 BOM 時使用 Big5。</summary>
+        private static TextFieldParser CreateKtjCsvParser(Stream stream)
+        {
+            var parser = new TextFieldParser(stream, EncodingHelper.Big5, true);
+            parser.TextFieldType = FieldType.Delimited;
+            parser.SetDelimiters(",");
+            parser.HasFieldsEnclosedInQuotes = true;
+            parser.TrimWhiteSpace = true;
+            return parser;
+        }
+
         /// <summary>
         /// 讀取大榮 CSV 的原始欄位與資料值。
         /// </summary>
@@ -569,15 +580,8 @@ namespace Service.Services.ReconciliationLogistics
             ISet<int> includedRowNos)
         {
             var result = new ReconciliationLogisticsComparisonUpload();
-            using (var parser = new TextFieldParser(
-                stream,
-                Encoding.GetEncoding(950),
-                true))
+            using (var parser = CreateKtjCsvParser(stream))
             {
-                parser.TextFieldType = FieldType.Delimited;
-                parser.SetDelimiters(",");
-                parser.HasFieldsEnclosedInQuotes = true;
-                parser.TrimWhiteSpace = true;
                 if (parser.EndOfData)
                 {
                     return result;
@@ -1867,16 +1871,8 @@ namespace Service.Services.ReconciliationLogistics
             Stream stream)
         {
             var rows = new List<ReconciliationLogisticsUploadRow>();
-            using (var parser = new TextFieldParser(
-                stream,
-                Encoding.GetEncoding(950),
-                true))
+            using (var parser = CreateKtjCsvParser(stream))
             {
-                parser.TextFieldType = FieldType.Delimited;
-                parser.SetDelimiters(",");
-                parser.HasFieldsEnclosedInQuotes = true;
-                parser.TrimWhiteSpace = true;
-
                 if (parser.EndOfData)
                 {
                     return rows;

@@ -1,6 +1,5 @@
 ﻿using Dapper;
 using iTextSharp.text;
-using Microsoft.VisualBasic.ApplicationServices;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Org.BouncyCastle.Asn1.Ocsp;
@@ -26,7 +25,6 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Runtime.Caching;
-using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using System.Text;
 using System.Threading.Tasks;
 using TelegramLibrary.Model;

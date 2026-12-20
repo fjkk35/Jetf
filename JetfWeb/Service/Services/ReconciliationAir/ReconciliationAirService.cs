@@ -3,13 +3,13 @@ using Microsoft.VisualBasic.FileIO;
 using NPOI.HSSF.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
+using Service.Helpers;
 using Service.Models;
 using Service.Services.ReconciliationAir.Domain;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace Service.Services.ReconciliationAir
 {
@@ -275,43 +275,13 @@ namespace Service.Services.ReconciliationAir
         /// <returns>CSV 解析器。</returns>
         private static TextFieldParser CreateCsvParser(string filePath)
         {
-            var parser = new TextFieldParser(filePath, DetectCsvEncoding(filePath));
+            // TACT 先辨識 UTF-8、UTF-16 的 BOM，沒有 BOM 才使用系統字碼頁。
+            var parser = new TextFieldParser(filePath, EncodingHelper.SystemAnsi, true);
             parser.TextFieldType = FieldType.Delimited;
             parser.SetDelimiters(",");
             parser.HasFieldsEnclosedInQuotes = true;
             parser.TrimWhiteSpace = false;
             return parser;
-        }
-
-        /// <summary>
-        /// 偵測 CSV 編碼，沒有 BOM 時使用系統預設編碼。
-        /// </summary>
-        /// <param name="filePath">CSV 檔案路徑。</param>
-        /// <returns>文字編碼。</returns>
-        private static Encoding DetectCsvEncoding(string filePath)
-        {
-            var bom = new byte[3];
-            using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-            {
-                stream.Read(bom, 0, bom.Length);
-            }
-
-            if (bom[0] == 0xEF && bom[1] == 0xBB && bom[2] == 0xBF)
-            {
-                return Encoding.UTF8;
-            }
-
-            if (bom[0] == 0xFF && bom[1] == 0xFE)
-            {
-                return Encoding.Unicode;
-            }
-
-            if (bom[0] == 0xFE && bom[1] == 0xFF)
-            {
-                return Encoding.BigEndianUnicode;
-            }
-
-            return Encoding.Default;
         }
 
         /// <summary>

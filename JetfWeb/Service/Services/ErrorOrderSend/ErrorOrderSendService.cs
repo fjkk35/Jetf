@@ -20,7 +20,6 @@ using NPOI.SS.Formula.Functions;
 using Renci.SshNet.Messages;
 using Service.Services.ErrorOrderSendCustomer;
 using System.Text.RegularExpressions;
-using System.Runtime.Remoting.Messaging;
 using Service.Models.ErrorOrderSmsMessage;
 
 namespace Service.Services.ErrorOrderSend
