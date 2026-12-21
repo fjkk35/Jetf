@@ -161,7 +161,7 @@ namespace Service.Services.AiAssistant
                     GetObjectDefinitionAsync),
                 CreateTool(
                     SelectQueryToolName,
-                    $"執行一個 T-SQL SELECT 查詢並回傳結果（最多 {AiSqlQueryService.MaxRows} 筆，逾時 30 秒）。只接受單一 SELECT 陳述式；INSERT、UPDATE、DELETE、DDL、EXEC、SELECT INTO、多個陳述式都會被拒絕。資料表請用 [資料庫].[dbo].[資料表] 完整名稱。大型資料表先用 get_table_schema 確認索引，條件要能用到索引並加上 TOP。",
+                    $"執行一個 T-SQL SELECT 查詢並回傳結果（最多 {AiSqlQueryService.MaxRows} 筆，逾時 30 秒）。只接受單一 SELECT 陳述式；INSERT、UPDATE、DELETE、DDL、SELECT INTO、多個陳述式都會被拒絕。資料表請用 [資料庫].[dbo].[資料表] 完整名稱。大型資料表先用 get_table_schema 確認索引，條件要能用到索引並加上 TOP。\n也可以單獨執行下列唯讀預存程序，參數只能是常數，例如 EXEC [jetf].[dbo].[USP_GetCargoTargetBagNumber] @BagNumber = N'袋號'；其他預存程序一律拒絕：\n{AiReadOnlyProcedures.Describe()}",
                     new Dictionary<string, JsonElement>
                     {
                         ["sql"] = JsonSerializer.SerializeToElement(new
@@ -251,7 +251,9 @@ namespace Service.Services.AiAssistant
         {
             var keyword = RequireString(toolUse, "keyword");
             var database = GetString(toolUse, "database");
-            var rows = await _schema.SearchAsync(keyword, database, cancellationToken).ConfigureAwait(false);
+            var rows = (await _schema.SearchAsync(keyword, database, cancellationToken).ConfigureAwait(false))
+                .Where(row => !AiRevenueData.IsRevenueObject(row.DatabaseName, row.TableName))
+                .ToList();
             if (rows.Count == 0)
             {
                 return $"找不到符合「{keyword}」的資料表或欄位。可以換成英文欄位名稱的一部分或其他中文詞再試。";
@@ -274,6 +276,11 @@ namespace Service.Services.AiAssistant
         {
             var database = RequireString(toolUse, "database");
             var table = RequireString(toolUse, "table");
+            if (AiRevenueData.IsRevenueObject(database, table))
+            {
+                throw new BetaToolError(AiRevenueData.RejectMessage);
+            }
+
             var schema = await _schema.GetTableSchemaAsync(database, table, cancellationToken).ConfigureAwait(false);
             if (schema == null)
             {
@@ -287,10 +294,20 @@ namespace Service.Services.AiAssistant
         {
             var database = RequireString(toolUse, "database");
             var name = RequireString(toolUse, "name");
+            if (AiRevenueData.IsRevenueObject(database, name))
+            {
+                throw new BetaToolError(AiRevenueData.RejectMessage);
+            }
+
             var definition = await _schema.GetObjectDefinitionAsync(database, name, cancellationToken).ConfigureAwait(false);
             if (definition == null)
             {
                 throw new BetaToolError($"{database} 中找不到程式物件「{name}」，或沒有權限讀取原始碼。");
+            }
+
+            if (AiRevenueData.ReferencesRevenueData(definition))
+            {
+                throw new BetaToolError(AiRevenueData.RejectMessage);
             }
 
             return definition.Length <= DefinitionMaxLength

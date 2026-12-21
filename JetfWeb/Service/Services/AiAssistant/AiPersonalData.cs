@@ -16,7 +16,7 @@ namespace Service.Services.AiAssistant
             "TAX_PAYER", "TAX_RECID", "TAXPAYER", "TAXPAYER_ID",
             "IMPORTER", "IMPORTER_S", "IMPORTER_ID", "IMPORTER_ID_S", "Importer_Name",
             "OrderImporter", "OrderImporterId", "OriginalImporter", "OriginalImporterId", "ProcessImporter",
-            "CorrectImporterName", "CorrectImporterId",
+            "CorrectImporterName", "CorrectImporterId", "TaxRecId",
             "E_IMPORTER", "E_IMPORTER_ID", "O_IMPORTER", "O_IMPORTER_ID", "CHECK_IMPORTER", "CHECK_IMPORTER_ID",
             "CONSIGNEE_NAME", "CONSIGNEE_ID", "ConsigneeName", "Consignment_Consignee_Name", "GoodsShipment_Consignee_Name",
             "RECEIVER", "RECEIVER_S", "RECEIVER_ID", "RECEIVER_ID_S", "RECEIVER_NAME", "RECEIVER_CERT_ID", "REC_NAME",

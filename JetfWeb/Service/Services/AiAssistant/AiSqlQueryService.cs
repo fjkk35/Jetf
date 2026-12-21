@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace Service.Services.AiAssistant
 {
     /// <summary>
-    /// 執行 AI 助手產生的 SELECT 查詢。
+    /// 執行 AI 助手產生的 SELECT 查詢或唯讀預存程序。
     /// 執行前先通過 <see cref="AiSqlQueryValidator"/> 檢查，並且一律在交易中執行後回滾，
     /// 即使檢查有遺漏也不會留下任何異動。每次執行都會記錄使用者與 SQL。
     /// </summary>
@@ -22,7 +22,7 @@ namespace Service.Services.AiAssistant
         /// <summary>
         /// 回傳給 AI 的最多筆數。
         /// </summary>
-        public const int MaxRows = 200;
+        public const int MaxRows = 20;
 
         private const int CommandTimeoutSeconds = 30;
         private const int MaxCellLength = 200;
@@ -85,6 +85,14 @@ namespace Service.Services.AiAssistant
             {
                 Logger.Warn($"SQL_Result - [{userId}] 錯誤 | cost: {stopwatch.ElapsedMilliseconds}ms | 錯誤={ex.Message}");
                 throw new InvalidOperationException($"SQL 執行錯誤：{ex.Message}", ex);
+            }
+
+            // 依實際輸出的欄位名稱再檢查一次個資，涵蓋預存程序與檢查時無法得知的輸出欄位。
+            var outputPersonalColumns = result.Columns.Where(AiPersonalData.IsPersonalColumn).ToList();
+            if (outputPersonalColumns.Count > 0)
+            {
+                result.ContainsPersonalData = true;
+                result.PersonalColumns = result.PersonalColumns.Union(outputPersonalColumns, StringComparer.OrdinalIgnoreCase).ToList();
             }
 
             result.ElapsedMilliseconds = stopwatch.ElapsedMilliseconds;

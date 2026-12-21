@@ -8,8 +8,8 @@ using System.Linq;
 namespace Service.Services.AiAssistant
 {
     /// <summary>
-    /// 檢查 AI 助手要執行的 SQL：只允許一個 SELECT 陳述式，
-    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表。
+    /// 檢查 AI 助手要執行的 SQL：只允許一個 SELECT 陳述式，或 EXEC 一個允許清單中的唯讀預存程序；
+    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表與營收資料。
     /// 同時判斷輸出是否含個資欄位，含個資的結果不提供給 AI。
     /// 使用 SQL Server 官方語法解析器判斷，不以關鍵字比對。
     /// </summary>
@@ -69,9 +69,14 @@ namespace Service.Services.AiAssistant
                 return Reject("一次只能執行一個 SELECT 陳述式，不可包含 GO、分號分隔的多個陳述式或 DECLARE、SET。");
             }
 
+            if (statements[0] is ExecuteStatement execute)
+            {
+                return ValidateProcedure(execute);
+            }
+
             if (!(statements[0] is SelectStatement select))
             {
-                return Reject("只允許執行 SELECT 查詢，不可新增、修改、刪除資料或變更資料庫結構。");
+                return Reject($"只允許執行 SELECT 查詢或 EXEC 唯讀預存程序（{AiReadOnlyProcedures.Names()}），不可新增、修改、刪除資料或變更資料庫結構。");
             }
 
             if (select.Into != null)
@@ -86,6 +91,49 @@ namespace Service.Services.AiAssistant
                 Error = visitor.Error,
                 ContainsPersonalData = visitor.PersonalColumns.Count > 0,
                 PersonalColumns = visitor.PersonalColumns.ToList()
+            };
+        }
+
+        /// <summary>
+        /// 檢查 EXEC：只允許執行 <see cref="AiReadOnlyProcedures"/> 清單中的預存程序，參數只能是常數。
+        /// </summary>
+        private static AiSqlValidationResult ValidateProcedure(ExecuteStatement execute)
+        {
+            var specification = execute.ExecuteSpecification;
+            if (specification.ExecuteContext != null || specification.LinkedServer != null || specification.Variable != null)
+            {
+                return Reject("EXEC 不可使用 EXECUTE AS、連結伺服器或回傳值變數。");
+            }
+
+            if (!(specification.ExecutableEntity is ExecutableProcedureReference procedure)
+                || procedure.AdHocDataSource != null
+                || procedure.ProcedureReference?.ProcedureReference == null)
+            {
+                return Reject("EXEC 只能執行指定名稱的唯讀預存程序，不可執行動態 SQL 字串或變數。");
+            }
+
+            var name = procedure.ProcedureReference.ProcedureReference.Name;
+            var database = name.DatabaseIdentifier?.Value ?? DefaultDatabase;
+            var schema = name.SchemaIdentifier?.Value ?? "dbo";
+            var procedureName = name.BaseIdentifier?.Value;
+            if (name.ServerIdentifier != null
+                || !string.Equals(database, AiReadOnlyProcedures.Database, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(schema, "dbo", StringComparison.OrdinalIgnoreCase)
+                || !AiReadOnlyProcedures.IsAllowed(procedureName))
+            {
+                return Reject($"只開放執行這些唯讀預存程序：{AiReadOnlyProcedures.Names()}。其他預存程序請改用 SELECT 查詢資料表。");
+            }
+
+            if (procedure.Parameters.Any(parameter => parameter.IsOutput || !(parameter.ParameterValue is Literal)))
+            {
+                return Reject("預存程序的參數只能是常數值，不可使用變數、運算式或 OUTPUT。");
+            }
+
+            var containsPersonalData = AiReadOnlyProcedures.ContainsPersonalData(procedureName);
+            return new AiSqlValidationResult
+            {
+                ContainsPersonalData = containsPersonalData,
+                PersonalColumns = containsPersonalData ? new List<string> { $"{procedureName} 的輸出" } : new List<string>()
             };
         }
 
@@ -199,6 +247,12 @@ namespace Service.Services.AiAssistant
                 if (table != null && BlockedTables.TryGetValue(allowed, out var blocked) && blocked.Contains(table))
                 {
                     Fail($"{allowed}.{table} 含有密碼或金鑰等敏感資料，不開放查詢。");
+                    return;
+                }
+
+                if (AiRevenueData.IsRevenueObject(allowed, table))
+                {
+                    Fail(AiRevenueData.RejectMessage);
                 }
             }
 

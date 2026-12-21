@@ -586,6 +586,8 @@
     <Compile Include="Services\AiAssistant\AiSchemaService.cs" />
     <Compile Include="Services\AiAssistant\AiSqlQueryService.cs" />
     <Compile Include="Services\AiAssistant\AiPersonalData.cs" />
+    <Compile Include="Services\AiAssistant\AiRevenueData.cs" />
+    <Compile Include="Services\AiAssistant\AiReadOnlyProcedures.cs" />
     <Compile Include="Services\AiAssistant\AiPersonalDataMasker.cs" />
     <Compile Include="Models\AiAssistant\AiResultTable.cs" />
     <Compile Include="Models\AiAssistant\AiSqlValidationResult.cs" />
