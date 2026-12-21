@@ -2340,6 +2340,29 @@
     <Content Include="Views\Shared\_AiAssistant.cshtml" />
     <Content Include="App_Data\AiKnowledge\海運稅金資料上傳.md" />
     <Content Include="App_Data\AiKnowledge\新遞.md" />
+    <Content Include="App_Data\AiKnowledge\G類資料上傳.md" />
+    <Content Include="App_Data\AiKnowledge\海運物流代收檔.md" />
+    <Content Include="App_Data\AiKnowledge\空運物流代收檔.md" />
+    <Content Include="App_Data\AiKnowledge\稅金報表與調整.md" />
+    <Content Include="App_Data\AiKnowledge\託運明細表.md" />
+    <Content Include="App_Data\AiKnowledge\開立電子發票作業.md" />
+    <Content Include="App_Data\AiKnowledge\客戶稅金.md" />
+    <Content Include="App_Data\AiKnowledge\捷利稅金回傳.md" />
+    <Content Include="App_Data\AiKnowledge\客戶查詢.md" />
+    <Content Include="App_Data\AiKnowledge\稅金查詢.md" />
+    <Content Include="App_Data\AiKnowledge\貨況查詢.md" />
+    <Content Include="App_Data\AiKnowledge\處置說明.md" />
+    <Content Include="App_Data\AiKnowledge\空快錯單統計.md" />
+    <Content Include="App_Data\AiKnowledge\工作天.md" />
+    <Content Include="App_Data\AiKnowledge\營業登記與申報人查詢.md" />
+    <Content Include="App_Data\AiKnowledge\FTZ與TACT空運查詢.md" />
+    <Content Include="App_Data\AiKnowledge\Ezway電子商務通關平台.md" />
+    <Content Include="App_Data\AiKnowledge\海空快通關狀態彙總表.md" />
+    <Content Include="App_Data\AiKnowledge\空快作業量與錯單上傳.md" />
+    <Content Include="App_Data\AiKnowledge\海快錯單作業.md" />
+    <Content Include="App_Data\AiKnowledge\後段報關費用.md" />
+    <Content Include="App_Data\AiKnowledge\CPT單一入口網站查詢.md" />
+    <Content Include="App_Data\AiKnowledge\速派新遞物流貨號與TPCT貨櫃動態.md" />
     <Content Include="Views\Shared\_Layout.cshtml" />
   </ItemGroup>
   <ItemGroup>
