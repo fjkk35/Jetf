@@ -2338,6 +2338,8 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_AiAssistant.cshtml" />
+    <Content Include="App_Data\AiKnowledge\海運稅金資料上傳.md" />
+    <Content Include="App_Data\AiKnowledge\新遞.md" />
     <Content Include="Views\Shared\_Layout.cshtml" />
   </ItemGroup>
   <ItemGroup>
