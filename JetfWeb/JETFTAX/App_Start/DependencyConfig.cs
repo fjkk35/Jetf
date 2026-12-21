@@ -7,7 +7,9 @@ using JETFTAX.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Service.Data;
 using Service.Files;
+using Service.Models.AiAssistant;
 using Service.Services;
+using Service.Services.AiAssistant;
 using Service.Services.CptTradeVan;
 using Service.Services.SeaShenzhenOriginal;
 using System;
@@ -44,7 +46,25 @@ namespace JETFTAX
             RegisterDatabase(builder);
             RegisterFiles(builder);
             RegisterServices(builder);
+            RegisterAiAssistant(builder);
             return builder.Build();
+        }
+
+        private static void RegisterAiAssistant(ContainerBuilder builder)
+        {
+            var options = new AiAssistantOptions
+            {
+                Model = JetfSettings.AiAssistantModel,
+                Effort = JetfSettings.AiAssistantEffort,
+                KnowledgeDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data", "AiKnowledge"),
+                // 建議設定只有讀取權限的 AiReadOnlyConnection；未設定時使用主連線，
+                // 由 AiSqlQueryValidator 只允許 SELECT，並在交易中執行後一律回滾。
+                QueryConnectionString = JetfSettings.AiReadOnlyConnection ?? JetfSettings.DefaultConnection
+            };
+            builder.RegisterInstance(options);
+
+            // Claude API 用戶端重複使用 HTTP 連線，整個網站共用一個；API 金鑰從 jetf.dbo.AiAssistantConfig 讀取並快取 10 分鐘。
+            builder.RegisterType<AiAnthropicClientProvider>().SingleInstance();
         }
 
         private static void RegisterHttpClients(ContainerBuilder builder)

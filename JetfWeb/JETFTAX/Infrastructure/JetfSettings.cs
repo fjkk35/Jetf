@@ -16,6 +16,15 @@ namespace JETFTAX.Infrastructure
         public static string SsoLoginSecretKey =>
             Required(nameof(SsoLoginSecretKey), Setting(nameof(SsoLoginSecretKey)));
 
+        /// <summary>AI 助手執行查詢用的唯讀連線；未設定時改用主連線（仍只允許 SELECT 並一律回滾）。</summary>
+        public static string AiReadOnlyConnection => Connection(nameof(AiReadOnlyConnection));
+
+        /// <summary>AI 助手使用的 Claude 模型。</summary>
+        public static string AiAssistantModel => Setting(nameof(AiAssistantModel)) ?? "claude-haiku-5-5";
+
+        /// <summary>AI 助手的思考強度（low、medium、high、xhigh、max）。</summary>
+        public static string AiAssistantEffort => Setting(nameof(AiAssistantEffort)) ?? "medium";
+
         public static string AttachmentDirectory
         {
             get

@@ -1,0 +1,32 @@
+﻿@* 右下角 AI 助手，只在有 AiAssistant 權限時由 _Layout 載入。ng-non-bindable 避免 AngularJS 解析對話內容。 *@
+@Styles.Render("~/Content/aiAssistant")
+<div id="aiAssistant" class="ai-assistant" ng-non-bindable data-chat-url="@Url.Action("Chat", "AiAssistant")">
+    <button type="button" class="ai-assistant-fab" title="AI 助手" aria-label="開啟 AI 助手">
+        <i class="fas fa-robot"></i>
+    </button>
+    <section class="ai-assistant-panel" role="dialog" aria-label="AI 助手" hidden>
+        <header class="ai-assistant-header">
+            <span class="ai-assistant-title"><i class="fas fa-robot"></i> AI 助手</span>
+            <span class="ai-assistant-actions">
+                <button type="button" class="ai-assistant-clear" title="清除對話"><i class="fas fa-trash-alt"></i></button>
+                <button type="button" class="ai-assistant-close" title="關閉"><i class="fas fa-times"></i></button>
+            </span>
+        </header>
+        <div class="ai-assistant-messages" aria-live="polite">
+            <div class="ai-assistant-welcome">
+                <p>可以問我系統功能的規則，或請我幫忙查資料。我只能查詢，不會修改任何資料。</p>
+                <p class="ai-assistant-privacy"><i class="fas fa-user-shield"></i> 含個資的查詢結果只顯示在這裡，不會提供給 AI；問題中的手機、電話、身分證字號會先遮蔽。請勿輸入姓名、地址。</p>
+                <div class="ai-assistant-examples">
+                    <button type="button" class="ai-assistant-example">海運稅金上傳時，包稅方式怎麼判斷？</button>
+                    <button type="button" class="ai-assistant-example">昨天各稅金種類的海運費用主檔各有幾筆？</button>
+                    <button type="button" class="ai-assistant-example">應向物流代收金額是怎麼算出來的？</button>
+                </div>
+            </div>
+        </div>
+        <footer class="ai-assistant-input">
+            <textarea rows="2" maxlength="4000" placeholder="輸入問題，Enter 送出，Shift+Enter 換行"></textarea>
+            <button type="button" class="ai-assistant-send" title="送出"><i class="fas fa-paper-plane"></i></button>
+        </footer>
+    </section>
+</div>
+@Scripts.Render("~/bundles/aiAssistant")

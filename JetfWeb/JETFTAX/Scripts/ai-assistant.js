@@ -1,0 +1,395 @@
+﻿/*
+ * 右下角 AI 助手。
+ * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁後清除。
+ * 這個檔案經過 ASP.NET 打包壓縮（WebGrease），只能使用 ES5 語法。
+ */
+(function (window, document, $) {
+    'use strict';
+
+    var STORAGE_KEY = 'jetfAiAssistant.messages';
+    var OPEN_KEY = 'jetfAiAssistant.open';
+    var MAX_HISTORY = 20;
+    var REQUEST_TIMEOUT_MS = 300000;
+
+    var TOOL_LABELS = {
+        read_knowledge_doc: '閱讀功能說明',
+        search_schema: '尋找資料位置',
+        get_table_schema: '確認資料內容',
+        get_object_definition: '確認系統處理邏輯',
+        run_select_query: '查詢資料'
+    };
+
+    var root = document.getElementById('aiAssistant');
+    if (!root || !$) {
+        return;
+    }
+
+    var chatUrl = root.getAttribute('data-chat-url');
+    var panel = root.querySelector('.ai-assistant-panel');
+    var list = root.querySelector('.ai-assistant-messages');
+    var welcome = root.querySelector('.ai-assistant-welcome');
+    var input = root.querySelector('.ai-assistant-input textarea');
+    var sendButton = root.querySelector('.ai-assistant-send');
+    var messages = loadMessages();
+    var busy = false;
+
+    function loadMessages() {
+        try {
+            var stored = JSON.parse(window.sessionStorage.getItem(STORAGE_KEY) || '[]');
+            return Array.isArray(stored) ? stored : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveMessages() {
+        try {
+            window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+        } catch (e) {
+            // 儲存空間不足時只影響切換頁面後的保留，不影響使用。
+        }
+    }
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        root.classList.toggle('is-open', open);
+        window.sessionStorage.setItem(OPEN_KEY, open ? '1' : '0');
+        if (open) {
+            scrollToBottom();
+            input.focus();
+        }
+    }
+
+    function scrollToBottom() {
+        list.scrollTop = list.scrollHeight;
+    }
+
+    // ---------- Markdown（只支援回答會用到的子集，先跳脫 HTML 再轉換） ----------
+
+    function escapeHtml(text) {
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function renderInline(text) {
+        var codes = [];
+        var html = escapeHtml(text).replace(/`([^`]+)`/g, function (match, code) {
+            codes.push('<code>' + code + '</code>');
+            return '\u0000' + (codes.length - 1) + '\u0000';
+        });
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        return html.replace(/\u0000(\d+)\u0000/g, function (match, index) {
+            return codes[Number(index)];
+        });
+    }
+
+    function splitTableRow(line) {
+        var trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+        return trimmed.split('|').map(function (cell) {
+            return cell.trim();
+        });
+    }
+
+    function isTableSeparator(line) {
+        return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(line);
+    }
+
+    function renderMarkdown(source) {
+        var lines = String(source).replace(/\r\n/g, '\n').split('\n');
+        var html = [];
+        var paragraph = [];
+        var listType = null;
+        var i = 0;
+
+        function flushParagraph() {
+            if (paragraph.length) {
+                html.push('<p>' + paragraph.map(renderInline).join('<br>') + '</p>');
+                paragraph = [];
+            }
+        }
+
+        function closeList() {
+            if (listType) {
+                html.push('</' + listType + '>');
+                listType = null;
+            }
+        }
+
+        while (i < lines.length) {
+            var line = lines[i];
+            var fence = /^\s*```\s*([\w-]*)\s*$/.exec(line);
+
+            if (fence) {
+                flushParagraph();
+                closeList();
+                var code = [];
+                i++;
+                while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+                    code.push(lines[i]);
+                    i++;
+                }
+                i++;
+                html.push('<div class="ai-assistant-code"><button type="button" class="ai-assistant-copy">複製</button><pre><code>' +
+                    escapeHtml(code.join('\n')) + '</code></pre></div>');
+                continue;
+            }
+
+            if (/^\s*\|/.test(line) && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+                flushParagraph();
+                closeList();
+                var header = splitTableRow(line);
+                var rows = [];
+                i += 2;
+                while (i < lines.length && /^\s*\|/.test(lines[i])) {
+                    rows.push(splitTableRow(lines[i]));
+                    i++;
+                }
+                html.push('<div class="ai-assistant-table-wrap"><table><thead><tr>' +
+                    header.map(function (cell) { return '<th>' + renderInline(cell) + '</th>'; }).join('') +
+                    '</tr></thead><tbody>' +
+                    rows.map(function (row) {
+                        return '<tr>' + row.map(function (cell) { return '<td>' + renderInline(cell) + '</td>'; }).join('') + '</tr>';
+                    }).join('') +
+                    '</tbody></table></div>');
+                continue;
+            }
+
+            var heading = /^\s*#{1,6}\s+(.*)$/.exec(line);
+            if (heading) {
+                flushParagraph();
+                closeList();
+                html.push('<div class="ai-heading">' + renderInline(heading[1]) + '</div>');
+                i++;
+                continue;
+            }
+
+            var bullet = /^\s*[-*]\s+(.*)$/.exec(line);
+            var numbered = /^\s*\d+\.\s+(.*)$/.exec(line);
+            if (bullet || numbered) {
+                flushParagraph();
+                var type = bullet ? 'ul' : 'ol';
+                if (listType !== type) {
+                    closeList();
+                    html.push('<' + type + '>');
+                    listType = type;
+                }
+                html.push('<li>' + renderInline((bullet || numbered)[1]) + '</li>');
+                i++;
+                continue;
+            }
+
+            if (/^\s*$/.test(line)) {
+                flushParagraph();
+                closeList();
+                i++;
+                continue;
+            }
+
+            closeList();
+            paragraph.push(line);
+            i++;
+        }
+
+        flushParagraph();
+        closeList();
+        return html.join('');
+    }
+
+    // ---------- 畫面 ----------
+
+    function renderToolCalls(toolCalls) {
+        if (!toolCalls || !toolCalls.length) {
+            return '';
+        }
+
+        // 使用者看不到資料庫設計，只顯示步驟名稱；知識文件名稱是業務用語，可以顯示。
+        var items = toolCalls.map(function (call) {
+            var label = TOOL_LABELS[call.Name] || '查詢資料';
+            var detail = call.Name === 'read_knowledge_doc' && call.Summary ? '：' + escapeHtml(call.Summary) : '';
+            var status = call.IsSuccess ? '' : '（失敗）';
+            return '<li>' + escapeHtml(label) + detail + status + '</li>';
+        }).join('');
+        return '<details class="ai-assistant-tools"><summary>查詢了 ' + toolCalls.length + ' 次資料</summary><ul>' + items + '</ul></details>';
+    }
+
+    // 含個資的查詢結果：由後端直接提供，未經過 AI。
+    function renderTables(tables) {
+        if (!tables || !tables.length) {
+            return '';
+        }
+
+        return tables.map(function (table) {
+            var note = table.IsTruncated ? '，只顯示前 ' + table.Rows.length + ' 筆' : '';
+            return '<div class="ai-assistant-pii">' +
+                '<div class="ai-assistant-pii-title"><i class="fas fa-user-shield"></i> 查詢結果 ' + table.Rows.length + ' 筆' + note +
+                '（含個資，僅顯示於此，未提供給 AI）</div>' +
+                '<div class="ai-assistant-table-wrap"><table><thead><tr>' +
+                table.Columns.map(function (column) { return '<th>' + escapeHtml(column) + '</th>'; }).join('') +
+                '</tr></thead><tbody>' +
+                table.Rows.map(function (row) {
+                    return '<tr>' + row.map(function (cell) { return '<td>' + escapeHtml(cell) + '</td>'; }).join('') + '</tr>';
+                }).join('') +
+                '</tbody></table></div></div>';
+        }).join('');
+    }
+
+    function appendBubble(kind, html) {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'ai-assistant-message is-' + kind;
+        var bubble = document.createElement('div');
+        bubble.className = 'ai-assistant-bubble';
+        bubble.innerHTML = html;
+        wrapper.appendChild(bubble);
+        list.appendChild(wrapper);
+        scrollToBottom();
+        return wrapper;
+    }
+
+    function renderMessage(message) {
+        if (message.role === 'user') {
+            appendBubble('user', escapeHtml(message.content));
+        } else if (message.role === 'assistant') {
+            appendBubble('assistant', renderMarkdown(message.content) + renderTables(message.tables) + renderToolCalls(message.toolCalls));
+        } else {
+            appendBubble('error', escapeHtml(message.content) + renderTables(message.tables) + renderToolCalls(message.toolCalls));
+        }
+    }
+
+    function renderAll() {
+        var existing = list.querySelectorAll('.ai-assistant-message');
+        for (var i = 0; i < existing.length; i++) {
+            list.removeChild(existing[i]);
+        }
+
+        welcome.hidden = messages.length > 0;
+        messages.forEach(renderMessage);
+    }
+
+    function setBusy(value) {
+        busy = value;
+        sendButton.disabled = value;
+        input.disabled = value;
+    }
+
+    // ---------- 送出 ----------
+
+    function buildRequestMessages() {
+        // 錯誤訊息只顯示在畫面上，不送給 AI。
+        return messages
+            .filter(function (message) { return message.role === 'user' || message.role === 'assistant'; })
+            .slice(-MAX_HISTORY)
+            .map(function (message) { return { Role: message.role, Content: message.content }; });
+    }
+
+    function pushMessage(message) {
+        messages.push(message);
+        saveMessages();
+        welcome.hidden = true;
+        renderMessage(message);
+    }
+
+    function send(text) {
+        var question = (text || '').trim();
+        if (!question || busy) {
+            return;
+        }
+
+        input.value = '';
+        pushMessage({ role: 'user', content: question });
+        setBusy(true);
+        var loading = appendBubble('loading', '思考中…查詢資料時可能需要一分鐘左右。');
+
+        $.ajax({
+            url: chatUrl,
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            dataType: 'json',
+            data: JSON.stringify({ messages: buildRequestMessages() }),
+            timeout: REQUEST_TIMEOUT_MS
+        }).done(function (result) {
+            if (result && result.IsSuccess) {
+                pushMessage({ role: 'assistant', content: result.Answer, toolCalls: result.ToolCalls, tables: result.Tables });
+            } else {
+                pushMessage({
+                    role: 'error',
+                    content: (result && result.ErrorMessage) || '沒有取得回答，請再試一次。',
+                    toolCalls: result && result.ToolCalls,
+                    tables: result && result.Tables
+                });
+            }
+        }).fail(function (xhr, status) {
+            var message = status === 'timeout'
+                ? '回答逾時，請把問題縮小範圍後再試。'
+                : status === 'parsererror'
+                    ? '登入已逾時或沒有 AI 助手權限，請重新整理頁面。'
+                    : '連線失敗，請稍後再試。';
+            pushMessage({ role: 'error', content: message });
+        }).always(function () {
+            list.removeChild(loading);
+            setBusy(false);
+            input.focus();
+        });
+    }
+
+    function copyText(text, button) {
+        function done() {
+            button.textContent = '已複製';
+            window.setTimeout(function () { button.textContent = '複製'; }, 1500);
+        }
+
+        if (window.navigator.clipboard && window.isSecureContext) {
+            window.navigator.clipboard.writeText(text).then(done);
+            return;
+        }
+
+        // 內網 http 不能使用 Clipboard API，改用選取後複製。
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+        done();
+    }
+
+    // ---------- 事件 ----------
+
+    root.querySelector('.ai-assistant-fab').addEventListener('click', function () { setOpen(true); });
+    root.querySelector('.ai-assistant-close').addEventListener('click', function () { setOpen(false); });
+    root.querySelector('.ai-assistant-clear').addEventListener('click', function () {
+        if (busy) {
+            return;
+        }
+
+        messages = [];
+        saveMessages();
+        renderAll();
+        input.focus();
+    });
+
+    sendButton.addEventListener('click', function () { send(input.value); });
+    input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault();
+            send(input.value);
+        }
+    });
+
+    list.addEventListener('click', function (event) {
+        var target = event.target;
+        if (target.classList.contains('ai-assistant-example')) {
+            send(target.textContent);
+        } else if (target.classList.contains('ai-assistant-copy')) {
+            copyText(target.parentNode.querySelector('code').textContent, target);
+        }
+    });
+
+    renderAll();
+    setOpen(window.sessionStorage.getItem(OPEN_KEY) === '1');
+})(window, document, window.jQuery);

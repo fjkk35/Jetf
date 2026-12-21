@@ -1,0 +1,214 @@
+﻿using Microsoft.SqlServer.TransactSql.ScriptDom;
+using Service.Models.AiAssistant;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+
+namespace Service.Services.AiAssistant
+{
+    /// <summary>
+    /// 檢查 AI 助手要執行的 SQL：只允許一個 SELECT 陳述式，
+    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表。
+    /// 同時判斷輸出是否含個資欄位，含個資的結果不提供給 AI。
+    /// 使用 SQL Server 官方語法解析器判斷，不以關鍵字比對。
+    /// </summary>
+    public static class AiSqlQueryValidator
+    {
+        /// <summary>
+        /// 未指定資料庫時的預設資料庫，與網站連線字串的預設資料庫相同。
+        /// </summary>
+        private const string DefaultDatabase = "jetf";
+
+        /// <summary>
+        /// 含密碼、權杖或金鑰的資料表，不允許查詢內容。
+        /// </summary>
+        private static readonly IReadOnlyDictionary<string, HashSet<string>> BlockedTables =
+            new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["jetf"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    "USER_MASTER",
+                    "TaxPortalUser",
+                    "TaxPortalUserRefreshToken",
+                    "LineConfig",
+                    "LineGroup",
+                    "LineMessageWebhook",
+                    "TelegramBotConfig",
+                    "PdtWebAPILog",
+                    "AiAssistantConfig"
+                },
+                ["DATA_CENTER"] = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    "EMPLOYEE"
+                }
+            };
+
+        /// <summary>
+        /// 檢查 SQL 是否可以執行，並判斷輸出是否可能含有個資。
+        /// </summary>
+        /// <param name="sql">要執行的 SQL。</param>
+        public static AiSqlValidationResult Validate(string sql)
+        {
+            if (string.IsNullOrWhiteSpace(sql))
+            {
+                return Reject("SQL 是空白的。");
+            }
+
+            // 伺服器為 SQL Server 2019，使用對應版本的語法解析器。
+            var parser = new TSql150Parser(true);
+            var fragment = parser.Parse(new StringReader(sql), out IList<ParseError> errors);
+            if (errors.Count > 0)
+            {
+                return Reject($"SQL 語法錯誤：{string.Join("；", errors.Take(3).Select(error => $"第 {error.Line} 行：{error.Message}"))}");
+            }
+
+            var statements = ((TSqlScript)fragment).Batches.SelectMany(batch => batch.Statements).ToList();
+            if (statements.Count != 1)
+            {
+                return Reject("一次只能執行一個 SELECT 陳述式，不可包含 GO、分號分隔的多個陳述式或 DECLARE、SET。");
+            }
+
+            if (!(statements[0] is SelectStatement select))
+            {
+                return Reject("只允許執行 SELECT 查詢，不可新增、修改、刪除資料或變更資料庫結構。");
+            }
+
+            if (select.Into != null)
+            {
+                return Reject("不可使用 SELECT ... INTO，這會建立新的資料表。");
+            }
+
+            var visitor = new RestrictionVisitor();
+            fragment.Accept(visitor);
+            return new AiSqlValidationResult
+            {
+                Error = visitor.Error,
+                ContainsPersonalData = visitor.PersonalColumns.Count > 0,
+                PersonalColumns = visitor.PersonalColumns.ToList()
+            };
+        }
+
+        private static AiSqlValidationResult Reject(string error)
+        {
+            return new AiSqlValidationResult { Error = error };
+        }
+
+        /// <summary>
+        /// 走訪整個語法樹，找出不允許的資料來源與運算式，並記錄 SELECT 清單中用到的個資欄位。
+        /// </summary>
+        private sealed class RestrictionVisitor : TSqlFragmentVisitor
+        {
+            /// <summary>
+            /// 目前位於幾層 SELECT 清單運算式之內；大於 0 表示欄位值會出現在某個查詢的輸出中。
+            /// 包含 CTE、子查詢的 SELECT 清單，避免透過別名或衍生資料表把個資帶出去。
+            /// </summary>
+            private int _selectListDepth;
+
+            public string Error { get; private set; }
+
+            public SortedSet<string> PersonalColumns { get; } = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            public override void ExplicitVisit(SelectScalarExpression node)
+            {
+                _selectListDepth++;
+                base.ExplicitVisit(node);
+                _selectListDepth--;
+            }
+
+            public override void ExplicitVisit(SelectStarExpression node)
+            {
+                // SELECT * 無法事先知道會輸出哪些欄位，一律視為含個資。
+                PersonalColumns.Add("*");
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(ColumnReferenceExpression node)
+            {
+                if (_selectListDepth > 0)
+                {
+                    var column = node.MultiPartIdentifier?.Identifiers.LastOrDefault()?.Value;
+                    if (AiPersonalData.IsPersonalColumn(column))
+                    {
+                        PersonalColumns.Add(column);
+                    }
+                }
+
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(NamedTableReference node)
+            {
+                CheckObject(node.SchemaObject);
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(SchemaObjectFunctionTableReference node)
+            {
+                CheckObject(node.SchemaObject);
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(OpenRowsetTableReference node)
+            {
+                Fail("不可使用 OPENROWSET。");
+            }
+
+            public override void ExplicitVisit(BulkOpenRowset node)
+            {
+                Fail("不可使用 OPENROWSET。");
+            }
+
+            public override void ExplicitVisit(OpenQueryTableReference node)
+            {
+                Fail("不可使用 OPENQUERY。");
+            }
+
+            public override void ExplicitVisit(AdHocTableReference node)
+            {
+                Fail("不可使用 OPENDATASOURCE。");
+            }
+
+            public override void ExplicitVisit(NextValueForExpression node)
+            {
+                Fail("不可使用 NEXT VALUE FOR，這會異動序列值。");
+            }
+
+            private void CheckObject(SchemaObjectName name)
+            {
+                if (name == null)
+                {
+                    return;
+                }
+
+                if (name.ServerIdentifier != null)
+                {
+                    Fail("不可查詢其他伺服器（連結伺服器）。");
+                    return;
+                }
+
+                var database = name.DatabaseIdentifier?.Value ?? DefaultDatabase;
+                var allowed = AiSchemaService.NormalizeDatabase(database);
+                if (allowed == null)
+                {
+                    Fail($"只能查詢 {string.Join("、", AiSchemaService.Databases)} 資料庫，不可查詢 {database}。");
+                    return;
+                }
+
+                var table = name.BaseIdentifier?.Value;
+                if (table != null && BlockedTables.TryGetValue(allowed, out var blocked) && blocked.Contains(table))
+                {
+                    Fail($"{allowed}.{table} 含有密碼或金鑰等敏感資料，不開放查詢。");
+                }
+            }
+
+            private void Fail(string message)
+            {
+                if (Error == null)
+                {
+                    Error = message;
+                }
+            }
+        }
+    }
+}

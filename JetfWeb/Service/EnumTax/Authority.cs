@@ -608,5 +608,10 @@ namespace Service.EnumTax
         /// 新遞輸入清關日期
         /// </summary>
         SeaShenzhenClearanceDate,
+
+        /// <summary>
+        /// AI 助手
+        /// </summary>
+        AiAssistant,
     }
 }

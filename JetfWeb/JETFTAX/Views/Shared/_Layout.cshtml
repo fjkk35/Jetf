@@ -185,5 +185,9 @@
         })();
     </script>
     @RenderSection("scripts", required: false)
+    @if (currentUser.HasAuthority(Authority.AiAssistant))
+    {
+        @Html.Partial("_AiAssistant")
+    }
 </body>
 </html>

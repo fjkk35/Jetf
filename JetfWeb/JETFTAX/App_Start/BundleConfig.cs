@@ -61,6 +61,13 @@ namespace JETFTAX
                         "~/Scripts/ng-controllers/SeaClearance/SeaClearanceDetail.js"
                         ));
 
+            // 右下角 AI 助手
+            bundles.Add(new ScriptBundle("~/bundles/aiAssistant").Include(
+                        "~/Scripts/ai-assistant.js"));
+
+            bundles.Add(new StyleBundle("~/Content/aiAssistant").Include(
+                      "~/Content/ai-assistant.css"));
+
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css"));
