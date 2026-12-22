@@ -22,9 +22,9 @@ namespace Service.Services.ShipmentInboundRecord
         private const string XmlQueryUrl = "https://hctapiweb.hct.com.tw/phone/searchGoods_Main_Xml.ashx";
 
         /// <summary>
-        /// HCT 多筆查詢單次最多 100 筆。
+        /// 多筆查詢每次送出的貨號數，HCT 規定單次上限為 100 筆。
         /// </summary>
-        public const int QueryBatchSize = 100;
+        public const int QueryBatchSize = 10;
 
         // 請以 HCT 正式文件值取代下列三個佔位值，不要填入測試範例參數。
         private const string QueryIv = "PWNKUJHR";
@@ -58,7 +58,7 @@ namespace Service.Services.ShipmentInboundRecord
         }
 
         /// <summary>
-        /// 以 XML 模式查詢多筆貨號的貨況，超過 100 筆時自動分批依序查詢。
+        /// 以 XML 模式查詢多筆貨號的貨況，超過 <see cref="QueryBatchSize"/> 筆時自動分批依序查詢。
         /// </summary>
         /// <param name="trackingNos">貨號清單，空白及重複的貨號會略過。</param>
         /// <returns>每個貨號各一筆結果，查無貨況的貨號其貨況清單為空。</returns>
