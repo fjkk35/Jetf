@@ -21,6 +21,7 @@ namespace Service.Services.AiAssistant
             "CONSIGNEE_NAME", "CONSIGNEE_ID", "ConsigneeName", "Consignment_Consignee_Name", "GoodsShipment_Consignee_Name",
             "RECEIVER", "RECEIVER_S", "RECEIVER_ID", "RECEIVER_ID_S", "RECEIVER_NAME", "RECEIVER_CERT_ID", "REC_NAME",
             "SENDER", "SENDER_NAME", "EXPORTER",
+            "CName", "CTaxNo", "SName", "CORRECT_ID", "CORRECT_Name",
             "ContactPerson", "CUST_CONTACT", "RESPERSON", "RepresentativePerson_Name", "ContactChangeData",
 
             // 電話
@@ -38,7 +39,10 @@ namespace Service.Services.AiAssistant
             "RECEIVER_ADDRESS", "RECEIVER_ADDRESS_S", "REC_ADD", "Address", "CAddr", "SAddr", "ERADDR", "ETADDR", "TD_ADDR",
 
             // 含收件人姓名、電話、地址的傳送紀錄，例如新遞傳送新竹物流紀錄
-            "RequestJson", "ResponseJson"
+            "RequestJson", "ResponseJson",
+
+            // 海快後段報關的編輯紀錄，舊值、新值可能是申報人姓名、證號或聯絡資料
+            "OldValue", "NewValue"
 
             // Email 依公司認定不屬於個資，不列入。
         };
