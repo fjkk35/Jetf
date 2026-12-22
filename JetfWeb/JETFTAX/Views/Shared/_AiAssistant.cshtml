@@ -2,11 +2,11 @@
 @* 右下角 AI 助手，只在有 AiAssistant 權限時由 _Layout 載入。ng-non-bindable 避免 AngularJS 解析對話內容。 *@
 @Styles.Render("~/Content/aiAssistant")
 <div id="aiAssistant" class="ai-assistant" ng-non-bindable data-chat-url="@Url.Action("Chat", "AiAssistant")" data-user-id="@Context.GetCurrentUser().UserId">
-    <button type="button" class="ai-assistant-fab" title="AI 助手" aria-label="開啟 AI 助手">
+    <button type="button" class="ai-assistant-fab" title="AI 助手（可拖曳）" aria-label="開啟 AI 助手">
         <i class="fas fa-robot"></i>
     </button>
     <section class="ai-assistant-panel" role="dialog" aria-label="AI 助手" hidden>
-        <header class="ai-assistant-header">
+        <header class="ai-assistant-header" title="拖曳標題列可移動視窗">
             <span class="ai-assistant-title"><i class="fas fa-robot"></i> AI 助手</span>
             <span class="ai-assistant-actions">
                 <button type="button" class="ai-assistant-clear" title="清除對話"><i class="fas fa-trash-alt"></i></button>

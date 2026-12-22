@@ -1,6 +1,7 @@
 ﻿/*
  * 右下角 AI 助手。
  * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁或換帳號登入後清除。
+ * 圖示與視窗可拖曳，位置存在 localStorage，下次開啟時沿用。
  * 這個檔案經過 ASP.NET 打包壓縮（WebGrease），只能使用 ES5 語法。
  */
 (function (window, document, $) {
@@ -9,6 +10,10 @@
     var STORAGE_KEY = 'jetfAiAssistant.messages';
     var OPEN_KEY = 'jetfAiAssistant.open';
     var USER_KEY = 'jetfAiAssistant.user';
+    var FAB_POSITION_KEY = 'jetfAiAssistant.fabPosition';
+    var PANEL_POSITION_KEY = 'jetfAiAssistant.panelPosition';
+    var DRAG_THRESHOLD_PX = 5;
+    var EDGE_MARGIN_PX = 8;
     var MAX_HISTORY = 20;
     var REQUEST_TIMEOUT_MS = 300000;
 
@@ -65,6 +70,7 @@
         panel.hidden = !open;
         root.classList.toggle('is-open', open);
         window.sessionStorage.setItem(OPEN_KEY, open ? '1' : '0');
+        applyPosition();
         if (open) {
             scrollToBottom();
             input.focus();
@@ -73,6 +79,117 @@
 
     function scrollToBottom() {
         list.scrollTop = list.scrollHeight;
+    }
+
+    // ---------- 拖曳 ----------
+
+    function isPanelOpen() {
+        return !panel.hidden;
+    }
+
+    function loadPosition(key) {
+        try {
+            var position = JSON.parse(window.localStorage.getItem(key) || 'null');
+            return position && isFinite(position.right) && isFinite(position.bottom) ? position : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function savePosition(key, position) {
+        try {
+            window.localStorage.setItem(key, JSON.stringify(position));
+        } catch (e) {
+            // 無法儲存時只影響下次開啟的位置，不影響使用。
+        }
+    }
+
+    // 以距離右邊、下邊的像素定位，並限制在畫面內。回傳實際套用的位置。
+    function moveTo(position) {
+        var maxRight = document.documentElement.clientWidth - root.offsetWidth - EDGE_MARGIN_PX;
+        var maxBottom = window.innerHeight - root.offsetHeight - EDGE_MARGIN_PX;
+        var applied = {
+            right: Math.max(EDGE_MARGIN_PX, Math.min(position.right, maxRight)),
+            bottom: Math.max(EDGE_MARGIN_PX, Math.min(position.bottom, maxBottom))
+        };
+        root.style.right = applied.right + 'px';
+        root.style.bottom = applied.bottom + 'px';
+        return applied;
+    }
+
+    // 圖示與視窗各自記住位置；視窗沒有拖曳過時，在圖示的位置展開。都沒有拖曳過時使用 CSS 的預設位置。
+    function applyPosition() {
+        var position = (isPanelOpen() && loadPosition(PANEL_POSITION_KEY)) || loadPosition(FAB_POSITION_KEY);
+        if (position) {
+            moveTo(position);
+        } else {
+            root.style.right = '';
+            root.style.bottom = '';
+        }
+    }
+
+    function enableDrag(handle, positionKey) {
+        var start = null;
+        var position = null;
+        var suppressClick = false;
+
+        function endDrag() {
+            if (position) {
+                savePosition(positionKey, position);
+                root.classList.remove('is-dragging');
+                // 放開滑鼠後瀏覽器會接著觸發 click，拖曳時不可視為點擊。
+                suppressClick = true;
+                window.setTimeout(function () { suppressClick = false; }, 0);
+            }
+
+            start = null;
+            position = null;
+        }
+
+        handle.addEventListener('pointerdown', function (event) {
+            var button = event.target.closest('button');
+            if (!event.isPrimary || event.button !== 0 || (button && button !== handle)) {
+                return;
+            }
+
+            // 滑鼠移出圖示或標題列後，仍要收到移動與放開的事件。
+            handle.setPointerCapture(event.pointerId);
+            var rect = root.getBoundingClientRect();
+            start = {
+                x: event.clientX,
+                y: event.clientY,
+                right: document.documentElement.clientWidth - rect.right,
+                bottom: window.innerHeight - rect.bottom
+            };
+        });
+
+        handle.addEventListener('pointermove', function (event) {
+            if (!start || !event.isPrimary) {
+                return;
+            }
+
+            var deltaX = event.clientX - start.x;
+            var deltaY = event.clientY - start.y;
+            if (!position) {
+                // 移動超過幾個像素才算拖曳，避免點擊時手稍微晃動就變成拖曳。
+                if (Math.abs(deltaX) < DRAG_THRESHOLD_PX && Math.abs(deltaY) < DRAG_THRESHOLD_PX) {
+                    return;
+                }
+
+                root.classList.add('is-dragging');
+            }
+
+            position = moveTo({ right: start.right - deltaX, bottom: start.bottom - deltaY });
+        });
+
+        handle.addEventListener('pointerup', endDrag);
+        handle.addEventListener('pointercancel', endDrag);
+        handle.addEventListener('click', function (event) {
+            if (suppressClick) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+        }, true);
     }
 
     // ---------- Markdown（只支援回答會用到的子集，先跳脫 HTML 再轉換） ----------
@@ -370,6 +487,11 @@
     }
 
     // ---------- 事件 ----------
+
+    // 拖曳要先註冊，才能在拖曳結束時攔下圖示的 click。
+    enableDrag(root.querySelector('.ai-assistant-fab'), FAB_POSITION_KEY);
+    enableDrag(root.querySelector('.ai-assistant-header'), PANEL_POSITION_KEY);
+    window.addEventListener('resize', applyPosition);
 
     root.querySelector('.ai-assistant-fab').addEventListener('click', function () { setOpen(true); });
     root.querySelector('.ai-assistant-close').addEventListener('click', function () { setOpen(false); });
