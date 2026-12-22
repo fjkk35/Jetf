@@ -198,7 +198,7 @@ mainApp.controller('LayoutController', function ($scope, $http) {
             ]
         },
         {
-            id: 'line', title: 'LINE', icon: 'fas fa-fw fa-comments', partner: 'Line', children: [
+            id: 'line', title: 'Telegram', icon: 'fas fa-fw fa-comments', partner: 'Line', children: [
                 { id: 'TelegramGroup', text: 'Telegram群組', url: '~/TelegramGroup/Index' }
             ]
         },
