@@ -3,6 +3,7 @@ using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity.Infrastructure;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -44,6 +45,10 @@ namespace Service.Services.SeaUnboxingRecord
                     msg = "上傳失敗，請修正以下資料：",
                     ReturnObject = ex.Errors
                 };
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return new ResponseModel("上傳失敗：新遞清關日期同時被其他人修改，請重新上傳");
             }
             catch (Exception ex)
             {
@@ -315,15 +320,16 @@ namespace Service.Services.SeaUnboxingRecord
             List<SeaShortCargoModel> seaShortCargoList,
             string userId)
         {
-            // 三個頁籤共用同一個交易，避免只寫入部分資料。
-            conn.Open();
-            using (var transaction = conn.BeginTransaction())
+            // 三個頁籤與新遞清關日期共用同一個交易，避免只寫入部分資料。
+            using (var transaction = JetfDb.Database.BeginTransaction())
             {
                 try
                 {
-                    InsertSeaUnboxingRecord(seaUnboxingRecordList, userId, transaction);
-                    InsertSeaSiteCargo(seaSiteCargoList, userId, transaction);
-                    InsertSeaShortCargo(seaShortCargoList, userId, transaction);
+                    var dbTransaction = transaction.UnderlyingTransaction;
+                    InsertSeaUnboxingRecord(seaUnboxingRecordList, userId, dbTransaction);
+                    UpdateSeaShenzhenClearanceDate(seaUnboxingRecordList, userId);
+                    InsertSeaSiteCargo(seaSiteCargoList, userId, dbTransaction);
+                    InsertSeaShortCargo(seaShortCargoList, userId, dbTransaction);
 
                     transaction.Commit();
                 }
@@ -331,10 +337,6 @@ namespace Service.Services.SeaUnboxingRecord
                 {
                     transaction.Rollback();
                     throw;
-                }
-                finally
-                {
-                    conn.Close();
                 }
             }
         }
@@ -352,13 +354,44 @@ namespace Service.Services.SeaUnboxingRecord
 
             foreach (var item in seaUnboxingRecordList)
             {
-                conn.Execute(sql, new
+                transaction.Connection.Execute(sql, new
                 {
                     MainNumber = item.MainNumber,
                     DataDate = item.DataDate,
                     UploadOpe = userId
                 }, transaction: transaction);
             }
+        }
+
+        /// <summary>
+        /// 以主號拆櫃日更新新遞清關日期，主號存在就更新，不論原本是否已有清關日期。
+        /// </summary>
+        /// <param name="seaUnboxingRecordList"></param>
+        /// <param name="userId"></param>
+        private void UpdateSeaShenzhenClearanceDate(List<SeaUnboxingRecordModel> seaUnboxingRecordList, string userId)
+        {
+            var mainNumbers = seaUnboxingRecordList.Select(x => x.MainNumber).ToList();
+            var entities = JetfDb.SeaShenzhenClearanceDates
+                .Where(x => mainNumbers.Contains(x.MainNumber))
+                .ToList();
+
+            var now = DateTime.Now;
+            foreach (var entity in entities)
+            {
+                var item = seaUnboxingRecordList.FirstOrDefault(x =>
+                    string.Equals(x.MainNumber, entity.MainNumber, StringComparison.OrdinalIgnoreCase));
+                DateTime clearanceDate;
+                if (item == null || !TryParseDate(item.DataDate, out clearanceDate))
+                {
+                    continue;
+                }
+
+                entity.ClearanceDate = clearanceDate.Date;
+                entity.ModifiedUser = userId;
+                entity.ModifiedTime = now;
+            }
+
+            JetfDb.SaveChanges();
         }
 
         /// <summary>
@@ -379,7 +412,7 @@ namespace Service.Services.SeaUnboxingRecord
 
             foreach (var item in seaSiteCargoList)
             {
-                conn.Execute(sql, new
+                transaction.Connection.Execute(sql, new
                 {
                     MainNumber = item.MainNumber,
                     DataDate = item.DataDate,
@@ -410,7 +443,7 @@ namespace Service.Services.SeaUnboxingRecord
 
             foreach (var item in seaShortCargoList)
             {
-                conn.Execute(sql, new
+                transaction.Connection.Execute(sql, new
                 {
                     MainNumber = item.MainNumber,
                     DataDate = item.DataDate,
@@ -463,12 +496,12 @@ namespace Service.Services.SeaUnboxingRecord
         // 接受 Excel 常見日期格式，避免使用者填入文字或無效日期仍被寫入。
         private static bool IsValidDate(string value)
         {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                return false;
-            }
-
             DateTime parsedDate;
+            return TryParseDate(value, out parsedDate);
+        }
+
+        private static bool TryParseDate(string value, out DateTime parsedDate)
+        {
             return DateTime.TryParse(value, CultureInfo.CurrentCulture, DateTimeStyles.None, out parsedDate)
                 || DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
         }
