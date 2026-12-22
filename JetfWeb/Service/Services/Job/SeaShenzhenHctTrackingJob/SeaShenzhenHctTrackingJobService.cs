@@ -1,4 +1,5 @@
 ﻿using Service.Data;
+using Service.EnumTax;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.ShipmentInboundRecord;
 using Service.Services.ShipmentInboundRecord.Domain;
@@ -19,6 +20,20 @@ namespace Service.Services.Job.SeaShenzhenHctTrackingJob
         private const int HctTrackingNoLength = 10;
         private const int MaxConsecutiveQueryFailures = 3;
         private const string ClosedStatusCodePrefix = "C";
+
+        /// <summary>
+        /// C 開頭以外也視為結案的貨況代碼：已配達（含缺件、破損、短少）及拒收退回。拒收（H13）後續仍可能退回，不列入。
+        /// </summary>
+        private static readonly HashSet<string> ClosedStatusCodes = new HashSet<string>(new[]
+        {
+            HctTrackingStatusCode.H01,
+            HctTrackingStatusCode.H02,
+            HctTrackingStatusCode.H03,
+            HctTrackingStatusCode.H07,
+            HctTrackingStatusCode.H08,
+            HctTrackingStatusCode.H17
+        }.Select(x => x.ToString()), StringComparer.OrdinalIgnoreCase);
+
         private readonly HctTrackingQueryService _hctTrackingQueryService;
 
         /// <summary>
@@ -180,8 +195,7 @@ namespace Service.Services.Job.SeaShenzhenHctTrackingJob
 
             delivery.DeliveryDate = latest.WorkTime.Value;
             delivery.DeliveryStatus = latest.Status;
-            original.IsHctClosed = result.Statuses.Any(x =>
-                x.StatusCode?.StartsWith(ClosedStatusCodePrefix, StringComparison.OrdinalIgnoreCase) == true);
+            original.IsHctClosed = result.Statuses.Any(x => IsClosed(x.StatusCode));
 
             if (!JetfDb.ChangeTracker.HasChanges())
             {
@@ -190,6 +204,16 @@ namespace Service.Services.Job.SeaShenzhenHctTrackingJob
 
             delivery.UpdatedTime = now;
             await JetfDb.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// 判斷貨況代碼是否代表結案：新竹物流「已結案」類別（C 開頭），或列為結案的 H 代碼。
+        /// </summary>
+        private static bool IsClosed(string statusCode)
+        {
+            return statusCode != null
+                && (statusCode.StartsWith(ClosedStatusCodePrefix, StringComparison.OrdinalIgnoreCase)
+                    || ClosedStatusCodes.Contains(statusCode));
         }
     }
 }
