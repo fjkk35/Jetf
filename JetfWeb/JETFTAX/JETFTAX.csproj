@@ -2350,6 +2350,13 @@
     <Content Include="App_Data\AiKnowledge\捷利稅金回傳.md" />
     <Content Include="App_Data\AiKnowledge\客戶查詢.md" />
     <Content Include="App_Data\AiKnowledge\短溢卸.md" />
+    <Content Include="App_Data\AiKnowledge\貨件回倉入庫與處理.md" />
+    <Content Include="App_Data\AiKnowledge\貨件撿貨出庫與倉庫狀態.md" />
+    <Content Include="App_Data\AiKnowledge\貨件紀錄與異常查詢.md" />
+    <Content Include="App_Data\AiKnowledge\派送助理.md" />
+    <Content Include="App_Data\AiKnowledge\捷利托運資料與帳單.md" />
+    <Content Include="App_Data\AiKnowledge\錯單發送簡訊.md" />
+    <Content Include="App_Data\AiKnowledge\Telegram群組與通知.md" />
     <Content Include="App_Data\AiKnowledge\海快後段報關系統.md" />
     <Content Include="App_Data\AiKnowledge\海快正式報關基本資料.md" />
     <Content Include="App_Data\AiKnowledge\海快作業錯單與具結.md" />

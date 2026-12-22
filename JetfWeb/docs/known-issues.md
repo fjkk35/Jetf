@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | 高 | 使用者輸入直接組進 SQL（SQL Injection） | 營業登記、申報人查詢、處置說明批次上傳（已結案）、CPT單一入口網站查詢、海快未收單明細、海快作業具結、海快後段建檔 | 營業登記與申報人查詢、處置說明、CPT單一入口網站查詢 |
 | 2 | 高 | 帳號密碼、金鑰寫在程式碼中 | 多個檔案，見第 2 項 | 多份 |
-| 3 | 高 | 部分畫面與後端動作沒有權限檢查 | FTZ、TACT、營業登記、新營業登記、Ezway、工作天、CPT收單錯單狀況表、上傳速派及新遞物流貨號、TPCT貨櫃動態、輸入外車交倉時間、刷槍作業差異表、接駁袋數統計表、海快後段報關系統（部分）、客戶管理、異常狀態（部分） | FTZ與TACT空運查詢、營業登記與申報人查詢、Ezway電子商務通關平台、工作天、CPT單一入口網站查詢、速派新遞物流貨號與TPCT貨櫃動態 |
+| 3 | 高 | 部分畫面與後端動作沒有權限檢查 | FTZ、TACT、營業登記、新營業登記、Ezway、工作天、CPT收單錯單狀況表、上傳速派及新遞物流貨號、TPCT貨櫃動態、輸入外車交倉時間、刷槍作業差異表、接駁袋數統計表、海快後段報關系統（部分）、客戶管理、異常狀態（部分）、貨件出庫取消批量上傳、派送助理、錯單發送明細、客戶相對應平台、罐頭簡訊、Telegram群組 | FTZ與TACT空運查詢、營業登記與申報人查詢、Ezway電子商務通關平台、工作天、CPT單一入口網站查詢、速派新遞物流貨號與TPCT貨櫃動態 |
 | 4 | 高 | 新遞轉棧板的新竹代收金額，會被之後下載的物流代收檔覆蓋 | `SeaShenzhenFeeDownloadService.cs:48` | 新遞 |
 | 5 | 中 | 新遞到付款應收比對沒有限定 `DATA_TYPE = '新遞'` | `SeaShenzhenCodTransfer.cs:59` | 新遞 |
 | 6 | 中 | 新遞金額人工調整不會傳送新竹物流 | `SeaShenzhenFeeManualToDlvCodService.cs` | 新遞 |
@@ -57,6 +57,22 @@
 | 47 | 中 | 報驗行建檔用類別查詢時欄位來源可能寫錯 | `CustomsBrokerService.cs:67` | 海快正式報關基本資料 |
 | 48 | 低 | 海快後段自動跳轉的條件依步驟 ID 寫在程式中，跳轉設定沒有維護畫面 | `SeaClearanceStep.cs:397` | 海快後段報關系統、海快正式報關基本資料 |
 | 49 | 低 | 約 90 個程式檔是 Big5 編碼，換建置環境時中文判斷可能失效 | `SeaClearanceProcessorService.cs` 等 | 海快後段報關系統 |
+| 50 | 中 | 取消出庫不會復原已產生的到付款應收與費用主檔重出單號 | `ShipmentOutboundBatchImportRevokeService.cs:204` | 貨件撿貨出庫與倉庫狀態 |
+| 51 | 中 | 有稅金的貨件重出時，重出運費與手續費沒有計入應收 | `ShipmentOutboundBatchImportService.cs:329`、`:348` | 貨件撿貨出庫與倉庫狀態 |
+| 52 | 中 | 預先登記轉檔會用空白覆蓋退件原因、備註，也會覆蓋客服已處理的內容 | `ShipmentInboundProcessStageTransferJobService.cs:113` | 貨件回倉入庫與處理 |
+| 53 | 低 | 入庫上傳略過日期錯誤的列、出庫上傳錯誤訊息不明確 | `ShipmentInboundBatchImportService.cs:117`、`ShipmentOutboundBatchImportService.cs:214` | 貨件回倉入庫與處理、貨件撿貨出庫與倉庫狀態 |
+| 54 | 低 | 貨件回倉處理修改收件人、電話、地址、門市沒有編輯紀錄 | `ShipmentInboundProcessService.cs:155` | 貨件回倉入庫與處理、貨件紀錄與異常查詢 |
+| 55 | 中 | 捷利帳單中沒有托運資料的貨件，會合併成同一個空白地址計費，運費偏低 | `SjlBillingService.cs:302` | 捷利托運資料與帳單 |
+| 56 | 中 | 捷利托運資料上傳的代收、件數等格式錯誤時存成空白，沒有提示 | `SjlBatchImportService.cs:375` | 捷利托運資料與帳單 |
+| 57 | 中 | 捷利托運資料一次上傳約超過 2,100 筆會失敗 | `SjlBatchImportService.cs:484` | 捷利托運資料與帳單 |
+| 58 | 低 | 派送助理上傳只用第一列建立車次，駕駛固定 | `DeliveryAssistantService.cs:264` | 派送助理 |
+| 59 | 高 | LINE 綁定手機沒有驗證，可以綁定別人的手機並收到對方的通知 | `LineLoginController.cs:62` | 錯單發送簡訊 |
+| 60 | 中 | 錯單發送明細查不到迄日當天的資料，預設條件一定沒有結果 | `ErrorOrderSendDetailService.cs:26` | 錯單發送簡訊 |
+| 61 | 中 | 錯單簡訊發送中斷後，整批仍是未發送，再按會重複發送 | `ErrorOrderSendService.cs:78` | 錯單發送簡訊 |
+| 62 | 低 | 錯單簡訊上傳略過空白列沒有提示，發送失敗不能單筆重發 | `ErrorOrderSendService.cs:351` | 錯單發送簡訊 |
+| 63 | 中 | 酷彭通知只用第一筆設定的群組，其他筆的群組代號沒有作用 | `ComponentJobService.cs:63`、`:108` | Telegram群組與通知 |
+| 64 | 中 | Telegram 排程發送失敗可能被當成已發送，當天不會補發 | `CainiaoCheckJobService.cs:50` 等 | Telegram群組與通知 |
+| 65 | 中 | TelegramPortalApi 發送訊息沒有驗證身分 | `TelegramPortalApi/Controllers/TelegramController.cs` | Telegram群組與通知 |
 
 以下路徑相對於 `JetfWeb/`。
 
@@ -93,6 +109,9 @@
 | Ezway 簽章與查詢結果解密金鑰 | `Service/Services/Ezway/EzwayApiService.cs:44` |
 | 到貨異常圖片 SFTP | `Service/Services/ShipmentInboundCommon/ShipmentInboundExceptionImageStorageService.cs:15` |
 | LINE 登入 Client Secret | `Service/Services/LineLogin/LineLoginService.cs:27` |
+| 派送助理外部 API（dasgo）存取權杖，註解中還有一組舊的 | `Service/Services/DeliveryAssistant/DeliveryAssistantService.cs:29`、`:30` |
+| LINE 官方帳號發送訊息權杖 | `Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:29`、`JETFWebAPI/JETFWebAPI/Services/LineMessageService.cs:25` |
+| 簡訊平台帳號密碼 | `Service/Services/SendPhoneMessageService.cs:78` |
 
 **影響**：任何能讀原始碼的人都能取得帳密；更換密碼要改程式重新部署。
 **建議**：移到設定檔加密區段或資料庫設定表（可比照 `AiAssistantConfig` 的做法），並考慮更換已外流到版本紀錄的密碼。Ezway 的金鑰可能是平台前端固定值，需先確認是否屬於機密。
@@ -110,6 +129,10 @@
 - `JETFTAX/Controllers/SeaClearanceController.cs:427`、`:468`：儲存異常狀態、新增備註會寫入資料，沒有檢查。
 - `JETFTAX/Controllers/SeaClearanceCustomerController.cs:73`、`:92`、`:111`：客戶新增、刪除、批次處理沒有檢查。
 - `JETFTAX/Controllers/AbnormalStateController.cs:206`、`:228`：異常狀態詳細的新增、修改沒有檢查。
+- `JETFTAX/Controllers/ShipmentOutboundBatchImportRevokeController.cs:33`：選單設定 `ShipmentOutboundBatchImport`，但 Controller 完全沒有 `UserAuthorize`，任何登入者都能取消出庫。
+- `JETFTAX/Controllers/DeliveryAssistantController.cs`：完全沒有 `UserAuthorize`，選單也沒有設 `auth`。任何登入者都能匯出收件人姓名、電話、地址，並傳送資料到外部派送系統。
+- `JETFTAX/Controllers/ErrorOrderSendDetailController.cs`、`ErrorOrderSendCustomerController.cs`、`ErrorOrderSmsMessageController.cs`：完全沒有 `UserAuthorize`，只靠選單群組隱藏。任何登入者都能用網址查收件人手機，或修改、刪除罐頭簡訊與平台對應。
+- `JETFTAX/Controllers/TelegramGroupController.cs`：完全沒有 `UserAuthorize`，任何登入者都能用網址查看群組並發送測試訊息。
 
 **建議**：在 Controller 層級加上對應的 `UserAuthorize`，並確認選單的 `auth` 設定一致。
 
@@ -346,3 +369,98 @@
 ## 49. 程式檔編碼不一致（低）
 
 `Service` 專案約有 90 個 `.cs` 檔是 Big5 編碼，大多是 Model 註解，但 `Service/Services/SeaClearance/SeaClearanceProcessorService.cs` 有中文判斷（移倉、轉G1、轉移倉）。目前在繁體中文 Windows 建置結果正確（2026-12-22 檢查 `Service.dll` 沒有亂碼字串）；若改在英文 Windows、Linux 或 CI 建置，中文會變亂碼，負責人就帶不出來。建議統一轉成 UTF-8 with BOM。
+
+## 50. 取消出庫沒有復原帳務資料（中）
+
+`Service/Services/ShipmentOutboundBatchImportRevoke/ShipmentOutboundBatchImportRevokeService.cs:204` 只清除 `ShipmentInbound` 的出庫資料。出庫時可能已新增 `FEE_MASTER_COD`（重出運費 + 手續費）或寫入 `FEE_MASTER.OutboundTrackingNo`，取消後都還在：到付款應收未收明細會多一筆收不到的應收；之後用另一個新單號重新出庫，又會再新增一筆。
+
+**建議**：取消時一併刪除尚未銷帳的 `FEE_MASTER_COD`（`IsShipmentInbound = 1` 且物流貨號相同），並清除費用主檔的重出單號；已銷帳的不允許取消。
+
+## 51. 重出運費與手續費沒有計入應收（中）
+
+`Service/Services/ShipmentOutboundBatchImport/ShipmentOutboundBatchImportService.cs`：`:329` 只有稅金、報關費、到付款都是 0 時才新增重出運費的應收；`:348` 有稅金等金額時只更新費用主檔的重出單號，沒有增加應收金額。但給派件公司的代收款總金額包含運費與手續費，物流銷帳會出現「回款金額大於明細應收金額」，差額沒有對應的應收。需和會計確認是否為預期做法。
+
+## 52. 預先登記轉檔覆蓋既有內容（中）
+
+`Service/Services/Job/ShipmentInboundProcessStageTransferJob/ShipmentInboundProcessStageTransferJobService.cs`：
+
+- `:113`、`:114` 不論登記內容是否空白，都覆蓋貨件的退件原因與備註，入庫檔案填的內容會被清掉。
+- `:82` 只檢查貨件尚未出庫，沒有檢查客服是否已經處理，也沒有檢查編輯鎖定。
+
+舊值都有寫入編輯紀錄，可以查回。**建議**：登記為空白時保留原內容；客服已處理的貨件不自動覆蓋。
+
+## 53. 入庫、出庫上傳的提示不足（低）
+
+- `Service/Services/ShipmentInboundBatchImport/ShipmentInboundBatchImportService.cs:117`：入庫日期空白或格式錯誤的列直接略過，沒有列在失敗明細。
+- `Service/Services/ShipmentOutboundBatchImport/ShipmentOutboundBatchImportService.cs:200` 只查詢有處理方式的貨件，客服還沒處理時，`:214` 顯示「找不到該原單號或該單號已出庫」，容易誤會。同一檔案內原單號重複也沒有檢查，會以最後一列為準。
+
+## 54. 收件資料修改沒有紀錄（低）
+
+`Service/Services/ShipmentInboundProcess/ShipmentInboundProcessService.cs:155`：修改收件人、電話、地址、門市、重出派件公司、運費時沒有寫入編輯紀錄，但預先登記轉檔有寫，兩邊不一致，發生糾紛時查不到修改前的地址。
+
+## 55. 捷利帳單沒有托運資料時運費偏低（中）
+
+`Service/Services/SjlBilling/SjlBillingService.cs:302` 以「清關日 + 地址」分組套用最低收費 300 元。沒有上傳捷利托運資料的貨件，地址是空白、材積與重量當成 0（`:172`），同一天的這些貨件會被當成同一個地址：例如 10 個不同收件人的貨只收 10 × 55 = 550 元，正常應各自套用最低收費 300 元。帳單沒有任何提示。
+
+**建議**：下載時列出沒有托運資料的運送編號，或地址空白時逐筆計算。
+
+## 56. 捷利托運資料上傳沒有檢查部分欄位格式（中）
+
+`Service/Services/SjlBatchImport/SjlBatchImportService.cs:375` 解析派送日、其他費用、代收、件數失敗時回傳空值，但驗證（`:442`、`:447`）只檢查材積與重量，所以會存成空白，重新上傳時也會蓋掉原本正確的值。代收是派送助理應收款的備用來源，空白時會變成 0，可能少收款。
+
+**建議**：四個欄位比照材積、重量檢查格式。
+
+## 57. 捷利托運資料一次上傳筆數過多會失敗（中）
+
+`Service/Services/SjlBatchImport/SjlBatchImportService.cs:484` 用 `IN @JetfSerials` 查詢已存在的單號，Dapper 會把每個單號展開成一個參數，超過 SQL Server 2,100 個參數的上限就會失敗。多個檔案是合併處理，更容易超過。資料不會寫入一半，但使用者只會看到英文錯誤訊息。捷利托運資料查詢輸入過多單號也有同樣情況。
+
+**建議**：查詢分批執行（例如每 1,000 筆）。
+
+## 58. 派送助理只用第一列建立車次（低）
+
+`Service/Services/DeliveryAssistant/DeliveryAssistantService.cs:264` 的車次編號與到貨日期取 Excel 第一列，檔案內有多個車次編號時，全部單號仍會放進第一個車次，沒有檢查或提示。`:284` 的駕駛帳號固定，Excel 改了駕駛也不會影響車次。
+
+## 59. LINE 綁定手機沒有驗證（高）
+
+`JETFTAX/Controllers/LineLoginController.cs:62` 的綁定動作不需登入，直接用前端送來的 `UserId` 與 `Phone` 更新：
+
+- 沒有發送驗證碼確認手機是本人的，任何人都可以輸入別人的手機，之後該手機的錯單通知（平台、分提單號）會發到他的 LINE，真正的收件人收不到簡訊。
+- 沒有確認 `UserId` 是目前登入 LINE 的人，知道別人的 LINE `UserId` 就能改掉對方綁定的手機。
+- 同一手機可以綁定多個 LINE 帳號，發送時只取查到的第一個。
+
+**建議**：綁定前發送簡訊驗證碼；`UserId` 改由伺服器端保存，不接受前端傳入；同一手機只保留最後一次綁定。
+
+## 60. 錯單發送明細查不到迄日當天（中）
+
+`Service/Services/ErrorOrderSendDetail/ErrorOrderSendDetailService.cs:26` 用 `CrtDateTime between @StartDate and @EndDate`，傳入的日期沒有時間，只比對到迄日 00:00。畫面預設起迄都是今天，直接查詢一定沒有資料。查詢也沒有排除已刪除的批次。
+
+**建議**：改為小於迄日加 1 天，並排除 `IsDelete = 1`。
+
+## 61. 錯單簡訊發送中斷會重複發送（中）
+
+`Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:78` 逐筆發送，全部完成後才把批次更新為已發送（`:93`）。筆數多超過 10 分鐘（`Web.config` 的 `executionTimeout`）、網站重新啟動或更新資料庫失敗時，批次仍是未發送；再按一次會重發**全部**明細，沒有略過已發送的。
+
+**建議**：發送時只取 `IsSend = '0'` 的明細，並改為背景執行。
+
+## 62. 錯單簡訊的提示與重發（低）
+
+- `Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:351`：手機、客戶、分提單號任一空白的列直接略過，沒有列出。
+- 手機號碼沒有檢查格式，錯誤的號碼要發送後才知道。
+- 發送失敗的明細沒有重發功能；LINE 失敗改發簡訊時，LINE 的失敗原因會被簡訊結果覆蓋。
+
+## 63. 酷彭通知只用第一筆設定的群組（中）
+
+`Service/Services/Job/ComponentJob/ComponentJobService.cs:63`、`:108` 在迴圈中取 `dt.Rows[0]["GroupId"]`，應該是 `dt.Rows[i]`。同一次檢查有多筆排程要發送時，全部發到第一筆的群組。菜鳥的排程沒有這個問題。
+
+## 64. Telegram 排程發送失敗可能被當成已發送（中）
+
+`CainiaoCheckJobService.cs:50`、`CainiaoNeedJobService.cs:59`、`:103`、`ComponentJobService.cs:50`、`:94`（都在 `Service/Services/Job/`）的 `success` 宣告在迴圈外，沒有逐筆重設：
+
+- 前一筆排程發送成功後，後面的即使失敗也會更新 `SendDate`，當天不會再發。
+- 同一筆有多個群組時，任何一個成功就算成功，失敗的群組不會補發，也沒有紀錄。
+
+**建議**：每筆排程重設 `success`，並記錄失敗的群組。
+
+## 65. TelegramPortalApi 沒有驗證身分（中）
+
+`TelegramPortalApi/TelegramPortalApi/Controllers/TelegramController.cs` 的 `SendMessage` 只要傳入群組代號就會用公司的機器人發送文字或圖片，程式中沒有驗證呼叫者。需確認這個 API 是否只有內部網路能連線；若對外開放，任何人都能假冒系統發送通知。
