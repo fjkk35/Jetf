@@ -2863,4 +2863,10 @@
     <MakeDir Directories="$(WebProjectOutputDir)\bin\roslyn" />
     <Copy SourceFiles="@(RoslynFiles)" DestinationFolder="$(WebProjectOutputDir)\bin\roslyn" SkipUnchangedFiles="true" Retries="$(CopyRetryCount)" RetryDelayMilliseconds="$(CopyRetryDelayMilliseconds)" />
   </Target>
+  <!-- 發行時預設會排除 bin 內所有 XML 說明檔；AI 助手要用 Service.xml 讀取實體類別的中文註解，只保留這一個。 -->
+  <Target Name="PublishServiceXml" AfterTargets="ExcludeXmlAssemblyFiles">
+    <ItemGroup>
+      <ExcludeFromPackageFiles Remove="@(ExcludeFromPackageFiles)" Condition="'%(Filename)%(Extension)' == 'Service.xml'" />
+    </ItemGroup>
+  </Target>
 </Project>
