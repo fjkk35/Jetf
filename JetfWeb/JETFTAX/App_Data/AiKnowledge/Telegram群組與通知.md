@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | Telegram群組 | `/TelegramGroup/Index` | 沒有個別權限 | `JETFTAX/Controllers/TelegramGroupController.cs`、`Service/Services/TelegramGroup/TelegramGroupService.cs`、發送元件 `Lib/TelegramLibrary/TelegramBot.cs` |
 
-選單要有「Line」選單群組的權限才會顯示（權限畫面的群組名稱仍是「Line」）。
+選單要有「Telegram」選單群組的權限才會顯示（在權限畫面設定，程式內的代碼是 `Line`）。
 
 ## Telegram群組畫面
 

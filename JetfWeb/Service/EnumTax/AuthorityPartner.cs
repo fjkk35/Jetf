@@ -59,7 +59,7 @@ namespace Service.EnumTax
         [Sort(100)]
         Send,
 
-        [Description("Line")]
+        [Description("Telegram")]
         [Sort(120)]
         Line,
 
