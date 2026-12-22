@@ -1,4 +1,4 @@
-﻿/* AI 助手，預設在右下角，圖示與視窗標題列可拖曳 */
+﻿/* AI 助手，預設在右下角，圖示與視窗標題列可拖曳，視窗可切換全螢幕 */
 .ai-assistant {
     position: fixed;
     right: 1.5rem;
@@ -55,6 +55,32 @@
     cursor: move;
     user-select: none;
     touch-action: none;
+}
+
+/* 全螢幕：鋪滿瀏覽器視窗，不能拖曳 */
+.ai-assistant.is-fullscreen {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.ai-assistant.is-fullscreen .ai-assistant-panel {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+}
+
+.ai-assistant.is-fullscreen .ai-assistant-header {
+    cursor: default;
+}
+
+/* 全螢幕時避免後方頁面跟著捲動 */
+.ai-assistant-no-scroll,
+.ai-assistant-no-scroll body {
+    overflow: hidden;
 }
 
 .ai-assistant.is-dragging,
@@ -288,4 +314,13 @@
 .ai-assistant-send:disabled {
     background: #b7b9cc;
     cursor: not-allowed;
+}
+
+/* 寬螢幕的全螢幕：內容置中並限制寬度，文字一行才不會太長 */
+@media (min-width: 84rem) {
+    .ai-assistant.is-fullscreen .ai-assistant-messages,
+    .ai-assistant.is-fullscreen .ai-assistant-input {
+        padding-left: calc((100% - 80rem) / 2);
+        padding-right: calc((100% - 80rem) / 2);
+    }
 }

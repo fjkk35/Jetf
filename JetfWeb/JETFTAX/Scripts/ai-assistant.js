@@ -2,6 +2,7 @@
  * 右下角 AI 助手。
  * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁或換帳號登入後清除。
  * 圖示與視窗可拖曳，位置存在 localStorage，下次開啟時沿用。
+ * 全螢幕狀態存在 sessionStorage，切換頁面時保留；按 Esc 可還原。
  * 這個檔案經過 ASP.NET 打包壓縮（WebGrease），只能使用 ES5 語法。
  */
 (function (window, document, $) {
@@ -9,6 +10,7 @@
 
     var STORAGE_KEY = 'jetfAiAssistant.messages';
     var OPEN_KEY = 'jetfAiAssistant.open';
+    var FULLSCREEN_KEY = 'jetfAiAssistant.fullscreen';
     var USER_KEY = 'jetfAiAssistant.user';
     var FAB_POSITION_KEY = 'jetfAiAssistant.fabPosition';
     var PANEL_POSITION_KEY = 'jetfAiAssistant.panelPosition';
@@ -36,6 +38,10 @@
     var welcome = root.querySelector('.ai-assistant-welcome');
     var input = root.querySelector('.ai-assistant-input textarea');
     var sendButton = root.querySelector('.ai-assistant-send');
+    var fullscreenButton = root.querySelector('.ai-assistant-fullscreen');
+    var headerBar = root.querySelector('.ai-assistant-header');
+    var headerTitle = headerBar.title;
+    var fullscreen = window.sessionStorage.getItem(FULLSCREEN_KEY) === '1';
     clearOtherUserMessages();
     var messages = loadMessages();
     var busy = false;
@@ -70,11 +76,36 @@
         panel.hidden = !open;
         root.classList.toggle('is-open', open);
         window.sessionStorage.setItem(OPEN_KEY, open ? '1' : '0');
-        applyPosition();
+        applyFullscreen();
         if (open) {
             scrollToBottom();
             input.focus();
         }
+    }
+
+    // ---------- 全螢幕 ----------
+
+    function isFullscreen() {
+        return fullscreen && isPanelOpen();
+    }
+
+    function applyFullscreen() {
+        var active = isFullscreen();
+        var label = active ? '還原視窗（Esc）' : '全螢幕';
+        root.classList.toggle('is-fullscreen', active);
+        document.documentElement.classList.toggle('ai-assistant-no-scroll', active);
+        fullscreenButton.title = label;
+        fullscreenButton.setAttribute('aria-label', label);
+        fullscreenButton.querySelector('i').className = active ? 'fas fa-compress' : 'fas fa-expand';
+        headerBar.title = active ? '' : headerTitle;
+        applyPosition();
+    }
+
+    function setFullscreen(value) {
+        fullscreen = value;
+        window.sessionStorage.setItem(FULLSCREEN_KEY, value ? '1' : '0');
+        applyFullscreen();
+        input.focus();
     }
 
     function scrollToBottom() {
@@ -119,6 +150,12 @@
 
     // 圖示與視窗各自記住位置；視窗沒有拖曳過時，在圖示的位置展開。都沒有拖曳過時使用 CSS 的預設位置。
     function applyPosition() {
+        if (isFullscreen()) {
+            root.style.right = '';
+            root.style.bottom = '';
+            return;
+        }
+
         var position = (isPanelOpen() && loadPosition(PANEL_POSITION_KEY)) || loadPosition(FAB_POSITION_KEY);
         if (position) {
             moveTo(position);
@@ -148,7 +185,7 @@
 
         handle.addEventListener('pointerdown', function (event) {
             var button = event.target.closest('button');
-            if (!event.isPrimary || event.button !== 0 || (button && button !== handle)) {
+            if (isFullscreen() || !event.isPrimary || event.button !== 0 || (button && button !== handle)) {
                 return;
             }
 
@@ -490,10 +527,17 @@
 
     // 拖曳要先註冊，才能在拖曳結束時攔下圖示的 click。
     enableDrag(root.querySelector('.ai-assistant-fab'), FAB_POSITION_KEY);
-    enableDrag(root.querySelector('.ai-assistant-header'), PANEL_POSITION_KEY);
+    enableDrag(headerBar, PANEL_POSITION_KEY);
     window.addEventListener('resize', applyPosition);
 
     root.querySelector('.ai-assistant-fab').addEventListener('click', function () { setOpen(true); });
+    fullscreenButton.addEventListener('click', function () { setFullscreen(!fullscreen); });
+    document.addEventListener('keydown', function (event) {
+        // 輸入法選字時的 Esc 是取消選字，不還原視窗。
+        if (event.key === 'Escape' && !event.isComposing && isFullscreen()) {
+            setFullscreen(false);
+        }
+    });
     root.querySelector('.ai-assistant-close').addEventListener('click', function () { setOpen(false); });
     root.querySelector('.ai-assistant-clear').addEventListener('click', function () {
         if (busy) {
