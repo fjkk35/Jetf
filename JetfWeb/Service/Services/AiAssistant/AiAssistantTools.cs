@@ -262,7 +262,7 @@ namespace Service.Services.AiAssistant
             var rows = await _schema.SearchAsync(
                 keyword,
                 database,
-                (databaseName, table) => !AiRevenueData.IsRevenueObject(databaseName, table) && _access.IsObjectAllowed(databaseName, table),
+                _access.IsObjectAllowed,
                 cancellationToken).ConfigureAwait(false);
             if (rows.Count == 0)
             {
@@ -286,11 +286,6 @@ namespace Service.Services.AiAssistant
         {
             var database = RequireString(toolUse, "database");
             var table = RequireString(toolUse, "table");
-            if (AiRevenueData.IsRevenueObject(database, table))
-            {
-                throw new BetaToolError(AiRevenueData.RejectMessage);
-            }
-
             EnsureAllowed(database, table);
             var schema = await _schema.GetTableSchemaAsync(database, table, cancellationToken).ConfigureAwait(false);
             if (schema == null)
@@ -305,21 +300,11 @@ namespace Service.Services.AiAssistant
         {
             var database = RequireString(toolUse, "database");
             var name = RequireString(toolUse, "name");
-            if (AiRevenueData.IsRevenueObject(database, name))
-            {
-                throw new BetaToolError(AiRevenueData.RejectMessage);
-            }
-
             EnsureAllowed(database, name);
             var definition = await _schema.GetObjectDefinitionAsync(database, name, cancellationToken).ConfigureAwait(false);
             if (definition == null)
             {
                 throw new BetaToolError($"{database} 中找不到程式物件「{name}」，或沒有權限讀取原始碼。");
-            }
-
-            if (AiRevenueData.ReferencesRevenueData(definition))
-            {
-                throw new BetaToolError(AiRevenueData.RejectMessage);
             }
 
             return definition.Length <= DefinitionMaxLength

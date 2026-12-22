@@ -9,7 +9,7 @@ namespace Service.Services.AiAssistant
 {
     /// <summary>
     /// 檢查 AI 助手要執行的 SQL：只允許一個 SELECT 陳述式，或 EXEC 一個允許清單中的唯讀預存程序；
-    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表與營收資料，
+    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表，
     /// 並且只能查提問帳號有權限的功能用到的資料。
     /// 同時判斷輸出是否含個資欄位，含個資的結果不提供給 AI。
     /// 使用 SQL Server 官方語法解析器判斷，不以關鍵字比對。
@@ -294,12 +294,6 @@ namespace Service.Services.AiAssistant
                 if (table != null && BlockedTables.TryGetValue(allowed, out var blocked) && blocked.Contains(table))
                 {
                     Fail($"{allowed}.{table} 含有密碼或金鑰等敏感資料，不開放查詢。");
-                    return;
-                }
-
-                if (AiRevenueData.IsRevenueObject(allowed, table))
-                {
-                    Fail(AiRevenueData.RejectMessage);
                     return;
                 }
 

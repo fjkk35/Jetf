@@ -2357,6 +2357,7 @@
     <Content Include="App_Data\AiKnowledge\捷利托運資料與帳單.md" />
     <Content Include="App_Data\AiKnowledge\錯單發送簡訊.md" />
     <Content Include="App_Data\AiKnowledge\Telegram群組與通知.md" />
+    <Content Include="App_Data\AiKnowledge\營收報表.md" />
     <Content Include="App_Data\AiKnowledge\海快後段報關系統.md" />
     <Content Include="App_Data\AiKnowledge\海快正式報關基本資料.md" />
     <Content Include="App_Data\AiKnowledge\海快作業錯單與具結.md" />

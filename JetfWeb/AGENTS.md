@@ -24,6 +24,6 @@
 - 選單的名稱、權限或 `partner` 調整時，要同步修改文件中的「AI權限」。
 - 新增含個人資料（姓名、電話、地址、身分證號）的資料表欄位時，把欄位名稱加入 `Service/Services/AiAssistant/AiPersonalData.cs`，查詢結果才不會送給 AI。Email 不算個資。
 - 文件不可寫入帳號、密碼、金鑰的實際值，也不可寫入真實的個人資料。
-- 「營收」選單（營收報表、營收報表-到港日、營收總表及明細表）的資料不提供給 AI 助手：不寫知識文件，也不在其他文件描述營收金額或計算方式。營收用的資料表或預存程序名稱不含 `Income` 時，要加入 `Service/Services/AiAssistant/AiRevenueData.cs` 的清單。
-- AI 助手只能執行 `Service/Services/AiAssistant/AiReadOnlyProcedures.cs` 清單中的預存程序。要加入清單，須先確認預存程序只有 SELECT（只寫入 `#` 暫存表不算），沒有 INSERT、UPDATE、DELETE、MERGE、TRUNCATE、EXEC 其他程序或動態 SQL，也不含營收資料；輸出含個資欄位時要列入 `PersonalDataProcedures`。修改清單中的預存程序時要重新確認，變成會寫入資料就從清單移除。
+- 「營收」選單的營收金額、客戶單價（`customer_price`）與計算方式只寫在 `營收報表.md`，依三個功能各自的權限開放。其他文件不要描述營收金額，「AI權限」也不要列入營收的資料表與預存程序（名稱含 `Income`，以及 `customer_price`）；功能和營收報表共用預存程序時，只說明非金額的規則。
+- AI 助手只能執行 `Service/Services/AiAssistant/AiReadOnlyProcedures.cs` 清單中的預存程序。要加入清單，須先確認預存程序只有 SELECT（只寫入 `#` 暫存表不算），沒有 INSERT、UPDATE、DELETE、MERGE、TRUNCATE、EXEC 其他程序或動態 SQL；輸出含個資欄位時要列入 `PersonalDataProcedures`。修改清單中的預存程序時要重新確認，變成會寫入資料就從清單移除。
 - 修正 `docs/known-issues.md` 列出的問題時，從清單移除該項，並把知識文件中描述這個問題的內容改成修正後的行為。

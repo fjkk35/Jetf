@@ -36,6 +36,8 @@ Telegram → Telegram群組 | 群組:Line | jetf.TelegramGroup、jetf.TelegramSe
 | 酷彭 Cargo Manifest | 同上 | 每個主號一則：件數、票數、主號、航班 | 排程設定 `CargoManifest` |
 | 拆袋備註 | 掃描到有備註的袋號時立即發送 | 拆袋備註 | 固定群組，設定在 PDT 程式，**不讀 Telegram群組的設定** |
 
+營收相關的報表也由排程發到 Telegram，規則寫在「營收報表」文件，要有營收功能的權限才能查詢。
+
 ### 菜鳥資料檢查的發送條件
 
 - 差異 = 接收 − 已回 − 未回。

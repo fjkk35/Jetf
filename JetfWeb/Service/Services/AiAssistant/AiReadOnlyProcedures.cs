@@ -6,7 +6,7 @@ namespace Service.Services.AiAssistant
 {
     /// <summary>
     /// AI 助手可以執行的唯讀預存程序（jetf.dbo）。
-    /// 只列入已確認內容只有 SELECT、不新增修改刪除資料、也不含營收資料的預存程序；
+    /// 只列入已確認內容只有 SELECT、不新增修改刪除資料的預存程序；
     /// 預存程序內容改變時要重新確認，改成會寫入資料時必須從清單移除。
     /// </summary>
     public static class AiReadOnlyProcedures
