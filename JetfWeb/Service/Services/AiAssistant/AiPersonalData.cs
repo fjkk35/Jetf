@@ -42,7 +42,10 @@ namespace Service.Services.AiAssistant
             "RequestJson", "ResponseJson",
 
             // 海快後段報關的編輯紀錄，舊值、新值可能是申報人姓名、證號或聯絡資料
-            "OldValue", "NewValue"
+            "OldValue", "NewValue",
+
+            // LINE 使用者的名稱、大頭照與識別碼
+            "DisplayName", "PictureUrl", "LineUserId"
 
             // Email 依公司認定不屬於個資，不列入。
         };
