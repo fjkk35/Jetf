@@ -44,11 +44,12 @@ namespace Service.Services.AiAssistant
         /// 執行 SELECT 查詢並回傳前幾筆結果。SQL 未通過檢查時擲出 <see cref="InvalidOperationException"/>。
         /// </summary>
         /// <param name="sql">要執行的 SELECT 查詢。</param>
+        /// <param name="access">提問帳號可以使用的範圍。</param>
         /// <param name="userId">提問的使用者帳號，用於稽核記錄。</param>
         /// <param name="cancellationToken">取消權杖。</param>
-        public async Task<AiQueryResult> ExecuteAsync(string sql, string userId, CancellationToken cancellationToken)
+        public async Task<AiQueryResult> ExecuteAsync(string sql, AiKnowledgeAccess access, string userId, CancellationToken cancellationToken)
         {
-            var validation = AiSqlQueryValidator.Validate(sql);
+            var validation = AiSqlQueryValidator.Validate(sql, access);
             if (validation.Error != null)
             {
                 Logger.Warn($"SQL_Result - [{userId}] 拒絕 | 原因={validation.Error}");

@@ -9,7 +9,8 @@ namespace Service.Services.AiAssistant
 {
     /// <summary>
     /// 檢查 AI 助手要執行的 SQL：只允許一個 SELECT 陳述式，或 EXEC 一個允許清單中的唯讀預存程序；
-    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表與營收資料。
+    /// 不可寫入資料、不可跨伺服器、只能查允許的資料庫，也不可查含密碼或金鑰的資料表與營收資料，
+    /// 並且只能查提問帳號有權限的功能用到的資料。
     /// 同時判斷輸出是否含個資欄位，含個資的結果不提供給 AI。
     /// 使用 SQL Server 官方語法解析器判斷，不以關鍵字比對。
     /// </summary>
@@ -48,8 +49,14 @@ namespace Service.Services.AiAssistant
         /// 檢查 SQL 是否可以執行，並判斷輸出是否可能含有個資。
         /// </summary>
         /// <param name="sql">要執行的 SQL。</param>
-        public static AiSqlValidationResult Validate(string sql)
+        /// <param name="access">提問帳號可以使用的範圍。</param>
+        public static AiSqlValidationResult Validate(string sql, AiKnowledgeAccess access)
         {
+            if (access == null)
+            {
+                throw new ArgumentNullException(nameof(access));
+            }
+
             if (string.IsNullOrWhiteSpace(sql))
             {
                 return Reject("SQL 是空白的。");
@@ -71,7 +78,7 @@ namespace Service.Services.AiAssistant
 
             if (statements[0] is ExecuteStatement execute)
             {
-                return ValidateProcedure(execute);
+                return ValidateProcedure(execute, access);
             }
 
             if (!(statements[0] is SelectStatement select))
@@ -84,7 +91,7 @@ namespace Service.Services.AiAssistant
                 return Reject("不可使用 SELECT ... INTO，這會建立新的資料表。");
             }
 
-            var visitor = new RestrictionVisitor();
+            var visitor = new RestrictionVisitor(access);
             fragment.Accept(visitor);
             return new AiSqlValidationResult
             {
@@ -97,7 +104,7 @@ namespace Service.Services.AiAssistant
         /// <summary>
         /// 檢查 EXEC：只允許執行 <see cref="AiReadOnlyProcedures"/> 清單中的預存程序，參數只能是常數。
         /// </summary>
-        private static AiSqlValidationResult ValidateProcedure(ExecuteStatement execute)
+        private static AiSqlValidationResult ValidateProcedure(ExecuteStatement execute, AiKnowledgeAccess access)
         {
             var specification = execute.ExecuteSpecification;
             if (specification.ExecuteContext != null || specification.LinkedServer != null || specification.Variable != null)
@@ -122,6 +129,11 @@ namespace Service.Services.AiAssistant
                 || !AiReadOnlyProcedures.IsAllowed(procedureName))
             {
                 return Reject($"只開放執行這些唯讀預存程序：{AiReadOnlyProcedures.Names()}。其他預存程序請改用 SELECT 查詢資料表。");
+            }
+
+            if (!access.IsObjectAllowed(AiReadOnlyProcedures.Database, procedureName))
+            {
+                return Reject(AiKnowledgeAccess.DeniedMessage(AiReadOnlyProcedures.Database, procedureName));
             }
 
             if (procedure.Parameters.Any(parameter => parameter.IsOutput || !(parameter.ParameterValue is Literal)))
@@ -153,9 +165,44 @@ namespace Service.Services.AiAssistant
             /// </summary>
             private int _selectListDepth;
 
+            private readonly AiKnowledgeAccess _access;
+
+            /// <summary>
+            /// 目前為止已定義的 CTE 名稱。CTE 只能參考自己與前面定義的 CTE，因此依定義順序加入。
+            /// </summary>
+            private readonly HashSet<string> _cteNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            public RestrictionVisitor(AiKnowledgeAccess access)
+            {
+                _access = access;
+            }
+
             public string Error { get; private set; }
 
             public SortedSet<string> PersonalColumns { get; } = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            public override void ExplicitVisit(SelectStatement node)
+            {
+                // 先走訪 WITH，後面的查詢才能分辨 CTE 與資料表。
+                node.WithCtesAndXmlNamespaces?.Accept(this);
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(CommonTableExpression node)
+            {
+                _cteNames.Add(node.ExpressionName.Value);
+                base.ExplicitVisit(node);
+            }
+
+            public override void ExplicitVisit(FunctionCall node)
+            {
+                if (string.Equals(node.FunctionName?.Value, "OBJECT_DEFINITION", StringComparison.OrdinalIgnoreCase))
+                {
+                    Fail("不可使用 OBJECT_DEFINITION，請改用 get_object_definition 查看原始碼。");
+                }
+
+                base.ExplicitVisit(node);
+            }
 
             public override void ExplicitVisit(SelectScalarExpression node)
             {
@@ -253,6 +300,13 @@ namespace Service.Services.AiAssistant
                 if (AiRevenueData.IsRevenueObject(allowed, table))
                 {
                     Fail(AiRevenueData.RejectMessage);
+                    return;
+                }
+
+                var isCte = name.DatabaseIdentifier == null && name.SchemaIdentifier == null && table != null && _cteNames.Contains(table);
+                if (!isCte && !_access.IsObjectAllowed(allowed, table))
+                {
+                    Fail(AiKnowledgeAccess.DeniedMessage(allowed, table));
                 }
             }
 

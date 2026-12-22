@@ -1,5 +1,10 @@
 ﻿# FTZ與TACT空運查詢
 
+<!-- AI權限
+查詢 → FTZ空運查詢 | 群組:Search | jetf.customer_master、DATA_CENTER.AIR_DETAIN、DATA_CENTER.DESPATCHFROM、DATA_CENTER.ETL_PLINK_ERROR、DATA_CENTER.MAINORDERINFO
+查詢 → TACT空運查詢 | 群組:Search | jetf.customer_master、DATA_CENTER.AIR_DETAIN、DATA_CENTER.DESPATCHFROM、DATA_CENTER.ETL_PLINK_ERROR、DATA_CENTER.MAINORDERINFO
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：查詢 → FTZ空運查詢、TACT空運查詢。到空運快遞倉的網站即時查分提單、主號、併袋號的申報、進倉、出倉狀態，主號查詢還能和上傳的 Excel 比對出未收單、未進倉與 ZZZA 件數。

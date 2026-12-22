@@ -1,5 +1,10 @@
 ﻿# CPT單一入口網站查詢
 
+<!-- AI權限
+作業量 → CPT單一入口網站查詢 | CptTradeVan | jetf.CompanyList、jetf.CptGb378、jetf.CptSeaMainNumber、jetf.CptSeaMainNumberDetail、jetf.customer_master、DATA_CENTER.AIR_APPROVAL_G、DATA_CENTER.CES_MAIN_ORDER、DATA_CENTER.SEA_ORDER_ORIGINAL、DATA_CENTER.SYS_CUST、DATA_CENTER.VIEW_SEA_MAIN_COUNT
+作業量 → CPT收單錯單狀況表 | CptTradeVan | jetf.CptGb378、jetf.CptSeaMainNumber、jetf.CptSeaMainNumberDetail、DATA_CENTER.AIR_APPROVAL_G、DATA_CENTER.CES_MAIN_ORDER、DATA_CENTER.SEA_ORDER_ORIGINAL、DATA_CENTER.SYS_CUST、DATA_CENTER.VIEW_SEA_MAIN_COUNT
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：作業量 → CPT單一入口網站查詢、CPT收單錯單狀況表。用關港貿單一窗口（`portal.sw.nat.gov.tw`）的查詢功能，批次查海運、空運快遞的收單、錯單、正式報單與銷艙狀況，匯出 Excel。

@@ -80,8 +80,9 @@ namespace Service.Services.AiAssistant
         /// </summary>
         /// <param name="messages">對話紀錄，最後一則必須是使用者的提問。</param>
         /// <param name="userId">提問的使用者帳號，用於記錄。</param>
+        /// <param name="permissions">提問帳號的權限，決定可以回答哪些功能與查詢哪些資料。</param>
         /// <param name="cancellationToken">取消權杖。</param>
-        public async Task<AiChatResult> ChatAsync(IReadOnlyList<AiChatMessage> messages, string userId, CancellationToken cancellationToken)
+        public async Task<AiChatResult> ChatAsync(IReadOnlyList<AiChatMessage> messages, string userId, AiUserPermissions permissions, CancellationToken cancellationToken)
         {
             using (ScopeContext.PushProperty(ChatIdProperty, Guid.NewGuid().ToString("N").Substring(0, 8)))
             {
@@ -90,7 +91,7 @@ namespace Service.Services.AiAssistant
                 var stopwatch = Stopwatch.StartNew();
                 try
                 {
-                    var result = await ChatCoreAsync(messages, userId, cancellationToken).ConfigureAwait(false);
+                    var result = await ChatCoreAsync(messages, userId, permissions, cancellationToken).ConfigureAwait(false);
                     LogResult(result, userId, stopwatch.ElapsedMilliseconds);
                     return result;
                 }
@@ -107,7 +108,7 @@ namespace Service.Services.AiAssistant
             }
         }
 
-        private async Task<AiChatResult> ChatCoreAsync(IReadOnlyList<AiChatMessage> messages, string userId, CancellationToken cancellationToken)
+        private async Task<AiChatResult> ChatCoreAsync(IReadOnlyList<AiChatMessage> messages, string userId, AiUserPermissions permissions, CancellationToken cancellationToken)
         {
             var client = await _clientProvider.GetClientAsync(cancellationToken).ConfigureAwait(false);
             if (client == null)
@@ -123,13 +124,14 @@ namespace Service.Services.AiAssistant
                 return Fail(validationError);
             }
 
-            var documents = _knowledgeBase.ListDocuments();
-            var tools = new AiAssistantTools(_knowledgeBase, _schema, _query, documents, userId, masker);
+            var access = _knowledgeBase.GetAccess(permissions);
+            Logger.Info($"Access - [{userId}] 可讀文件={access.Documents.Count} | 可查物件={access.ObjectCount} | 沒有權限的功能={access.DeniedFunctions.Count}");
+            var tools = new AiAssistantTools(_schema, _query, access, userId, masker);
             var parameters = new MessageCreateParams
             {
                 Model = _options.Model,
                 MaxTokens = MaxOutputTokens,
-                System = AiAssistantPrompt.Build(documents, DateTime.Today),
+                System = AiAssistantPrompt.Build(access, DateTime.Today),
                 Messages = history,
                 OutputConfig = new BetaOutputConfig { Effort = ParseEffort(_options.Effort) },
                 // 自動快取到最後一個內容區塊，工具迴圈中重送的前段對話只算快取讀取的費用。

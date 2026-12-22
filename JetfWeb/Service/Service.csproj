@@ -570,7 +570,10 @@
     <Compile Include="Models\AiAssistant\AiChatMessage.cs" />
     <Compile Include="Models\AiAssistant\AiChatResult.cs" />
     <Compile Include="Models\AiAssistant\AiEntityTableDocumentation.cs" />
+    <Compile Include="Models\AiAssistant\AiFunctionPermission.cs" />
+    <Compile Include="Models\AiAssistant\AiKnowledgeAccess.cs" />
     <Compile Include="Models\AiAssistant\AiKnowledgeDocument.cs" />
+    <Compile Include="Models\AiAssistant\AiUserPermissions.cs" />
     <Compile Include="Models\AiAssistant\AiSchemaColumn.cs" />
     <Compile Include="Models\AiAssistant\AiSchemaIndexColumn.cs" />
     <Compile Include="Models\AiAssistant\AiSchemaTableHeader.cs" />

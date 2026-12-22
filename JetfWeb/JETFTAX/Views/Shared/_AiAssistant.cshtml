@@ -1,6 +1,7 @@
-﻿@* 右下角 AI 助手，只在有 AiAssistant 權限時由 _Layout 載入。ng-non-bindable 避免 AngularJS 解析對話內容。 *@
+﻿@using JETFTAX.Extensions
+@* 右下角 AI 助手，只在有 AiAssistant 權限時由 _Layout 載入。ng-non-bindable 避免 AngularJS 解析對話內容。 *@
 @Styles.Render("~/Content/aiAssistant")
-<div id="aiAssistant" class="ai-assistant" ng-non-bindable data-chat-url="@Url.Action("Chat", "AiAssistant")">
+<div id="aiAssistant" class="ai-assistant" ng-non-bindable data-chat-url="@Url.Action("Chat", "AiAssistant")" data-user-id="@Context.GetCurrentUser().UserId">
     <button type="button" class="ai-assistant-fab" title="AI 助手" aria-label="開啟 AI 助手">
         <i class="fas fa-robot"></i>
     </button>

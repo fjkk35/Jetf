@@ -1,6 +1,6 @@
 ﻿/*
  * 右下角 AI 助手。
- * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁後清除。
+ * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁或換帳號登入後清除。
  * 這個檔案經過 ASP.NET 打包壓縮（WebGrease），只能使用 ES5 語法。
  */
 (function (window, document, $) {
@@ -8,6 +8,7 @@
 
     var STORAGE_KEY = 'jetfAiAssistant.messages';
     var OPEN_KEY = 'jetfAiAssistant.open';
+    var USER_KEY = 'jetfAiAssistant.user';
     var MAX_HISTORY = 20;
     var REQUEST_TIMEOUT_MS = 300000;
 
@@ -30,8 +31,18 @@
     var welcome = root.querySelector('.ai-assistant-welcome');
     var input = root.querySelector('.ai-assistant-input textarea');
     var sendButton = root.querySelector('.ai-assistant-send');
+    clearOtherUserMessages();
     var messages = loadMessages();
     var busy = false;
+
+    // 同一個分頁換帳號登入時，清除前一個帳號的對話；每個帳號可查詢的功能不同，對話也可能含個資。
+    function clearOtherUserMessages() {
+        var userId = root.getAttribute('data-user-id') || '';
+        if (window.sessionStorage.getItem(USER_KEY) !== userId) {
+            window.sessionStorage.removeItem(STORAGE_KEY);
+            window.sessionStorage.setItem(USER_KEY, userId);
+        }
+    }
 
     function loadMessages() {
         try {

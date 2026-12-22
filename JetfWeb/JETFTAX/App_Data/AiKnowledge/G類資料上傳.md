@@ -1,5 +1,9 @@
 ﻿# G類資料上傳
 
+<!-- AI權限
+稅金操作 → 2-1.G類資料上傳 | UploadSeaTaxG | jetf.FEE_MASTER、jetf.FEE_MASTER_DETAIL、jetf.FEE_MASTER_LOG、jetf.FEE_MASTER_MODIFY_G、DATA_CENTER.SYS_CUST
+-->
+
 ## 功能概要
 
 - **用途**：稅金操作 2-1.G類資料上傳。上傳 G 類（海運簡易申報）稅金 Excel，依派送單號寫入海運費用主檔（來源類型 G），同時把同派送單號的一般海運資料標記為不下載，並記錄 G 類稅金調整明細。

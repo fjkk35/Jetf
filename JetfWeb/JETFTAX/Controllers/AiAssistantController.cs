@@ -30,7 +30,9 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.AiAssistant)]
         public async Task<JsonResult> Chat(List<AiChatMessage> messages)
         {
-            var result = await _aiAssistantService.ChatAsync(messages, _currentUser.UserId, Response.ClientDisconnectedToken);
+            // 權限以登入時載入 Session 的資料為準，與左側選單相同。
+            var permissions = new AiUserPermissions(_currentUser.Authorities, _currentUser.Partners);
+            var result = await _aiAssistantService.ChatAsync(messages, _currentUser.UserId, permissions, Response.ClientDisconnectedToken);
             return Json(result);
         }
     }

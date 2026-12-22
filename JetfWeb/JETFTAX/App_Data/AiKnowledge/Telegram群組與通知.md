@@ -1,5 +1,9 @@
 ﻿# Telegram群組與通知
 
+<!-- AI權限
+Telegram → Telegram群組 | 群組:Line | jetf.TelegramGroup、jetf.TelegramSendMessageCainiao、jetf.TelegramSendMessageCoupang
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：Telegram → Telegram群組。查看系統可以發送通知的 Telegram 群組，並發送測試訊息；也說明系統會自動發送哪些 Telegram 通知（海快稅金檢核、菜鳥、蝦皮、酷彭、拆袋備註）與發送時間。

@@ -1,5 +1,10 @@
 ﻿# 速派新遞物流貨號與TPCT貨櫃動態
 
+<!-- AI權限
+作業量 → 上傳速派及新遞物流貨號資料 | 群組:WorkLoad | jetf.SeaShenzhenOriginal、jetf.ShenzhenCargo
+作業量 → TPCT貨櫃動態查詢 | 群組:WorkLoad | jetf.SeaShenzhenOriginal、jetf.ShenzhenCargo
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：作業量 → 上傳速派及新遞物流貨號資料、TPCT貨櫃動態查詢。前者上傳「分提單號 → 速派新遞物流貨號」對照表，供貨況查詢與後段報關使用；後者查 TPCT 貨櫃場網站的貨櫃動態並匯出。

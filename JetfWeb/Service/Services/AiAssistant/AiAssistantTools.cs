@@ -26,10 +26,9 @@ namespace Service.Services.AiAssistant
         private const string SelectQueryToolName = "run_select_query";
         private static readonly Logger Logger = LogManager.GetLogger(AiAssistantService.LoggerName);
 
-        private readonly AiKnowledgeBaseService _knowledgeBase;
         private readonly AiSchemaService _schema;
         private readonly AiSqlQueryService _query;
-        private readonly IReadOnlyList<AiKnowledgeDocument> _documents;
+        private readonly AiKnowledgeAccess _access;
         private readonly string _userId;
         private readonly AiPersonalDataMasker _masker;
         private readonly List<AiToolCallRecord> _calls = new List<AiToolCallRecord>();
@@ -39,24 +38,21 @@ namespace Service.Services.AiAssistant
         /// <summary>
         /// 建立一組工具。
         /// </summary>
-        /// <param name="knowledgeBase">知識文件服務。</param>
         /// <param name="schema">資料庫結構查詢服務。</param>
         /// <param name="query">SELECT 查詢執行服務。</param>
-        /// <param name="documents">目前的知識文件清單。</param>
+        /// <param name="access">提問帳號可以使用的範圍。</param>
         /// <param name="userId">提問的使用者帳號，用於查詢稽核記錄。</param>
         /// <param name="masker">本次提問的個資遮罩，執行 SQL 前把代號換回實際值。</param>
         public AiAssistantTools(
-            AiKnowledgeBaseService knowledgeBase,
             AiSchemaService schema,
             AiSqlQueryService query,
-            IReadOnlyList<AiKnowledgeDocument> documents,
+            AiKnowledgeAccess access,
             string userId,
             AiPersonalDataMasker masker)
         {
-            _knowledgeBase = knowledgeBase ?? throw new ArgumentNullException(nameof(knowledgeBase));
             _schema = schema ?? throw new ArgumentNullException(nameof(schema));
             _query = query ?? throw new ArgumentNullException(nameof(query));
-            _documents = documents ?? throw new ArgumentNullException(nameof(documents));
+            _access = access ?? throw new ArgumentNullException(nameof(access));
             _userId = userId;
             _masker = masker ?? throw new ArgumentNullException(nameof(masker));
         }
@@ -101,9 +97,16 @@ namespace Service.Services.AiAssistant
                 description = "資料庫名稱"
             });
 
-            return new List<IBetaRunnableTool>
+            var procedures = AiReadOnlyProcedures.Describe(name => _access.IsObjectAllowed(AiReadOnlyProcedures.Database, name));
+            var procedureNote = procedures.Length == 0
+                ? "預存程序一律拒絕。"
+                : $"也可以單獨執行下列唯讀預存程序，參數只能是常數，例如 EXEC [jetf].[dbo].[預存程序名稱] @參數 = N'值'；其他預存程序一律拒絕：\n{procedures}";
+
+            var tools = new List<IBetaRunnableTool>();
+            if (_access.Documents.Count > 0)
             {
-                CreateTool(
+                // 參數限定為可讀的文件名稱；清單是空的時候不能建立這個工具。
+                tools.Add(CreateTool(
                     "read_knowledge_doc",
                     "讀取一份知識文件的完整內容。文件整理了系統功能的資料規則、處理流程、相關資料表與常見問題。回答功能規則前先讀相關文件。",
                     new Dictionary<string, JsonElement>
@@ -111,12 +114,16 @@ namespace Service.Services.AiAssistant
                         ["name"] = JsonSerializer.SerializeToElement(new
                         {
                             type = "string",
-                            @enum = _documents.Select(document => document.Name).ToArray(),
+                            @enum = _access.Documents.Select(document => document.Name).ToArray(),
                             description = "文件名稱"
                         })
                     },
                     new[] { "name" },
-                    ReadKnowledgeDocAsync),
+                    ReadKnowledgeDocAsync));
+            }
+
+            tools.AddRange(new[]
+            {
                 CreateTool(
                     "search_schema",
                     "以關鍵字搜尋資料表、檢視與欄位，比對名稱與中文說明。回傳符合的資料表與欄位清單（最多 60 筆）。只會搜尋 dbo 結構描述。",
@@ -161,7 +168,7 @@ namespace Service.Services.AiAssistant
                     GetObjectDefinitionAsync),
                 CreateTool(
                     SelectQueryToolName,
-                    $"執行一個 T-SQL SELECT 查詢並回傳結果（最多 {AiSqlQueryService.MaxRows} 筆，逾時 30 秒）。只接受單一 SELECT 陳述式；INSERT、UPDATE、DELETE、DDL、SELECT INTO、多個陳述式都會被拒絕。資料表請用 [資料庫].[dbo].[資料表] 完整名稱。大型資料表先用 get_table_schema 確認索引，條件要能用到索引並加上 TOP。\n也可以單獨執行下列唯讀預存程序，參數只能是常數，例如 EXEC [jetf].[dbo].[USP_GetCargoTargetBagNumber] @BagNumber = N'袋號'；其他預存程序一律拒絕：\n{AiReadOnlyProcedures.Describe()}",
+                    $"執行一個 T-SQL SELECT 查詢並回傳結果（最多 {AiSqlQueryService.MaxRows} 筆，逾時 30 秒）。只接受單一 SELECT 陳述式；INSERT、UPDATE、DELETE、DDL、SELECT INTO、多個陳述式都會被拒絕。資料表請用 [資料庫].[dbo].[資料表] 完整名稱。大型資料表先用 get_table_schema 確認索引，條件要能用到索引並加上 TOP。只能查詢此帳號有權限的功能用到的資料表。\n{procedureNote}",
                     new Dictionary<string, JsonElement>
                     {
                         ["sql"] = JsonSerializer.SerializeToElement(new
@@ -172,7 +179,8 @@ namespace Service.Services.AiAssistant
                     },
                     new[] { "sql" },
                     RunSelectQueryAsync)
-            };
+            });
+            return tools;
         }
 
         private BetaRunnableTool CreateTool(
@@ -238,25 +246,27 @@ namespace Service.Services.AiAssistant
         private Task<string> ReadKnowledgeDocAsync(BetaToolUseBlock toolUse, CancellationToken cancellationToken)
         {
             var name = RequireString(toolUse, "name");
-            var content = _knowledgeBase.ReadDocument(name);
-            if (content == null)
+            var document = _access.Documents.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (document == null)
             {
-                throw new BetaToolError($"找不到知識文件「{name}」。可用文件：{string.Join("、", _documents.Select(document => document.Name))}");
+                throw new BetaToolError($"找不到知識文件「{name}」，或此帳號沒有權限。可用文件：{string.Join("、", _access.Documents.Select(item => item.Name))}");
             }
 
-            return Task.FromResult(content);
+            return Task.FromResult(document.Content);
         }
 
         private async Task<string> SearchSchemaAsync(BetaToolUseBlock toolUse, CancellationToken cancellationToken)
         {
             var keyword = RequireString(toolUse, "keyword");
             var database = GetString(toolUse, "database");
-            var rows = (await _schema.SearchAsync(keyword, database, cancellationToken).ConfigureAwait(false))
-                .Where(row => !AiRevenueData.IsRevenueObject(row.DatabaseName, row.TableName))
-                .ToList();
+            var rows = await _schema.SearchAsync(
+                keyword,
+                database,
+                (databaseName, table) => !AiRevenueData.IsRevenueObject(databaseName, table) && _access.IsObjectAllowed(databaseName, table),
+                cancellationToken).ConfigureAwait(false);
             if (rows.Count == 0)
             {
-                return $"找不到符合「{keyword}」的資料表或欄位。可以換成英文欄位名稱的一部分或其他中文詞再試。";
+                return $"在此帳號有權限的範圍內，找不到符合「{keyword}」的資料表或欄位。可以換成英文欄位名稱的一部分或其他中文詞再試。";
             }
 
             var builder = new StringBuilder();
@@ -281,6 +291,7 @@ namespace Service.Services.AiAssistant
                 throw new BetaToolError(AiRevenueData.RejectMessage);
             }
 
+            EnsureAllowed(database, table);
             var schema = await _schema.GetTableSchemaAsync(database, table, cancellationToken).ConfigureAwait(false);
             if (schema == null)
             {
@@ -299,6 +310,7 @@ namespace Service.Services.AiAssistant
                 throw new BetaToolError(AiRevenueData.RejectMessage);
             }
 
+            EnsureAllowed(database, name);
             var definition = await _schema.GetObjectDefinitionAsync(database, name, cancellationToken).ConfigureAwait(false);
             if (definition == null)
             {
@@ -322,7 +334,7 @@ namespace Service.Services.AiAssistant
             AiQueryResult result;
             try
             {
-                result = await _query.ExecuteAsync(sql, _userId, cancellationToken).ConfigureAwait(false);
+                result = await _query.ExecuteAsync(sql, _access, _userId, cancellationToken).ConfigureAwait(false);
             }
             catch (InvalidOperationException ex)
             {
@@ -358,6 +370,17 @@ namespace Service.Services.AiAssistant
 
             // 非個資欄位（例如備註）仍可能夾帶手機、電話、身分證字號，送出前再遮罩一次。
             return _masker.Mask(builder.ToString());
+        }
+
+        /// <summary>
+        /// 確認物件屬於帳號有權限的功能，否則拒絕。
+        /// </summary>
+        private void EnsureAllowed(string database, string name)
+        {
+            if (!_access.IsObjectAllowed(database, name))
+            {
+                throw new BetaToolError(AiKnowledgeAccess.DeniedMessage(database, name));
+            }
         }
 
         private static string ToDisplayColumnName(string column)

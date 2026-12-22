@@ -1,5 +1,11 @@
 ﻿# 空快清關明細與B6F錯單G報表
 
+<!-- AI權限
+清關作業 → 空快清關明細表 | EtlClearanceDetails | jetf.CoupangGoods、jetf.Log_ClearanceWork、DATA_CENTER.ORDER_MANIFEST
+清關作業 → 空快清關主號明細表 | EtlClearanceMainDetails | DATA_CENTER.ORDER_CARGO_MANIFEST、DATA_CENTER.ORDER_MANIFEST
+清關作業 → 空快B6F錯單G報表 | EtlErrorG | jetf.EtlDeliveryDate、jetf.USP_Select_EtlB6FErrorG_Report、DATA_CENTER.ETL_PLINK_ERROR
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：清關作業 → 空快清關明細表、空快清關主號明細表、空快B6F錯單G報表。前兩個匯出 Coupang 空運清關資料（每個主號的 X 類、G 類明細與主單袋號），第三個匯出空運 B6F、A03 錯單的追蹤表，下載時會到關港貿單一窗口更新收單日期與通關方式。
@@ -15,6 +21,7 @@
 | 空快B6F錯單G報表 | `/EtlErrorG/Index` | 下載要 `EtlErrorG`；開啟畫面不檢查 | `JETFTAX/Controllers/EtlErrorGController.cs`、`Service/Services/EtlErrorG/EtlErrorGService.cs` |
 
 ## 空快清關明細表
+<!-- AI權限：EtlClearanceDetails -->
 
 - **條件**：資料時間起迄（到分鐘，預設今天整天），比對 `DATA_CENTER.dbo.ORDER_MANIFEST.CrtDateTime`（資料**建立**時間）。
 - **下載**：`起～迄-空快清關明細表.zip`，每個主號一個 Excel，檔名格式 `MMddcoupang(產地)主號 航班華儲總袋數(派件 各派件公司件數)`。每次下載記錄到 `jetf.dbo.Log_ClearanceWork`。
@@ -33,6 +40,7 @@
 - **對應產地、對應中文品名**：只處理 G1 且裝貨港為 `HKHKG` 的資料，品名包含 `jetf.dbo.CoupangGoods.Goods` 關鍵字時帶出國家與中文品名；比對不到時產地填 `HK`、品名空白。
 
 ## 空快清關主號明細表
+<!-- AI權限：EtlClearanceMainDetails -->
 
 - **條件**：資料時間起迄（到分鐘），比對 `DATA_CENTER.dbo.ORDER_CARGO_MANIFEST.CrtDateTime`。
 - **下載**：`起～迄-空快清關主號明細表.xlsx`，每個主號一個工作表「捷豐清關主單資料(主號)」，沒有主號的放在「(無主號)」。
@@ -40,6 +48,7 @@
 - **原袋號進來日期**：同一袋號在 `ORDER_MANIFEST` 的最新建立時間；空白表示還沒有收到這個袋號的明細。
 
 ## 空快B6F錯單G報表
+<!-- AI權限：EtlErrorG -->
 
 ### 條件與流程
 

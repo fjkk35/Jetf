@@ -23,6 +23,11 @@ namespace Service.Services.AiAssistant
         private const int CommandTimeoutSeconds = 30;
         private const int SearchLimit = 60;
 
+        /// <summary>
+        /// 資料庫端先多取一些，過濾掉帳號沒有權限的資料表後再取前 <see cref="SearchLimit"/> 筆。
+        /// </summary>
+        private const int SearchFetchLimit = 1000;
+
         private readonly JetfConnectionFactory _connectionFactory;
 
         /// <summary>
@@ -47,8 +52,9 @@ namespace Service.Services.AiAssistant
         /// </summary>
         /// <param name="keyword">關鍵字。</param>
         /// <param name="databaseName">限定的資料庫；空白時搜尋全部允許的資料庫。</param>
+        /// <param name="isAllowed">判斷資料表（資料庫名稱、資料表名稱）是否可以出現在結果中。</param>
         /// <param name="cancellationToken">取消權杖。</param>
-        public async Task<List<AiSchemaTableMatch>> SearchAsync(string keyword, string databaseName, CancellationToken cancellationToken)
+        public async Task<List<AiSchemaTableMatch>> SearchAsync(string keyword, string databaseName, Func<string, string, bool> isAllowed, CancellationToken cancellationToken)
         {
             var databases = string.IsNullOrWhiteSpace(databaseName)
                 ? Databases
@@ -61,7 +67,7 @@ namespace Service.Services.AiAssistant
                 {
                     var command = new CommandDefinition(
                         BuildSearchSql(database),
-                        new { pattern = $"%{EscapeLike(keyword)}%", limit = SearchLimit },
+                        new { pattern = $"%{EscapeLike(keyword)}%", limit = SearchFetchLimit },
                         commandTimeout: CommandTimeoutSeconds,
                         cancellationToken: cancellationToken);
                     result.AddRange(await connection.QueryAsync<AiSchemaTableMatch>(command).ConfigureAwait(false));
@@ -71,6 +77,7 @@ namespace Service.Services.AiAssistant
             ApplyEntitySummaries(result);
             result.AddRange(SearchEntitySummaries(keyword, databases, result));
             return result
+                .Where(row => isAllowed(row.DatabaseName, row.TableName))
                 .OrderBy(row => row.DatabaseName)
                 .ThenBy(row => row.TableName)
                 .ThenBy(row => row.ColumnName)

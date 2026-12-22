@@ -52,11 +52,12 @@ namespace Service.Services.AiAssistant
         }
 
         /// <summary>
-        /// 允許清單的說明文字，每行一個預存程序。
+        /// 允許清單中符合條件的預存程序說明，每行一個；都不符合時回傳空字串。
         /// </summary>
-        public static string Describe()
+        /// <param name="predicate">依名稱篩選，例如只列出帳號有權限的預存程序。</param>
+        public static string Describe(Func<string, bool> predicate)
         {
-            return string.Join("\n", Procedures.OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => $"- {Database}.dbo.{item.Key}：{item.Value}"));
+            return string.Join("\n", Procedures.Where(item => predicate(item.Key)).OrderBy(item => item.Key, StringComparer.Ordinal).Select(item => $"- {Database}.dbo.{item.Key}：{item.Value}"));
         }
 
         /// <summary>

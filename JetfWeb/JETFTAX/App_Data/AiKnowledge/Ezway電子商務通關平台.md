@@ -1,5 +1,10 @@
 ﻿# Ezway電子商務通關平台
 
+<!-- AI權限
+查詢 → Ezway電子商務通關平台(空運) | Ezway | DATA_CENTER.NAME_CERTIFICATION
+查詢 → Ezway電子商務通關平台(海運) | Ezway | DATA_CENTER.NAME_CERTIFICATION
+-->
+
 ## 功能概要
 
 - **涵蓋功能**：查詢 → Ezway電子商務通關平台(空運)、Ezway電子商務通關平台(海運)。登入關貿 Ezway 平台，查分提單的實名委任（預先委任確認）與海關回覆結果，並匯出 Excel。
