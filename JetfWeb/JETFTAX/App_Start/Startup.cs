@@ -14,6 +14,7 @@ using Service.Services.Job.FtzWebClientJob;
 using Service.Services.Job.IncomeJob;
 using Service.Services.Job.SeaTaxCheckJob;
 using Service.Services.Job.SeaShenzhenHctJob;
+using Service.Services.Job.SeaShenzhenHctTrackingJob;
 using Service.Services.Job.ShipmentInboundProcessStageTransferJob;
 using Service.Services.Job.SjlJob;
 using Service.Services.Job.TactWebClientJob;
@@ -116,6 +117,11 @@ namespace JETFTAX.App_Start
             RecurringJob.AddOrUpdate<SeaShenzhenHctJobService>("新遞HCT託運資料傳送",
                 service => service.RunSeaShenzhenHctJobAsync(),
                 "*/10 * * * *",
+                timeZoneOptions);
+
+            RecurringJob.AddOrUpdate<SeaShenzhenHctTrackingJobService>("新遞HCT貨況查詢",
+                service => service.RunSeaShenzhenHctTrackingJobAsync(),
+                "0 6-22/2 * * *", // 每 2 小時執行一次 (06:00 ~ 22:00)
                 timeZoneOptions);
 
             RecurringJob.AddOrUpdate<ShipmentInboundProcessStageTransferJobService>("預先登記處理轉檔",

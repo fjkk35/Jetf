@@ -124,6 +124,16 @@ namespace Service.Data
         public DbSet<SeaShenzhenHctSendLogEntity> SeaShenzhenHctSendLogs { get; set; }
 
         /// <summary>
+        /// 新遞物流貨號的新竹物流貨況。
+        /// </summary>
+        public DbSet<SeaShenzhenHctTrackingEntity> SeaShenzhenHctTrackings { get; set; }
+
+        /// <summary>
+        /// 新遞物流貨號的新竹物流配送狀態。
+        /// </summary>
+        public DbSet<SeaShenzhenHctDeliveryEntity> SeaShenzhenHctDeliveries { get; set; }
+
+        /// <summary>
         /// 新遞代收貨款人工調整紀錄。
         /// </summary>
         public DbSet<SeaShenzhenCodAdjustmentLogEntity> SeaShenzhenCodAdjustmentLogs { get; set; }

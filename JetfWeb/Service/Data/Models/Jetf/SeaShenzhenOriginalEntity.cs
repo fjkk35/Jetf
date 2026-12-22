@@ -161,6 +161,12 @@ namespace Service.Data
         public int HctSendCount { get; set; }
 
         /// <summary>
+        /// 新竹物流是否已結案，結案後排程不再查詢貨況。
+        /// </summary>
+        [Column("IsHctClosed")]
+        public bool IsHctClosed { get; set; }
+
+        /// <summary>
         /// 修改人員。
         /// </summary>
         [Column("ModifiedUser")]
