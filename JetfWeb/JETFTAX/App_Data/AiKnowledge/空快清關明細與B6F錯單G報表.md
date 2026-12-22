@@ -3,14 +3,14 @@
 <!-- AI權限
 清關作業 → 空快清關明細表 | EtlClearanceDetails | jetf.CoupangGoods、jetf.Log_ClearanceWork、DATA_CENTER.ORDER_MANIFEST
 清關作業 → 空快清關主號明細表 | EtlClearanceMainDetails | DATA_CENTER.ORDER_CARGO_MANIFEST、DATA_CENTER.ORDER_MANIFEST
-清關作業 → 空快B6F錯單G報表 | EtlErrorG | jetf.EtlDeliveryDate、jetf.USP_Select_EtlB6FErrorG_Report、DATA_CENTER.ETL_PLINK_ERROR
+清關作業 → 空快B6F錯單G報表 | EtlErrorG | jetf.B6F_UNPACKING_UPLOAD、jetf.EtlDeliveryDate、jetf.USP_Select_EtlB6FErrorG_Report、DATA_CENTER.ETL_PLINK_ERROR、DATA_CENTER.ETL_PRE_APPROVAL、DATA_CENTER.ETL_REPLY_NAME、DATA_CENTER.MAINORDERINFO、DATA_CENTER.MAKELIST
 -->
 
 ## 功能概要
 
 - **涵蓋功能**：清關作業 → 空快清關明細表、空快清關主號明細表、空快B6F錯單G報表。前兩個匯出 Coupang 空運清關資料（每個主號的 X 類、G 類明細與主單袋號），第三個匯出空運 B6F、A03 錯單的追蹤表，下載時會到關港貿單一窗口更新收單日期與通關方式。
 - **業務說明**：清關明細來自客戶傳入的 `ORDER_MANIFEST`、`ORDER_CARGO_MANIFEST`；錯單來自 `ETL_PLINK_ERROR`。
-- **資料來源**：本文件依 2026-12-22 的程式整理，尚未連線資料庫確認資料現況與預存程序內容。
+- **資料來源**：本文件依 2026-12-22 的程式整理，預存程序內容已於同日從資料庫確認，其餘尚未確認資料現況。
 
 ## 功能與權限
 
@@ -58,6 +58,13 @@
    - `CLEARANCE_TYPE` = 通關方式。
 3. 不論有沒有勾選，都會到 GB350 查詢還沒有航班日期的主號，寫入 `jetf.dbo.EtlDeliveryDate`。
 4. 執行預存程序 `jetf.dbo.USP_Select_EtlB6FErrorG_Report` 取資料，依航班日期、主號、袋號、分號排序，下載 `起~迄-空快B6F錯單G報表.xlsx`。
+
+### 哪些錯單會列出
+
+- 錯單類別 `REASON` 為 B6F、A03、A49、B15、B6C、B33 的全部列出；**B6E、B6D 只列客戶是「東南亞蝦皮」的**。
+- 同一分提單號、同一錯單類別有多筆時只列第一筆；同一分提單號有兩種錯單類別時會各列一筆。
+- 收件人、品名取製單 `MAKELIST` 的第一筆；申報金額是該分提單號所有品項的 單價 × 數量 合計。
+- 預委任回覆取 `ETL_PRE_APPROVAL` 核准時間最新的一筆，回覆名稱對 `ETL_REPLY_NAME`。
 
 **下載這張報表會更新資料庫**，筆數多時逐筆查詢會很久；不需要最新收單狀態時不要勾選。
 

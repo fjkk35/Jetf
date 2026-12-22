@@ -73,10 +73,11 @@
 | 63 | 中 | 酷彭通知只用第一筆設定的群組，其他筆的群組代號沒有作用 | `ComponentJobService.cs:63`、`:108` | Telegram群組與通知 |
 | 64 | 中 | Telegram 排程發送失敗可能被當成已發送，當天不會補發 | `CainiaoCheckJobService.cs:50` 等 | Telegram群組與通知 |
 | 65 | 中 | TelegramPortalApi 發送訊息沒有驗證身分 | `TelegramPortalApi/Controllers/TelegramController.cs` | Telegram群組與通知 |
-| 66 | 中 | 通關主號數是「客戶 + 主號」的組數，一個主號有多個客戶時重複計算 | `IncomeController.cs`、`WorkLoadController.cs:208` 等 | 營收報表、海空快通關狀態彙總表 |
-| 67 | 低 | 營收報表重新轉檔超過 119 天的海快資料時沒有重算，也沒有提示 | `SP_Insert_Income_Report_Sea.sql:20` | 營收報表 |
+| 66 | 低 | 通關主號數是「客戶 + 主號」的組數，一個主號有多個客戶時重複計算 | `IncomeController.cs`、`WorkLoadController.cs:208` 等 | 營收報表、海空快通關狀態彙總表 |
+| 67 | 低 | 營收報表重新轉檔超過 119 天的日期時沒有重算，也沒有提示 | `SP_Insert_Income_Report_Sea.sql:20` | 營收報表 |
 | 68 | 低 | 營收報表、營收總表及明細表以客戶名稱當頁籤名稱，特殊字元或重複會讓下載失敗 | `IncomeController.cs` | 營收報表 |
 | 69 | 低 | 營收總表發送 Telegram 時只檢查第一張圖的結果 | `IncomeJobService.cs:272` | 營收報表 |
+| 70 | 低 | 營收報表-到港日的客戶明細少算查不到包稅方式的收件人稅金 | 預存程序 `SP_Select_Income_ETA_Report_Day2` | 營收報表 |
 
 以下路徑相對於 `JetfWeb/`。
 
@@ -469,15 +470,15 @@
 
 `TelegramPortalApi/TelegramPortalApi/Controllers/TelegramController.cs` 的 `SendMessage` 只要傳入群組代號就會用公司的機器人發送文字或圖片，程式中沒有驗證呼叫者。需確認這個 API 是否只有內部網路能連線；若對外開放，任何人都能假冒系統發送通知。
 
-## 66. 通關主號數重複計算（中）
+## 66. 通關主號數重複計算（低）
 
-海快、空快通關狀態彙總表的「通關主號數」用 `g.Count()` 計算預存程序 `SP_Select_Income_Details_Report` 的列數，但該預存程序依入倉日、倉儲、**客戶**、主號分組。一個主號有兩個客戶時會算成 2。位置：`JETFTAX/Controllers/IncomeController.cs`（營收總表及明細表）、`JETFTAX/Controllers/WorkLoadController.cs:208`、`:231`、`:458`、`:482`（海空快通關狀態彙總表）、`Service/Services/Job/IncomeJob/IncomeJobService.cs`（Telegram 圖片）。
+海快、空快通關狀態彙總表的「通關主號數」用 `g.Count()` 計算預存程序 `SP_Select_Income_Details_Report` 的列數，但該預存程序依入倉日、倉儲、**客戶**、主號分組。一個主號有兩個客戶時會算成 2。2026-12-22 查最近 14 天到港的 302 個主號都只有一個客戶，目前影響很小。位置：`JETFTAX/Controllers/IncomeController.cs`（營收總表及明細表）、`JETFTAX/Controllers/WorkLoadController.cs:208`、`:231`、`:458`、`:482`（海空快通關狀態彙總表）、`Service/Services/Job/IncomeJob/IncomeJobService.cs`（Telegram 圖片）。
 
 **建議**：改為計算不重複的 `MAINNUMBER`。需先確認使用者要的是主號數還是「客戶 + 主號」數。
 
-## 67. 海快營收超過 119 天無法重新轉檔且沒有提示（低）
+## 67. 營收超過 119 天無法重新轉檔且沒有提示（低）
 
-`SQL/SP_Insert_Income_Report_Sea.sql:20` 對 120 天以前的日期直接 `RETURN`。畫面選「重新轉檔：是」仍會正常下載，使用者不知道海快資料沒有重算。
+`SQL/SP_Insert_Income_Report_Sea.sql:20` 對 120 天以前的日期直接 `RETURN`，空快的 `SP_Insert_Income_Report_Air` 也相同。畫面選「重新轉檔：是」仍會正常下載，使用者不知道資料沒有重算。
 
 **建議**：畫面或下載結果提示哪些日期沒有重新計算。
 
@@ -496,3 +497,9 @@
 `Service/Services/Job/IncomeJob/IncomeJobService.cs:272` 連續發送三張圖，只用第一張的結果判斷成功。海快或空快日統計表發送失敗時仍會更新 `SendDate`，當天不會補發。多個群組時也有第 64 項的問題。
 
 **建議**：三張都成功才算成功，並記錄失敗的群組。
+
+## 70. 到港日客戶明細少算收件人稅金（低）
+
+預存程序 `SP_Select_Income_ETA_Report_Day2`（「{客戶}明細」頁籤）的收件人應付稅金只加總包稅方式 `N`、`D`，沒有包含查不到包稅方式（NULL）的稅金；總表、倉儲總表用的其他三支都有包含，所以兩邊合計不同。2026-12-22 查到 116 筆這種資料。
+
+**建議**：條件加上 `INCLUDE_TAX is null`，和其他三支一致。
