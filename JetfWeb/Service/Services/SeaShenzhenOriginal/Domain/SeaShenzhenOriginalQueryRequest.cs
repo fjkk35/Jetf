@@ -43,6 +43,26 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string HctSendStatus { get; set; }
 
         /// <summary>
+        /// 新竹物流貨件是否結案；null 為全部，有值時只查新竹物流配送的資料。
+        /// </summary>
+        public bool? IsHctClosed { get; set; }
+
+        /// <summary>
+        /// 發送日期起。
+        /// </summary>
+        public string ShipDateStart { get; set; }
+
+        /// <summary>
+        /// 發送日期迄，包含當天。
+        /// </summary>
+        public string ShipDateEnd { get; set; }
+
+        /// <summary>
+        /// 是否只查沒有發送日期的資料；勾選時不套用發送日期起迄。
+        /// </summary>
+        public bool NoShipDate { get; set; }
+
+        /// <summary>
         /// 頁碼。
         /// </summary>
         public int PageIndex { get; set; }

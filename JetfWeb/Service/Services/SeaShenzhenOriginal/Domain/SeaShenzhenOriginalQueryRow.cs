@@ -26,6 +26,11 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         public string MainNumber { get; set; }
 
         /// <summary>
+        /// 主號的清關日期，尚未填寫時為空白。
+        /// </summary>
+        public string ClearanceDateText { get; set; }
+
+        /// <summary>
         /// 報關號碼。
         /// </summary>
         public string TrackingNo { get; set; }
@@ -134,6 +139,21 @@ namespace Service.Services.SeaShenzhenOriginal.Domain
         /// 傳送新竹物流狀態：成功／失敗／未傳送，非新竹物流資料為空白。
         /// </summary>
         public string HctSendStatusText { get; set; }
+
+        /// <summary>
+        /// 發送日期，新竹物流最早一筆貨況的時間，尚無貨況時為空白。
+        /// </summary>
+        public string ShipDateText { get; set; }
+
+        /// <summary>
+        /// 新竹物流最新一筆貨況的說明，尚無貨況時為空白。
+        /// </summary>
+        public string LatestHctStatus { get; set; }
+
+        /// <summary>
+        /// 新竹物流最新一筆貨況的時間，尚無貨況時為空白。
+        /// </summary>
+        public string LatestHctStatusTimeText { get; set; }
 
         /// <summary>
         /// 備註。

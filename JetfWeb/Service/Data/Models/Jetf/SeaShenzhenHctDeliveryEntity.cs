@@ -10,12 +10,15 @@ namespace Service.Data
     [Table("SeaShenzhenHctDelivery", Schema = "dbo")]
     public class SeaShenzhenHctDeliveryEntity
     {
-        /// <summary>配送狀態主鍵。</summary>
-        [Key]
+        /// <summary>資料表自動編號。</summary>
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>物流貨號，對應託運原檔的託運單號。</summary>
+        /// <summary>
+        /// 物流貨號，對應託運原檔的託運單號。資料表中不可重複；EF6 的導航屬性只能關聯到主鍵，因此以此欄位作為實體主鍵。
+        /// </summary>
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.None)]
         [Required, StringLength(50)]
         public string JetfSerial { get; set; }
 

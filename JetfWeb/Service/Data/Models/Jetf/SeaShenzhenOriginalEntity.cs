@@ -167,6 +167,13 @@ namespace Service.Data
         public bool IsHctClosed { get; set; }
 
         /// <summary>
+        /// 新竹物流配送狀態，以託運單號關聯，尚無貨況時為 null。
+        /// 資料庫沒有外鍵，查詢條件不可用 HctDelivery == null 判斷有無貨況，EF 會簡化成 JetfSerial IS NULL。
+        /// </summary>
+        [ForeignKey(nameof(JetfSerial))]
+        public virtual SeaShenzhenHctDeliveryEntity HctDelivery { get; set; }
+
+        /// <summary>
         /// 修改人員。
         /// </summary>
         [Column("ModifiedUser")]

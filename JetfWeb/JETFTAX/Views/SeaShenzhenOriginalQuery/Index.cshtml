@@ -11,7 +11,6 @@
     }
 
         .sea-shenzhen-query-table-container table {
-            min-width: 2800px;
             margin-bottom: 0;
             border-collapse: separate;
             border-spacing: 0;
@@ -46,6 +45,11 @@
     .sea-shenzhen-query-result {
         padding: 0 18px 18px;
         box-sizing: border-box;
+    }
+
+    #seaShenzhenColumnSettingModal .custom-control-label {
+        cursor: pointer;
+        user-select: none;
     }
 </style>
 
@@ -187,6 +191,70 @@
                     </select>
                 </div>
             </div>
+
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenIsHctClosed" class="col-lg-4 col-form-label text-right">是否結案</label>
+                <div class="col-lg-8">
+                    <select id="seaShenzhenIsHctClosed"
+                            class="form-control"
+                            ng-model="searchForm.isHctClosed"
+                            ng-options="item.Value as item.Text for item in isHctClosedOptions">
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3 align-items-center">
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenShipDateStart" class="col-lg-4 col-form-label text-right">發送日期(起)</label>
+                <div class="col-lg-8">
+                    <input type="text"
+                           id="seaShenzhenShipDateStart"
+                           class="datepicker-input form-control"
+                           ng-model="searchForm.shipDateStart"
+                           uib-datepicker-popup="yyyy-MM-dd"
+                           datepicker-options="dateOptions"
+                           is-open="shipStartDatePopup.opened"
+                           ng-click="shipStartDatePopup.opened = true"
+                           ng-disabled="searchForm.noShipDate"
+                           close-text="關閉"
+                           current-text="今天"
+                           show-button-bar="false"
+                           readonly />
+                </div>
+            </div>
+
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="seaShenzhenShipDateEnd" class="col-lg-4 col-form-label text-right">發送日期(迄)</label>
+                <div class="col-lg-8">
+                    <input type="text"
+                           id="seaShenzhenShipDateEnd"
+                           class="datepicker-input form-control"
+                           ng-model="searchForm.shipDateEnd"
+                           uib-datepicker-popup="yyyy-MM-dd"
+                           datepicker-options="dateOptions"
+                           is-open="shipEndDatePopup.opened"
+                           ng-click="shipEndDatePopup.opened = true"
+                           ng-disabled="searchForm.noShipDate"
+                           close-text="關閉"
+                           current-text="今天"
+                           show-button-bar="false"
+                           readonly />
+                </div>
+            </div>
+
+            <div class="form-group row col-lg-3 mb-0">
+                <div class="offset-lg-4 col-lg-8">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               id="seaShenzhenNoShipDate"
+                               ng-model="searchForm.noShipDate"
+                               ng-change="changeNoShipDate()" />
+                        <label class="custom-control-label" for="seaShenzhenNoShipDate">無發送日期</label>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="row">
@@ -202,6 +270,11 @@
                         ng-click="clearSearch()"
                         ng-disabled="loading">
                     <i class="fa fa-eraser"></i> 清除
+                </button>
+                <button type="button"
+                        class="btn btn-info ml-2"
+                        ng-click="openColumnSetting()">
+                    <i class="fa fa-columns"></i> 欄位顯示/隱藏
                 </button>
             </div>
         </div>
@@ -235,53 +308,62 @@
             </div>
         </div>
 
-        <div class="sea-shenzhen-query-table-container mt-3">
+        <div class="alert alert-warning mt-3" ng-show="getVisibleColumnCount() === 0">
+            目前沒有勾選任何欄位，請按「欄位顯示/隱藏」選擇要顯示的欄位。
+        </div>
+
+        <div class="sea-shenzhen-query-table-container mt-3" ng-show="getVisibleColumnCount() > 0">
             <table class="table table-bordered table-hover">
                 <thead class="thead-dark">
                     <tr>
-                        <th>序號</th>
-                        <th>日期</th>
-                        <th>報關行</th>
-                        <th>主號</th>
-                        <th>報關號碼</th>
-                        <th>提單號碼</th>
-                        <th>訂單編號</th>
-                        <th>託運單號</th>
-                        <th>廠商交易時間</th>
-                        <th>寄件通路</th>
-                        <th>收件人姓名</th>
-                        <th>收件門市地址</th>
-                        <th>收件人電話</th>
-                        <th>商品名稱</th>
-                        <th>新竹物流棧板費</th>
-                        <th>新遞同意棧板費</th>
-                        <th>新竹代收金額</th>
-                        <th>代收金額</th>
-                        <th>稅金</th>
-                        <th>手續費</th>
-                        <th>數量</th>
-                        <th>材積</th>
-                        <th>重量</th>
-                        <th>新竹物流重量</th>
-                        <th>傳送新竹物流</th>
-                        <th>備註</th>
-                        <th>認領人</th>
-                        <th>稅金支付方式</th>
+                        <th ng-show="visibleColumns.seq">序號</th>
+                        <th ng-show="visibleColumns.dataDate">日期</th>
+                        <th ng-show="visibleColumns.dataType">報關行</th>
+                        <th ng-show="visibleColumns.mainNumber">主號</th>
+                        <th ng-show="visibleColumns.clearanceDate">清關日期</th>
+                        <th ng-show="visibleColumns.trackingNo">報關號碼</th>
+                        <th ng-show="visibleColumns.blNo">提單號碼</th>
+                        <th ng-show="visibleColumns.orderNo">訂單編號</th>
+                        <th ng-show="visibleColumns.jetfSerial">託運單號</th>
+                        <th ng-show="visibleColumns.transTime">廠商交易時間</th>
+                        <th ng-show="visibleColumns.transName">寄件通路</th>
+                        <th ng-show="visibleColumns.importer">收件人姓名</th>
+                        <th ng-show="visibleColumns.importerAddress">收件門市地址</th>
+                        <th ng-show="visibleColumns.importerPhone">收件人電話</th>
+                        <th ng-show="visibleColumns.itemName">商品名稱</th>
+                        <th ng-show="visibleColumns.hctPalletFee">新竹物流棧板費</th>
+                        <th ng-show="visibleColumns.shenzhenAgreedPalletFee">新遞同意棧板費</th>
+                        <th ng-show="visibleColumns.hctCod">新竹代收金額</th>
+                        <th ng-show="visibleColumns.cc">代收金額</th>
+                        <th ng-show="visibleColumns.tax">稅金</th>
+                        <th ng-show="visibleColumns.fee">手續費</th>
+                        <th ng-show="visibleColumns.quantity">數量</th>
+                        <th ng-show="visibleColumns.volume">材積</th>
+                        <th ng-show="visibleColumns.gw">重量</th>
+                        <th ng-show="visibleColumns.dlvGw">新竹物流重量</th>
+                        <th ng-show="visibleColumns.hctSendStatus">傳送新竹物流</th>
+                        <th ng-show="visibleColumns.shipDate">發送日期</th>
+                        <th ng-show="visibleColumns.latestHctStatus">最新貨況</th>
+                        <th ng-show="visibleColumns.latestHctStatusTime">最新貨況時間</th>
+                        <th ng-show="visibleColumns.memo">備註</th>
+                        <th ng-show="visibleColumns.claimant">認領人</th>
+                        <th ng-show="visibleColumns.taxPayment">稅金支付方式</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr ng-if="data.length === 0">
-                        <td colspan="28" class="text-center">查無資料</td>
+                        <td ng-attr-colspan="{{getVisibleColumnCount()}}" class="text-center">查無資料</td>
                     </tr>
                     <tr ng-repeat="item in data track by item.Id">
-                        <td>{{(currentPage - 1) * parsePageSize() + $index + 1}}</td>
-                        <td>{{item.DataDateText}}</td>
-                        <td>{{item.DataTypeDisplay}}</td>
-                        <td>{{item.MainNumber}}</td>
-                        <td>{{item.TrackingNo}}</td>
-                        <td>{{item.BlNo}}</td>
-                        <td>{{item.OrderNo}}</td>
-                        <td style="white-space: nowrap;">
+                        <td ng-show="visibleColumns.seq">{{(currentPage - 1) * parsePageSize() + $index + 1}}</td>
+                        <td ng-show="visibleColumns.dataDate">{{item.DataDateText}}</td>
+                        <td ng-show="visibleColumns.dataType">{{item.DataTypeDisplay}}</td>
+                        <td ng-show="visibleColumns.mainNumber">{{item.MainNumber}}</td>
+                        <td ng-show="visibleColumns.clearanceDate">{{item.ClearanceDateText}}</td>
+                        <td ng-show="visibleColumns.trackingNo">{{item.TrackingNo}}</td>
+                        <td ng-show="visibleColumns.blNo">{{item.BlNo}}</td>
+                        <td ng-show="visibleColumns.orderNo">{{item.OrderNo}}</td>
+                        <td ng-show="visibleColumns.jetfSerial" style="white-space: nowrap;">
                             <span>{{item.JetfSerial}}</span>
                             <a ng-if="canSearchHctTrackingNo(item.JetfSerial)"
                                ng-href="{{getHctTrackingUrl(item.JetfSerial)}}"
@@ -304,23 +386,23 @@
                                 簽
                             </a>
                         </td>
-                        <td>{{item.TransTimeText}}</td>
-                        <td>{{item.TransName}}</td>
-                        <td>{{item.Importer}}</td>
-                        <td>{{item.ImporterAddress}}</td>
-                        <td>{{item.ImporterPhone}}</td>
-                        <td>{{item.ItemName}}</td>
-                        <td>{{item.HctPalletFee}}</td>
-                        <td>{{item.ShenzhenAgreedPalletFee}}</td>
-                        <td>{{item.HctCod}}</td>
-                        <td>{{item.CcText}}</td>
-                        <td>{{item.Tax}}</td>
-                        <td>{{item.Fee}}</td>
-                        <td>{{item.QuantityText}}</td>
-                        <td>{{item.Volume}}</td>
-                        <td>{{item.GwText}}</td>
-                        <td>{{item.DlvGwText}}</td>
-                        <td style="white-space: nowrap;">
+                        <td ng-show="visibleColumns.transTime">{{item.TransTimeText}}</td>
+                        <td ng-show="visibleColumns.transName">{{item.TransName}}</td>
+                        <td ng-show="visibleColumns.importer">{{item.Importer}}</td>
+                        <td ng-show="visibleColumns.importerAddress">{{item.ImporterAddress}}</td>
+                        <td ng-show="visibleColumns.importerPhone">{{item.ImporterPhone}}</td>
+                        <td ng-show="visibleColumns.itemName">{{item.ItemName}}</td>
+                        <td ng-show="visibleColumns.hctPalletFee">{{item.HctPalletFee}}</td>
+                        <td ng-show="visibleColumns.shenzhenAgreedPalletFee">{{item.ShenzhenAgreedPalletFee}}</td>
+                        <td ng-show="visibleColumns.hctCod">{{item.HctCod}}</td>
+                        <td ng-show="visibleColumns.cc">{{item.CcText}}</td>
+                        <td ng-show="visibleColumns.tax">{{item.Tax}}</td>
+                        <td ng-show="visibleColumns.fee">{{item.Fee}}</td>
+                        <td ng-show="visibleColumns.quantity">{{item.QuantityText}}</td>
+                        <td ng-show="visibleColumns.volume">{{item.Volume}}</td>
+                        <td ng-show="visibleColumns.gw">{{item.GwText}}</td>
+                        <td ng-show="visibleColumns.dlvGw">{{item.DlvGwText}}</td>
+                        <td ng-show="visibleColumns.hctSendStatus" style="white-space: nowrap;">
                             <span>{{item.HctSendStatusText}}</span>
                             <a ng-if="item.HctSendStatusText"
                                href="javascript:void(0)"
@@ -331,9 +413,12 @@
                                 <i class="fa fa-info-circle"></i>
                             </a>
                         </td>
-                        <td>{{item.Memo}}</td>
-                        <td>{{item.Claimant}}</td>
-                        <td>{{item.TaxPayment}}</td>
+                        <td ng-show="visibleColumns.shipDate">{{item.ShipDateText}}</td>
+                        <td ng-show="visibleColumns.latestHctStatus">{{item.LatestHctStatus}}</td>
+                        <td ng-show="visibleColumns.latestHctStatusTime">{{item.LatestHctStatusTimeText}}</td>
+                        <td ng-show="visibleColumns.memo">{{item.Memo}}</td>
+                        <td ng-show="visibleColumns.claimant">{{item.Claimant}}</td>
+                        <td ng-show="visibleColumns.taxPayment">{{item.TaxPayment}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -362,6 +447,40 @@
                         </li>
                     </ul>
                 </nav>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="seaShenzhenColumnSettingModal" tabindex="-1" role="dialog" aria-labelledby="seaShenzhenColumnSettingModalLabel">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="seaShenzhenColumnSettingModalLabel">欄位顯示/隱藏</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="關閉">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-right mb-2">
+                        <button type="button" class="btn btn-outline-primary mr-2" ng-click="setAllColumnsVisible(true)">全選</button>
+                        <button type="button" class="btn btn-outline-secondary" ng-click="setAllColumnsVisible(false)">全部取消</button>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4" ng-repeat="column in columnOptions track by column.key">
+                            <div class="custom-control custom-checkbox mb-2">
+                                <input type="checkbox"
+                                       class="custom-control-input"
+                                       id="seaShenzhenColumn_{{column.key}}"
+                                       ng-model="visibleColumns[column.key]"
+                                       ng-change="saveColumnSetting()" />
+                                <label class="custom-control-label" for="seaShenzhenColumn_{{column.key}}">{{column.title}}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">關閉</button>
+                </div>
             </div>
         </div>
     </div>

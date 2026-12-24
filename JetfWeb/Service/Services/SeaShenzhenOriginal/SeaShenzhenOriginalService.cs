@@ -102,16 +102,23 @@ namespace Service.Services.SeaShenzhenOriginal
             var taxPayment = NullIfEmpty(request.TaxPayment);
             var dataType = NullIfEmpty(request.DataType);
             var hctSendStatus = NullIfEmpty(request.HctSendStatus);
+            var shipDateStart = ParseDateOnly(request.ShipDateStart);
+            var shipDateEnd = ParseDateOnly(request.ShipDateEnd);
 
             var query =
                 from original in JetfDb.SeaShenzhenOriginals.AsNoTracking()
                 join feeMaster in JetfDb.ShenzhenFeeMasters.AsNoTracking()
                     on original.JetfSerial equals feeMaster.DlvInv into feeMasterGroup
                 from feeMaster in feeMasterGroup.DefaultIfEmpty()
+                join clearance in JetfDb.SeaShenzhenClearanceDates.AsNoTracking()
+                    on original.MainNumber equals clearance.MainNumber into clearanceGroup
+                from clearance in clearanceGroup.DefaultIfEmpty()
                 select new
                 {
                     Original = original,
-                    FeeMaster = feeMaster
+                    FeeMaster = feeMaster,
+                    ClearanceDate = clearance.ClearanceDate,
+                    HctDelivery = original.HctDelivery
                 };
 
             if (startDate.HasValue)
@@ -194,6 +201,32 @@ namespace Service.Services.SeaShenzhenOriginal
                 }
             }
 
+            if (request.IsHctClosed.HasValue)
+            {
+                // 非新竹物流配送的資料沒有貨況，不列入已結案或未結案。
+                var isHctClosed = request.IsHctClosed.Value;
+                query = query.Where(x => x.Original.IsHct && x.Original.IsHctClosed == isHctClosed);
+            }
+
+            if (request.NoShipDate)
+            {
+                // 不可用 HctDelivery == null，EF 會簡化成 JetfSerial IS NULL，漏掉有單號但尚無貨況的資料。
+                query = query.Where(x => !JetfDb.SeaShenzhenHctDeliveries.Any(d => d.JetfSerial == x.Original.JetfSerial));
+            }
+            else
+            {
+                if (shipDateStart.HasValue)
+                {
+                    query = query.Where(x => x.HctDelivery.ShipDate >= shipDateStart.Value);
+                }
+
+                if (shipDateEnd.HasValue)
+                {
+                    var shipDateEndExclusive = shipDateEnd.Value.AddDays(1);
+                    query = query.Where(x => x.HctDelivery.ShipDate < shipDateEndExclusive);
+                }
+            }
+
             var totalCount = query.Count();
             var data = query
                 .OrderByDescending(x => x.Original.DataDate)
@@ -207,6 +240,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     DataDateText = x.Original.DataDate.ToString("yyyy-MM-dd"),
                     DataTypeDisplay = x.Original.DataType.ToDescription(),
                     MainNumber = x.Original.MainNumber,
+                    ClearanceDateText = x.ClearanceDate?.ToString("yyyy-MM-dd"),
                     TrackingNo = x.Original.TrackingNo,
                     BlNo = x.Original.BlNo,
                     OrderNo = x.Original.OrderNo,
@@ -227,6 +261,9 @@ namespace Service.Services.SeaShenzhenOriginal
                     GwText = x.Original.Gw.ToString("0.##"),
                     DlvGwText = x.Original.DlvGw.ToString("0.###"),
                     HctSendStatusText = GetHctSendStatus(x.Original)?.ToDescription() ?? string.Empty,
+                    ShipDateText = x.HctDelivery?.ShipDate.ToString("yyyy-MM-dd HH:mm"),
+                    LatestHctStatus = x.HctDelivery?.DeliveryStatus,
+                    LatestHctStatusTimeText = x.HctDelivery?.DeliveryDate.ToString("yyyy-MM-dd HH:mm"),
                     Memo = x.Original.Memo,
                     Claimant = x.Original.Claimant,
                     TaxPayment = GetTaxPaymentDescription(x.Original.TaxPayment)

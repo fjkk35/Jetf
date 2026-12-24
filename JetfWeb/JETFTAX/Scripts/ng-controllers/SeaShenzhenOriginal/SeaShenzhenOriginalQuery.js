@@ -1,8 +1,50 @@
 mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$window', function ($scope, $http, $window) {
+        // 只記錄隱藏的欄位，之後新增的欄位會預設顯示。
+        var hiddenColumnsCookieName = 'SeaShenzhenOriginalQuery_HiddenColumns';
+        $scope.columnOptions = [
+            { key: 'seq', title: '序號' },
+            { key: 'dataDate', title: '日期' },
+            { key: 'dataType', title: '報關行' },
+            { key: 'mainNumber', title: '主號' },
+            { key: 'clearanceDate', title: '清關日期' },
+            { key: 'trackingNo', title: '報關號碼' },
+            { key: 'blNo', title: '提單號碼' },
+            { key: 'orderNo', title: '訂單編號' },
+            { key: 'jetfSerial', title: '託運單號' },
+            { key: 'transTime', title: '廠商交易時間' },
+            { key: 'transName', title: '寄件通路' },
+            { key: 'importer', title: '收件人姓名' },
+            { key: 'importerAddress', title: '收件門市地址' },
+            { key: 'importerPhone', title: '收件人電話' },
+            { key: 'itemName', title: '商品名稱' },
+            { key: 'hctPalletFee', title: '新竹物流棧板費' },
+            { key: 'shenzhenAgreedPalletFee', title: '新遞同意棧板費' },
+            { key: 'hctCod', title: '新竹代收金額' },
+            { key: 'cc', title: '代收金額' },
+            { key: 'tax', title: '稅金' },
+            { key: 'fee', title: '手續費' },
+            { key: 'quantity', title: '數量' },
+            { key: 'volume', title: '材積' },
+            { key: 'gw', title: '重量' },
+            { key: 'dlvGw', title: '新竹物流重量' },
+            { key: 'hctSendStatus', title: '傳送新竹物流' },
+            { key: 'shipDate', title: '發送日期' },
+            { key: 'latestHctStatus', title: '最新貨況' },
+            { key: 'latestHctStatusTime', title: '最新貨況時間' },
+            { key: 'memo', title: '備註' },
+            { key: 'claimant', title: '認領人' },
+            { key: 'taxPayment', title: '稅金支付方式' }
+        ];
+        $scope.visibleColumns = loadVisibleColumns();
         $scope.data = [];
         $scope.taxPaymentOptions = [{ Value: '', Text: '全部' }];
         $scope.dataTypeOptions = [{ Value: '', Text: '全部' }];
         $scope.hctSendStatusOptions = [{ Value: '', Text: '全部' }];
+        $scope.isHctClosedOptions = [
+            { Value: '', Text: '全部' },
+            { Value: 'true', Text: '已結案' },
+            { Value: 'false', Text: '未結案' }
+        ];
         $scope.loading = false;
         $scope.isSearched = false;
         $scope.recordsInfo = '';
@@ -12,6 +54,8 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
         $scope.totalPages = 0;
         $scope.startDatePopup = { opened: false };
         $scope.endDatePopup = { opened: false };
+        $scope.shipStartDatePopup = { opened: false };
+        $scope.shipEndDatePopup = { opened: false };
         $scope.dateOptions = {
             formatYear: 'yyyy',
             maxDate: new Date(2099, 11, 31),
@@ -30,7 +74,11 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
             importerPhone: '',
             taxPayment: '',
             dataType: '',
-            hctSendStatus: ''
+            hctSendStatus: '',
+            isHctClosed: '',
+            shipDateStart: null,
+            shipDateEnd: null,
+            noShipDate: false
         };
         $scope.hctSendLog = {
             jetfSerial: '',
@@ -40,6 +88,29 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
         loadTaxPaymentOptions();
         loadDataTypeOptions();
         loadHctSendStatusOptions();
+        $scope.openColumnSetting = function () {
+            $('#seaShenzhenColumnSettingModal').modal('show');
+        };
+        $scope.saveColumnSetting = function () {
+            var hiddenKeys = $scope.columnOptions
+                .filter(function (column) { return !$scope.visibleColumns[column.key]; })
+                .map(function (column) { return column.key; });
+            var expires = new Date();
+            expires.setFullYear(expires.getFullYear() + 1);
+            document.cookie = hiddenColumnsCookieName + '=' + encodeURIComponent(hiddenKeys.join(',')) +
+                '; expires=' + expires.toUTCString() + '; path=/';
+        };
+        $scope.setAllColumnsVisible = function (visible) {
+            $scope.columnOptions.forEach(function (column) {
+                $scope.visibleColumns[column.key] = visible;
+            });
+            $scope.saveColumnSetting();
+        };
+        $scope.getVisibleColumnCount = function () {
+            return $scope.columnOptions.filter(function (column) {
+                return $scope.visibleColumns[column.key];
+            }).length;
+        };
         $scope.openHctSendLogModal = function (item) {
             // 每次開啟建立新的狀態物件，避免前一次較慢的回應覆蓋目前資料。
             var state = {
@@ -82,6 +153,13 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
         $scope.openEndDatePopup = function () {
             $scope.endDatePopup.opened = true;
         };
+        $scope.changeNoShipDate = function () {
+            // 沒有發送日期時，日期區間沒有作用，一併清除。
+            if ($scope.searchForm.noShipDate) {
+                $scope.searchForm.shipDateStart = null;
+                $scope.searchForm.shipDateEnd = null;
+            }
+        };
         $scope.search = function () {
             $scope.currentPage = 1;
             $scope.loadData();
@@ -98,7 +176,11 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
                 importerPhone: '',
                 taxPayment: '',
                 dataType: '',
-                hctSendStatus: ''
+                hctSendStatus: '',
+                isHctClosed: '',
+                shipDateStart: null,
+                shipDateEnd: null,
+                noShipDate: false
             };
             $scope.data = [];
             $scope.isSearched = false;
@@ -191,6 +273,10 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
                 TaxPayment: $scope.searchForm.taxPayment,
                 DataType: $scope.searchForm.dataType,
                 HctSendStatus: $scope.searchForm.hctSendStatus,
+                IsHctClosed: $scope.searchForm.isHctClosed,
+                ShipDateStart: formatDate($scope.searchForm.shipDateStart),
+                ShipDateEnd: formatDate($scope.searchForm.shipDateEnd),
+                NoShipDate: $scope.searchForm.noShipDate,
                 PageIndex: pageIndex,
                 PageSize: pageSize
             };
@@ -228,7 +314,27 @@ mainApp.controller('SeaShenzhenOriginalQueryController', ['$scope', '$http', '$w
                 alert('開始日期不可大於結束日期');
                 return false;
             }
+            if ($scope.searchForm.shipDateStart && $scope.searchForm.shipDateEnd &&
+                $scope.searchForm.shipDateStart > $scope.searchForm.shipDateEnd) {
+                alert('發送日期起日不可晚於迄日');
+                return false;
+            }
             return true;
+        }
+        function loadVisibleColumns() {
+            var match = document.cookie.match(new RegExp('(?:^|; )' + hiddenColumnsCookieName + '=([^;]*)'));
+            var hiddenKeys = [];
+            var visibleColumns = {};
+            try {
+                hiddenKeys = match ? decodeURIComponent(match[1]).split(',') : [];
+            }
+            catch (e) {
+                // Cookie 內容損壞時顯示全部欄位。
+            }
+            $scope.columnOptions.forEach(function (column) {
+                visibleColumns[column.key] = hiddenKeys.indexOf(column.key) === -1;
+            });
+            return visibleColumns;
         }
         function updateRecordsInfo() {
             if ($scope.totalCount === 0) {
