@@ -2,7 +2,7 @@
 
 撰寫 AI 助手知識文件時，讀程式發現的問題。依 2026-12-21 的程式整理，**都還沒修正**；第 1～25 項尚未連線資料庫驗證，第 26～33 項的資料表結構已從資料庫確認，第 34 項起依 2026-12-22 的程式整理、尚未驗證。知識文件照目前的實際行為描述，修正後要一併更新對應的知識文件（`JETFTAX/App_Data/AiKnowledge/`）。
 
-優先順序：**高** = 安全風險或會產生錯誤金額；**中** = 功能結果不正確或不一致；**低** = 限制或容易誤解。
+優先順序：**高** = 安全風險或會產生錯誤金額；**中** = 功能結果不正確或不一致；**低** = 限制或容易誤解。以下依優先順序由高到低排列；編號是固定的識別編號，不代表順序。
 
 ## 總覽
 
@@ -12,6 +12,8 @@
 | 2 | 高 | 帳號密碼、金鑰寫在程式碼中 | 多個檔案，見第 2 項 | 多份 |
 | 3 | 高 | 部分畫面與後端動作沒有權限檢查 | FTZ、TACT、營業登記、新營業登記、Ezway、工作天、CPT收單錯單狀況表、上傳速派及新遞物流貨號、TPCT貨櫃動態、輸入外車交倉時間、刷槍作業差異表、接駁袋數統計表、海快後段報關系統（部分）、客戶管理、異常狀態（部分）、貨件出庫取消批量上傳、派送助理、錯單發送明細、客戶相對應平台、罐頭簡訊、Telegram群組 | FTZ與TACT空運查詢、營業登記與申報人查詢、Ezway電子商務通關平台、工作天、CPT單一入口網站查詢、速派新遞物流貨號與TPCT貨櫃動態 |
 | 4 | 高 | 新遞轉棧板的新竹代收金額，會被之後下載的物流代收檔覆蓋 | `SeaShenzhenFeeDownloadService.cs:48` | 新遞 |
+| 40 | 高 | 用錯單統計報表的明細檔上傳傳輸異動時，正確姓名與正確ID 會對調 | `SeaWorkErrorOrderReportService.cs:342`、`SeaTransRecordService.cs:84` | 海快未收單與傳輸異動、海快作業錯單與具結 |
+| 59 | 高 | LINE 綁定手機沒有驗證，可以綁定別人的手機並收到對方的通知 | `LineLoginController.cs:62` | 錯單發送簡訊 |
 | 5 | 中 | 新遞到付款應收比對沒有限定 `DATA_TYPE = '新遞'` | `SeaShenzhenCodTransfer.cs:59` | 新遞 |
 | 6 | 中 | 新遞金額人工調整不會傳送新竹物流 | `SeaShenzhenFeeManualToDlvCodService.cs` | 新遞 |
 | 7 | 中 | 捷豐稅金轉檔沒有銷帳鎖定 | `SeaShenzhenFeeTransferService.cs:31` | 新遞 |
@@ -20,59 +22,57 @@
 | 10 | 中 | 海運一般檔的 G 類資料可能重複；特殊客戶（C）檔畫面沒有下載 | `DownloadSeaNewService.cs:135` | 海運物流代收檔 |
 | 11 | 中 | G類資料上傳重傳同一天時，舊資料不會刪除 | `SeaTaxGUploadService.cs` | G類資料上傳 |
 | 12 | 中 | 處置說明分類 6「待退運」各畫面不一致 | `BatchUploadProcessService.cs:254`、`CargoController.cs:380` | 處置說明 |
-| 13 | 低 | 稅金查詢明細的「處置說明」區塊沒有資料 | `Views/SearchTax/Index.cshtml:468` | 稅金查詢 |
-| 14 | 低 | 一次輸入太多筆時，因 SQL Server 限制而失敗 | 營業登記、批量查詢速派新遞、處置說明批次結案 | 營業登記與申報人查詢、貨況查詢、處置說明 |
-| 15 | 低 | 空快錯單% 的分母只算有錯單的主號 | `EtlErrorWorkService.cs:81` | 空快錯單統計 |
-| 16 | 低 | 批量查詢與錯單袋號的暫存資料不會清除 | `BatchSearchCargo2Service.cs`、`CargoService.cs`、`WorkLoadService.cs` | 貨況查詢、空快作業量與錯單上傳 |
 | 17 | 中 | 班機派件送達上傳刪除「同月份」資料時不分年份 | `FlightArrivalUploadService.Persistence.cs:120` | 空快作業量與錯單上傳 |
 | 18 | 中 | A03/B6F 上傳每次清空整張上傳表 | `FlightArrivalUploadService.Persistence.cs:63` | 空快作業量與錯單上傳 |
 | 19 | 中 | 速派新遞物流貨號上傳不檢查重複 | `ShenzhenService.cs:65` | 速派新遞物流貨號與TPCT貨櫃動態、貨況查詢 |
 | 20 | 中 | 海快錯單重傳會清空預委標記，B6F 已收單 / 未收單統計跟著改變 | `WorkLoadService.cs:387` | 海快錯單作業 |
 | 21 | 中 | 後段報關費用的價格與客戶名單寫在程式中，且有幾處小錯 | `PostClearanceService.cs` | 後段報關費用 |
+| 26 | 中 | 物流銷帳紀錄與到付款應收資料表沒有任何索引 | 資料庫 `ReconciliationLogistics`、`FEE_MASTER_COD` | 物流銷帳、應收未收明細 |
+| 27 | 中 | 物流銷帳（新竹物流以外）物流貨號對到多筆費用主檔時只銷第一筆 | `ReconciliationLogisticsService.cs:2806` | 物流銷帳 |
+| 28 | 中 | 物流回款不足時明細仍標記已物流銷帳，補匯差額無法再銷 | `ReconciliationLogisticsService.cs:3519`、`:3654` | 物流銷帳 |
+| 34 | 中 | 空快清關明細表遇到主號空白或沒有 X、G 類的主號時，整批下載失敗 | `EtlClearanceDetailsService.cs:276`、`:323` | 空快清關明細與B6F錯單G報表 |
+| 35 | 中 | B6F錯單G報表只查到收單或通關方式其中一項時，另一項不會再查 | `EtlErrorGService.cs:300`、`:387` | 空快清關明細與B6F錯單G報表 |
+| 36 | 中 | 掃貨上車簽收單明細頁漏列沒有客戶名稱的貨件；全部被排除時出錯 | `ScanCargoCustomerService.cs:221`、`:183` | 掃貨上車與接駁 |
+| 37 | 中 | 出口航班上傳不檢查重複，跨日降落日期錯誤 | `ExportClearanceService.cs:124` | 上傳空運出口航班及出入倉時間 |
+| 41 | 中 | 上傳傳輸異動一筆都沒讀到時仍顯示成功；下載的未收單明細無法直接上傳 | `SeaTransRecordService.cs:34`、`:69` | 海快未收單與傳輸異動 |
+| 42 | 中 | 海快未收單的現場有貨、短到關聯條件寫錯 | `SeaUnreceivedOrderService.cs:1034`、`:1098`、`:1099`、`:1189`、`:1190` | 海快未收單與傳輸異動 |
+| 43 | 中 | 海快具結在正確姓名空白時，進口人資料變成空白 | `SeaWorkRecognizanceService.cs:118` | 海快作業錯單與具結 |
+| 45 | 中 | 海快後段轉移倉的報關費用使用「移倉費用」，轉移倉費用設定沒有作用 | `SeaClearanceService.cs:946` | 海快後段報關系統、海快正式報關基本資料 |
+| 46 | 中 | 海快後段建檔不檢查檔案內重複 | `SeaClearanceCreateService.cs:289` | 海快後段報關系統 |
+| 47 | 中 | 報驗行建檔用類別查詢時欄位來源可能寫錯 | `CustomsBrokerService.cs:67` | 海快正式報關基本資料 |
+| 50 | 中 | 取消出庫不會復原已產生的到付款應收與費用主檔重出單號 | `ShipmentOutboundBatchImportRevokeService.cs:204` | 貨件撿貨出庫與倉庫狀態 |
+| 51 | 中 | 有稅金的貨件重出時，重出運費與手續費沒有計入應收 | `ShipmentOutboundBatchImportService.cs:329`、`:348` | 貨件撿貨出庫與倉庫狀態 |
+| 52 | 中 | 預先登記轉檔會用空白覆蓋退件原因、備註，也會覆蓋客服已處理的內容 | `ShipmentInboundProcessStageTransferJobService.cs:113` | 貨件回倉入庫與處理 |
+| 55 | 中 | 捷利帳單中沒有托運資料的貨件，會合併成同一個空白地址計費，運費偏低 | `SjlBillingService.cs:302` | 捷利托運資料與帳單 |
+| 56 | 中 | 捷利托運資料上傳的代收、件數等格式錯誤時存成空白，沒有提示 | `SjlBatchImportService.cs:375` | 捷利托運資料與帳單 |
+| 57 | 中 | 捷利托運資料一次上傳約超過 2,100 筆會失敗 | `SjlBatchImportService.cs:484` | 捷利托運資料與帳單 |
+| 60 | 中 | 錯單發送明細查不到迄日當天的資料，預設條件一定沒有結果 | `ErrorOrderSendDetailService.cs:26` | 錯單發送簡訊 |
+| 61 | 中 | 錯單簡訊發送中斷後，整批仍是未發送，再按會重複發送 | `ErrorOrderSendService.cs:78` | 錯單發送簡訊 |
+| 63 | 中 | 酷彭通知只用第一筆設定的群組，其他筆的群組代號沒有作用 | `ComponentJobService.cs:63`、`:108` | Telegram群組與通知 |
+| 64 | 中 | Telegram 排程發送失敗可能被當成已發送，當天不會補發 | `CainiaoCheckJobService.cs:50` 等 | Telegram群組與通知 |
+| 65 | 中 | TelegramPortalApi 發送訊息沒有驗證身分 | `TelegramPortalApi/Controllers/TelegramController.cs` | Telegram群組與通知 |
+| 13 | 低 | 稅金查詢明細的「處置說明」區塊沒有資料 | `Views/SearchTax/Index.cshtml:468` | 稅金查詢 |
+| 14 | 低 | 一次輸入太多筆時，因 SQL Server 限制而失敗 | 營業登記、批量查詢速派新遞、處置說明批次結案 | 營業登記與申報人查詢、貨況查詢、處置說明 |
+| 15 | 低 | 空快錯單% 的分母只算有錯單的主號 | `EtlErrorWorkService.cs:81` | 空快錯單統計 |
+| 16 | 低 | 批量查詢與錯單袋號的暫存資料不會清除 | `BatchSearchCargo2Service.cs`、`CargoService.cs`、`WorkLoadService.cs` | 貨況查詢、空快作業量與錯單上傳 |
 | 22 | 低 | 空快通關狀態彙總表的查驗比率用袋數除以件數 | `JETFTAX/Controllers/WorkLoadController.cs:548` | 海空快通關狀態彙總表 |
 | 23 | 低 | TPCT貨櫃動態每查一個貨櫃固定等 4 秒 | `TpctContainerService.cs:123` | 速派新遞物流貨號與TPCT貨櫃動態 |
 | 24 | 低 | CPT收單錯單狀況表選空運一律「查無資料」 | `CptStatusReportService.cs:41` | CPT單一入口網站查詢 |
 | 25 | 低 | 空快客戶作業量報表殘留除錯程式 | `EtlCustomerWorkLoadReportService.cs:148` | 空快作業量與錯單上傳 |
-| 26 | 中 | 物流銷帳紀錄與到付款應收資料表沒有任何索引 | 資料庫 `ReconciliationLogistics`、`FEE_MASTER_COD` | 物流銷帳、應收未收明細 |
-| 27 | 中 | 物流銷帳（新竹物流以外）物流貨號對到多筆費用主檔時只銷第一筆 | `ReconciliationLogisticsService.cs:2806` | 物流銷帳 |
-| 28 | 中 | 物流回款不足時明細仍標記已物流銷帳，補匯差額無法再銷 | `ReconciliationLogisticsService.cs:3519`、`:3654` | 物流銷帳 |
 | 29 | 低 | 物流銷帳的應收金額用費用主檔總額，未扣除先前已銷帳的明細 | `ReconciliationLogisticsService.cs:2905` | 物流銷帳 |
 | 30 | 低 | 代收銷帳上傳空快不檢查檔案內重複分號 | `ReconciliationAirService.cs:541`、`:657` | 代收銷帳上傳發票與空快 |
 | 31 | 低 | 稅金物流貨號調整：人員代號未截斷、兩個資料庫分別提交 | `ReconciliationTaxDlvInvAdjustmentService.cs:344`、`:374` | 稅金物流貨號與客戶調整 |
 | 32 | 低 | 稅金客戶調整比對區分大小寫、不記錄原客戶 | `ReconciliationTaxCustomerAdjustmentService.cs:319` | 稅金物流貨號與客戶調整 |
 | 33 | 低 | 代收銷帳客戶群組的客戶代號不分海運、空運都不能重複 | `ReconciliationCustomerGroupService.cs:242` | 代收銷帳客戶群組與包稅客戶 |
-| 34 | 中 | 空快清關明細表遇到主號空白或沒有 X、G 類的主號時，整批下載失敗 | `EtlClearanceDetailsService.cs:276`、`:323` | 空快清關明細與B6F錯單G報表 |
-| 35 | 中 | B6F錯單G報表只查到收單或通關方式其中一項時，另一項不會再查 | `EtlErrorGService.cs:300`、`:387` | 空快清關明細與B6F錯單G報表 |
-| 36 | 中 | 掃貨上車簽收單明細頁漏列沒有客戶名稱的貨件；全部被排除時出錯 | `ScanCargoCustomerService.cs:221`、`:183` | 掃貨上車與接駁 |
-| 37 | 中 | 出口航班上傳不檢查重複，跨日降落日期錯誤 | `ExportClearanceService.cs:124` | 上傳空運出口航班及出入倉時間 |
 | 38 | 低 | 上傳拆袋資料缺必填欄位的列直接略過，沒有提示 | `CCLWorkService.cs:192`、`:264` | 拆袋作業 |
 | 39 | 低 | 接駁統計的蝦皮客戶代號、掃貨比對的原單起始日寫在程式中 | `TransferBagReportService.cs`、`ScanCargoCustomerService.cs:135` | 掃貨上車與接駁 |
-| 40 | 高 | 用錯單統計報表的明細檔上傳傳輸異動時，正確姓名與正確ID 會對調 | `SeaWorkErrorOrderReportService.cs:342`、`SeaTransRecordService.cs:84` | 海快未收單與傳輸異動、海快作業錯單與具結 |
-| 41 | 中 | 上傳傳輸異動一筆都沒讀到時仍顯示成功；下載的未收單明細無法直接上傳 | `SeaTransRecordService.cs:34`、`:69` | 海快未收單與傳輸異動 |
-| 42 | 中 | 海快未收單的現場有貨、短到關聯條件寫錯 | `SeaUnreceivedOrderService.cs:1034`、`:1098`、`:1099`、`:1189`、`:1190` | 海快未收單與傳輸異動 |
-| 43 | 中 | 海快具結在正確姓名空白時，進口人資料變成空白 | `SeaWorkRecognizanceService.cs:118` | 海快作業錯單與具結 |
 | 44 | 低 | 海快錯單統計的預委筆數查詢失敗時當作 0，沒有提示 | `SeaWorkErrorOrderReportService.cs:728` | 海快作業錯單與具結 |
-| 45 | 中 | 海快後段轉移倉的報關費用使用「移倉費用」，轉移倉費用設定沒有作用 | `SeaClearanceService.cs:946` | 海快後段報關系統、海快正式報關基本資料 |
-| 46 | 中 | 海快後段建檔不檢查檔案內重複 | `SeaClearanceCreateService.cs:289` | 海快後段報關系統 |
-| 47 | 中 | 報驗行建檔用類別查詢時欄位來源可能寫錯 | `CustomsBrokerService.cs:67` | 海快正式報關基本資料 |
 | 48 | 低 | 海快後段自動跳轉的條件依步驟 ID 寫在程式中，跳轉設定沒有維護畫面 | `SeaClearanceStep.cs:397` | 海快後段報關系統、海快正式報關基本資料 |
 | 49 | 低 | 約 90 個程式檔是 Big5 編碼，換建置環境時中文判斷可能失效 | `SeaClearanceProcessorService.cs` 等 | 海快後段報關系統 |
-| 50 | 中 | 取消出庫不會復原已產生的到付款應收與費用主檔重出單號 | `ShipmentOutboundBatchImportRevokeService.cs:204` | 貨件撿貨出庫與倉庫狀態 |
-| 51 | 中 | 有稅金的貨件重出時，重出運費與手續費沒有計入應收 | `ShipmentOutboundBatchImportService.cs:329`、`:348` | 貨件撿貨出庫與倉庫狀態 |
-| 52 | 中 | 預先登記轉檔會用空白覆蓋退件原因、備註，也會覆蓋客服已處理的內容 | `ShipmentInboundProcessStageTransferJobService.cs:113` | 貨件回倉入庫與處理 |
 | 53 | 低 | 入庫上傳略過日期錯誤的列、出庫上傳錯誤訊息不明確 | `ShipmentInboundBatchImportService.cs:117`、`ShipmentOutboundBatchImportService.cs:214` | 貨件回倉入庫與處理、貨件撿貨出庫與倉庫狀態 |
 | 54 | 低 | 貨件回倉處理修改收件人、電話、地址、門市沒有編輯紀錄 | `ShipmentInboundProcessService.cs:155` | 貨件回倉入庫與處理、貨件紀錄與異常查詢 |
-| 55 | 中 | 捷利帳單中沒有托運資料的貨件，會合併成同一個空白地址計費，運費偏低 | `SjlBillingService.cs:302` | 捷利托運資料與帳單 |
-| 56 | 中 | 捷利托運資料上傳的代收、件數等格式錯誤時存成空白，沒有提示 | `SjlBatchImportService.cs:375` | 捷利托運資料與帳單 |
-| 57 | 中 | 捷利托運資料一次上傳約超過 2,100 筆會失敗 | `SjlBatchImportService.cs:484` | 捷利托運資料與帳單 |
 | 58 | 低 | 派送助理上傳只用第一列建立車次，駕駛固定 | `DeliveryAssistantService.cs:264` | 派送助理 |
-| 59 | 高 | LINE 綁定手機沒有驗證，可以綁定別人的手機並收到對方的通知 | `LineLoginController.cs:62` | 錯單發送簡訊 |
-| 60 | 中 | 錯單發送明細查不到迄日當天的資料，預設條件一定沒有結果 | `ErrorOrderSendDetailService.cs:26` | 錯單發送簡訊 |
-| 61 | 中 | 錯單簡訊發送中斷後，整批仍是未發送，再按會重複發送 | `ErrorOrderSendService.cs:78` | 錯單發送簡訊 |
 | 62 | 低 | 錯單簡訊上傳略過空白列沒有提示，發送失敗不能單筆重發 | `ErrorOrderSendService.cs:351` | 錯單發送簡訊 |
-| 63 | 中 | 酷彭通知只用第一筆設定的群組，其他筆的群組代號沒有作用 | `ComponentJobService.cs:63`、`:108` | Telegram群組與通知 |
-| 64 | 中 | Telegram 排程發送失敗可能被當成已發送，當天不會補發 | `CainiaoCheckJobService.cs:50` 等 | Telegram群組與通知 |
-| 65 | 中 | TelegramPortalApi 發送訊息沒有驗證身分 | `TelegramPortalApi/Controllers/TelegramController.cs` | Telegram群組與通知 |
 | 66 | 低 | 通關主號數是「客戶 + 主號」的組數，一個主號有多個客戶時重複計算 | `IncomeController.cs`、`WorkLoadController.cs:208` 等 | 營收報表、海空快通關狀態彙總表 |
 | 67 | 低 | 營收報表重新轉檔超過 119 天的日期時沒有重算，也沒有提示 | `SP_Insert_Income_Report_Sea.sql:20` | 營收報表 |
 | 68 | 低 | 營收報表、營收總表及明細表以客戶名稱當頁籤名稱，特殊字元或重複會讓下載失敗 | `IncomeController.cs` | 營收報表 |
@@ -148,6 +148,24 @@
 
 **建議**：下載物流代收檔時，若該物流貨號有轉棧板配送紀錄，改用新竹代收金額或略過。
 
+## 40. 上傳傳輸異動時姓名與證號對調（高）
+
+- `Service/Services/SeaWorkErrorOrderReport/SeaWorkErrorOrderReportService.cs:342`、`:343`：海快錯單明細第 26、27 欄（Z、AA）輸出「正確ID、正確姓名」。
+- `Service/Services/SeaTransRecord/SeaTransRecordService.cs:84`、`:85`：上傳時第 26、27 欄讀成「正確姓名、正確ID」（和範例檔相同）。
+- `:69` 的表頭檢查只看 A、B、X 三欄，這份報表剛好都符合，所以會正常讀取，但姓名存進 ID、ID 存進姓名，之後的可傳輸明細與具結也會跟著錯。
+
+**建議**：報表欄位順序改成和範例檔一致，並在上傳時檢查 Y～AF 的表頭。
+
+## 59. LINE 綁定手機沒有驗證（高）
+
+`JETFTAX/Controllers/LineLoginController.cs:62` 的綁定動作不需登入，直接用前端送來的 `UserId` 與 `Phone` 更新：
+
+- 沒有發送驗證碼確認手機是本人的，任何人都可以輸入別人的手機，之後該手機的錯單通知（平台、分提單號）會發到他的 LINE，真正的收件人收不到簡訊。
+- 沒有確認 `UserId` 是目前登入 LINE 的人，知道別人的 LINE `UserId` 就能改掉對方綁定的手機。
+- 同一手機可以綁定多個 LINE 帳號，發送時只取查到的第一個。
+
+**建議**：綁定前發送簡訊驗證碼；`UserId` 改由伺服器端保存，不接受前端傳入；同一手機只保留最後一次綁定。
+
 ## 5. 新遞到付款應收比對沒有限定資料類型（中）
 
 `Service/Services/SeaShenzhenOriginal/SeaShenzhenCodTransfer.cs:59` 只用物流貨號找 `FEE_MASTER_COD` 既有資料，沒有加 `DATA_TYPE = '新遞'`。同一物流貨號若有其他類型的應收資料，未銷帳時也會被改成新遞的金額。刪除（同檔 `DeleteUnreceivedRows`）有限定類型，兩邊不一致。
@@ -183,30 +201,6 @@
 - 處置說明批次上傳只接受 1～5，填 6 會整批顯示「分類錯誤」（`Service/Services/BatchUploadProcess/BatchUploadProcessService.cs:254`）。
 - 處置說明下載的分類選單沒有 6（`JETFTAX/Controllers/CargoController.cs:380`），只能用「全部」看到。
 
-## 13. 稅金查詢明細的處置說明沒有資料（低）
-
-`JETFTAX/Views/SearchTax/Index.cshtml:468` 只有空白區塊，沒有載入 `Process` 資料。要不是補上，就是移除這個區塊，避免使用者以為沒有處置說明。
-
-## 14. 一次輸入太多筆會失敗（低）
-
-- `INSERT ... VALUES` 一次最多 1,000 列：營業登記（`BusinessRegistryService.cs:74`）、處置說明批次結案（`BatchUploadProcessService.cs:229`）超過 1,000 筆會失敗。申報人查詢已限制 100 筆。
-- Dapper `IN @List` 會展開成參數，SQL Server 上限約 2,100 個：批量查詢速派新遞（`BatchSearchShenzhenCargoService.cs:56`）。
-
-修正第 1 項時一併處理。
-
-## 15. 空快錯單% 的分母（低）
-
-`Service/Services/EtlErrorWork/EtlErrorWorkService.cs:81` 的「傳輸筆數」只計算當天**有錯單的主號**在 `MAKELIST` 中的分提單號數，而且要求進倉日期等於錯單日期。錯單% 因此會比全體錯單率高。另外統計頁只計 A03、B6A、B6D、B6E、B6F 五欄，`ETL_PLINK_ERROR_CODE` 若加了其他代碼，明細有、統計沒有。需和使用單位確認計算方式。
-
-## 16. 批量查詢與錯單袋號的暫存資料不會清除（低）
-
-以下功能每次都把單號寫入資料表，只用來產生這一次的下載，程式沒有刪除，資料表會一直變大：
-
-- 批量貨況查詢明細表（`Service/Services/BatchSearchCargo2/BatchSearchCargo2Service.cs`）與蝦皮預約入倉明細表（`Service/Services/CargoService.cs` 的 `InsertBatchSearchCargo2`）→ `jetf.dbo.BatchSearchCargo2`。
-- 上傳空快錯單袋號（`Service/Services/WorkLoad/WorkLoadService.cs` 的 `InsertEtl_BagNo_Upload`）→ `jetf.dbo.ETL_BAGNO_UPLOAD`。
-
-建議加入定期清除（例如 Hangfire 排程刪除 30 天前的資料）。
-
 ## 17. 班機派件送達上傳刪除同月份資料時不分年份（中）
 
 `Service/Services/FlightArrivalUpload/FlightArrivalUploadService.Persistence.cs:120` 以 `DELETE FROM ARRIVE_UPLOAD WHERE MM = @MM` 刪除舊資料，`MM` 只有月份（上傳當月，例如 12）。2026 年 12 月上傳時，2025 年 12 月等所有年份的 12 月班機資料都會被刪除，空快客戶作業量報表查舊資料時就沒有班機時間。另外月份是依「上傳日」而不是班機日期，跨月補傳時會刪錯月份。
@@ -236,22 +230,6 @@
 - `:404` 倉租條件寫了 `DataType == "TPCT"`，但外層已限定移倉、轉移倉，TPCT 的其他報關類別永遠不會算倉租；需確認原本意圖。
 - 畫面的資料日期傳進 `InsertPostClearanceUpload`（`:212`），但沒有寫入資料庫。
 
-## 22. 空快通關狀態彙總表的查驗比率單位不同（低）
-
-`JETFTAX/Controllers/WorkLoadController.cs:548`：空運的「查驗比率 E/A」= 查驗**袋數** ÷ 入倉**件數**，分子分母單位不同，一袋多件時比率偏低。海運是件數 ÷ 件數。需和使用單位確認公式。
-
-## 23. TPCT貨櫃動態每查一個貨櫃固定等 4 秒（低）
-
-`Service/Services/TpctContainerService.cs:123` 每個貨櫃查完 `Thread.Sleep(4000)`，且整個查詢在同一個網頁請求內同步執行。貨櫃數量多時會超過網頁逾時，使用者拿不到檔案。可改成背景作業，或限制一次查詢的數量。
-
-## 24. CPT收單錯單狀況表選空運一律「查無資料」（低）
-
-`Service/Services/CptStatusReport/CptStatusReportService.cs:41`：只實作海運，畫面卻提供空運選項。建議隱藏空運選項，或補上空運的查詢。
-
-## 25. 空快客戶作業量報表殘留除錯程式（低）
-
-`Service/Services/EtlCustomerWorkLoadReport/EtlCustomerWorkLoadReportService.cs:148`：`var blno = details.Where(r => r.BlNo == "0H4PZ7HM")` 是寫死袋號的除錯程式，結果沒有使用，可以刪除。
-
 ## 26. 物流銷帳紀錄與到付款應收資料表沒有任何索引（中）
 
 2026-12-21 從資料庫確認：`jetf.dbo.ReconciliationLogistics`（約 118 萬筆）與 `jetf.dbo.FEE_MASTER_COD` 都是沒有主鍵、沒有索引的堆積表。物流銷帳每次上傳都依物流貨號或分提單號檢查是否已上傳過，查詢畫面依回款日期篩選，都要掃描全表；上傳又在 Serializable 交易中執行，資料量增加後會越來越慢，並可能鎖住其他作業。建議 `ReconciliationLogistics` 加上 `Id` 主鍵，以及 `(Company, DlvInv)`、`(Company, TrackingNo)`、`(RepaymentDate)` 索引；`FEE_MASTER_COD` 加上 `ID` 主鍵與 `DLV_INV`、`TRACKINGNO`、`SIGN_OUT_TIME` 索引。
@@ -263,29 +241,6 @@
 ## 28. 回款不足時明細仍標記已物流銷帳（中）
 
 `ReconciliationLogisticsService.cs:3609` 起的分配邏輯：回款金額依序分配到明細，分配到的明細一律寫入 `ReconciliationLogisticsId`；`:3519` 取明細時又排除已有 `ReconciliationLogisticsId` 的明細。因此物流第一次少匯、之後補匯差額時，補匯的檔案會變成「無可銷帳金額」，只能人工處理。需和使用單位確認補匯的處理方式。
-
-## 29. 物流銷帳的應收金額用費用主檔總額（低）
-
-`ReconciliationLogisticsService.cs:2905`：畫面與 Excel 的應收金額、差異用費用主檔 `TO_DLV_COD`，但實際分配只針對尚未物流銷帳的明細。同一主檔下部分明細先前已銷帳時，差異會和實際分配不一致。
-
-## 30. 代收銷帳上傳空快不檢查檔案內重複分號（低）
-
-`Service/Services/ReconciliationAir/ReconciliationAirService.cs:541` 只檢查欄位格式；`:657` 先刪除資料庫中同分號的資料，再新增檔案內所有列。檔案內同一分號出現兩次時會寫入兩筆，包稅客戶明細下載只取其中一筆。建議比照發票上傳，檔案內重複時整批失敗。
-
-## 31. 稅金物流貨號調整的人員代號與交易（低）
-
-`Service/Services/ReconciliationTaxDlvInvAdjustment/ReconciliationTaxDlvInvAdjustmentService.cs`：
-
-- `:344` 成功流程的上傳人員沒有截成 10 字（驗證失敗流程有截），`FEE_MASTER_DLVINV_MODIFY.CreatedUserId` 只有 10 字，帳號超過 10 字時整批失敗。
-- `:374` 先提交 `DATA_CENTER`（空運原單）再提交 `jetf`（費用資料）；第二個提交失敗時，原單物流貨號已改、費用資料沒改。
-
-## 32. 稅金客戶調整的比對與紀錄（低）
-
-`Service/Services/ReconciliationTaxCustomerAdjustment/ReconciliationTaxCustomerAdjustmentService.cs:319`：資料庫查詢不分大小寫，但程式再比對時用 `==`（區分大小寫、不去除空白），單號大小寫或空白不同時顯示「查無資料」；物流貨號調整則不分大小寫。另外修改紀錄 `FEE_MASTER_CUSTOMER_MODIFY` 只存新客戶代號，沒有原客戶代號，無法追查改前是誰。
-
-## 33. 代收銷帳客戶群組的客戶代號不分海運、空運（低）
-
-`Service/Services/ReconciliationCustomerGroup/ReconciliationCustomerGroupService.cs:242` 檢查「客戶已加入其他群組」時不分類型，資料表 `ReconciliationCustomerGroupDetail.CustCode` 也有唯一索引。海運客戶代號與空運舊代碼相同時，兩者不能分別加入海運、空運群組；應收未收明細與包稅明細依客戶代號找群組時也不分類型。
 
 ## 34. 空快清關明細表整批下載失敗（中）
 
@@ -315,23 +270,6 @@
 - `:124` 降落時間使用航班日期組合，跨日抵達的航班降落日期少一天。
 - `:138`、`:192` 沒有略過空白列，清關工作表有格式過的空白列時會因轉換失敗而整批取消。
 
-## 38. 上傳拆袋資料略過不完整的列（低）
-
-`Service/Services/CCLWorkService.cs:192`（空運）、`:264`（海運）：必填欄位沒有填齊的列直接略過，只顯示讀到的筆數，使用者不容易發現漏傳。建議列出略過的列號。
-
-## 39. 掃貨相關條件寫在程式中（低）
-
-- `Service/Services/TransferBagReport/TransferBagReportService.cs`：蝦皮 7 個客戶代號寫在 SQL 中，新增客戶要改程式。
-- `Service/Services/ScanCargoCustomer/ScanCargoCustomerService.cs:135`、`:136`、`:148`、`:149`：只比對 2026-01-01 以後建立的空運原單，之後需要手動調整。
-
-## 40. 上傳傳輸異動時姓名與證號對調（高）
-
-- `Service/Services/SeaWorkErrorOrderReport/SeaWorkErrorOrderReportService.cs:342`、`:343`：海快錯單明細第 26、27 欄（Z、AA）輸出「正確ID、正確姓名」。
-- `Service/Services/SeaTransRecord/SeaTransRecordService.cs:84`、`:85`：上傳時第 26、27 欄讀成「正確姓名、正確ID」（和範例檔相同）。
-- `:69` 的表頭檢查只看 A、B、X 三欄，這份報表剛好都符合，所以會正常讀取，但姓名存進 ID、ID 存進姓名，之後的可傳輸明細與具結也會跟著錯。
-
-**建議**：報表欄位順序改成和範例檔一致，並在上傳時檢查 Y～AF 的表頭。
-
 ## 41. 上傳傳輸異動沒有讀到資料仍顯示成功（中）
 
 `Service/Services/SeaTransRecord/SeaTransRecordService.cs:34`：表頭不符時清單是空的，仍回傳成功。未收單明細（`SeaUnreceivedOrderService.cs:219`）後來多了「預委回覆代碼」欄，欄位往後移一欄，直接拿來上傳就會遇到。另外主號、分提單號對不到資料時也沒有提示。
@@ -351,10 +289,6 @@
 
 `Service/Services/SeaWorkRecognizance/SeaWorkRecognizanceService.cs:118`：只要有上傳人員 `UploadOpe` 就改用正確姓名、ID、電話，沒有檢查正確姓名是否有值。客服只填處置說明就上傳時，具結的進口人會變空白。可申報明細（`SeaUnreceivedOrderService.cs:1315`）是判斷正確姓名有值才取代，建議一致。
 
-## 44. 預委筆數查詢失敗沒有提示（低）
-
-`Service/Services/SeaWorkErrorOrderReport/SeaWorkErrorOrderReportService.cs:728`：平行查詢 `VIEW_SEA_MAIN_COUNT` 時例外被忽略，該主號的 B6F(已收單) 變成 0，也沒有寫紀錄。
-
 ## 45. 轉移倉的報關費用（中）
 
 `Service/Services/SeaClearance/SeaClearanceService.cs:945`、`:946`：報關方式「轉移倉」取 `MoveWarehouseFee`（移倉費用），應為 `TransferWarehouseFee`。`:894` 已經把轉移倉費用查出來，但沒有使用，看起來是複製時漏改。需和使用單位確認後修正，會影響匯出 Excel 的報關費用1。
@@ -366,14 +300,6 @@
 ## 47. 報驗行類別查詢（中）
 
 `Service/Services/CustomsBroker/CustomsBrokerService.cs:67`：類別條件寫成 `cb.Category`（公司資料表），但類別存在聯絡人資料表 `CustomsBrokerContact`（同檔 `:258`，新增公司時也沒有寫入類別），應為 `cbc.Category`。公司資料表若沒有這個欄位，查詢會直接出錯。待連線資料庫確認。
-
-## 48. 自動跳轉條件寫在程式中（低）
-
-`Service/Services/SeaClearance/SeaClearanceStep.cs:397` 依步驟 ID（2、7、17、18、20、22）與步驟詳細 ID（25、74、83）判斷必要條件；下一步與跳轉條件存在 `Step`、`StepCondition`，但步驟管理畫面沒有維護功能。步驟刪除後重建會得到新的 ID，條件就不會生效。
-
-## 49. 程式檔編碼不一致（低）
-
-`Service` 專案約有 90 個 `.cs` 檔是 Big5 編碼，大多是 Model 註解，但 `Service/Services/SeaClearance/SeaClearanceProcessorService.cs` 有中文判斷（移倉、轉G1、轉移倉）。目前在繁體中文 Windows 建置結果正確（2026-12-22 檢查 `Service.dll` 沒有亂碼字串）；若改在英文 Windows、Linux 或 CI 建置，中文會變亂碼，負責人就帶不出來。建議統一轉成 UTF-8 with BOM。
 
 ## 50. 取消出庫沒有復原帳務資料（中）
 
@@ -394,15 +320,6 @@
 
 舊值都有寫入編輯紀錄，可以查回。**建議**：登記為空白時保留原內容；客服已處理的貨件不自動覆蓋。
 
-## 53. 入庫、出庫上傳的提示不足（低）
-
-- `Service/Services/ShipmentInboundBatchImport/ShipmentInboundBatchImportService.cs:117`：入庫日期空白或格式錯誤的列直接略過，沒有列在失敗明細。
-- `Service/Services/ShipmentOutboundBatchImport/ShipmentOutboundBatchImportService.cs:200` 只查詢有處理方式的貨件，客服還沒處理時，`:214` 顯示「找不到該原單號或該單號已出庫」，容易誤會。同一檔案內原單號重複也沒有檢查，會以最後一列為準。
-
-## 54. 收件資料修改沒有紀錄（低）
-
-`Service/Services/ShipmentInboundProcess/ShipmentInboundProcessService.cs:155`：修改收件人、電話、地址、門市、重出派件公司、運費時沒有寫入編輯紀錄，但預先登記轉檔有寫，兩邊不一致，發生糾紛時查不到修改前的地址。
-
 ## 55. 捷利帳單沒有托運資料時運費偏低（中）
 
 `Service/Services/SjlBilling/SjlBillingService.cs:302` 以「清關日 + 地址」分組套用最低收費 300 元。沒有上傳捷利托運資料的貨件，地址是空白、材積與重量當成 0（`:172`），同一天的這些貨件會被當成同一個地址：例如 10 個不同收件人的貨只收 10 × 55 = 550 元，正常應各自套用最低收費 300 元。帳單沒有任何提示。
@@ -421,20 +338,6 @@
 
 **建議**：查詢分批執行（例如每 1,000 筆）。
 
-## 58. 派送助理只用第一列建立車次（低）
-
-`Service/Services/DeliveryAssistant/DeliveryAssistantService.cs:264` 的車次編號與到貨日期取 Excel 第一列，檔案內有多個車次編號時，全部單號仍會放進第一個車次，沒有檢查或提示。`:284` 的駕駛帳號固定，Excel 改了駕駛也不會影響車次。
-
-## 59. LINE 綁定手機沒有驗證（高）
-
-`JETFTAX/Controllers/LineLoginController.cs:62` 的綁定動作不需登入，直接用前端送來的 `UserId` 與 `Phone` 更新：
-
-- 沒有發送驗證碼確認手機是本人的，任何人都可以輸入別人的手機，之後該手機的錯單通知（平台、分提單號）會發到他的 LINE，真正的收件人收不到簡訊。
-- 沒有確認 `UserId` 是目前登入 LINE 的人，知道別人的 LINE `UserId` 就能改掉對方綁定的手機。
-- 同一手機可以綁定多個 LINE 帳號，發送時只取查到的第一個。
-
-**建議**：綁定前發送簡訊驗證碼；`UserId` 改由伺服器端保存，不接受前端傳入；同一手機只保留最後一次綁定。
-
 ## 60. 錯單發送明細查不到迄日當天（中）
 
 `Service/Services/ErrorOrderSendDetail/ErrorOrderSendDetailService.cs:26` 用 `CrtDateTime between @StartDate and @EndDate`，傳入的日期沒有時間，只比對到迄日 00:00。畫面預設起迄都是今天，直接查詢一定沒有資料。查詢也沒有排除已刪除的批次。
@@ -446,12 +349,6 @@
 `Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:78` 逐筆發送，全部完成後才把批次更新為已發送（`:93`）。筆數多超過 10 分鐘（`Web.config` 的 `executionTimeout`）、網站重新啟動或更新資料庫失敗時，批次仍是未發送；再按一次會重發**全部**明細，沒有略過已發送的。
 
 **建議**：發送時只取 `IsSend = '0'` 的明細，並改為背景執行。
-
-## 62. 錯單簡訊的提示與重發（低）
-
-- `Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:351`：手機、客戶、分提單號任一空白的列直接略過，沒有列出。
-- 手機號碼沒有檢查格式，錯誤的號碼要發送後才知道。
-- 發送失敗的明細沒有重發功能；LINE 失敗改發簡訊時，LINE 的失敗原因會被簡訊結果覆蓋。
 
 ## 63. 酷彭通知只用第一筆設定的群組（中）
 
@@ -469,6 +366,109 @@
 ## 65. TelegramPortalApi 沒有驗證身分（中）
 
 `TelegramPortalApi/TelegramPortalApi/Controllers/TelegramController.cs` 的 `SendMessage` 只要傳入群組代號就會用公司的機器人發送文字或圖片，程式中沒有驗證呼叫者。需確認這個 API 是否只有內部網路能連線；若對外開放，任何人都能假冒系統發送通知。
+
+## 13. 稅金查詢明細的處置說明沒有資料（低）
+
+`JETFTAX/Views/SearchTax/Index.cshtml:468` 只有空白區塊，沒有載入 `Process` 資料。要不是補上，就是移除這個區塊，避免使用者以為沒有處置說明。
+
+## 14. 一次輸入太多筆會失敗（低）
+
+- `INSERT ... VALUES` 一次最多 1,000 列：營業登記（`BusinessRegistryService.cs:74`）、處置說明批次結案（`BatchUploadProcessService.cs:229`）超過 1,000 筆會失敗。申報人查詢已限制 100 筆。
+- Dapper `IN @List` 會展開成參數，SQL Server 上限約 2,100 個：批量查詢速派新遞（`BatchSearchShenzhenCargoService.cs:56`）。
+
+修正第 1 項時一併處理。
+
+## 15. 空快錯單% 的分母（低）
+
+`Service/Services/EtlErrorWork/EtlErrorWorkService.cs:81` 的「傳輸筆數」只計算當天**有錯單的主號**在 `MAKELIST` 中的分提單號數，而且要求進倉日期等於錯單日期。錯單% 因此會比全體錯單率高。另外統計頁只計 A03、B6A、B6D、B6E、B6F 五欄，`ETL_PLINK_ERROR_CODE` 若加了其他代碼，明細有、統計沒有。需和使用單位確認計算方式。
+
+## 16. 批量查詢與錯單袋號的暫存資料不會清除（低）
+
+以下功能每次都把單號寫入資料表，只用來產生這一次的下載，程式沒有刪除，資料表會一直變大：
+
+- 批量貨況查詢明細表（`Service/Services/BatchSearchCargo2/BatchSearchCargo2Service.cs`）與蝦皮預約入倉明細表（`Service/Services/CargoService.cs` 的 `InsertBatchSearchCargo2`）→ `jetf.dbo.BatchSearchCargo2`。
+- 上傳空快錯單袋號（`Service/Services/WorkLoad/WorkLoadService.cs` 的 `InsertEtl_BagNo_Upload`）→ `jetf.dbo.ETL_BAGNO_UPLOAD`。
+
+建議加入定期清除（例如 Hangfire 排程刪除 30 天前的資料）。
+
+## 22. 空快通關狀態彙總表的查驗比率單位不同（低）
+
+`JETFTAX/Controllers/WorkLoadController.cs:548`：空運的「查驗比率 E/A」= 查驗**袋數** ÷ 入倉**件數**，分子分母單位不同，一袋多件時比率偏低。海運是件數 ÷ 件數。需和使用單位確認公式。
+
+## 23. TPCT貨櫃動態每查一個貨櫃固定等 4 秒（低）
+
+`Service/Services/TpctContainerService.cs:123` 每個貨櫃查完 `Thread.Sleep(4000)`，且整個查詢在同一個網頁請求內同步執行。貨櫃數量多時會超過網頁逾時，使用者拿不到檔案。可改成背景作業，或限制一次查詢的數量。
+
+## 24. CPT收單錯單狀況表選空運一律「查無資料」（低）
+
+`Service/Services/CptStatusReport/CptStatusReportService.cs:41`：只實作海運，畫面卻提供空運選項。建議隱藏空運選項，或補上空運的查詢。
+
+## 25. 空快客戶作業量報表殘留除錯程式（低）
+
+`Service/Services/EtlCustomerWorkLoadReport/EtlCustomerWorkLoadReportService.cs:148`：`var blno = details.Where(r => r.BlNo == "0H4PZ7HM")` 是寫死袋號的除錯程式，結果沒有使用，可以刪除。
+
+## 29. 物流銷帳的應收金額用費用主檔總額（低）
+
+`ReconciliationLogisticsService.cs:2905`：畫面與 Excel 的應收金額、差異用費用主檔 `TO_DLV_COD`，但實際分配只針對尚未物流銷帳的明細。同一主檔下部分明細先前已銷帳時，差異會和實際分配不一致。
+
+## 30. 代收銷帳上傳空快不檢查檔案內重複分號（低）
+
+`Service/Services/ReconciliationAir/ReconciliationAirService.cs:541` 只檢查欄位格式；`:657` 先刪除資料庫中同分號的資料，再新增檔案內所有列。檔案內同一分號出現兩次時會寫入兩筆，包稅客戶明細下載只取其中一筆。建議比照發票上傳，檔案內重複時整批失敗。
+
+## 31. 稅金物流貨號調整的人員代號與交易（低）
+
+`Service/Services/ReconciliationTaxDlvInvAdjustment/ReconciliationTaxDlvInvAdjustmentService.cs`：
+
+- `:344` 成功流程的上傳人員沒有截成 10 字（驗證失敗流程有截），`FEE_MASTER_DLVINV_MODIFY.CreatedUserId` 只有 10 字，帳號超過 10 字時整批失敗。
+- `:374` 先提交 `DATA_CENTER`（空運原單）再提交 `jetf`（費用資料）；第二個提交失敗時，原單物流貨號已改、費用資料沒改。
+
+## 32. 稅金客戶調整的比對與紀錄（低）
+
+`Service/Services/ReconciliationTaxCustomerAdjustment/ReconciliationTaxCustomerAdjustmentService.cs:319`：資料庫查詢不分大小寫，但程式再比對時用 `==`（區分大小寫、不去除空白），單號大小寫或空白不同時顯示「查無資料」；物流貨號調整則不分大小寫。另外修改紀錄 `FEE_MASTER_CUSTOMER_MODIFY` 只存新客戶代號，沒有原客戶代號，無法追查改前是誰。
+
+## 33. 代收銷帳客戶群組的客戶代號不分海運、空運（低）
+
+`Service/Services/ReconciliationCustomerGroup/ReconciliationCustomerGroupService.cs:242` 檢查「客戶已加入其他群組」時不分類型，資料表 `ReconciliationCustomerGroupDetail.CustCode` 也有唯一索引。海運客戶代號與空運舊代碼相同時，兩者不能分別加入海運、空運群組；應收未收明細與包稅明細依客戶代號找群組時也不分類型。
+
+## 38. 上傳拆袋資料略過不完整的列（低）
+
+`Service/Services/CCLWorkService.cs:192`（空運）、`:264`（海運）：必填欄位沒有填齊的列直接略過，只顯示讀到的筆數，使用者不容易發現漏傳。建議列出略過的列號。
+
+## 39. 掃貨相關條件寫在程式中（低）
+
+- `Service/Services/TransferBagReport/TransferBagReportService.cs`：蝦皮 7 個客戶代號寫在 SQL 中，新增客戶要改程式。
+- `Service/Services/ScanCargoCustomer/ScanCargoCustomerService.cs:135`、`:136`、`:148`、`:149`：只比對 2026-01-01 以後建立的空運原單，之後需要手動調整。
+
+## 44. 預委筆數查詢失敗沒有提示（低）
+
+`Service/Services/SeaWorkErrorOrderReport/SeaWorkErrorOrderReportService.cs:728`：平行查詢 `VIEW_SEA_MAIN_COUNT` 時例外被忽略，該主號的 B6F(已收單) 變成 0，也沒有寫紀錄。
+
+## 48. 自動跳轉條件寫在程式中（低）
+
+`Service/Services/SeaClearance/SeaClearanceStep.cs:397` 依步驟 ID（2、7、17、18、20、22）與步驟詳細 ID（25、74、83）判斷必要條件；下一步與跳轉條件存在 `Step`、`StepCondition`，但步驟管理畫面沒有維護功能。步驟刪除後重建會得到新的 ID，條件就不會生效。
+
+## 49. 程式檔編碼不一致（低）
+
+`Service` 專案約有 90 個 `.cs` 檔是 Big5 編碼，大多是 Model 註解，但 `Service/Services/SeaClearance/SeaClearanceProcessorService.cs` 有中文判斷（移倉、轉G1、轉移倉）。目前在繁體中文 Windows 建置結果正確（2026-12-22 檢查 `Service.dll` 沒有亂碼字串）；若改在英文 Windows、Linux 或 CI 建置，中文會變亂碼，負責人就帶不出來。建議統一轉成 UTF-8 with BOM。
+
+## 53. 入庫、出庫上傳的提示不足（低）
+
+- `Service/Services/ShipmentInboundBatchImport/ShipmentInboundBatchImportService.cs:117`：入庫日期空白或格式錯誤的列直接略過，沒有列在失敗明細。
+- `Service/Services/ShipmentOutboundBatchImport/ShipmentOutboundBatchImportService.cs:200` 只查詢有處理方式的貨件，客服還沒處理時，`:214` 顯示「找不到該原單號或該單號已出庫」，容易誤會。同一檔案內原單號重複也沒有檢查，會以最後一列為準。
+
+## 54. 收件資料修改沒有紀錄（低）
+
+`Service/Services/ShipmentInboundProcess/ShipmentInboundProcessService.cs:155`：修改收件人、電話、地址、門市、重出派件公司、運費時沒有寫入編輯紀錄，但預先登記轉檔有寫，兩邊不一致，發生糾紛時查不到修改前的地址。
+
+## 58. 派送助理只用第一列建立車次（低）
+
+`Service/Services/DeliveryAssistant/DeliveryAssistantService.cs:264` 的車次編號與到貨日期取 Excel 第一列，檔案內有多個車次編號時，全部單號仍會放進第一個車次，沒有檢查或提示。`:284` 的駕駛帳號固定，Excel 改了駕駛也不會影響車次。
+
+## 62. 錯單簡訊的提示與重發（低）
+
+- `Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:351`：手機、客戶、分提單號任一空白的列直接略過，沒有列出。
+- 手機號碼沒有檢查格式，錯誤的號碼要發送後才知道。
+- 發送失敗的明細沒有重發功能；LINE 失敗改發簡訊時，LINE 的失敗原因會被簡訊結果覆蓋。
 
 ## 66. 通關主號數重複計算（低）
 
