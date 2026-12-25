@@ -158,16 +158,8 @@ namespace Service.Services.AiAssistant
 
         private static string FindXmlPath()
         {
-            // ASP.NET 會把組件複製到暫存目錄執行，XML 文件要從原始的 bin 目錄找。
-            var assembly = typeof(AiEntityDocumentation).Assembly;
-            var candidates = new List<string>();
-            if (Uri.TryCreate(assembly.CodeBase, UriKind.Absolute, out var codeBase) && codeBase.IsFile)
-            {
-                candidates.Add(Path.ChangeExtension(codeBase.LocalPath, ".xml"));
-            }
-
-            candidates.Add(Path.ChangeExtension(assembly.Location, ".xml"));
-            return candidates.FirstOrDefault(File.Exists);
+            var path = Path.ChangeExtension(typeof(AiEntityDocumentation).Assembly.Location, ".xml");
+            return File.Exists(path) ? path : null;
         }
     }
 }

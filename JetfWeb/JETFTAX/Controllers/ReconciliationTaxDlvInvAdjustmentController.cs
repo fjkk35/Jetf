@@ -5,8 +5,8 @@ using Service.Models;
 using Service.Services.ReconciliationTaxDlvInvAdjustment;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -66,7 +66,7 @@ namespace JETFTAX.Controllers
         /// <returns>上傳結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationTaxDlvInvAdjustment)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             if (!file.HasContent())
             {

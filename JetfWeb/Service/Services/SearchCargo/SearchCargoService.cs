@@ -1277,7 +1277,7 @@ order by CRTDATETIME desc";
                 F_TAX2 = string.Empty,
                 F_TO_DLV_COD = string.Empty,
                 ITEM_NAME = row.ItemName,
-                CC = row.Cc?.ToString(),
+                CC = row.Cc?.ToNumberText(),
                 DELIVERYNO = row.JetfSerial,
                 FIELD_X = string.Empty,
                 TRANS_TAXPAYMENT = row.TransTaxPayment,

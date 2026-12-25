@@ -1,6 +1,6 @@
 ﻿@{
     ViewBag.Title = "貨況明細";
-    var isEmbedded = string.Equals(Request.QueryString["embedded"], "true", StringComparison.OrdinalIgnoreCase);
+    var isEmbedded = string.Equals(Context.Request.Query["embedded"].ToString(), "true", StringComparison.OrdinalIgnoreCase);
     Layout = isEmbedded ? "~/Views/Shared/_DetailLayout.cshtml" : "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -78,7 +78,7 @@
                         <td class="label">稅單號碼</td>
                         <td>
                             <span ng-repeat="taxNumber in detailData.TaxNumberList">
-                                <a target="_blank" ng-href="~/Cargo/GetTaxNumberPdf?taxNumber={{taxNumber}}">{{taxNumber}}</a>
+                                <a target="_blank" ng-href="@Url.Content("~/Cargo/GetTaxNumberPdf")?taxNumber={{taxNumber}}">{{taxNumber}}</a>
                                 <span ng-if="!$last">、</span>
                             </span>
                         </td>
@@ -89,7 +89,7 @@
                         <td class="label">派件公司</td>
                         <td>{{detailData.Trans_Name}}</td>
                         <td class="label">物流貨號</td>
-                        <td><a target="_blank" ng-href="~/Cargo/CargoSignReceipt?cargoNumber={{detailData.Deliveryno}}">{{detailData.Deliveryno}}</a></td>
+                        <td><a target="_blank" ng-href="@Url.Content("~/Cargo/CargoSignReceipt")?cargoNumber={{detailData.Deliveryno}}">{{detailData.Deliveryno}}</a></td>
                     </tr>
                     <tr>
                         <td class="label">分提單號</td>

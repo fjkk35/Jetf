@@ -54,11 +54,25 @@ namespace Service.Extensions
                 }
 
                 // 否則，返回該單元格的文字內容（若為空則返回空字串）
-                return cell.ToString().Trim();
+                return cell.ToCellText().Trim();
             }
 
             // 如果單元格為 null，返回空字串
             return string.Empty;
+        }
+
+        /// <summary>
+        /// 取得儲存格文字。數字最多保留 15 位有效數字，與 Excel 顯示的內容相同，
+        /// 避免公式算出的 1233.9999999999998 被當成金額（應為 1234）。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格。</param>
+        /// <returns>儲存格文字。</returns>
+        public static string ToCellText(this ICell cell)
+        {
+            // 舊格式（.xls）的儲存格已經依 Excel 顯示格式輸出，不需要處理。
+            return cell is XSSFCell && cell.CellType == CellType.Numeric && !DateUtil.IsCellDateFormatted(cell)
+                ? cell.NumericCellValue.ToNumberText()
+                : cell.ToString();
         }
 
         /// <summary>
@@ -71,8 +85,7 @@ namespace Service.Extensions
             switch (cell.CellType)
             {
                 case CellType.Numeric:
-                    return cell.NumericCellValue.ToString(
-                        CultureInfo.InvariantCulture);
+                    return cell.NumericCellValue.ToNumberText();
                 case CellType.String:
                     return (cell.StringCellValue ?? string.Empty).Trim();
                 case CellType.Boolean:
@@ -84,8 +97,7 @@ namespace Service.Extensions
                     switch (cell.CachedFormulaResultType)
                     {
                         case CellType.Numeric:
-                            return cell.NumericCellValue.ToString(
-                                CultureInfo.InvariantCulture);
+                            return cell.NumericCellValue.ToNumberText();
                         case CellType.String:
                             return (cell.StringCellValue ?? string.Empty).Trim();
                         case CellType.Boolean:

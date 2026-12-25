@@ -5,8 +5,8 @@ using Service.Models;
 using Service.Services.ReconciliationAir;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -52,7 +52,7 @@ namespace JETFTAX.Controllers
         /// <returns>上傳結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationAir)]
-        public JsonResult Upload(HttpPostedFileBase file, string type)
+        public JsonResult Upload(IFormFile file, string type)
         {
             var responseModel = new ResponseModel();
 

@@ -5,7 +5,7 @@ using Service.Services.SjlBilling;
 using Service.Services.SjlBilling.Domain;
 using System;
 using System.IO;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

@@ -10,8 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -51,7 +51,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.UploadPostClearance)]
-        public JsonResult UploadFile(HttpPostedFileBase file, PostClearanceViewModel vm)
+        public JsonResult UploadFile(IFormFile file, PostClearanceViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

@@ -1,9 +1,14 @@
-﻿using Autofac;
-using Autofac.Core.Lifetime;
-using Hangfire;
-using JETFTAX.Controllers;
+﻿using JETFTAX.Controllers;
 using JETFTAX.Extensions;
+using JETFTAX.Infrastructure;
 using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Service;
 using Service.Models;
 using System;
@@ -12,8 +17,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Web.Mvc;
-using System.Web.Routing;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace JETFTAX.Tests
@@ -22,22 +26,64 @@ namespace JETFTAX.Tests
     public class HostTests
     {
         [Theory]
-        [InlineData("~/", "Account", "Login", null)]
-        [InlineData("~/login/sso", "Account", "SsoLogin", null)]
-        [InlineData("~/SearchCargo", "SearchCargo", "Login", null)]
-        [InlineData("~/SearchCargo/Index/5", "SearchCargo", "Index", "5")]
-        public void 網址對應(string path, string controller, string action, string id)
-        {
-            var values = Routes().GetRouteData(new FakeHttpContext(path)).Values;
+        [InlineData("/", "Account/Login/")]
+        [InlineData("/login/sso", "Account/SsoLogin/")]
+        [InlineData("/searchcargo/index", "SearchCargo/Index/")]
+        [InlineData("/SearchCargo/Index/5", "SearchCargo/Index/5")]
+        [InlineData("/SearchCargo", null)] // 沒有寫 Action 時使用 Login，這個 Controller 沒有 Login。
+        public async Task 網址對應(string path, string expected) => Assert.Equal(expected, await TestSite.Route(path));
 
-            Assert.Equal((controller, action), ((string)values["controller"], (string)values["action"]));
-            if (id != null) Assert.Equal(id, values["id"]);
+        /// <summary>頁面以「Controller/方法名稱」組出網址，包含 Async 結尾的方法。</summary>
+        [Fact]
+        public async Task 全部Action都能以方法名稱開啟()
+        {
+            var actions = SiteActions.Controllers.SelectMany(controller => SiteActions.Of(controller)
+                .Where(method => !method.GetCustomAttributes<HttpMethodAttribute>().Any() || method.IsDefined(typeof(HttpGetAttribute)))
+                .Select(method => $"{controller.Name.Replace("Controller", string.Empty)}/{method.Name}")).Distinct().ToList();
+
+            var routes = await Task.WhenAll(actions.Select(action => TestSite.Route($"/{action}")));
+
+            Assert.True(actions.Count > 300, $"只檢查到 {actions.Count} 個 Action");
+            Assert.Empty(actions.Zip(routes).Where(item => item.Second != $"{item.First}/").Select(item => $"{item.First} 對應到 {item.Second}"));
+        }
+
+        /// <summary>內容無法辨識時不執行，避免誤傳資料給外部系統。</summary>
+        [Theory]
+        [InlineData("true", true)]
+        [InlineData("True", true)]
+        [InlineData("false", false)]
+        [InlineData("1", false)]
+        public void 只有設定為true才執行排程(string value, bool expected)
+        {
+            _ = TestSite.Services; // 先完成網站啟動，避免啟動時讀到這裡暫時改變的設定。
+            Environment.SetEnvironmentVariable("JETF_HangfireEnabled", value);
+            try
+            {
+                Assert.Equal(expected, JetfSettings.HangfireEnabled);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("JETF_HangfireEnabled", "false");
+            }
+        }
+
+        /// <summary>本機預設連到正式資料庫；正式站開啟排程時，本機與測試站不可跟著執行。</summary>
+        [Theory]
+        [InlineData("appsettings.Development.json")]
+        [InlineData("appsettings.Test.json")]
+        public void 本機與測試站的設定檔關閉排程(string file)
+        {
+            var settings = new ConfigurationBuilder().AddJsonFile(Path.Combine(TestSite.Root, file)).Build();
+
+            Assert.Equal("False", settings["HangfireEnabled"]);
         }
 
         [Fact]
         public void 產生網址()
         {
-            var url = new UrlHelper(new RequestContext(new FakeHttpContext(), new RouteData()), Routes());
+            var http = FakeHttp.Create();
+            http.SetEndpoint(new Endpoint(null, null, null));
+            var url = TestSite.Services.GetRequiredService<IUrlHelperFactory>().GetUrlHelper(EmptyController.Context(http));
 
             Assert.Equal("/SearchCargo/Index", url.Action("Index", "SearchCargo"));
             Assert.Equal("/SearchCargo/Index/5?name=A", url.Action("Index", "SearchCargo", new { id = 5, name = "A" }));
@@ -45,7 +91,7 @@ namespace JETFTAX.Tests
         }
 
         [Fact]
-        public void 全部Controller都能由容器建立() => ResolveAll(MatchingScopeLifetimeTags.RequestLifetimeScopeTag, SiteActions.Controllers);
+        public void 全部Controller都能由容器建立() => ResolveAll(SiteActions.Controllers);
 
         [Fact]
         public void 全部排程服務都能在背景作用域建立()
@@ -55,7 +101,7 @@ namespace JETFTAX.Tests
                 .Append(typeof(Service.Files.DownloadFileStore)).ToArray();
 
             Assert.True(jobs.Length > 10);
-            ResolveAll(AutofacJobActivator.LifetimeScopeTag, jobs);
+            ResolveAll(jobs);
         }
 
         [Fact]
@@ -81,35 +127,22 @@ namespace JETFTAX.Tests
             var file = new byte[] { 1 }.ExcelDownload("報表.xlsx");
             Assert.Equal("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", file.ContentType);
             Assert.Equal("報表.xlsx", file.FileDownloadName);
-            Assert.IsType<HttpNotFoundResult>(((Stream)null).DownloadAttachment("a.txt"));
+            Assert.IsType<NotFoundResult>(((Stream)null).DownloadAttachment("a.txt"));
         }
 
-        private static RouteCollection Routes()
+        private static void ResolveAll(IEnumerable<Type> types)
         {
-            var routes = new RouteCollection();
-            RouteConfig.RegisterRoutes(routes);
-            return routes;
-        }
-
-        private static void ResolveAll(object scopeTag, IEnumerable<Type> types)
-        {
-            TestSettings.Apply();
             var errors = new List<string>();
-            using (var container = DependencyConfig.BuildContainer())
+            foreach (var type in types)
             {
-                foreach (var type in types)
+                using var scope = TestSite.Services.CreateScope();
+                try
                 {
-                    using (var scope = container.BeginLifetimeScope(scopeTag))
-                    {
-                        try
-                        {
-                            scope.Resolve(type);
-                        }
-                        catch (Exception ex)
-                        {
-                            errors.Add($"{type.Name}：{ex.GetBaseException().Message}");
-                        }
-                    }
+                    scope.ServiceProvider.GetRequiredService(type);
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"{type.Name}：{ex.GetBaseException().Message}");
                 }
             }
 
@@ -120,7 +153,7 @@ namespace JETFTAX.Tests
         private static string Describe(Type controller, MethodInfo method)
         {
             var parameters = string.Join(", ", method.GetParameters().Select(parameter => $"{TypeName(parameter.ParameterType)} {parameter.Name}"));
-            var verbs = method.GetCustomAttributes<ActionMethodSelectorAttribute>()
+            var verbs = method.GetCustomAttributes<HttpMethodAttribute>()
                 .Select(attribute => attribute.GetType().Name.Replace("Attribute", string.Empty)).OrderBy(name => name, StringComparer.Ordinal).ToList();
             var filters = AuthorizationNames(controller.GetCustomAttributesData()).Concat(AuthorizationNames(method.GetCustomAttributesData())).ToList();
             return $"{controller.Name.Replace("Controller", string.Empty)}/{method.Name}({parameters}) [{(verbs.Count == 0 ? "Any" : string.Join(",", verbs))}] {(filters.Count == 0 ? "僅需登入" : string.Join(" + ", filters))}";
@@ -129,7 +162,8 @@ namespace JETFTAX.Tests
         private static IEnumerable<string> AuthorizationNames(IList<CustomAttributeData> attributes)
         {
             return attributes
-                .Where(attribute => typeof(IAuthorizationFilter).IsAssignableFrom(attribute.AttributeType) || attribute.AttributeType == typeof(AllowAnonymousAttribute))
+                .Where(attribute => typeof(IAuthorizationFilter).IsAssignableFrom(attribute.AttributeType) || attribute.AttributeType == typeof(ValidateAntiForgeryTokenAttribute) ||
+                                    attribute.AttributeType == typeof(AllowAnonymousAttribute))
                 .Select(attribute =>
                 {
                     var roles = attribute.ConstructorArguments

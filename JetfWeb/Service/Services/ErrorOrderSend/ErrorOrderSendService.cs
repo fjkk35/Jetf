@@ -515,8 +515,6 @@ namespace Service.Services.ErrorOrderSend
             {
                 using (var client = new HttpClient())
                 {
-                    System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
-
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", lineMessageToken);
 
                     var payload = new

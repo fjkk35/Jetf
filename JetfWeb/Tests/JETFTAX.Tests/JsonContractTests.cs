@@ -5,7 +5,7 @@ using Xunit;
 
 namespace JETFTAX.Tests
 {
-    /// <summary>前端依賴的 JSON 輸出規則。升級到 ASP.NET Core 後結果必須相同。</summary>
+    /// <summary>前端依賴的 JSON 輸出規則。預期值為升級前的實際結果，不可改變。</summary>
     public class JsonContractTests
     {
         [Fact]
@@ -44,11 +44,10 @@ namespace JETFTAX.Tests
 
         private static string Write(object data)
         {
-            var http = new FakeHttpContext();
-            var context = EmptyController.CreateContext(http);
-            ((EmptyController)context.Controller).WriteJson(data).ExecuteResult(context);
-            Assert.Equal("application/json", http.Response.ContentType);
-            return http.Output;
+            var controller = EmptyController.Create(FakeHttp.Create());
+            var json = controller.Json(data).Execute(controller.ControllerContext);
+            Assert.Equal("application/json; charset=utf-8", controller.Response.ContentType);
+            return json;
         }
     }
 }

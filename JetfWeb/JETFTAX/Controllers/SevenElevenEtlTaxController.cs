@@ -16,9 +16,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
-using System.Web.Services.Description;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -97,7 +97,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.SevenElevenEtlTax)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

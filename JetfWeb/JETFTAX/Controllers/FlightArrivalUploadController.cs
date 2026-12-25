@@ -6,8 +6,8 @@ using Service.Services;
 using Service.Services.FlightArrivalUpload;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -51,7 +51,7 @@ namespace JETFTAX.Controllers
         /// <param name="file">上傳的 xlsx 檔案。</param>
         /// <returns>匯入結果。</returns>
         [HttpPost]
-        public JsonResult UploadFile(HttpPostedFileBase file)
+        public JsonResult UploadFile(IFormFile file)
         {
             var response = new ResponseModel();
             try

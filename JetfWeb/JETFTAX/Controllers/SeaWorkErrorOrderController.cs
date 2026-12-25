@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -49,7 +49,7 @@ namespace JETFTAX.Controllers
         /// <param name="vm">上傳日期及畫面條件。</param>
         /// <returns>上傳與查詢結果。</returns>
         [UserAuthorize(Authority.SeaWorkErrorOrder)]
-        public async Task<ActionResult> Upload(HttpPostedFileBase file, SeaWorkErrorOrderViewModel vm)
+        public async Task<ActionResult> Upload(IFormFile file, SeaWorkErrorOrderViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

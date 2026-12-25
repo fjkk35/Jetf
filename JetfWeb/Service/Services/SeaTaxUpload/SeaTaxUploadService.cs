@@ -4,6 +4,7 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.EnumTax;
+using Service.Extensions;
 using Service.Models;
 using Service.Models.Tax;
 using Service.Services.Tax;
@@ -1372,7 +1373,7 @@ and not exists (
         private static string GetCellText(IRow row, int index)
         {
             var cell = row.GetCell(index);
-            return cell == null ? string.Empty : cell.ToString().Trim();
+            return cell == null ? string.Empty : cell.ToCellText().Trim();
         }
 
         /// <summary>

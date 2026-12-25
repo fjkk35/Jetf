@@ -6,7 +6,6 @@ using Service.Services.TaxJob.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -253,7 +252,6 @@ namespace Service.Services
                             var sign = ToMD5($"{TaxApiSecret}{jsonContent}");
                             httpClient.DefaultRequestHeaders.Add("sign", sign);
                             httpClient.DefaultRequestHeaders.Add("secret", TaxApiSecret);
-                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
                             using (var response = await httpClient.PostAsync(TaxApiUrl, content))
                             {

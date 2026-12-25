@@ -5,7 +5,7 @@ using Service.Services.ShipmentInboundPick;
 using Service.Services.ShipmentInboundPick.Domain;
 using System;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

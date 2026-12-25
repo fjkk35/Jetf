@@ -6,8 +6,8 @@ using Service.Services.DeliveryAssistant;
 using Service.Services.DeliveryAssistant.Domain;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -89,7 +89,7 @@ namespace JETFTAX.Controllers
         /// 上傳 Excel 並呼叫外部 API
         /// </summary>
         [HttpPost]
-        public JsonResult UploadOrderInfo(HttpPostedFileBase file)
+        public JsonResult UploadOrderInfo(IFormFile file)
         {
             ResponseModel result = new ResponseModel();
             try

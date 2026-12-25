@@ -6,8 +6,8 @@ using Service.Services.SeaTaxGUpload;
 using System;
 using System.Globalization;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -49,7 +49,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [UserAuthorize(Authority.UploadSeaTaxG)]
-        public JsonResult UploadFile(HttpPostedFileBase file, string date)
+        public JsonResult UploadFile(IFormFile file, string date)
         {
             try
             {

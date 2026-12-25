@@ -9,8 +9,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JETFTAX.Controllers
 {
@@ -91,7 +91,7 @@ namespace JETFTAX.Controllers
         /// 主號查詢匯出 Excel
         /// </summary>
         [HttpPost]
-        public async Task<JsonResult> ExportMainExcel(TactMainQueryRequest request, HttpPostedFileBase uploadFile)
+        public async Task<JsonResult> ExportMainExcel(TactMainQueryRequest request, IFormFile uploadFile)
         {
             try
             {

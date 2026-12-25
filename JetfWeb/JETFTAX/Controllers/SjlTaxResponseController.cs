@@ -4,7 +4,7 @@ using Service.Services.SjlTaxResponse;
 using Service.Services.SjlTaxResponse.Domain;
 using System;
 using System.Threading.Tasks;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

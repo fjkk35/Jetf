@@ -10,9 +10,11 @@ using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
-using System.Web;
-using System.Web.Mvc;
-using System.Web.Routing;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using static JETFTAX.Models.AccountViewModel;
 
 namespace JETFTAX.Controllers
@@ -204,9 +206,9 @@ namespace JETFTAX.Controllers
         }
 
         [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
-        public class LoginFilter : FilterAttribute, IAuthorizationFilter
+        public class LoginFilter : Attribute, IAuthorizationFilter
         {
-            public void OnAuthorization(AuthorizationContext filterContext)
+            public void OnAuthorization(AuthorizationFilterContext filterContext)
             {
                 if (!filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
                 {
@@ -219,7 +221,7 @@ namespace JETFTAX.Controllers
         //參考
         //https://sdwh.dev/posts/2020/06/ASPNET-MVC-Auth-POC/
         [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
-        public class UserAuthorizeAttribute : FilterAttribute, IAuthorizationFilter
+        public class UserAuthorizeAttribute : Attribute, IAuthorizationFilter
         {
             private readonly Authority[] allowedroles;
             private const string UnauthorizedController = "AccessDenied";
@@ -229,7 +231,7 @@ namespace JETFTAX.Controllers
                 this.allowedroles = roles;
             }
 
-            public void OnAuthorization(AuthorizationContext filterContext)
+            public void OnAuthorization(AuthorizationFilterContext filterContext)
             {
                 var currentUser = filterContext.HttpContext.GetCurrentUser();
                 if (AuthorizationRules.AllowsAnonymous(filterContext) || allowedroles.Any(currentUser.HasAuthority))

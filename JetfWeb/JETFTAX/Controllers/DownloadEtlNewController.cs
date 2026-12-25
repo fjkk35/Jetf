@@ -7,7 +7,7 @@ using Service.Services;
 using Service.Services.DownloadEtlNew;
 using System;
 using System.Threading;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

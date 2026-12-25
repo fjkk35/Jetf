@@ -6,8 +6,8 @@ using Service.Services.SjlBatchImport;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -41,7 +41,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.SjlBatchImport)]
-        public JsonResult Upload(HttpPostedFileBase[] files)
+        public JsonResult Upload(IFormFile[] files)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -95,9 +95,9 @@ namespace JETFTAX.Controllers
             return Json(resopnseModel);
         }
 
-        private List<HttpPostedFileBase> GetUploadFiles(HttpPostedFileBase[] boundFiles)
+        private List<IFormFile> GetUploadFiles(IFormFile[] boundFiles)
         {
-            var boundFileList = new List<HttpPostedFileBase>();
+            var boundFileList = new List<IFormFile>();
             if (boundFiles != null)
             {
                 foreach (var file in boundFiles)
@@ -109,10 +109,9 @@ namespace JETFTAX.Controllers
                 }
             }
 
-            var requestFileList = new List<HttpPostedFileBase>();
-            for (var i = 0; i < Request.Files.Count; i++)
+            var requestFileList = new List<IFormFile>();
+            foreach (var file in Request.Form.Files)
             {
-                var file = Request.Files[i];
                 if (file.HasContent())
                 {
                     requestFileList.Add(file);

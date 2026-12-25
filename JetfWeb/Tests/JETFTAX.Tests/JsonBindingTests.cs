@@ -1,17 +1,18 @@
 ﻿using JETFTAX.Infrastructure;
 using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
-using System.Web.Mvc;
 using Xunit;
 
 namespace JETFTAX.Tests
 {
     /// <summary>
-    /// 前端 JSON 轉成 Action 參數的規則。記錄 MVC 5 的實際結果，升級到 ASP.NET Core 後結果必須相同，
+    /// 前端 JSON 轉成 Action 參數的規則。預期值為升級前 MVC 5 的實際結果，不可改變，
     /// 尤其是不會報錯、只會讓金額、日期或清單內容改變的情況。
     /// </summary>
     public class JsonBindingTests
@@ -236,8 +237,9 @@ namespace JETFTAX.Tests
         [Fact]
         public void 非JSON要求交由其他來源處理()
         {
-            var context = EmptyController.CreateContext(new FakeHttpContext(method: "POST", contentType: "application/x-www-form-urlencoded", body: "a=1"));
-            Assert.Null(new CustomJsonValueProviderFactory().GetValueProvider(context));
+            var context = new ValueProviderFactoryContext(EmptyController.Context(FakeHttp.Create(method: "POST", contentType: "application/x-www-form-urlencoded")));
+            Assert.True(new CustomJsonValueProviderFactory().CreateValueProviderAsync(context).IsCompletedSuccessfully);
+            Assert.Empty(context.ValueProviders);
         }
 
         [Fact]

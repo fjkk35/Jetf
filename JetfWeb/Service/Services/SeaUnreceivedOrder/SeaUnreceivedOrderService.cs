@@ -888,7 +888,7 @@ namespace Service.Services.SeaUnreceivedOrder
                     row.CreateCell(3).SetCellValue(item.TERMSOFPRICE);//單價條件
                     row.CreateCell(4).SetCellValue(item.CURRENCY);//單價幣別代碼
                 }
-                if (double.TryParse(item.GW.ToString(), out var gw))
+                if (double.TryParse(item.GW.ToNumberText(), out var gw))
                 {
                     row.CreateCell(5).SetCellValue(gw);//毛重
                 }
@@ -906,7 +906,7 @@ namespace Service.Services.SeaUnreceivedOrder
                 row.CreateCell(12).SetCellValue(item.TRADEMARK);//商標(牌名)
                 row.CreateCell(13).SetCellValue(item.II_SPEC);//成分及規格
 
-                if (double.TryParse(item.NW.ToString(), out var nw))
+                if (double.TryParse(item.NW.ToNumberText(), out var nw))
                 {
                     row.CreateCell(14).SetCellValue(nw);//淨重
                 }
@@ -915,12 +915,12 @@ namespace Service.Services.SeaUnreceivedOrder
 
                 row.CreateCell(16).SetCellValue(item.QUANTITY_UNIT);//數量單位
 
-                if (double.TryParse(item.UNIT_PRICE.ToString(), out var unitAmount))
+                if (double.TryParse(item.UNIT_PRICE.ToNumberText(), out var unitAmount))
                 {
                     row.CreateCell(17).SetCellValue(unitAmount);//單價金額
                 }
 
-                if (double.TryParse(item.INVOICE_AMOUNT.ToString(), out var invoiceAmount))
+                if (double.TryParse(item.INVOICE_AMOUNT.ToNumberText(), out var invoiceAmount))
                 {
                     row.CreateCell(18).SetCellValue(invoiceAmount);//發票總金額
                 }

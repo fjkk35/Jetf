@@ -6,8 +6,8 @@ using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -62,7 +62,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.SeaShenzhenFeeManualToDlvCod)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             var responseModel = new ResponseModel();
             try

@@ -42,6 +42,42 @@ namespace Service.Tests.Extensions
             }
         }
 
+        [Theory]
+        [InlineData(1233.9999999999998, "1234")]
+        [InlineData(434.99999999999994, "435")]
+        [InlineData(0.30000000000000004, "0.3")]
+        [InlineData(50.4, "50.4")]
+        [InlineData(-120, "-120")]
+        [InlineData(0, "0")]
+        [InlineData(123456789012345, "123456789012345")]
+        public void 公式算出的小數誤差不可帶入文字(double value, string expected)
+        {
+            Assert.Equal(expected, value.ToNumberText());
+            using (var stream = Workbooks.Xlsx("資料", new object[] { value }))
+            {
+                var row = WorkbookFactory.Create(stream).GetSheetAt(0).GetRow(0);
+                Assert.Equal(expected, row.GetCell(0).ToCellText());
+                Assert.Equal(expected, row.GetCellData(0));
+                Assert.Equal(expected, row.GetCellData(0, false));
+            }
+        }
+
+        [Fact]
+        public void 儲存格文字的其他型別與舊格式維持原本內容()
+        {
+            var values = new object[] { " 文字 ", new DateTime(2026, 1, 5), true, 1233.9999999999998 };
+            using (var xlsx = Workbooks.Xlsx("資料", values))
+            using (var xls = Workbooks.Xls("資料", values))
+            {
+                foreach (var row in new[] { WorkbookFactory.Create(xlsx).GetSheetAt(0).GetRow(0), WorkbookFactory.Create(xls).GetSheetAt(0).GetRow(0) })
+                {
+                    for (var index = 0; index < 3; index++)
+                        Assert.Equal(row.GetCell(index).ToString(), row.GetCell(index).ToCellText());
+                    Assert.Equal("1234", row.GetCell(3).ToCellText());
+                }
+            }
+        }
+
         [Fact]
         public void 寫入儲存格後型別與值不變()
         {

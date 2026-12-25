@@ -1,8 +1,5 @@
 ﻿using Autofac;
-using Autofac.Core.Lifetime;
-using Autofac.Extensions.DependencyInjection;
 using CompanyRegistrationLibrary;
-using Hangfire;
 using JETFTAX.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Service.Data;
@@ -18,22 +15,14 @@ using TelegramLibrary;
 
 namespace JETFTAX
 {
-    /// <summary>資料庫、檔案、外部連線與商業邏輯服務的註冊。不依賴 MVC，與網站要求有關的註冊放在 DependencyConfig。</summary>
+    /// <summary>資料庫、檔案、外部連線與商業邏輯服務的註冊。與網站要求有關的註冊放在 DependencyConfig。</summary>
     internal static class ServiceRegistration
     {
-        /// <summary>每次網站要求或排程執行各有獨立作用域。</summary>
-        internal static readonly object[] Scopes =
-        {
-            MatchingScopeLifetimeTags.RequestLifetimeScopeTag,
-            AutofacJobActivator.LifetimeScopeTag
-        };
-
         /// <summary>註冊全部服務；root 為網站的實體根目錄。</summary>
         public static void Register(ContainerBuilder builder, string root)
         {
             RegisterDatabase(builder);
             RegisterFiles(builder, root);
-            RegisterHttpClients(builder);
             RegisterServices(builder);
             RegisterAiAssistant(builder, root);
         }
@@ -42,8 +31,8 @@ namespace JETFTAX
         {
             builder.RegisterInstance(new JetfConnectionFactory(JetfSettings.DefaultConnection));
 
-            builder.RegisterType<JetfDbContext>().InstancePerMatchingLifetimeScope(Scopes);
-            builder.RegisterType<DataCenterDbContext>().InstancePerMatchingLifetimeScope(Scopes);
+            builder.RegisterType<JetfDbContext>().InstancePerLifetimeScope();
+            builder.RegisterType<DataCenterDbContext>().InstancePerLifetimeScope();
 
             // 直接使用 ADO.NET 或 Dapper 的服務各自持有連線，避免不同交易互相影響。
             builder.Register(scope => scope.Resolve<JetfConnectionFactory>().CreateConnection())
@@ -60,19 +49,14 @@ namespace JETFTAX
             builder.RegisterInstance(new DownloadFileStore(Path.Combine(root, "ExportTemp")));
         }
 
-        private static void RegisterHttpClients(ContainerBuilder builder)
+        /// <summary>註冊呼叫外部網站使用的 HTTP 連線。</summary>
+        public static void AddHttpClients(IServiceCollection services)
         {
-            // 將 IHttpClientFactory 交由 Autofac 管理，不另外建立 ServiceProvider。
-            var services = new ServiceCollection();
             services.AddHttpClient();
             services.AddHttpClient(nameof(CptPortalApi), client =>
             {
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36");
             });
-            builder.Populate(services);
-
-            // 人工調整與背景排程共用新竹物流用戶端。
-            builder.RegisterType<SeaShenzhenHctClient>().SingleInstance();
         }
 
         private static void RegisterServices(ContainerBuilder builder)
@@ -85,13 +69,16 @@ namespace JETFTAX
                           (type.Name.EndsWith("Service", StringComparison.Ordinal) ||
                            type.Name.EndsWith("Api", StringComparison.Ordinal)))
                    .AsSelf()
-                   .InstancePerMatchingLifetimeScope(Scopes);
+                   .InstancePerLifetimeScope();
+
+            // 人工調整與背景排程共用新竹物流用戶端。
+            builder.RegisterType<SeaShenzhenHctClient>().SingleInstance();
 
             // 經濟部公司登記查詢，由共用程式庫提供。
-            builder.RegisterType<CompanyRegistration>().InstancePerMatchingLifetimeScope(Scopes);
+            builder.RegisterType<CompanyRegistration>().InstancePerLifetimeScope();
 
             builder.Register(scope => new TelegramBot(scope.Resolve<JetfConnectionFactory>().CreateConnection))
-                   .InstancePerMatchingLifetimeScope(Scopes);
+                   .InstancePerLifetimeScope();
         }
 
         private static void RegisterAiAssistant(ContainerBuilder builder, string root)

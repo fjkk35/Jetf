@@ -155,9 +155,9 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //項次
-                    no = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    no = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //作業地區
-                    datatype = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    datatype = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //航班日期
                     if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(sheet.GetRow(i).GetCell(2)))
                     {
@@ -165,29 +165,29 @@ namespace Service.Services
                     }
                     else
                     {
-                        flightdate = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                        flightdate = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                     }
                     //申請單位
-                    customer = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    customer = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
                     //航班號
-                    flightnumber = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToString().Trim();
+                    flightnumber = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToCellText().Trim();
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToCellText().Trim();
                     //袋號
-                    bagno = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToString().Trim();
+                    bagno = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToCellText().Trim();
                     //申請拆袋分提單號
-                    trackingno = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToCellText().Trim();
                     //備註
-                    remark = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToString().Trim();
+                    remark = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "項次") &&
-                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "作業地區") &&
-                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "航班日期") &&
-                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToString().Trim() == "申請單位") &&
-                        (sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToString().Trim() == "航班號") &&
-                        (sheet.GetRow(i).GetCell(5) != null && sheet.GetRow(i).GetCell(5).ToString().Trim() == "主號") &&
-                        (sheet.GetRow(i).GetCell(6) != null && sheet.GetRow(i).GetCell(6).ToString().Trim() == "袋號") &&
-                        (sheet.GetRow(i).GetCell(7) != null && sheet.GetRow(i).GetCell(7).ToString().Trim() == "申請拆袋分提單號"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "項次") &&
+                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "作業地區") &&
+                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "航班日期") &&
+                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToCellText().Trim() == "申請單位") &&
+                        (sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToCellText().Trim() == "航班號") &&
+                        (sheet.GetRow(i).GetCell(5) != null && sheet.GetRow(i).GetCell(5).ToCellText().Trim() == "主號") &&
+                        (sheet.GetRow(i).GetCell(6) != null && sheet.GetRow(i).GetCell(6).ToCellText().Trim() == "袋號") &&
+                        (sheet.GetRow(i).GetCell(7) != null && sheet.GetRow(i).GetCell(7).ToCellText().Trim() == "申請拆袋分提單號"))
                     {
                         read = true;
                         continue;
@@ -247,19 +247,19 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //作業地區
-                    dataType = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    dataType = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //分提單號
-                    trackingno = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                     //PDT訊息
-                    pdtMessage = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    pdtMessage = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
 
                     //讀到表頭 下一行開始讀取資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "作業地區") &&
-                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "主號") &&
-                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "分提單號") &&
-                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToString().Trim() == "PDT訊息"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "作業地區") &&
+                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "主號") &&
+                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "分提單號") &&
+                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToCellText().Trim() == "PDT訊息"))
                     {
                         read = true;
                         continue;

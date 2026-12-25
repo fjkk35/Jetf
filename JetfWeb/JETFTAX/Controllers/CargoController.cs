@@ -9,8 +9,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -126,7 +127,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [UserAuthorize(Authority.BatchSearchCargoShopee)]
         [HttpPost]
-        public JsonResult BatchSearchCargoShopee(HttpPostedFileBase file)
+        public JsonResult BatchSearchCargoShopee(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

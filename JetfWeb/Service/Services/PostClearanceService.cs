@@ -3,6 +3,7 @@ using NPOI.POIFS.Storage;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
+using Service.Extensions;
 using Service.Models;
 using Service.Models.PostClearance;
 using System;
@@ -105,9 +106,9 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //讀到表頭 下一行開始寫入資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "匯入日期") &&
-                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "分提單號") &&
-                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "傳輸日"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "匯入日期") &&
+                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "分提單號") &&
+                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "傳輸日"))
                     {
                         read = true;
                         continue;
@@ -126,7 +127,7 @@ namespace Service.Services
                             model.ImportDate = sheet.GetRow(i).GetCell(0) == null ? "" : Convert.ToDateTime(sheet.GetRow(i).GetCell(0)).ToString("yyyy/MM/dd");
                         }
                         //分號
-                        model.BlNo = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                        model.BlNo = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                         //傳輸日
                         if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).CellType == CellType.Numeric)
                         {
@@ -146,37 +147,37 @@ namespace Service.Services
                             model.SignOutDate = sheet.GetRow(i).GetCell(3) == null ? "" : Convert.ToDateTime(sheet.GetRow(i).GetCell(3)).ToString("yyyy/MM/dd");
                         }
                         //MAIL
-                        model.Mail = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToString().Trim();
+                        model.Mail = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToCellText().Trim();
                         //報關類別
-                        model.ClearanceType = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToString().Trim();
+                        model.ClearanceType = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToCellText().Trim();
                         //倉儲
-                        model.DataType = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToString().Trim();
+                        model.DataType = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToCellText().Trim();
                         //材積數
                         if (sheet.GetRow(i).GetCell(7) != null && sheet.GetRow(i).GetCell(7).CellType == CellType.Formula)
                         {
-                            model.Volume = sheet.GetRow(i).GetCell(7).NumericCellValue.ToString();
+                            model.Volume = sheet.GetRow(i).GetCell(7).NumericCellValue.ToNumberText();
                         }
                         else
                         {
-                            model.Volume = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString().Trim();
+                            model.Volume = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToCellText().Trim();
                         }
 
                         //X類稅金
-                        model.XTax = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToString().Trim();
+                        model.XTax = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToCellText().Trim();
                         //G類稅金
-                        model.GTax = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToString().Trim();
+                        model.GTax = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToCellText().Trim();
                         //滯報費減免
-                        model.FeeReduction = sheet.GetRow(i).GetCell(10) == null ? "" : sheet.GetRow(i).GetCell(10).ToString().Trim();
+                        model.FeeReduction = sheet.GetRow(i).GetCell(10) == null ? "" : sheet.GetRow(i).GetCell(10).ToCellText().Trim();
                         //倉租天數減免
-                        model.WarehouseRentDaysReduction = sheet.GetRow(i).GetCell(11) == null ? "" : sheet.GetRow(i).GetCell(11).ToString().Trim();
+                        model.WarehouseRentDaysReduction = sheet.GetRow(i).GetCell(11) == null ? "" : sheet.GetRow(i).GetCell(11).ToCellText().Trim();
                         //報關費2
-                        model.ClearanceFee2 = sheet.GetRow(i).GetCell(12) == null ? "" : sheet.GetRow(i).GetCell(12).ToString().Trim();
+                        model.ClearanceFee2 = sheet.GetRow(i).GetCell(12) == null ? "" : sheet.GetRow(i).GetCell(12).ToCellText().Trim();
                         //報單收費方式
-                        model.ClearanceFeeType = sheet.GetRow(i).GetCell(13) == null ? "" : sheet.GetRow(i).GetCell(13).ToString().Trim();
+                        model.ClearanceFeeType = sheet.GetRow(i).GetCell(13) == null ? "" : sheet.GetRow(i).GetCell(13).ToCellText().Trim();
                         //稅金付款人
-                        model.TaxPayer = sheet.GetRow(i).GetCell(14) == null ? "" : sheet.GetRow(i).GetCell(14).ToString().Trim();
+                        model.TaxPayer = sheet.GetRow(i).GetCell(14) == null ? "" : sheet.GetRow(i).GetCell(14).ToCellText().Trim();
                         //客戶
-                        model.Customer = sheet.GetRow(i).GetCell(15) == null ? "" : sheet.GetRow(i).GetCell(15).ToString().Trim();
+                        model.Customer = sheet.GetRow(i).GetCell(15) == null ? "" : sheet.GetRow(i).GetCell(15).ToCellText().Trim();
                         //實際交派日
                         if (sheet.GetRow(i).GetCell(16) != null && sheet.GetRow(i).GetCell(16).CellType == CellType.Numeric)
                         {
@@ -190,11 +191,11 @@ namespace Service.Services
                             }
                             else
                             {
-                                model.ActualDate = sheet.GetRow(i).GetCell(16) == null ? "" : sheet.GetRow(i).GetCell(16).ToString();
+                                model.ActualDate = sheet.GetRow(i).GetCell(16) == null ? "" : sheet.GetRow(i).GetCell(16).ToCellText();
                             }
                         }
                         //備註
-                        model.Remark = sheet.GetRow(i).GetCell(17) == null ? "" : sheet.GetRow(i).GetCell(17).ToString().Trim();
+                        model.Remark = sheet.GetRow(i).GetCell(17) == null ? "" : sheet.GetRow(i).GetCell(17).ToCellText().Trim();
                         modelList.Add(model);
                     }
                 }

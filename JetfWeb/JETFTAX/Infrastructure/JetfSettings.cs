@@ -1,15 +1,23 @@
-﻿using System;
-using System.Configuration;
+﻿using Microsoft.Extensions.Configuration;
+using System;
 
 namespace JETFTAX.Infrastructure
 {
     /// <summary>
-    /// MVC 5 主機的設定入口。部署環境可用 JETF_ 前綴的環境變數覆寫 Web.config。
+    /// 網站設定的入口。部署環境可用 JETF_ 前綴的環境變數覆寫 appsettings.json。
     /// </summary>
     internal static class JetfSettings
     {
+        private static IConfiguration _configuration;
+
+        /// <summary>啟動時指定設定來源。</summary>
+        public static void Use(IConfiguration configuration) => _configuration = configuration;
+
         public static string DefaultConnection =>
             Required(nameof(DefaultConnection), Connection(nameof(DefaultConnection)));
+
+        /// <summary>是否執行排程；只有設定為 true 才執行。</summary>
+        public static bool HangfireEnabled => bool.TryParse(Setting(nameof(HangfireEnabled)), out var enabled) && enabled;
 
         public static string HangfireConnection => Connection(nameof(HangfireConnection)) ?? DefaultConnection;
 
@@ -38,10 +46,10 @@ namespace JETFTAX.Infrastructure
         }
 
         private static string Connection(string name) =>
-            EnvironmentValue(name) ?? NonBlank(ConfigurationManager.ConnectionStrings[name]?.ConnectionString);
+            EnvironmentValue(name) ?? NonBlank(_configuration?.GetConnectionString(name));
 
         private static string Setting(string name) =>
-            EnvironmentValue(name) ?? NonBlank(ConfigurationManager.AppSettings[name]);
+            EnvironmentValue(name) ?? NonBlank(_configuration?[name]);
 
         private static string EnvironmentValue(string name) =>
             NonBlank(Environment.GetEnvironmentVariable("JETF_" + name));
@@ -51,7 +59,7 @@ namespace JETFTAX.Infrastructure
         private static string Required(string name, string value)
         {
             if (value == null)
-                throw new ConfigurationErrorsException($"缺少必要設定 {name}。");
+                throw new InvalidOperationException($"缺少必要設定 {name}。");
 
             return value;
         }

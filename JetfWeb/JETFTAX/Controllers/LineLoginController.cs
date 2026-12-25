@@ -11,8 +11,8 @@ using System.Net.Http.Headers;
 using System.Net.Http;
 using System.Net;
 using System.Threading.Tasks;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JETFTAX.Controllers
 {

@@ -9,8 +9,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -111,7 +111,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.SearchCargo)]
-        public JsonResult AddProcess(HttpPostedFileBase file, string dlv_inv, string process_type, string remark)
+        public JsonResult AddProcess(IFormFile file, string dlv_inv, string process_type, string remark)
         {
             try
             {

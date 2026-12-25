@@ -1,84 +1,68 @@
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Web.Mvc;
-using System.Web.Script.Serialization;
+using System.Threading.Tasks;
 
 namespace JETFTAX.Infrastructure
 {
-    public class CustomJsonValueProviderFactory : ValueProviderFactory
+    /// <summary>將 JSON 要求攤平成「Items[0].Name」形式的欄位，讓 JSON、表單與網址參數使用相同的繫結規則。</summary>
+    public sealed class CustomJsonValueProviderFactory : IValueProviderFactory
     {
-        public override IValueProvider GetValueProvider(ControllerContext controllerContext)
+        public async Task CreateValueProviderAsync(ValueProviderFactoryContext context)
         {
-            if (controllerContext == null)
-                throw new ArgumentNullException(nameof(controllerContext));
+            var request = context.ActionContext.HttpContext.Request;
+            if (request.ContentType?.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) != true) return;
 
-            object deserializedObject = GetDeserializedObject(controllerContext);
-            if (deserializedObject == null)
-                return null;
+            using var reader = new StreamReader(request.Body);
+            var body = await reader.ReadToEndAsync(context.ActionContext.HttpContext.RequestAborted);
+            var content = string.IsNullOrWhiteSpace(body) ? null : JetfJson.Deserialize(body);
+            if (content == null) return;
 
-            Dictionary<string, object> strs = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-            AddToBackingStore(strs, string.Empty, deserializedObject);
-
-            return new DictionaryValueProvider<object>(strs, CultureInfo.CurrentCulture);
-        }
-
-        private static object GetDeserializedObject(ControllerContext controllerContext)
-        {
-            if (!controllerContext.HttpContext.Request.ContentType.StartsWith("application/json", StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            string bodyText;
-            using (StreamReader streamReader = new StreamReader(controllerContext.HttpContext.Request.InputStream))
-            {
-                bodyText = streamReader.ReadToEnd();
-            }
-
-            if (string.IsNullOrEmpty(bodyText))
-                return null;
-
-            JavaScriptSerializer serializer = new JavaScriptSerializer
-            {
-                MaxJsonLength = int.MaxValue
-            };
-
-            return serializer.DeserializeObject(bodyText);
+            var values = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            AddToBackingStore(values, string.Empty, content);
+            context.ValueProviders.Add(new JsonValueProvider(values));
         }
 
         private static void AddToBackingStore(Dictionary<string, object> backingStore, string prefix, object value)
         {
-            IDictionary<string, object> dictionary = value as IDictionary<string, object>;
-            if (dictionary != null)
+            if (value is Dictionary<string, object> properties)
             {
-                foreach (KeyValuePair<string, object> entry in dictionary)
-                {
-                    AddToBackingStore(backingStore, MakePropertyKey(prefix, entry.Key), entry.Value);
-                }
-                return;
+                foreach (var entry in properties)
+                    AddToBackingStore(backingStore, string.IsNullOrEmpty(prefix) ? entry.Key : $"{prefix}.{entry.Key}", entry.Value);
             }
-
-            IList<object> list = value as IList<object>;
-            if (list != null)
+            else if (value is List<object> items)
             {
-                for (int i = 0; i < list.Count; i++)
-                {
-                    AddToBackingStore(backingStore, MakeArrayKey(prefix, i), list[i]);
-                }
-                return;
+                for (var index = 0; index < items.Count; index++)
+                    AddToBackingStore(backingStore, $"{prefix}[{index}]", items[index]);
             }
-
-            backingStore[prefix] = value;
+            else
+            {
+                backingStore[prefix] = value;
+            }
         }
+    }
 
-        private static string MakeArrayKey(string prefix, int index)
+    /// <summary>JSON 欄位。除了文字，也保留數字與布林原本的型別供 <see cref="JetfModelBinder"/> 轉換。</summary>
+    internal sealed class JsonValueProvider : IValueProvider
+    {
+        private readonly Dictionary<string, object> _values;
+        private readonly PrefixContainer _prefixes;
+
+        public JsonValueProvider(Dictionary<string, object> values)
         {
-            return prefix + "[" + index.ToString(CultureInfo.InvariantCulture) + "]";
+            _values = values;
+            _prefixes = new PrefixContainer(values.Keys);
         }
 
-        private static string MakePropertyKey(string prefix, string propertyName)
-        {
-            return string.IsNullOrEmpty(prefix) ? propertyName : prefix + "." + propertyName;
-        }
+        public bool ContainsPrefix(string prefix) => _prefixes.ContainsPrefix(prefix);
+
+        public bool TryGetRaw(string key, out object value) => _values.TryGetValue(key, out value);
+
+        public ValueProviderResult GetValue(string key)
+            => TryGetRaw(key, out var value)
+                ? new ValueProviderResult(Convert.ToString(value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture)
+                : ValueProviderResult.None;
     }
 }

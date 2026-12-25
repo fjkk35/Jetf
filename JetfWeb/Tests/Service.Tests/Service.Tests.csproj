@@ -1,16 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Service.Tests</RootNamespace>
   </PropertyGroup>
-  <!-- 版本需與 Service/packages.config 相同。 -->
-  <ItemGroup>
-    <PackageReference Include="Dapper" Version="2.1.35" />
-    <PackageReference Include="EntityFramework" Version="6.5.2" />
-    <PackageReference Include="iTextSharp" Version="5.5.13.3" />
-  </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
-    <Reference Include="System.IO.Compression" />
-  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Service\Service.csproj" />
   </ItemGroup>

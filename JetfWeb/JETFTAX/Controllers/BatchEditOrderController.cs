@@ -12,8 +12,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -68,7 +69,7 @@ namespace JETFTAX.Controllers
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.BatchSearchEditOrder)]
         [HttpPost]
-        public JsonResult Search(string source, HttpPostedFileBase file)
+        public JsonResult Search(string source, IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

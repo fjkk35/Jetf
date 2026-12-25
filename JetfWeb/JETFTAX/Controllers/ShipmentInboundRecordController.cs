@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using JETFTAX.Extensions;
+using Service.Files;
 using Service.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -7,7 +8,7 @@ using Service.Services.ShipmentInboundRecord;
 using Service.Services.ShipmentInboundRecord.Domain;
 using System;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -115,21 +116,20 @@ namespace JETFTAX.Controllers
                 var filePath = _shipmentInboundRecordService.GetExceptionImagePath(id, imageIndex);
                 if (string.IsNullOrWhiteSpace(filePath))
                 {
-                    return HttpNotFound();
+                    return NotFound();
                 }
 
                 var fileBytes = _imageStorageService.ReadAllBytes(filePath);
                 if (fileBytes == null || fileBytes.Length == 0)
                 {
-                    return HttpNotFound();
+                    return NotFound();
                 }
 
-                var mimeType = System.Web.MimeMapping.GetMimeMapping(filePath);
-                return File(fileBytes, mimeType);
+                return File(fileBytes, FileExtensions.GetContentType(filePath));
             }
             catch
             {
-                return HttpNotFound();
+                return NotFound();
             }
         }
 

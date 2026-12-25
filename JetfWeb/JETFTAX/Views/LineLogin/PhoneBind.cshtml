@@ -137,7 +137,7 @@
                                     </div>
 
                                     <div id="divBind" class="hidden">
-                                        @using (Html.BeginForm("PhoneBind", "LineLogin", FormMethod.Post, new { id = "loginForm" }))
+                                        @using (Html.BeginForm("PhoneBind", "LineLogin", null, FormMethod.Post, false, new { id = "loginForm" }))
                                         {
                                             @Html.HiddenFor(m => m.UserId)
                                             @Html.HiddenFor(m => m.DisplayName)

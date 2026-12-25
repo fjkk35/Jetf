@@ -45,7 +45,7 @@ AuthorizationForm/Update(AuthorizationFormModel model) [HttpPost] UserAuthorize(
 AuthorizationForm/UpdateSorts(List<AuthorizationFormModel> sortUpdates) [HttpPost] UserAuthorize(AuthorizationForm)
 BatchEditOrder/Index() [Any] 僅需登入
 BatchEditOrder/Search() [Any] UserAuthorize(BatchSearchEditOrder)
-BatchEditOrder/Search(String source, HttpPostedFileBase file) [HttpPost] UserAuthorize(BatchSearchEditOrder)
+BatchEditOrder/Search(String source, IFormFile file) [HttpPost] UserAuthorize(BatchSearchEditOrder)
 BatchSearchCargo2/ExportExcel(BatchSearchCargo2Request request) [HttpPost] UserAuthorize(BatchSearchCargo)
 BatchSearchCargo2/Index() [Any] UserAuthorize(BatchSearchCargo)
 BatchSearchShenzhenCargo/ExportExcel(BatchSearchShenzhenCargoRequest request) [HttpPost] UserAuthorize(BatchSearchShenzhenCargo)
@@ -54,7 +54,7 @@ BatchSearchShenzhenCargo/Query(BatchSearchShenzhenCargoRequest request) [HttpPos
 BatchSearchTax/ExportExcel(BatchSearchTaxRequest request) [HttpPost] UserAuthorize(BatchSearchTax)
 BatchSearchTax/Index() [Any] 僅需登入
 BatchUploadProcess/Index() [Any] UserAuthorize(BatchUploadProcess)
-BatchUploadProcess/Upload(BatchUploadProcessViewModel vm, HttpPostedFileBase file) [Any] UserAuthorize(BatchUploadProcess)
+BatchUploadProcess/Upload(BatchUploadProcessViewModel vm, IFormFile file) [Any] UserAuthorize(BatchUploadProcess)
 BusinessRegistry/GetExcel(String businessId) [Any] 僅需登入
 BusinessRegistry/Index() [Any] 僅需登入
 BusinessRegistryNew/GetExcel(String businessId) [Any] 僅需登入
@@ -70,14 +70,14 @@ CCLWork/ScanCargoDetailsPdf(ScanCargoDetailsViewModel vm) [Any] UserAuthorize(Sc
 CCLWork/UnpackingDetails() [Any] UserAuthorize(UnpackingBagNoWorkDetails)
 CCLWork/UnpackingDetailsExcel(UnpackingDetailsViewModel vm) [Any] UserAuthorize(UnpackingBagNoWorkDetails)
 CCLWork/UploadFileB6F() [Any] UserAuthorize(UploadUnpackingBagNo)
-CCLWork/UploadFileB6F(HttpPostedFileBase file, UploadFileB6FViewModel vm) [HttpPost] UserAuthorize(UploadUnpackingBagNo)
+CCLWork/UploadFileB6F(IFormFile file, UploadFileB6FViewModel vm) [HttpPost] UserAuthorize(UploadUnpackingBagNo)
 CainiaoFamilySeaTax/Download(CainiaoFamilySeaTaxViewModel vm) [HttpPost] 僅需登入
 CainiaoFamilySeaTax/Index() [Any] 僅需登入
 CainiaoFamilyTax/Download(CainiaoFamilyTaxViewModel vm) [HttpPost] UserAuthorize(CainiaoFamilyTax)
 CainiaoFamilyTax/Index() [Any] UserAuthorize(CainiaoFamilyTax)
 CainiaoHiLifeTax/Download(CainiaoHiLifeTaxViewModel vm) [HttpPost] UserAuthorize(CainiaoHiLifeTax)
 CainiaoHiLifeTax/Index() [Any] UserAuthorize(CainiaoHiLifeTax)
-CainiaoHiLifeTax/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(CainiaoHiLifeTax)
+CainiaoHiLifeTax/Upload(IFormFile file) [HttpPost] UserAuthorize(CainiaoHiLifeTax)
 CainiaoHiLifeTaxDetails/GetExcel(CainiaoHiLifeTaxDetailsViewModel vm) [HttpPost] UserAuthorize(CainiaoHiLifeTax)
 CainiaoHiLifeTaxDetails/Index() [Any] UserAuthorize(CainiaoHiLifeTax)
 CainiaoSevenElevenSeaTax/Download(CainiaoSevenElevenSeaTaxViewModel vm) [HttpPost] UserAuthorize(CainiaoSevenElevenSeaTax)
@@ -90,7 +90,7 @@ CainiaoYtoSeaTax/Download(CainiaoYtoSeaTaxViewModel vm) [HttpPost] UserAuthorize
 CainiaoYtoSeaTax/Index() [Any] UserAuthorize(CainiaoYtoSeaTax)
 Captcha/GetValidateCode(String key, String i) [Any] AllowAnonymous()
 Cargo/BatchSearchCargoShopee() [Any] UserAuthorize(BatchSearchCargoShopee)
-Cargo/BatchSearchCargoShopee(HttpPostedFileBase file) [HttpPost] UserAuthorize(BatchSearchCargoShopee)
+Cargo/BatchSearchCargoShopee(IFormFile file) [HttpPost] UserAuthorize(BatchSearchCargoShopee)
 Cargo/BatchSearchCargoShopeeExcel(String upload_time, String upload_ope) [Any] UserAuthorize(BatchSearchCargoShopee)
 Cargo/CargoSignReceipt(String cargoNumber) [HttpGet] UserAuthorize(SearchCargo)
 Cargo/DownloadFile(String filePath, String fileName) [Any] UserAuthorize(SearchCargo)
@@ -100,11 +100,11 @@ Cargo/ProcessExcel(DownloadProcessViewModel vm) [Any] UserAuthorize(DownloadProc
 CompanySeaTax/Index() [Any] 僅需登入
 CompanySeaTax/SeaExcel(CompanySeaTaxViewModel vm) [Any] UserAuthorize(DownloadSeaTax)
 CoupangReportForm/Index() [Any] UserAuthorize(CoupangReportForm)
-CoupangReportForm/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(CoupangReportForm)
+CoupangReportForm/Upload(IFormFile file) [HttpPost] UserAuthorize(CoupangReportForm)
 CptStatusReport/GetExcel(CptStatusReportViewModel vm) [Any] 僅需登入
 CptStatusReport/Index() [Any] 僅需登入
 CptTradeVan/Index() [Any] UserAuthorize(CptTradeVan)
-CptTradeVan/Upload(HttpPostedFileBase file, CptTradeVanViewModel vm) [HttpPost] UserAuthorize(CptTradeVan)
+CptTradeVan/Upload(IFormFile file, CptTradeVanViewModel vm) [HttpPost] UserAuthorize(CptTradeVan)
 Customer/ExportExcel(CustomerQueryRequest request) [HttpPost] UserAuthorize(SearchCustomer)
 Customer/GetCustomerDetail(Int32 id) [HttpGet] UserAuthorize(SearchCustomer)
 Customer/GetCustomerOptions(String tranType) [HttpGet] UserAuthorize(SearchCustomer)
@@ -141,7 +141,7 @@ DeliveryAssistant/ExportExcel(DeliveryAssistantRequest request) [HttpPost] 僅�
 DeliveryAssistant/GetDataTypeList() [HttpGet] 僅需登入
 DeliveryAssistant/GetTransList() [HttpGet] 僅需登入
 DeliveryAssistant/Index() [Any] 僅需登入
-DeliveryAssistant/UploadOrderInfo(HttpPostedFileBase file) [HttpPost] 僅需登入
+DeliveryAssistant/UploadOrderInfo(IFormFile file) [HttpPost] 僅需登入
 Download/DownloadExample(String filePath, String fileName) [HttpGet] LoginFilter()
 Download/DownloadFile(String fileGuid, String fileName) [HttpGet] LoginFilter()
 Download/DownloadSeaModify() [Any] UserAuthorize(DownloadModifySeaTax)
@@ -169,7 +169,7 @@ ErrorOrderSend/Delete(Int32 id) [Any] UserAuthorize(ErrorOrderSend)
 ErrorOrderSend/ErrorOrderSendDetailExcel(Int32 id) [Any] UserAuthorize(ErrorOrderSend)
 ErrorOrderSend/Index() [Any] UserAuthorize(ErrorOrderSend)
 ErrorOrderSend/Send(Int32 id) [Any] UserAuthorize(ErrorOrderSend)
-ErrorOrderSend/Upload(ErrorOrderSendViewModel vm, HttpPostedFileBase file) [HttpPost] UserAuthorize(ErrorOrderSend)
+ErrorOrderSend/Upload(ErrorOrderSendViewModel vm, IFormFile file) [HttpPost] UserAuthorize(ErrorOrderSend)
 ErrorOrderSendCustomer/Create(ErrorOrderSendCustomer data) [Any] 僅需登入
 ErrorOrderSendCustomer/Delete(Int32 id) [Any] 僅需登入
 ErrorOrderSendCustomer/Index() [Any] 僅需登入
@@ -196,12 +196,12 @@ EtlErrorWork/GetCustomerGroupList() [HttpGet] UserAuthorize(DownloadEtlErrorRepo
 EtlErrorWork/GetCustomerList() [HttpGet] UserAuthorize(DownloadEtlErrorReport)
 EtlErrorWork/Index() [Any] UserAuthorize(DownloadEtlErrorReport)
 EtlMergeBagNo/Upload() [Any] 僅需登入
-EtlMergeBagNo/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(UploadEtlMergeBagNo)
+EtlMergeBagNo/Upload(IFormFile file) [HttpPost] UserAuthorize(UploadEtlMergeBagNo)
 EtlUnpackingZ/Download(String data) [HttpPost] UserAuthorize(UploadEtlMergeBagNo)
 EtlUnpackingZ/Upload() [Any] 僅需登入
-EtlUnpackingZ/Upload(HttpPostedFileBase[] files) [HttpPost] UserAuthorize(UploadEtlMergeBagNo)
+EtlUnpackingZ/Upload(IFormFile[] files) [HttpPost] UserAuthorize(UploadEtlMergeBagNo)
 ExportClearance/UploadExportFlight() [Any] UserAuthorize(UploadEtlExportFlight)
-ExportClearance/UploadExportFlight(HttpPostedFileBase file) [HttpPost] UserAuthorize(UploadEtlExportFlight)
+ExportClearance/UploadExportFlight(IFormFile file) [HttpPost] UserAuthorize(UploadEtlExportFlight)
 Ezway/ActivateAccount(EzwayActivateAccountRequest request) [HttpPost] 僅需登入
 Ezway/BatchQuery(EzwayQueryRequest request) [HttpPost] 僅需登入
 Ezway/ExportExcel(EzwayExportRequest request) [HttpPost] 僅需登入
@@ -224,10 +224,10 @@ EzwaySea/QueryOptions() [HttpGet] 僅需登入
 EzwaySea/QuerySetting() [HttpGet] 僅需登入
 EzwaySea/RefreshLoginCaptcha() [HttpGet] 僅需登入
 FlightArrivalUpload/UploadFile() [HttpGet] UserAuthorize(UploadFlightArrival)
-FlightArrivalUpload/UploadFile(HttpPostedFileBase file) [HttpPost] UserAuthorize(UploadFlightArrival)
+FlightArrivalUpload/UploadFile(IFormFile file) [HttpPost] UserAuthorize(UploadFlightArrival)
 Ftz/ExportBagExcel(FtzBagQueryRequest request) [HttpPost] 僅需登入
 Ftz/ExportExcel(FtzQueryRequest request) [HttpPost] 僅需登入
-Ftz/ExportMainExcel(FtzMainQueryRequest request, HttpPostedFileBase uploadFile) [HttpPost] 僅需登入
+Ftz/ExportMainExcel(FtzMainQueryRequest request, IFormFile uploadFile) [HttpPost] 僅需登入
 Ftz/Index() [Any] 僅需登入
 Ftz/Login(FtzLoginRequest request) [HttpPost] 僅需登入
 Ftz/Query(FtzQueryRequest request) [HttpPost] 僅需登入
@@ -245,10 +245,10 @@ Income/IncomeETAReportExcel(IncomeReportViewModel vm) [Any] UserAuthorize(Income
 Income/IncomeReport() [Any] UserAuthorize(IncomeReport)
 Income/IncomeReportExcel(IncomeReportViewModel vm) [Any] UserAuthorize(IncomeReport)
 Invoice/InvoiceWork() [Any] UserAuthorize(InvoiceProcessing)
-Invoice/InvoiceWork(HttpPostedFileBase file) [HttpPost] UserAuthorize(InvoiceProcessing)
+Invoice/InvoiceWork(IFormFile file) [HttpPost] UserAuthorize(InvoiceProcessing)
 Invoice/InvoiceWorkExcel(String upload_time, String upload_ope) [Any] UserAuthorize(InvoiceProcessing)
 InvoiceNew/Index() [Any] UserAuthorize(InvoiceProcessing)
-InvoiceNew/InvoiceWorkNew(HttpPostedFileBase file) [HttpPost] UserAuthorize(InvoiceProcessing)
+InvoiceNew/InvoiceWorkNew(IFormFile file) [HttpPost] UserAuthorize(InvoiceProcessing)
 LineLogin/PhoneBind(LineUserProfileViewModel vm) [HttpPost] AllowAnonymous()
 LineLogin/PhoneBind(String code, String state) [HttpGet] AllowAnonymous()
 LineLogin/Privacy() [HttpGet] AllowAnonymous()
@@ -262,7 +262,7 @@ PdtScanCargoArrivalTime/SearchData(PdtScanCargoArrivalTimeSearchVm vm) [HttpPost
 PdtScanCargoArrivalTime/UpdateArrivalTime(PdtScanCargoArrivalTimeUpdateVm vm) [HttpPost] 僅需登入
 PostClearance/PostClearanceExcel(String upload_time, String upload_ope) [Any] UserAuthorize(UploadPostClearance)
 PostClearance/UploadFile() [Any] 僅需登入
-PostClearance/UploadFile(HttpPostedFileBase file, PostClearanceViewModel vm) [HttpPost] UserAuthorize(UploadPostClearance)
+PostClearance/UploadFile(IFormFile file, PostClearanceViewModel vm) [HttpPost] UserAuthorize(UploadPostClearance)
 Receivable/ExportExcel(ReceivableQueryRequest request) [HttpPost] UserAuthorize(Receivable)
 Receivable/GetCustomerSelectionOptions() [HttpGet] UserAuthorize(Receivable)
 Receivable/Index() [Any] UserAuthorize(Receivable)
@@ -272,7 +272,7 @@ ReceivableCod/ExportExcel(ReceivableCodQueryRequest request) [HttpPost] UserAuth
 ReceivableCod/GetCustomerSelectionOptions() [HttpGet] UserAuthorize(Receivable)
 ReceivableCod/Index() [Any] UserAuthorize(Receivable)
 ReceivableCod/Search(ReceivableCodQueryRequest request) [HttpPost] UserAuthorize(Receivable)
-ReconciliationAir/Upload(HttpPostedFileBase file, String type) [HttpPost] UserAuthorize(ReconciliationAir)
+ReconciliationAir/Upload(IFormFile file, String type) [HttpPost] UserAuthorize(ReconciliationAir)
 ReconciliationAir/UploadAir() [Any] UserAuthorize(ReconciliationAir)
 ReconciliationCustomer/Confirm(ReconciliationCustomerConfirmRequest request) [HttpPost] UserAuthorize(ReconciliationCustomer)
 ReconciliationCustomer/GetCustomerSelectionOptions() [HttpGet] UserAuthorize(ReconciliationCustomer)
@@ -295,22 +295,22 @@ ReconciliationIncludeTaxFormat/GetFieldOptions() [HttpGet] UserAuthorize(Reconci
 ReconciliationIncludeTaxFormat/Index() [Any] UserAuthorize(ReconciliationIncludeTaxFormat)
 ReconciliationIncludeTaxFormat/Save(ReconciliationIncludeTaxFormatSaveRequest request) [HttpPost] UserAuthorize(ReconciliationIncludeTaxFormat)
 ReconciliationIncludeTaxFormat/Search() [HttpGet] UserAuthorize(ReconciliationIncludeTaxFormat)
-ReconciliationInvoice/Delete(HttpPostedFileBase file) [HttpPost] UserAuthorize(ReconciliationUploadInvoice)
-ReconciliationInvoice/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ReconciliationUploadInvoice)
+ReconciliationInvoice/Delete(IFormFile file) [HttpPost] UserAuthorize(ReconciliationUploadInvoice)
+ReconciliationInvoice/Upload(IFormFile file) [HttpPost] UserAuthorize(ReconciliationUploadInvoice)
 ReconciliationInvoice/UploadInvoice() [Any] UserAuthorize(ReconciliationUploadInvoice)
-ReconciliationLogistics/CompareDetail(HttpPostedFileBase file, Nullable<ReconciliationLogisticsCompany> company) [HttpPost] UserAuthorize(ReconciliationLogistics)
+ReconciliationLogistics/CompareDetail(IFormFile file, Nullable<ReconciliationLogisticsCompany> company) [HttpPost] UserAuthorize(ReconciliationLogistics)
 ReconciliationLogistics/GetCompanies() [HttpGet] UserAuthorize(ReconciliationLogistics)
 ReconciliationLogistics/GetStatuses() [HttpGet] UserAuthorize(ReconciliationLogistics)
 ReconciliationLogistics/Index() [Any] UserAuthorize(ReconciliationLogistics)
 ReconciliationLogistics/RetryNotFound(ReconciliationLogisticsRetryRequest request) [HttpPost] UserAuthorize(ReconciliationLogistics)
 ReconciliationLogistics/Search(ReconciliationLogisticsQueryRequest request) [HttpPost] UserAuthorize(ReconciliationLogistics)
-ReconciliationLogistics/Upload(HttpPostedFileBase file, Nullable<ReconciliationLogisticsCompany> company, Nullable<DateTime> repaymentDate) [HttpPost] UserAuthorize(ReconciliationLogistics)
+ReconciliationLogistics/Upload(IFormFile file, Nullable<ReconciliationLogisticsCompany> company, Nullable<DateTime> repaymentDate) [HttpPost] UserAuthorize(ReconciliationLogistics)
 ReconciliationTaxCustomerAdjustment/DownloadTemplate() [HttpGet] UserAuthorize(ReconciliationTaxCustomerAdjustment)
 ReconciliationTaxCustomerAdjustment/Index() [Any] UserAuthorize(ReconciliationTaxCustomerAdjustment)
-ReconciliationTaxCustomerAdjustment/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ReconciliationTaxCustomerAdjustment)
+ReconciliationTaxCustomerAdjustment/Upload(IFormFile file) [HttpPost] UserAuthorize(ReconciliationTaxCustomerAdjustment)
 ReconciliationTaxDlvInvAdjustment/DownloadTemplate() [HttpGet] UserAuthorize(ReconciliationTaxDlvInvAdjustment)
 ReconciliationTaxDlvInvAdjustment/Index() [Any] UserAuthorize(ReconciliationTaxDlvInvAdjustment)
-ReconciliationTaxDlvInvAdjustment/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ReconciliationTaxDlvInvAdjustment)
+ReconciliationTaxDlvInvAdjustment/Upload(IFormFile file) [HttpPost] UserAuthorize(ReconciliationTaxDlvInvAdjustment)
 ScanCargoCustomer/ScanCargoCustomerDetails() [Any] UserAuthorize(ScanCargoCustomerDetails)
 ScanCargoCustomer/ScanCargoCustomerDetailsPdf(ScanCargoDetailsViewModel vm) [Any] UserAuthorize(ScanCargoCustomerDetails)
 ScanCargoCustomerDiff/ExportExcel(String startTime, String endTime, String dataType) [HttpPost] 僅需登入
@@ -349,7 +349,7 @@ SeaClearanceCreate/GetUploadResult(Int32 id) [Any] UserAuthorize(SeaClearanceCre
 SeaClearanceCreate/Index() [Any] UserAuthorize(SeaClearanceCreate)
 SeaClearanceCreate/SeaClearanceDetailExcel(Int32 id) [Any] UserAuthorize(SeaClearanceCreate)
 SeaClearanceCreate/SearchData(SeaClearanceCreateRequest request) [HttpPost] UserAuthorize(SeaClearanceCreate)
-SeaClearanceCreate/UploadFile(HttpPostedFileBase file, String dataDate) [HttpPost] UserAuthorize(SeaClearanceCreate)
+SeaClearanceCreate/UploadFile(IFormFile file, String dataDate) [HttpPost] UserAuthorize(SeaClearanceCreate)
 SeaClearanceCustTaxPayment/Create(SeaClearanceCustTaxPaymentViewModel vm) [Any] UserAuthorize(SeaClearanceCustTaxPayment)
 SeaClearanceCustTaxPayment/Delete(Int32 id) [Any] UserAuthorize(SeaClearanceCustTaxPayment)
 SeaClearanceCustTaxPayment/Index() [Any] UserAuthorize(SeaClearanceCustTaxPayment)
@@ -389,7 +389,7 @@ SeaShenzhenFeeDownload/Index() [Any] UserAuthorize(SeaShenzhenFeeDownload)
 SeaShenzhenFeeManualToDlvCod/DownloadTemplate() [HttpGet] UserAuthorize(SeaShenzhenFeeManualToDlvCod)
 SeaShenzhenFeeManualToDlvCod/Index() [Any] UserAuthorize(SeaShenzhenFeeManualToDlvCod)
 SeaShenzhenFeeManualToDlvCod/SearchData(SeaShenzhenFeeManualToDlvCodQueryRequest request) [HttpPost] UserAuthorize(SeaShenzhenFeeManualToDlvCod)
-SeaShenzhenFeeManualToDlvCod/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(SeaShenzhenFeeManualToDlvCod)
+SeaShenzhenFeeManualToDlvCod/Upload(IFormFile file) [HttpPost] UserAuthorize(SeaShenzhenFeeManualToDlvCod)
 SeaShenzhenFeeQuery/ExportExcel(SeaShenzhenFeeQueryRequest request) [HttpPost] UserAuthorize(SeaShenzhenFeeQuery)
 SeaShenzhenFeeQuery/GetDataTypeOptions() [HttpGet] UserAuthorize(SeaShenzhenFeeQuery)
 SeaShenzhenFeeQuery/GetTaxPaymentOptions() [HttpGet] UserAuthorize(SeaShenzhenFeeQuery)
@@ -400,7 +400,7 @@ SeaShenzhenFeeTransfer/Index() [Any] UserAuthorize(SeaShenzhenFeeTransfer)
 SeaShenzhenFeeTransfer/Transfer(SeaShenzhenFeeTransferRequest request) [HttpPost] UserAuthorize(SeaShenzhenFeeTransfer)
 SeaShenzhenOriginal/DownloadTemplate() [HttpGet] UserAuthorize(SeaShenzhenOriginalUpload)
 SeaShenzhenOriginal/Index() [Any] UserAuthorize(SeaShenzhenOriginalUpload)
-SeaShenzhenOriginal/Upload(HttpPostedFileBase file, String dataDate) [HttpPost] UserAuthorize(SeaShenzhenOriginalUpload)
+SeaShenzhenOriginal/Upload(IFormFile file, String dataDate) [HttpPost] UserAuthorize(SeaShenzhenOriginalUpload)
 SeaShenzhenOriginalQuery/GetDataTypeOptions() [HttpGet] UserAuthorize(SeaShenzhenOriginalQuery)
 SeaShenzhenOriginalQuery/GetHctSendLogs(Int32 id) [HttpGet] UserAuthorize(SeaShenzhenOriginalQuery)
 SeaShenzhenOriginalQuery/GetHctSendStatusOptions() [HttpGet] UserAuthorize(SeaShenzhenOriginalQuery)
@@ -417,23 +417,23 @@ SeaShenzhenPalletDeliveryQuery/SearchData(SeaShenzhenPalletDeliveryShipmentQuery
 SeaTaxCheck/Index() [Any] UserAuthorize(SeaTaxCheck)
 SeaTaxCheck/Search(String date) [HttpPost] UserAuthorize(SeaTaxCheck)
 SeaTaxGUpload/Index() [Any] UserAuthorize(UploadSeaTaxG)
-SeaTaxGUpload/UploadFile(HttpPostedFileBase file, String date) [HttpPost] UserAuthorize(UploadSeaTaxG) + ValidateAntiForgeryToken()
+SeaTaxGUpload/UploadFile(IFormFile file, String date) [HttpPost] UserAuthorize(UploadSeaTaxG) + ValidateAntiForgeryToken()
 SeaTaxUpload/GetSeaTaxTypeList() [HttpGet] UserAuthorize(UploadSeaTax|DownloadSeaTax)
 SeaTaxUpload/Index() [Any] UserAuthorize(UploadSeaTax)
-SeaTaxUpload/UploadFile(HttpPostedFileBase file, String date, Nullable<SeaTaxType> taxType) [Any] UserAuthorize(UploadSeaTax)
+SeaTaxUpload/UploadFile(IFormFile file, String date, Nullable<SeaTaxType> taxType) [Any] UserAuthorize(UploadSeaTax)
 SeaTransRecord/Index() [Any] UserAuthorize(SeaTransRecord)
-SeaTransRecord/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(SeaTransRecord)
+SeaTransRecord/Upload(IFormFile file) [HttpPost] UserAuthorize(SeaTransRecord)
 SeaUnboxingRecord/Index() [Any] UserAuthorize(SeaUnboxingRecord)
-SeaUnboxingRecord/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(SeaUnboxingRecord)
+SeaUnboxingRecord/Upload(IFormFile file) [HttpPost] UserAuthorize(SeaUnboxingRecord)
 SeaUnreceivedOrder/GetExcel(SeaUnreceivedOrderViewModel vm) [Any] UserAuthorize(SeaUnreceivedOrder)
 SeaUnreceivedOrder/Index() [Any] UserAuthorize(SeaUnreceivedOrder)
 SeaWorkErrorOrder/Index() [Any] UserAuthorize(SeaWorkErrorOrder)
-SeaWorkErrorOrder/Upload(HttpPostedFileBase file, SeaWorkErrorOrderViewModel vm) [Any] UserAuthorize(SeaWorkErrorOrder)
+SeaWorkErrorOrder/Upload(IFormFile file, SeaWorkErrorOrderViewModel vm) [Any] UserAuthorize(SeaWorkErrorOrder)
 SeaWorkErrorOrderReport/Download(String mainNumber) [Any] UserAuthorize(SeaWorkErrorOrderReport)
 SeaWorkErrorOrderReport/Index() [Any] UserAuthorize(SeaWorkErrorOrderReport)
 SeaWorkRecognizance/Download(String mainNumber) [Any] UserAuthorize(SeaWorkRecognizance)
 SeaWorkRecognizance/Index() [Any] UserAuthorize(SeaWorkRecognizance)
-SearchCargo/AddProcess(HttpPostedFileBase file, String dlv_inv, String process_type, String remark) [HttpPost] UserAuthorize(SearchCargo)
+SearchCargo/AddProcess(IFormFile file, String dlv_inv, String process_type, String remark) [HttpPost] UserAuthorize(SearchCargo)
 SearchCargo/DeleteProcess(String id) [HttpPost] UserAuthorize(SearchCargo)
 SearchCargo/Detail(String id, String source) [HttpGet] UserAuthorize(SearchCargo)
 SearchCargo/FinishProcess(String dlv_inv) [HttpPost] UserAuthorize(SearchCargo)
@@ -451,11 +451,11 @@ SearchTax/Index() [Any] UserAuthorize(SearchTax)
 SearchTax/Search(String keyword) [HttpPost] UserAuthorize(SearchTax)
 SevenElevenEtlTax/Download(SevenElevenEtlTaxViewModel vm) [HttpPost] UserAuthorize(SevenElevenEtlTax)
 SevenElevenEtlTax/Index() [Any] UserAuthorize(SevenElevenEtlTax)
-SevenElevenEtlTax/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(SevenElevenEtlTax)
+SevenElevenEtlTax/Upload(IFormFile file) [HttpPost] UserAuthorize(SevenElevenEtlTax)
 Shenzhen/Upload() [Any] 僅需登入
-Shenzhen/Upload(HttpPostedFileBase file) [HttpPost] 僅需登入
+Shenzhen/Upload(IFormFile file) [HttpPost] 僅需登入
 ShipmentInboundBatchImport/Index() [Any] UserAuthorize(ShipmentInboundBatchImport)
-ShipmentInboundBatchImport/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundBatchImport)
+ShipmentInboundBatchImport/Upload(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundBatchImport)
 ShipmentInboundExceptionRecord/ExportExcel(ShipmentInboundExceptionRecordRequest searchRequest) [HttpPost] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundExceptionRecord/GetExceptionReasonList() [HttpGet] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundExceptionRecord/Index() [HttpGet] UserAuthorize(ShipmentInboundRecord)
@@ -467,8 +467,8 @@ ShipmentInboundPick/ExportExcel(ShipmentInboundPickRequest searchRequest) [HttpP
 ShipmentInboundPick/GetProcessTypeList() [HttpGet] UserAuthorize(ShipmentInboundPick)
 ShipmentInboundPick/Index() [Any] UserAuthorize(ShipmentInboundPick)
 ShipmentInboundPick/SearchData(ShipmentInboundPickRequest searchRequest) [HttpPost] UserAuthorize(ShipmentInboundPick)
-ShipmentInboundProcess/BatchUpload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
-ShipmentInboundProcess/BatchUploadReturnReason(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
+ShipmentInboundProcess/BatchUpload(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
+ShipmentInboundProcess/BatchUploadReturnReason(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcess/BeginProcessEdit(Int32 id) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcess/ExportExcel(ShipmentInboundProcessRequest searchRequest) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcess/GetDetailById(Int32 id) [HttpGet] UserAuthorize(ShipmentInboundProcess)
@@ -482,7 +482,7 @@ ShipmentInboundProcess/SearchData(ShipmentInboundProcessRequest searchRequest) [
 ShipmentInboundProcess/UpdateProcessType(ShipmentInboundProcessUpdateRequest request) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcess/UpdateRemark(Int32 id, String remark) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcess/UpdateReturnReason(Int32 id, String returnReason) [HttpPost] UserAuthorize(ShipmentInboundProcess)
-ShipmentInboundProcessStage/BatchUploadReturnReason(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
+ShipmentInboundProcessStage/BatchUploadReturnReason(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcessStage/GetAmountDetailByTrackingNo(String trackingNo) [HttpGet] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcessStage/GetDetailById(Int32 id) [HttpGet] UserAuthorize(ShipmentInboundProcess)
 ShipmentInboundProcessStage/GetFreightPayerNoList() [HttpGet] UserAuthorize(ShipmentInboundProcess)
@@ -511,29 +511,29 @@ ShipmentInboundRecord/UpdateSourceType(UpdateSourceTypeRequest request) [HttpPos
 ShipmentInboundRecord/UpdateTrackingNo(UpdateTrackingNoRequest request) [HttpPost] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundRecord/UpdateUnknownShipmentBasicInfo(UpdateUnknownShipmentBasicInfoRequest request) [HttpPost] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundReturnImport/Index() [Any] UserAuthorize(ShipmentInboundBatchImport)
-ShipmentInboundReturnImport/Upload(HttpPostedFileBase file, String dataType) [HttpPost] UserAuthorize(ShipmentInboundBatchImport)
+ShipmentInboundReturnImport/Upload(IFormFile file, String dataType) [HttpPost] UserAuthorize(ShipmentInboundBatchImport)
 ShipmentInboundWarehouseCodImport/DownloadExample() [HttpGet] UserAuthorize(ShipmentInboundWarehouseCodImport)
 ShipmentInboundWarehouseCodImport/Index() [Any] UserAuthorize(ShipmentInboundWarehouseCodImport)
-ShipmentInboundWarehouseCodImport/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundWarehouseCodImport)
-ShipmentInboundWarehouseProcess/BatchUpload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentInboundWarehouseProcess)
+ShipmentInboundWarehouseCodImport/Upload(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundWarehouseCodImport)
+ShipmentInboundWarehouseProcess/BatchUpload(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundWarehouseProcess)
 ShipmentInboundWarehouseProcess/DeleteProcessType(Int32 id) [HttpPost] UserAuthorize(ShipmentInboundWarehouseProcess)
 ShipmentInboundWarehouseProcess/GetWarehouseProcessTypeList() [HttpGet] UserAuthorize(ShipmentInboundWarehouseProcess)
 ShipmentInboundWarehouseProcess/Index() [Any] 僅需登入
 ShipmentInboundWarehouseProcess/SearchData(ShipmentInboundWarehouseProcessRequest request) [HttpPost] UserAuthorize(ShipmentInboundWarehouseProcess)
 ShipmentInboundWarehouseProcess/UpdateProcessType(ShipmentInboundWarehouseProcessUpdateRequest request) [HttpPost] UserAuthorize(ShipmentInboundWarehouseProcess)
 ShipmentOutboundBatchImport/Index() [Any] UserAuthorize(ShipmentOutboundBatchImport)
-ShipmentOutboundBatchImport/Upload(HttpPostedFileBase file) [HttpPost] UserAuthorize(ShipmentOutboundBatchImport)
+ShipmentOutboundBatchImport/Upload(IFormFile file) [HttpPost] UserAuthorize(ShipmentOutboundBatchImport)
 ShipmentOutboundBatchImportRevoke/Index() [Any] 僅需登入
-ShipmentOutboundBatchImportRevoke/Upload(HttpPostedFileBase file) [HttpPost] 僅需登入
+ShipmentOutboundBatchImportRevoke/Upload(IFormFile file) [HttpPost] 僅需登入
 ShortOverUnload/DownloadExample() [HttpGet] UserAuthorize(ShortOverUnload)
 ShortOverUnload/GetDataSourceOptions() [HttpGet] UserAuthorize(ShortOverUnload)
 ShortOverUnload/Index() [Any] UserAuthorize(ShortOverUnload)
-ShortOverUnload/Upload(HttpPostedFileBase file, Nullable<ShortOverUnloadDataSource> format) [HttpPost] UserAuthorize(ShortOverUnload) + ValidateAntiForgeryToken()
+ShortOverUnload/Upload(IFormFile file, Nullable<ShortOverUnloadDataSource> format) [HttpPost] UserAuthorize(ShortOverUnload) + ValidateAntiForgeryToken()
 SjlBatchImport/Index() [Any] UserAuthorize(SjlBatchImport)
 SjlBatchImport/Search() [Any] UserAuthorize(SjlBatchImport)
 SjlBatchImport/SearchData(SjlBatchImportSearchRequest request) [HttpPost] UserAuthorize(SjlBatchImport)
 SjlBatchImport/UpdateTransName(SjlShippingDataUpdateTransNameRequest request) [HttpPost] UserAuthorize(SjlBatchImport)
-SjlBatchImport/Upload(HttpPostedFileBase[] files) [HttpPost] UserAuthorize(SjlBatchImport)
+SjlBatchImport/Upload(IFormFile[] files) [HttpPost] UserAuthorize(SjlBatchImport)
 SjlBilling/DownloadExcel(SjlBillingQueryRequest request) [HttpPost] UserAuthorize(SjlBilling)
 SjlBilling/Index() [Any] UserAuthorize(SjlBilling)
 SjlTaxResponse/Index() [Any] UserAuthorize(SjlTaxResponse)
@@ -555,7 +555,7 @@ TCatEtlTax/Download(TCatEtlTaxViewModel vm) [HttpPost] UserAuthorize(CainiaoFami
 TCatEtlTax/Index() [Any] 僅需登入
 Tact/ExportBagExcel(TactBagQueryRequest request) [HttpPost] 僅需登入
 Tact/ExportExcel(TactQueryRequest request) [HttpPost] 僅需登入
-Tact/ExportMainExcel(TactMainQueryRequest request, HttpPostedFileBase uploadFile) [HttpPost] 僅需登入
+Tact/ExportMainExcel(TactMainQueryRequest request, IFormFile uploadFile) [HttpPost] 僅需登入
 Tact/Index() [Any] 僅需登入
 Tact/Login(TactLoginRequest request) [HttpPost] 僅需登入
 Tact/Query(TactQueryRequest request) [HttpPost] 僅需登入
@@ -577,10 +577,10 @@ UnpackingStatistics/Export(String startDate, String endDate) [HttpPost] UserAuth
 UnpackingStatistics/GetData(String startDate, String endDate) [HttpGet] UserAuthorize(UnpackingStatistics)
 UnpackingStatistics/Index() [Any] UserAuthorize(UnpackingStatistics)
 Upload/CainiaoTaxEdit() [Any] UserAuthorize(UploadCainiaoModifyTax)
-Upload/CainiaoTaxEdit(HttpPostedFileBase file, CainiaoTaxEditViewModel vm) [HttpPost] UserAuthorize(UploadCainiaoModifyTax)
+Upload/CainiaoTaxEdit(IFormFile file, CainiaoTaxEditViewModel vm) [HttpPost] UserAuthorize(UploadCainiaoModifyTax)
 Upload/CainiaoTaxEditExcel(String source, String column, String upload_time, String upload_ope) [Any] UserAuthorize(UploadCainiaoModifyTax)
 Upload/SeataxG() [Any] UserAuthorize(UploadSeaTax)
-Upload/UploadFileG(HttpPostedFileBase file, SeataxViewModel vm) [Any] UserAuthorize(UploadSeaTaxG)
+Upload/UploadFileG(IFormFile file, SeataxViewModel vm) [Any] UserAuthorize(UploadSeaTaxG)
 UserMaster/Create(SaveUserRequest req) [HttpPost] UserAuthorize(UserMaster)
 UserMaster/GetAuthorityGroupOptions() [HttpGet] UserAuthorize(UserMaster)
 UserMaster/GetUser(String userId) [HttpGet] UserAuthorize(UserMaster)
@@ -602,8 +602,8 @@ WorkLoad/SeaBagNoWorkAppointExcel(SeaBagNoWorkViewModel vm) [Any] UserAuthorize(
 WorkLoad/SeaBagNoWorkBindOverExcel(SeaBagNoWorkViewModel vm) [Any] UserAuthorize(SeaErrorWorkLoad)
 WorkLoad/SeaBagNoWorkExcel(SeaBagNoWorkViewModel vm) [Any] UserAuthorize(SeaErrorWorkLoad)
 WorkLoad/UploadFileEtlBagNo() [Any] UserAuthorize(UploadEtlErrorBagNo)
-WorkLoad/UploadFileEtlBagNo(HttpPostedFileBase file) [HttpPost] UserAuthorize(UploadEtlErrorBagNo)
+WorkLoad/UploadFileEtlBagNo(IFormFile file) [HttpPost] UserAuthorize(UploadEtlErrorBagNo)
 WorkLoad/UploadFileSeaBagNo() [Any] UserAuthorize(UploadSeaErrorBagNo)
-WorkLoad/UploadFileSeaBagNo(HttpPostedFileBase file, UploadFileSeaBagNoViewModel vm) [HttpPost] UserAuthorize(UploadSeaErrorBagNo)
+WorkLoad/UploadFileSeaBagNo(IFormFile file, UploadFileSeaBagNoViewModel vm) [HttpPost] UserAuthorize(UploadSeaErrorBagNo)
 WorkLoad/UploadFileSeaManifest() [Any] UserAuthorize(UploadSeaManifest)
-WorkLoad/UploadFileSeaManifest(HttpPostedFileBase file, UploadFileSeaManifestViewModel vm) [HttpPost] UserAuthorize(UploadSeaManifest)
+WorkLoad/UploadFileSeaManifest(IFormFile file, UploadFileSeaManifestViewModel vm) [HttpPost] UserAuthorize(UploadSeaManifest)

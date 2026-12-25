@@ -1,12 +1,12 @@
 using JETFTAX.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Filters;
 using NLog;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Web.Mvc;
-using System.Web.Script.Serialization;
 
 namespace JETFTAX.Infrastructure
 {
@@ -41,9 +41,9 @@ namespace JETFTAX.Infrastructure
             base.OnActionExecuted(filterContext);
         }
 
-        private static void LogRequest(ControllerContext filterContext, string stage)
+        private static void LogRequest(FilterContext filterContext, string stage)
         {
-            if (filterContext == null || filterContext.IsChildAction)
+            if (filterContext == null)
             {
                 return;
             }
@@ -56,8 +56,8 @@ namespace JETFTAX.Infrastructure
                 return;
             }
 
-            var method = request.HttpMethod ?? "UNKNOWN";
-            var path = request.Url?.AbsolutePath ?? request.RawUrl ?? string.Empty;
+            var method = request.Method;
+            var path = request.GetPath();
             if (stage == "Request_Begin")
             {
                 var parameters = GetCachedParameters(filterContext);
@@ -76,7 +76,7 @@ namespace JETFTAX.Infrastructure
                 return;
             }
 
-            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(filterContext.ActionParameters);
+            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(filterContext.ActionArguments);
         }
 
         private static void CacheRequestStartTime(ActionExecutingContext filterContext)
@@ -89,13 +89,13 @@ namespace JETFTAX.Infrastructure
             filterContext.HttpContext.Items[RequestTraceStartTimeKey] = DateTime.UtcNow;
         }
 
-        private static string GetCachedParameters(ControllerContext filterContext)
+        private static string GetCachedParameters(FilterContext filterContext)
         {
             var parameters = filterContext?.HttpContext?.Items[RequestTraceParamsKey] as string;
             return parameters ?? string.Empty;
         }
 
-        private static string GetCostText(ControllerContext filterContext)
+        private static string GetCostText(FilterContext filterContext)
         {
             if (filterContext?.HttpContext?.Items[RequestTraceStartTimeKey] is DateTime startTimeUtc)
             {
@@ -124,21 +124,12 @@ namespace JETFTAX.Infrastructure
 
             try
             {
-                return $" | Params={CreateSerializer().Serialize(payload)}";
+                return $" | Params={JetfJson.Serialize(payload)}";
             }
             catch (Exception ex)
             {
                 return $" | Params=<serialize failed: {ex.GetType().Name}: {ex.Message}>";
             }
-        }
-
-        private static JavaScriptSerializer CreateSerializer()
-        {
-            return new JavaScriptSerializer
-            {
-                MaxJsonLength = int.MaxValue,
-                RecursionLimit = 100
-            };
         }
 
         private static object SanitizeValue(object value, int depth)
@@ -160,12 +151,12 @@ namespace JETFTAX.Infrastructure
                 return value;
             }
 
-            if (value is System.Web.HttpPostedFileBase postedFile)
+            if (value is IFormFile postedFile)
             {
                 return new
                 {
                     postedFile.FileName,
-                    postedFile.ContentLength,
+                    ContentLength = postedFile.Length,
                     postedFile.ContentType
                 };
             }

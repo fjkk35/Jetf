@@ -12,8 +12,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -82,7 +82,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [HttpPost]
         [UserAuthorize(Authority.SeaClearanceCreate)]
-        public async Task<JsonResult> UploadFile(HttpPostedFileBase file, string dataDate)
+        public async Task<JsonResult> UploadFile(IFormFile file, string dataDate)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

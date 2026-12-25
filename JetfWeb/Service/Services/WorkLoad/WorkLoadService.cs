@@ -179,10 +179,10 @@ namespace Service.Services.WorkLoad
                 {
                     int cCount = sheet.GetRow(i).Cells.Count;
                     //袋號
-                    bagNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    bagNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
 
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "袋號")
+                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "袋號")
                     {
                         read = true;
                         continue;
@@ -234,14 +234,14 @@ namespace Service.Services.WorkLoad
                 {
                     int cCount = sheet.GetRow(i).Cells.Count;
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //分號
-                    bl_no = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    bl_no = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //錯單訊息
-                    message = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                    message = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
 
                     //讀到表頭 下一行開始讀取資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "主號") && (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "分號") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "錯單訊息"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "主號") && (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "分號") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "錯單訊息"))
                     {
                         read = true;
                         continue;
@@ -296,16 +296,16 @@ namespace Service.Services.WorkLoad
                 {
                     int cCount = sheet.GetRow(i).Cells.Count;
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //分號
-                    bl_no = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    bl_no = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //艙單號碼
-                    manifest = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                    manifest = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                     //船班
-                    vessel = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    vessel = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
 
                     //讀到表頭 下一行開始讀取資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "主號") && (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "分號") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "艙單號碼") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(3).ToString().Trim() == "船班"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "主號") && (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "分號") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "艙單號碼") && (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(3).ToCellText().Trim() == "船班"))
                     {
                         read = true;
                         continue;

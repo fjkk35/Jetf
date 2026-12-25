@@ -1,5 +1,6 @@
 ﻿using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
+using Service.Extensions;
 using Service.Models;
 using Service.Models.ExportClearance;
 using System;
@@ -117,18 +118,18 @@ namespace Service.Services
                 item = new ExportFlightDetailModel();
                 if (sheet.GetRow(i) != null)
                 {
-                    item.MawbNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    item.MawbNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     item.FltDate = sheet.GetRow(i).GetCell(1) == null ? "" : FormatDateCellValue(sheet.GetRow(i).GetCell(1));
-                    item.FltNo = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                    item.FltNo = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                     item.DepartureTime = sheet.GetRow(i).GetCell(3) == null ? "" : $"{item.FltDate} {FormatTimeCellValue(sheet.GetRow(i).GetCell(3))}";
                     item.ArrivalTime = sheet.GetRow(i).GetCell(4) == null ? "" : $"{item.FltDate} {FormatTimeCellValue(sheet.GetRow(i).GetCell(4))}";
 
                     //讀到表頭 下一行開始讀取資料
-                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "主號") &&
-                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "航班日期") &&
-                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "航班代號") &&
-                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToString().Trim() == "起飛時間") &&
-                        (sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToString().Trim() == "降落時間"))
+                    if ((sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "主號") &&
+                        (sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "航班日期") &&
+                        (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "航班代號") &&
+                        (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToCellText().Trim() == "起飛時間") &&
+                        (sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToCellText().Trim() == "降落時間"))
                     {
                         read = true;
                         continue;
@@ -163,7 +164,7 @@ namespace Service.Services
             var sheet = workbook.GetSheetAt(index);
             if (sheet.GetRow(0) != null)
             {
-                mawbNo = sheet.GetRow(0).GetCell(0) == null ? "" : sheet.GetRow(0).GetCell(0).ToString().Replace("主提單號：", "");
+                mawbNo = sheet.GetRow(0).GetCell(0) == null ? "" : sheet.GetRow(0).GetCell(0).ToCellText().Replace("主提單號：", "");
             }
 
             for (int i = 3; i < sheet.LastRowNum + 1; i++)
@@ -172,21 +173,21 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     item.MawbNo = mawbNo;
-                    item.CustHawbNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString();
-                    item.ClearanceType = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString();
-                    item.MergeNumber = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString();
-                    item.ClearanceNumber = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString();
-                    item.ClearanceModel = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToString();
-                    item.DeclaredPiece = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToString();
-                    item.InboundPiece = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToString();
-                    item.OutboundPiece = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString();
-                    item.DeclaredWeight = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToString();
-                    item.InboundWeight = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToString();
+                    item.CustHawbNo = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText();
+                    item.ClearanceType = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText();
+                    item.MergeNumber = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText();
+                    item.ClearanceNumber = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText();
+                    item.ClearanceModel = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToCellText();
+                    item.DeclaredPiece = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToCellText();
+                    item.InboundPiece = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToCellText();
+                    item.OutboundPiece = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToCellText();
+                    item.DeclaredWeight = sheet.GetRow(i).GetCell(8) == null ? "" : sheet.GetRow(i).GetCell(8).ToCellText();
+                    item.InboundWeight = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToCellText();
                     item.SignInTime = sheet.GetRow(i).GetCell(10) == null ? "" : FormatDateTimeCellValue(sheet.GetRow(i).GetCell(10)); ;
                     item.SignOutTime = sheet.GetRow(i).GetCell(11) == null ? "" : FormatDateTimeCellValue(sheet.GetRow(i).GetCell(11)); ;
-                    item.FltNo = sheet.GetRow(i).GetCell(12) == null ? "" : sheet.GetRow(i).GetCell(12).ToString();
-                    item.AmendClearanceNumber = sheet.GetRow(i).GetCell(13) == null ? "" : sheet.GetRow(i).GetCell(13).ToString();
-                    item.Tax = sheet.GetRow(i).GetCell(14) == null ? "" : sheet.GetRow(i).GetCell(14).ToString();
+                    item.FltNo = sheet.GetRow(i).GetCell(12) == null ? "" : sheet.GetRow(i).GetCell(12).ToCellText();
+                    item.AmendClearanceNumber = sheet.GetRow(i).GetCell(13) == null ? "" : sheet.GetRow(i).GetCell(13).ToCellText();
+                    item.Tax = sheet.GetRow(i).GetCell(14) == null ? "" : sheet.GetRow(i).GetCell(14).ToCellText();
 
                     //加入list
                     list.Add(item);
@@ -294,7 +295,7 @@ namespace Service.Services
                 }
                 else
                 {
-                    return cell.ToString().Trim();
+                    return cell.ToCellText().Trim();
                 }
             }
             return string.Empty;
@@ -310,7 +311,7 @@ namespace Service.Services
                 }
                 else
                 {
-                    return cell.ToString().Trim();
+                    return cell.ToCellText().Trim();
                 }
             }
             return string.Empty;
@@ -326,7 +327,7 @@ namespace Service.Services
                 }
                 else
                 {
-                    return cell.ToString().Trim();
+                    return cell.ToCellText().Trim();
                 }
             }
             return string.Empty;

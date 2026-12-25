@@ -3,7 +3,7 @@ using Service.EnumTax;
 using Service.Services.ShipmentInboundExceptionRecord;
 using Service.Services.ShipmentInboundExceptionRecord.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

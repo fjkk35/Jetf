@@ -52,7 +52,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -105,7 +104,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -158,7 +156,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -210,7 +207,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         var formData = await new FormUrlEncodedContent(parameters).ReadAsStringAsync().ConfigureAwait(false);
                         var content = new StringContent(formData, Encoding.UTF8, "application/x-www-form-urlencoded");
 
@@ -263,7 +259,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
                         HttpResponseMessage response = await SendRequestAsync(client, url, content).ConfigureAwait(false);
@@ -314,7 +309,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         using (var content = new FormUrlEncodedContent(parameters))
                         using (HttpResponseMessage response = await SendRequestAsync(client, url, content).ConfigureAwait(false))
                         {
@@ -364,7 +358,6 @@ namespace Service.Services.CptTradeVan
                 {
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -416,7 +409,6 @@ namespace Service.Services.CptTradeVan
                 {
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -470,7 +462,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -523,7 +514,6 @@ namespace Service.Services.CptTradeVan
 
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         //將參數轉換成 FormUrlEncodedContent
                         var content = new FormUrlEncodedContent(parameters);
                         //發送 POST 請求
@@ -575,7 +565,6 @@ namespace Service.Services.CptTradeVan
                     // 每次查詢與重試皆由工廠建立用戶端，結束後釋放。
                     using (HttpClient client = CreateHttpClient())
                     {
-                        ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                         using (var content = new FormUrlEncodedContent(parameters))
                         using (HttpResponseMessage response = await SendRequestAsync(client, url, content).ConfigureAwait(false))
                         {

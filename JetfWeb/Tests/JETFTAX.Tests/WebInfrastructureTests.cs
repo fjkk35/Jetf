@@ -1,6 +1,10 @@
 ﻿using JETFTAX.Controllers;
 using JETFTAX.Infrastructure;
 using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.DependencyInjection;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
@@ -9,8 +13,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web.Mvc;
-using System.Web.Routing;
 using Xunit;
 
 namespace JETFTAX.Tests
@@ -21,8 +23,11 @@ namespace JETFTAX.Tests
         [Fact]
         public void 驗證碼依畫面分別保存五位數字()
         {
-            var controller = new CaptchaController(new CaptchaService());
-            controller.ControllerContext = new ControllerContext(new FakeHttpContext(), new RouteData(), controller);
+            var http = FakeHttp.Create();
+            var controller = new CaptchaController(new CaptchaService())
+            {
+                ControllerContext = EmptyController.Context(http), TempData = http.RequestServices.GetRequiredService<ITempDataDictionaryFactory>().GetTempData(http)
+            };
 
             var file = Assert.IsType<FileContentResult>(controller.GetValidateCode("Login"));
             controller.GetValidateCode("Other");
@@ -36,23 +41,22 @@ namespace JETFTAX.Tests
         [Fact]
         public void PDF在瀏覽器內開啟()
         {
-            var http = new FakeHttpContext();
-            var controller = (EmptyController)EmptyController.CreateContext(http).Controller;
+            var controller = EmptyController.Create(FakeHttp.Create());
 
             var file = Assert.IsType<FileContentResult>(controller.WritePdf(new byte[] { 1 }, "稅單.pdf"));
 
             Assert.Equal("application/pdf", file.ContentType);
-            Assert.Equal("inline; filename=稅單.pdf;", http.Response.Headers["Content-Disposition"]);
+            // 標頭只能有英數字，中文檔名以 filename* 表示。
+            Assert.Equal("inline; filename=__.pdf; filename*=UTF-8''%E7%A8%85%E5%96%AE.pdf", controller.Response.Headers["Content-Disposition"].ToString());
         }
 
         [Fact]
-        public void 錯誤訊息帶狀態碼且不使用IIS錯誤頁()
+        public void 錯誤訊息帶狀態碼()
         {
-            var http = new FakeHttpContext();
-            var controller = (EmptyController)EmptyController.CreateContext(http).Controller;
+            var controller = EmptyController.Create(FakeHttp.Create());
 
             Assert.Equal("查無貨號", Assert.IsType<ContentResult>(controller.WriteError(400, "查無貨號")).Content);
-            Assert.Equal((400, true), (http.Response.StatusCode, http.Response.TrySkipIisCustomErrors));
+            Assert.Equal(400, controller.Response.StatusCode);
         }
 
         [Fact]
@@ -85,15 +89,15 @@ namespace JETFTAX.Tests
             LogManager.Configuration = configuration;
             try
             {
-                var context = EmptyController.CreateContext(new FakeHttpContext("~/A/B", "POST").SignIn());
-                var action = new ReflectedActionDescriptor(typeof(CaptchaController).GetMethod(nameof(CaptchaController.GetValidateCode)), "B", new ReflectedControllerDescriptor(typeof(CaptchaController)));
+                var context = EmptyController.Context(FakeHttp.Create("/A/B", "POST").SignIn());
+                var filters = new List<IFilterMetadata>();
                 var filter = new RequestTraceFilter();
 
-                filter.OnActionExecuting(new ActionExecutingContext(context, action, new Dictionary<string, object>
+                filter.OnActionExecuting(new ActionExecutingContext(context, filters, new Dictionary<string, object>
                 {
                     ["id"] = 5, ["empty"] = null, ["model"] = new { Name = "中文", Items = new[] { 1, 2 } }
-                }));
-                filter.OnActionExecuted(new ActionExecutedContext(context, action, false, null));
+                }, null));
+                filter.OnActionExecuted(new ActionExecutedContext(context, filters, null));
 
                 Assert.Equal("Request_Begin[Debug] - [POST] /A/B | Params={\"id\":5,\"model\":{\"Name\":\"中文\",\"Items\":[1,2]}}", target.Logs[0]);
                 Assert.Matches(@"^Request_End\[Debug\] - \[POST\] /A/B \| cost: \d+ms$", target.Logs[1]);

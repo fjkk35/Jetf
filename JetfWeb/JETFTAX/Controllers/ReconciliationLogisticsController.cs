@@ -10,8 +10,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -143,7 +143,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationLogistics)]
         public JsonResult Upload(
-            HttpPostedFileBase file,
+            IFormFile file,
             ReconciliationLogisticsCompany? company,
             DateTime? repaymentDate)
         {
@@ -287,7 +287,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationLogistics)]
         public JsonResult CompareDetail(
-            HttpPostedFileBase file,
+            IFormFile file,
             ReconciliationLogisticsCompany? company)
         {
             try

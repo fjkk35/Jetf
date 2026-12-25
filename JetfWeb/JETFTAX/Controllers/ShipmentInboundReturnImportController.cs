@@ -5,8 +5,8 @@ using Service.Models;
 using Service.Services.ShipmentInboundReturnImport;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -32,7 +32,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundBatchImport)]
-        public JsonResult Upload(HttpPostedFileBase file, string dataType)
+        public JsonResult Upload(IFormFile file, string dataType)
         {
             ResponseModel resopnseModel = new ResponseModel();
             string filePath = null;

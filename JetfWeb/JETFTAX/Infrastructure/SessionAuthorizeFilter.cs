@@ -1,17 +1,18 @@
-using JETFTAX.Extensions;
-using System.Net;
-using System.Web.Mvc;
+﻿using JETFTAX.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace JETFTAX.Infrastructure
 {
     /// <summary>
     /// Ensures MVC actions have a logged-in user session.
     /// </summary>
-    public sealed class SessionAuthorizeFilter : FilterAttribute, IAuthorizationFilter
+    public sealed class SessionAuthorizeFilter : IAuthorizationFilter
     {
-        private const string LoginUrl = "~/Account/Login";
+        private const string LoginPath = "/Account/Login";
 
-        public void OnAuthorization(AuthorizationContext filterContext)
+        public void OnAuthorization(AuthorizationFilterContext filterContext)
         {
             if (AuthorizationRules.AllowsAnonymous(filterContext) || filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
             {
@@ -21,42 +22,25 @@ namespace JETFTAX.Infrastructure
             filterContext.Result = CreateLoginRequiredResult(filterContext);
         }
 
-        public static ActionResult CreateLoginRequiredResult(AuthorizationContext filterContext)
+        /// <summary>頁面要求導向登入頁；AJAX 要求回傳 401 與登入網址，由前端導向。</summary>
+        public static ActionResult CreateLoginRequiredResult(AuthorizationFilterContext filterContext)
         {
-            var loginUrl = ResolveLoginUrl(filterContext);
-
-            if (filterContext?.HttpContext?.Request?.IsAjaxRequest() == true)
+            var request = filterContext.HttpContext.Request;
+            var loginUrl = $"{request.PathBase}{LoginPath}";
+            if (!request.IsAjaxRequest())
             {
-                var response = filterContext.HttpContext.Response;
-                response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                response.SuppressFormsAuthenticationRedirect = true;
-                response.TrySkipIisCustomErrors = true;
-                response.AddHeader("X-Login-Redirect", loginUrl);
-
-                return new JsonResult
-                {
-                    Data = new
-                    {
-                        Success = false,
-                        Message = "登入逾時，請重新登入。",
-                        Redirect = loginUrl,
-                        data = "[]",
-                    },
-                    JsonRequestBehavior = JsonRequestBehavior.AllowGet
-                };
+                return new RedirectResult(loginUrl);
             }
 
-            return new RedirectResult(loginUrl);
-        }
-
-        private static string ResolveLoginUrl(AuthorizationContext filterContext)
-        {
-            if (filterContext?.RequestContext == null)
+            filterContext.HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            filterContext.HttpContext.Response.Headers["X-Login-Redirect"] = loginUrl;
+            return new JetfJsonResult(new
             {
-                return LoginUrl;
-            }
-
-            return new UrlHelper(filterContext.RequestContext).Content(LoginUrl);
+                Success = false,
+                Message = "登入逾時，請重新登入。",
+                Redirect = loginUrl,
+                data = "[]",
+            });
         }
     }
 }

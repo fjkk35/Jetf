@@ -1703,7 +1703,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["代收貨款金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             int trackingNoColumnIndex;
             var row = new ReconciliationLogisticsUploadRow
@@ -1759,7 +1759,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["現金金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             int customerCodeColumnIndex;
             int trackingNoColumnIndex;
@@ -1800,7 +1800,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["訂單金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             var row = new ReconciliationLogisticsUploadRow
             {
@@ -1841,7 +1841,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["實收金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             int orderNoColumnIndex;
             var row = new ReconciliationLogisticsUploadRow
@@ -1976,7 +1976,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["應收金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             var row = new ReconciliationLogisticsUploadRow
             {
@@ -2008,7 +2008,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             var row = new ReconciliationLogisticsUploadRow
             {
@@ -2040,7 +2040,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["合计"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             int originalTrackingNoColumnIndex;
             var row = new ReconciliationLogisticsUploadRow
@@ -2077,7 +2077,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["交易金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             var row = new ReconciliationLogisticsUploadRow
             {
@@ -2109,7 +2109,7 @@ namespace Service.Services.ReconciliationLogistics
             var amountCellIndex = columnIndexes["代收金額"];
             var amountCell = excelRow.GetCell(amountCellIndex);
             var amountText = amountCell?.CellType == CellType.Numeric
-                ? amountCell.NumericCellValue.ToString(CultureInfo.InvariantCulture)
+                ? amountCell.NumericCellValue.ToNumberText()
                 : excelRow.GetCellData(amountCellIndex);
             decimal amount;
             if (transactionStatus != "1" ||

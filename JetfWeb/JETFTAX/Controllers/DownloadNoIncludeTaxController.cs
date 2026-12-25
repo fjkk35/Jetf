@@ -4,7 +4,7 @@ using Service.EnumTax;
 using Service.Models;
 using Service.Services.DownloadNoIncludeTax;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

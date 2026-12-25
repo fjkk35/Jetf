@@ -12,8 +12,8 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -53,7 +53,7 @@ namespace JETFTAX.Controllers
         }
 
         [HttpPost]
-        public async Task<JsonResult> Upload(HttpPostedFileBase file, CptTradeVanViewModel vm)
+        public async Task<JsonResult> Upload(IFormFile file, CptTradeVanViewModel vm)
         {
             string fileType, fileName = "", filePath="", msg = "";
             var handle = string.Empty;

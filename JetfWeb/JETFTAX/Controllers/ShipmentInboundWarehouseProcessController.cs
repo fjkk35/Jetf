@@ -8,8 +8,8 @@ using Service.Services.ShipmentInboundWarehouseProcess.Domain;
 using System;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -128,7 +128,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundWarehouseProcess)]
-        public JsonResult BatchUpload(HttpPostedFileBase file)
+        public JsonResult BatchUpload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

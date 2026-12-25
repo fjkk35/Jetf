@@ -8,8 +8,8 @@ using Service.Services.ShipmentInboundProcess.Domain;
 using System;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 using JETFTAX.Hubs;
 
@@ -22,6 +22,7 @@ namespace JETFTAX.Controllers
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
+        private readonly MainHubNotifier _notifier;
         private readonly ShipmentInboundProcessService _shipmentInboundProcessService;
 
         /// <summary>
@@ -30,11 +31,14 @@ namespace JETFTAX.Controllers
         /// <param name="shipmentInboundProcessService">貨件回倉處理服務。</param>
         /// <param name="downloads">一次性下載服務。</param>
         /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        /// <param name="notifier">通知其他使用者更新畫面。</param>
         public ShipmentInboundProcessController(
             ShipmentInboundProcessService shipmentInboundProcessService,
             FileDownloadService downloads,
-            FileStorageService storage)
+            FileStorageService storage,
+            MainHubNotifier notifier)
         {
+            _notifier = notifier;
             _downloads = downloads;
             _storage = storage;
             _shipmentInboundProcessService = shipmentInboundProcessService;
@@ -179,7 +183,7 @@ namespace JETFTAX.Controllers
             {
                 _shipmentInboundProcessService.UpdateProcessType(request);
                 var row = _shipmentInboundProcessService.GetRowById(request.Id);
-                MainHubNotifier.BroadcastRowUpdated(row);
+                _notifier.BroadcastRowUpdated(row);
 
                 return Json(new ResponseModel
                 {
@@ -208,7 +212,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _shipmentInboundProcessService.BeginProcessEdit(id);
-                MainHubNotifier.BroadcastRowUpdated(result);
+                _notifier.BroadcastRowUpdated(result);
                 return Json(new ResponseModel
                 {
                     ReturnObject = result
@@ -236,7 +240,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _shipmentInboundProcessService.ReleaseProcessEdit(id);
-                MainHubNotifier.BroadcastRowUpdated(result);
+                _notifier.BroadcastRowUpdated(result);
                 return Json(new ResponseModel
                 {
                     ReturnObject = result
@@ -302,7 +306,7 @@ namespace JETFTAX.Controllers
         /// <returns>批次處理結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundProcess)]
-        public JsonResult BatchUpload(HttpPostedFileBase file)
+        public JsonResult BatchUpload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -374,7 +378,7 @@ namespace JETFTAX.Controllers
             {
                 _shipmentInboundProcessService.UpdateRemark(id, remark);
                 var row = _shipmentInboundProcessService.GetRowById(id);
-                MainHubNotifier.BroadcastRowUpdated(row);
+                _notifier.BroadcastRowUpdated(row);
 
                 return Json(new ResponseModel
                 {
@@ -399,7 +403,7 @@ namespace JETFTAX.Controllers
         /// <returns>批次處理結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundProcess)]
-        public JsonResult BatchUploadReturnReason(HttpPostedFileBase file)
+        public JsonResult BatchUploadReturnReason(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

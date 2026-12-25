@@ -3,6 +3,7 @@ using Microsoft.VisualBasic.FileIO;
 using NPOI.HSSF.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
+using Service.Extensions;
 using Service.Helpers;
 using Service.Models;
 using Service.Services.ReconciliationAir.Domain;
@@ -346,7 +347,7 @@ namespace Service.Services.ReconciliationAir
                     continue;
                 }
 
-                var name = cell.ToString()?.Trim();
+                var name = cell.ToCellText()?.Trim();
                 if (!string.IsNullOrEmpty(name) && !colIndex.ContainsKey(name))
                 {
                     colIndex[name] = c;
@@ -402,7 +403,7 @@ namespace Service.Services.ReconciliationAir
                 return cell.DateCellValue.ToString("yyyy-MM-dd");
             }
 
-            return cell.ToString()?.Trim() ?? string.Empty;
+            return cell.ToCellText()?.Trim() ?? string.Empty;
         }
 
         /// <summary>

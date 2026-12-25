@@ -3,8 +3,8 @@ using JETFTAX.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Service.Services.InvoiceNew;
 using Service.Models;
 using Service.Services;
@@ -51,7 +51,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [HttpPost]
         [UserAuthorize(Authority.InvoiceProcessing)]
-        public JsonResult InvoiceWorkNew(HttpPostedFileBase file)
+        public JsonResult InvoiceWorkNew(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             string handle = "";

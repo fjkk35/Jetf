@@ -10,8 +10,9 @@ using Service.Services.WorkLoad;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -117,7 +118,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.UploadEtlErrorBagNo)]
-        public JsonResult UploadFileEtlBagNo(HttpPostedFileBase file)
+        public JsonResult UploadFileEtlBagNo(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -203,7 +204,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.UploadSeaErrorBagNo)]
-        public JsonResult UploadFileSeaBagNo(HttpPostedFileBase file, UploadFileSeaBagNoViewModel vm)
+        public JsonResult UploadFileSeaBagNo(IFormFile file, UploadFileSeaBagNoViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -261,7 +262,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.UploadSeaManifest)]
-        public JsonResult UploadFileSeaManifest(HttpPostedFileBase file, UploadFileSeaManifestViewModel vm)
+        public JsonResult UploadFileSeaManifest(IFormFile file, UploadFileSeaManifestViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

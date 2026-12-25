@@ -5,7 +5,6 @@ using Service.Models.TpctContainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
@@ -139,7 +138,6 @@ namespace Service.Services
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
                     //var formData = new FormUrlEncodedContent(parameters).ReadAsStringAsync().Result;
                     //var content = new StringContent(formData, Encoding.UTF8, "application/json;charset=UTF-8");

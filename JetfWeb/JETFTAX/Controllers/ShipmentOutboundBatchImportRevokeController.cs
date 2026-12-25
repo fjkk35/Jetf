@@ -4,8 +4,8 @@ using Service.Models;
 using Service.Services.ShipmentOutboundBatchImportRevoke;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JETFTAX.Controllers
 {
@@ -30,7 +30,7 @@ namespace JETFTAX.Controllers
         /// 上傳貨件出庫取消批量資料
         /// </summary>
         [HttpPost]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try

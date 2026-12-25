@@ -5,7 +5,7 @@ using Service.Services.PdtScanCargoArrivalTime;
 using Service.Services.PdtScanCargoArrivalTime.Domain;
 using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

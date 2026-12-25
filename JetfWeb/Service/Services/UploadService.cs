@@ -1,5 +1,6 @@
 ﻿using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
+using Service.Extensions;
 using Service.Models;
 using System;
 using System.Data;
@@ -39,45 +40,6 @@ namespace Service.Services
             {
                 //寫入Fee_Master
                 resopnseModel = InsertFee_MasterG(dt_Upload, dataDate, userId);
-
-                if (resopnseModel.status == Status.success)
-                {
-                    resopnseModel.msg = $"上傳檔案筆數：{dt_Upload.Rows.Count}";
-                }
-            }
-            else
-            {
-                resopnseModel.status = Status.error;
-                resopnseModel.msg = $"上傳檔案筆數：{dt_Upload.Rows.Count}";
-            }
-
-            conn.Close();
-            return resopnseModel;
-        }
-
-        /// <summary>
-        /// 上傳檔案 回倉重出貨明細表
-        /// </summary>
-        /// <param name="filePath"></param>
-        /// <param name="fileType"></param>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        public ResponseModel UploadFileAgainCargo(string filePath, string userId)
-        {
-            ResponseModel resopnseModel = new ResponseModel();
-
-            if (conn.State != ConnectionState.Open)
-            {
-                conn.Open();
-            }
-            //讀取檔案
-            DataTable dt_Upload = ReadExcelAgainCargo(filePath);
-
-            //新增
-            if (dt_Upload.Rows.Count > 0)
-            {
-                //寫入
-                resopnseModel = InsertAgainCargo(dt_Upload, userId);
 
                 if (resopnseModel.status == Status.success)
                 {
@@ -182,9 +144,9 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //分提單號
-                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "分提單號")
+                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "分提單號")
                     {
                         read = true;
                         continue;
@@ -555,47 +517,6 @@ namespace Service.Services
         }
 
         /// <summary>
-        /// 寫入上傳檔案 回倉重出貨明細表
-        /// </summary>
-        /// <param name="dt_Fee_Master"></param>
-        /// <param name="userId"></param>
-        ResponseModel InsertAgainCargo(DataTable dt_AgainCargo, string userId)
-        {
-            ResponseModel resopnseModel = new ResponseModel();
-
-            using (SqlTransaction tran = conn.BeginTransaction())
-            {
-                //新增FEE_MASTER
-                StringBuilder sb = new StringBuilder();
-
-                try
-                {
-                    using (SqlCommand cmd = new SqlCommand(sb.ToString(), conn))
-                    {
-                        cmd.Transaction = tran;
-                        for (int i = 0; i < dt_AgainCargo.Rows.Count; i++)
-                        {
-                            cmd.Parameters.Clear();
-                            cmd.Parameters.Add("@RECIPIENT", SqlDbType.NVarChar).Value = dt_AgainCargo.Rows[i]["recipient"].ToString();
-                            cmd.ExecuteNonQuery();
-                        }
-                        //確認寫入  
-                        tran.Commit();
-                        resopnseModel.status = Status.success;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    resopnseModel.status = Status.error;
-                    resopnseModel.msg = ex.Message;
-                    //取消寫入
-                    tran.Rollback();
-                }
-            }
-            return resopnseModel;
-        }
-
-        /// <summary>
         /// 讀取G類資料
         /// </summary>
         /// <param name="filePath"></param>
@@ -619,128 +540,31 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //倉儲
-                    source = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    source = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //客戶
-                    customer = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                    customer = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //分提單號  
-                    trackingno = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                     //派送單號
-                    dlv_inv = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    dlv_inv = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
                     //稅金
-                    tax = sheet.GetRow(i).GetCell(4) == null || sheet.GetRow(i).GetCell(4).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(4).ToString().Trim();
+                    tax = sheet.GetRow(i).GetCell(4) == null || sheet.GetRow(i).GetCell(4).ToCellText().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(4).ToCellText().Trim();
                     //報關費
-                    ccfee = sheet.GetRow(i).GetCell(5) == null || sheet.GetRow(i).GetCell(5).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(5).ToString().Trim();
+                    ccfee = sheet.GetRow(i).GetCell(5) == null || sheet.GetRow(i).GetCell(5).ToCellText().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(5).ToCellText().Trim();
                     //到付款
-                    cod = sheet.GetRow(i).GetCell(6) == null || sheet.GetRow(i).GetCell(6).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(6).ToString().Trim();
+                    cod = sheet.GetRow(i).GetCell(6) == null || sheet.GetRow(i).GetCell(6).ToCellText().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(6).ToCellText().Trim();
                     //代收手續
-                    fee = sheet.GetRow(i).GetCell(7) == null || sheet.GetRow(i).GetCell(7).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(7).ToString().Trim();
+                    fee = sheet.GetRow(i).GetCell(7) == null || sheet.GetRow(i).GetCell(7).ToCellText().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(7).ToCellText().Trim();
                     //if (sheet.GetRow(i).GetCell(8).CellType == CellType.Formula)
                     //{
                     //    sheet.GetRow(i).GetCell(8).SetCellType(CellType.String);
                     //}
                     //稅金類別
-                    include_tax = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToString().Trim();
+                    include_tax = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToCellText().Trim();
                     //收件人
-                    recipient = sheet.GetRow(i).GetCell(11) == null ? "" : sheet.GetRow(i).GetCell(11).ToString().Trim();
+                    recipient = sheet.GetRow(i).GetCell(11) == null ? "" : sheet.GetRow(i).GetCell(11).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "分提單號")
-                    {
-                        read = true;
-                        continue;
-                    }
-                    if (read && source != "" && trackingno != "" && dlv_inv != "" && tax != "" && ccfee != "" && fee != "" && cod != "")
-                    {
-                        if (source == "G類")
-                        {
-                            source = "TPCT";
-                            //type = "G";
-                        }
-                        //else
-                        //{
-                        //    type = "";
-                        //}
-                        type = "G";
-                        dr = dt_Data.NewRow();
-                        dr["source"] = source;
-                        //dr["main_number"] = trackingno;
-                        dr["trackingno"] = trackingno;
-                        dr["type"] = type;
-                        dr["dlv_inv"] = dlv_inv;
-                        dr["tax1"] = tax;
-                        dr["tax2"] = "0";
-                        dr["ccfee"] = ccfee;
-                        dr["fee"] = fee;
-                        dr["cod"] = cod;
-                        dr["include_tax"] = include_tax;
-                        dr["recipient"] = recipient;
-                        dr["to_dlv_cod"] = Convert.ToInt32(dr["tax1"]) + Convert.ToInt32(dr["cod"]) + Convert.ToInt32(dr["ccfee"]) + Convert.ToInt32(dr["fee"]);
-                        dr["customer"] = customer;
-                        //if (include_tax == "N")
-                        //{
-                        //    //dr["customer"] = "新竹物流";
-                        //    //不包稅：代收貨款+稅金+手續費
-                        //    //dr["to_dlv_cod"] = Convert.ToInt32(dr["tax1"]) + Convert.ToInt32(dr["cod"]) + Convert.ToInt32(dr["fee"]);
-                        //}
-                        //else {
-                        //    //包稅：純代收貨款金額
-                        //    //dr["to_dlv_cod"] = dr["cod"].ToString();
-                        //}
-                        dt_Data.Rows.Add(dr);
-                    }
-                }
-            }
-            return dt_Data;
-        }
-
-        /// <summary>
-        /// 讀取回倉重出貨明細表
-        /// </summary>
-        /// <param name="filePath"></param>
-        /// <returns></returns>
-        DataTable ReadExcelAgainCargo(string filePath)
-        {
-            DataRow dr;
-            DataTable dt_Data = GetDataTableG();
-
-            bool read = false;
-            string source, customer, trackingno, dlv_inv, tax, fee, cod, type, ccfee, include_tax, recipient;
-            IWorkbook workBook;
-            using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.ReadWrite))
-            {
-                workBook = new XSSFWorkbook(fs);
-            }
-
-            var sheet = workBook.GetSheetAt(0);
-            for (int i = 0; i < sheet.LastRowNum + 1; i++)
-            {
-                if (sheet.GetRow(i) != null)
-                {
-                    //倉儲
-                    source = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
-                    //客戶
-                    customer = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
-                    //分提單號  
-                    trackingno = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).ToString().Trim();
-                    //派送單號
-                    dlv_inv = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
-                    //稅金
-                    tax = sheet.GetRow(i).GetCell(4) == null || sheet.GetRow(i).GetCell(4).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(4).ToString().Trim();
-                    //報關費
-                    ccfee = sheet.GetRow(i).GetCell(5) == null || sheet.GetRow(i).GetCell(5).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(5).ToString().Trim();
-                    //到付款
-                    cod = sheet.GetRow(i).GetCell(6) == null || sheet.GetRow(i).GetCell(6).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(6).ToString().Trim();
-                    //代收手續
-                    fee = sheet.GetRow(i).GetCell(7) == null || sheet.GetRow(i).GetCell(7).ToString().Trim() == "" ? "0" : sheet.GetRow(i).GetCell(7).ToString().Trim();
-                    //if (sheet.GetRow(i).GetCell(8).CellType == CellType.Formula)
-                    //{
-                    //    sheet.GetRow(i).GetCell(8).SetCellType(CellType.String);
-                    //}
-                    //稅金類別
-                    include_tax = sheet.GetRow(i).GetCell(9) == null ? "" : sheet.GetRow(i).GetCell(9).ToString().Trim();
-                    //收件人
-                    recipient = sheet.GetRow(i).GetCell(11) == null ? "" : sheet.GetRow(i).GetCell(11).ToString().Trim();
-                    //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToString().Trim() == "分提單號")
+                    if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).ToCellText().Trim() == "分提單號")
                     {
                         read = true;
                         continue;

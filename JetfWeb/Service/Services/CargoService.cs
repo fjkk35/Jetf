@@ -535,9 +535,9 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //分提單號
-                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "分提單號")
+                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "分提單號")
                     {
                         read = true;
                         continue;

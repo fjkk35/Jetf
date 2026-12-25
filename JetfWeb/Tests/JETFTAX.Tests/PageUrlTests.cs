@@ -1,12 +1,12 @@
 ﻿using JETFTAX.Controllers;
+using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using System.Web.Mvc;
 using Xunit;
 
 namespace JETFTAX.Tests
@@ -17,18 +17,15 @@ namespace JETFTAX.Tests
         private static readonly Regex RouterCall = new Regex(@"Router\.action\(\s*['""](\w+)['""]\s*,\s*['""](\w+)['""]\s*\)");
         private static readonly Regex MenuUrl = new Regex(@"\burl:\s*'~/(\w+)/(\w+)");
 
-        /// <summary>沒有 Action 會開啟的舊頁面，其中的呼叫原本就沒有對應的 Action。</summary>
-        private static readonly string[] UnusedPages = { @"CCLWork\ETLCCLDetails.cshtml", @"Customer\DialogCustomer.cshtml", @"Upload\AgainCargo.cshtml" };
-
         [Fact]
         public void 頁面呼叫的網址都有對應的Action()
         {
-            var web = Path.GetFullPath(Path.Combine(ProjectDirectory(), @"..\..\JETFTAX"));
-            var files = Directory.EnumerateFiles(Path.Combine(web, "Views"), "*.cshtml", SearchOption.AllDirectories)
-                .Concat(new[] { "common", "directives", "dist", "ng-controllers" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(web, "Scripts", folder), "*.*", SearchOption.AllDirectories)))
-                .Append(Path.Combine(web, "Scripts", "_Layout.js"))
-                .Where(file => Regex.IsMatch(file, @"\.(cshtml|js|ts)$") && !UnusedPages.Any(file.EndsWith));
+            var files = Directory.EnumerateFiles(Path.Combine(TestSite.Root, "Views"), "*.cshtml", SearchOption.AllDirectories)
+                .Concat(new[] { "common", "directives", "dist", "ng-controllers" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(TestSite.Root, "Scripts", folder), "*.*", SearchOption.AllDirectories)))
+                .Append(Path.Combine(TestSite.Root, "Scripts", "_Layout.js"))
+                .Where(file => Regex.IsMatch(file, @"\.(cshtml|js|ts)$"));
             var actions = Actions();
+            actions.Add("signalr/main"); // 即時通知的連線位址，不是 Action。
 
             var urls = files.SelectMany(file => Urls(File.ReadAllText(file)).Select(url => (File: Path.GetFileName(file), Url: url))).ToList();
 
@@ -46,7 +43,5 @@ namespace JETFTAX.Tests
                 .SelectMany(type => type.GetMethods(BindingFlags.Instance | BindingFlags.Public)
                     .Where(method => typeof(ActionResult).IsAssignableFrom(method.ReturnType) || method.ReturnType.IsGenericType)
                     .Select(method => $"{type.Name.Replace("Controller", string.Empty)}/{method.Name}")), StringComparer.OrdinalIgnoreCase);
-
-        private static string ProjectDirectory([CallerFilePath] string path = null) => Path.GetDirectoryName(path);
     }
 }

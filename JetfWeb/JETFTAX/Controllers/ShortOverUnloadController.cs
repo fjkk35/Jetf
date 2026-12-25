@@ -7,8 +7,8 @@ using System;
 using System.Threading.Tasks;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -72,7 +72,7 @@ namespace JETFTAX.Controllers
         /// <returns>產檔識別碼及未取得資料清單；失敗時回傳錯誤訊息。</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<JsonResult> Upload(HttpPostedFileBase file, ShortOverUnloadDataSource? format)
+        public async Task<JsonResult> Upload(IFormFile file, ShortOverUnloadDataSource? format)
         {
             try
             {

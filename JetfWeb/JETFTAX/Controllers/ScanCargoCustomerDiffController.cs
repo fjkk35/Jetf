@@ -2,7 +2,7 @@
 using Service.Models;
 using Service.Services.ScanCargoCustomerDiff;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JETFTAX.Controllers
 {
