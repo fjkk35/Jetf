@@ -1,6 +1,6 @@
-﻿using Microsoft.VisualBasic;
-using NLog;
+﻿using NLog;
 using Service.Data;
+using Service.Helpers;
 using Service.Models;
 using Service.Models.DownloadEtlNew;
 using Service.Services.SeaTaxUpload;
@@ -1823,7 +1823,7 @@ namespace Service.Services.DownloadEtlNew
         /// <returns>半形電話字串。</returns>
         private static string ToNarrowPhone(string phone)
         {
-            return Strings.StrConv(phone ?? string.Empty, VbStrConv.Narrow, 1028);
+            return EncodingHelper.ToNarrow(phone);
         }
     }
 

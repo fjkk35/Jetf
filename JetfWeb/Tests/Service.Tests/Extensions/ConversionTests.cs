@@ -113,9 +113,13 @@ namespace Service.Tests.Extensions
             Assert.Equal("時間區間錯誤，請確認", arguments[7]);
         }
 
-        [Fact]
-        public void 全形電話轉為半形()
-            => Assert.Equal("0912-345", Private.Call<string>(typeof(DownloadEtlNewService), "ToNarrowPhone", "０９１２－３４５"));
+        [Theory]
+        [InlineData("０９１２－３４５", "0912-345")]
+        [InlineData("０２－１２３４　＃５６", "02-1234 #56")]
+        [InlineData("0912-345", "0912-345")]
+        [InlineData(null, "")]
+        public void 全形電話轉為半形(string phone, string expected)
+            => Assert.Equal(expected, Private.Call<string>(typeof(DownloadEtlNewService), "ToNarrowPhone", phone));
 
         [Fact]
         public void 簡體與繁體互相轉換()

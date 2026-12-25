@@ -5,7 +5,7 @@
 | 專案 | 內容 |
 | --- | --- |
 | `Service.Tests` | 商業邏輯：稅金與手續費、清關與回倉、銷帳、上傳檔解析、匯出報表、排程判斷、外部資料格式、AI 助手、資料表對應 |
-| `JETFTAX.Tests` | 網站端：JSON 輸出與參數繫結、登入與權限、SSO、驗證碼、要求紀錄、路由、依賴注入、全部 Action 清單、全部排程時間、頁面呼叫的網址是否存在 |
+| `JETFTAX.Tests` | 網站端：JSON 輸出、JSON／表單／網址參數與上傳檔案的接收、登入與權限、SSO、驗證碼、要求紀錄、路由、依賴注入、全部 Action 清單、全部排程時間、頁面呼叫的網址是否存在 |
 
 ## 執行
 
@@ -25,7 +25,7 @@
 | --- | --- |
 | 計算、判斷、驗證規則 | 直接寫出輸入與預期值，放在對應的資料夾（`Fees`、`Clearance`、`Shipments`、`Reconciliation`、`Uploads`、`Integrations`、`Jobs`、`AiAssistant`、`Extensions`） |
 | 匯出報表 | 用固定資料產生檔案，與 `Reports/Snapshots` 的基準檔比對 |
-| 新增接收 JSON 的 Action | 不用另外寫，`JsonBindingTests` 會自動送出範例 JSON 檢查每個欄位；出現「需要補上範例」時，在 `JsonSample` 加入該型別 |
+| 新增有參數的 Action | 不用另外寫，`JsonBindingTests`、`FormBindingTests` 會自動以 JSON、表單、網址參數與上傳檔案送出範例，檢查每個欄位；出現「需要補上範例」時，在 `RequestSample` 加入該型別 |
 | 轉換、對應、組文字等方法 | 將方法名稱加入 `Sampled/SampledMethods.cs`，以範例資料執行並與 `Sampled/Snapshots` 比對 |
 
 `Support` 內的共用工具：

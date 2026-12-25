@@ -3,7 +3,6 @@ using JETFTAX.Models.SeaClearanceFee;
 using JETFTAX.Tests.Support;
 using Service.Models;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Reflection;
 using System.Web.Mvc;
 using Xunit;
@@ -33,19 +32,14 @@ namespace JETFTAX.Tests
         [InlineData("", true)]
         public void 報關費用以表單送出時的檢查結果相同(string fee, bool valid)
         {
-            var context = EmptyController.CreateContext(new FakeHttpContext(method: "POST", contentType: "application/x-www-form-urlencoded; charset=UTF-8"));
-            var binding = new ModelBindingContext
+            var request = ActionRequest.Form(new NameValueCollection
             {
-                ModelMetadata = ModelMetadataProviders.Current.GetMetadataForType(null, typeof(SeaClearanceFeeViewModel)),
-                ValueProvider = new NameValueCollectionValueProvider(new NameValueCollection
-                {
-                    ["CustCode"] = "C1", ["X2Fee"] = fee, ["G1Fee"] = "", ["MoveWarehouseFee"] = "", ["TransferG1Fee"] = "", ["TransferWarehouseFee"] = ""
-                }, CultureInfo.CurrentCulture)
-            };
+                ["CustCode"] = "C1", ["X2Fee"] = fee, ["G1Fee"] = "", ["MoveWarehouseFee"] = "", ["TransferG1Fee"] = "", ["TransferWarehouseFee"] = ""
+            });
 
-            var model = (SeaClearanceFeeViewModel)new DefaultModelBinder().BindModel(context, binding);
+            var model = request.Bind<SeaClearanceFeeViewModel>("vm");
 
-            Assert.Equal(valid, binding.ModelState.IsValid);
+            Assert.Equal(valid, request.State.IsValid);
             Assert.Equal(valid && fee != "" ? 500 : (int?)null, model.X2Fee);
         }
 
@@ -71,8 +65,9 @@ namespace JETFTAX.Tests
 
         private static string Submit(Controller controller, MethodInfo action, string json)
         {
-            var values = JsonRequest.Bind(action, json, out var state);
-            controller.ModelState.Merge(state);
+            var request = ActionRequest.Json(json);
+            var values = request.Bind(action);
+            controller.ModelState.Merge(request.State);
             var result = (JsonResult)action.Invoke(controller, new[] { values[action.GetParameters()[0].Name] });
             var response = (ResponseModel)result.Data;
             Assert.NotEqual("success", response.status);
@@ -81,8 +76,9 @@ namespace JETFTAX.Tests
 
         private static void AssertValid(MethodInfo action, string json)
         {
-            JsonRequest.Bind(action, json, out var state);
-            Assert.True(state.IsValid);
+            var request = ActionRequest.Json(json);
+            request.Bind(action);
+            Assert.True(request.State.IsValid);
         }
     }
 }

@@ -14,6 +14,9 @@ namespace JETFTAX.Tests.Support
             .Where(type => typeof(IController).IsAssignableFrom(type) && type.IsPublic && !type.IsAbstract)
             .OrderBy(type => type.Name, StringComparer.Ordinal).ToArray();
 
+        /// <summary>全部有參數的 Action。</summary>
+        public static IEnumerable<MethodInfo> WithParameters => Controllers.SelectMany(Of).Where(action => action.GetParameters().Length > 0);
+
         /// <summary>可由網址呼叫的 Action。</summary>
         public static IEnumerable<MethodInfo> Of(Type controller)
             => controller.GetMethods(BindingFlags.Instance | BindingFlags.Public)

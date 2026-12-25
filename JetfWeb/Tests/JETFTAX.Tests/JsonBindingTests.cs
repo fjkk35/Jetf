@@ -111,8 +111,10 @@ namespace JETFTAX.Tests
         [InlineData(typeof(DateTime?), "\"/Date(1767542400000)/\"")]
         public void 無法轉換的內容為空值並記錄錯誤(Type type, string json)
         {
-            Assert.Null(JsonRequest.Bind(type, "value", $"{{\"value\":{json}}}", out var state));
-            Assert.Equal("value", Assert.Single(state, entry => entry.Value.Errors.Count > 0).Key);
+            var request = ActionRequest.Json($"{{\"value\":{json}}}");
+
+            Assert.Null(request.Bind(type, "value"));
+            Assert.Equal("value", Assert.Single(request.State, entry => entry.Value.Errors.Count > 0).Key);
         }
 
         [Theory]
@@ -125,8 +127,9 @@ namespace JETFTAX.Tests
         {
             foreach (var json in new[] { "\"\"", "null" })
             {
-                Assert.Null(JsonRequest.Bind(type, "value", $"{{\"value\":{json}}}", out var state));
-                Assert.True(state.IsValid);
+                var request = ActionRequest.Json($"{{\"value\":{json}}}");
+                Assert.Null(request.Bind(type, "value"));
+                Assert.True(request.State.IsValid);
             }
         }
 
@@ -169,10 +172,10 @@ namespace JETFTAX.Tests
         [Fact]
         public void 最外層為陣列時繫結到清單參數()
         {
-            var items = (List<RequestModel>)JsonRequest.Bind(typeof(List<RequestModel>), "items", "[{\"Name\":\"一\"},{\"Name\":\"二\"}]", out _);
+            var items = ActionRequest.Json("[{\"Name\":\"一\"},{\"Name\":\"二\"}]").Bind<List<RequestModel>>("items");
 
             Assert.Equal(new[] { "一", "二" }, items.Select(item => item.Name));
-            Assert.Equal(new[] { 1, 2 }, (List<int>)JsonRequest.Bind(typeof(List<int>), "ids", "[1,2]", out _));
+            Assert.Equal(new[] { 1, 2 }, ActionRequest.Json("[1,2]").Bind<List<int>>("ids"));
         }
 
         [Fact]
@@ -191,11 +194,11 @@ namespace JETFTAX.Tests
         [Fact]
         public void JSON欄位可分別繫結到多個參數()
         {
-            const string json = "{\"trackingNo\":\"A1\",\"count\":3}";
+            var request = ActionRequest.Json("{\"trackingNo\":\"A1\",\"count\":3}");
 
-            Assert.Equal("A1", JsonRequest.Bind(typeof(string), "trackingNo", json, out _));
-            Assert.Equal(3, JsonRequest.Bind(typeof(int), "COUNT", json, out _));
-            Assert.Null(JsonRequest.Bind(typeof(string), "missing", json, out _));
+            Assert.Equal("A1", request.Bind<string>("trackingNo"));
+            Assert.Equal(3, request.Bind<int>("COUNT"));
+            Assert.Null(request.Bind<string>("missing"));
         }
 
         [Fact]
@@ -220,9 +223,10 @@ namespace JETFTAX.Tests
         [Fact]
         public void 必填與長度驗證會記錄在ModelState()
         {
-            JsonRequest.Bind(typeof(ValidatedModel), "request", "{\"Code\":\"12345\"}", out var state);
+            var request = ActionRequest.Json("{\"Code\":\"12345\"}");
+            request.Bind<ValidatedModel>("request");
 
-            Assert.Equal(new[] { "Code", "Title" }, state.Where(entry => entry.Value.Errors.Count > 0).Select(entry => entry.Key).OrderBy(key => key, StringComparer.Ordinal));
+            Assert.Equal(new[] { "Code", "Title" }, request.State.Where(entry => entry.Value.Errors.Count > 0).Select(entry => entry.Key).OrderBy(key => key, StringComparer.Ordinal));
         }
 
         [Fact]
@@ -249,16 +253,15 @@ namespace JETFTAX.Tests
         {
             var errors = new List<string>();
             var count = 0;
-            foreach (var controller in SiteActions.Controllers)
+            foreach (var action in SiteActions.WithParameters
+                .Where(action => !action.IsDefined(typeof(HttpGetAttribute), true) && !RequestSample.HasFile(action)))
             {
-                foreach (var action in SiteActions.Of(controller).Where(JsonSample.CanReceive))
+                count++;
+                var sample = RequestSample.Create(action);
+                foreach (var body in new[] { sample, RequestSample.Flatten(sample) })
                 {
-                    count++;
-                    foreach (var json in JsonSample.Requests(action))
-                    {
-                        var values = JsonRequest.Bind(action, json.ToString(), out _);
-                        errors.AddRange(JsonSample.Differences(action, values).Select(difference => $"{controller.Name}.{action.Name}：{difference}"));
-                    }
+                    errors.AddRange(RequestSample.Differences(sample, ActionRequest.Json(body.ToString()).Bind(action))
+                        .Select(difference => $"{action.ReflectedType.Name}.{action.Name}：{difference}"));
                 }
             }
 
@@ -266,10 +269,14 @@ namespace JETFTAX.Tests
             Assert.Empty(errors.Distinct());
         }
 
-        private static T Value<T>(string json) => (T)JsonRequest.Bind(typeof(T), "value", $"{{\"value\":{json}}}", out _);
+        private static T Value<T>(string json) => ActionRequest.Json($"{{\"value\":{json}}}").Bind<T>("value");
 
         private static RequestModel Model(string json, out ModelStateDictionary state)
-            => (RequestModel)JsonRequest.Bind(typeof(RequestModel), "request", json, out state);
+        {
+            var request = ActionRequest.Json(json);
+            state = request.State;
+            return request.Bind<RequestModel>("request");
+        }
 
         /// <summary>繫結測試用的要求模型。</summary>
         public sealed class RequestModel

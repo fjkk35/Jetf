@@ -19,9 +19,10 @@ namespace JETFTAX.Tests.Support
         private readonly FakeResponse _response = new FakeResponse();
         private readonly FakeSession _session = new FakeSession();
 
-        public FakeHttpContext(string path = "~/", string method = "GET", string contentType = "", string body = "")
+        public FakeHttpContext(string path = "~/", string method = "GET", string contentType = "", string body = "",
+            NameValueCollection form = null, NameValueCollection query = null, params FakeFile[] files)
         {
-            _request = new FakeRequest(path, method, contentType, body);
+            _request = new FakeRequest(path, method, contentType, body, new FakeValues(form, query), new FakeFiles(files));
         }
 
         public override HttpRequestBase Request => _request;
@@ -54,10 +55,13 @@ namespace JETFTAX.Tests.Support
         private sealed class FakeRequest : HttpRequestBase
         {
             private readonly string _path;
+            private readonly FakeValues _values;
 
-            public FakeRequest(string path, string method, string contentType, string body)
+            public FakeRequest(string path, string method, string contentType, string body, FakeValues values, FakeFiles files)
             {
                 _path = path;
+                _values = values;
+                Files = files;
                 HttpMethod = method;
                 ContentType = contentType;
                 InputStream = new MemoryStream(Encoding.UTF8.GetBytes(body));
@@ -68,6 +72,14 @@ namespace JETFTAX.Tests.Support
             public override string ContentType { get; set; }
 
             public override Stream InputStream { get; }
+
+            public override NameValueCollection Form => _values.Form;
+
+            public override NameValueCollection QueryString => _values.QueryString;
+
+            public override UnvalidatedRequestValuesBase Unvalidated => _values;
+
+            public override HttpFileCollectionBase Files { get; }
 
             public override NameValueCollection Headers { get; } = new NameValueCollection();
 
@@ -84,6 +96,37 @@ namespace JETFTAX.Tests.Support
             public override Uri Url => new Uri($"http://localhost{RawUrl}");
 
             public override string this[string key] => Headers[key];
+        }
+
+        private sealed class FakeValues : UnvalidatedRequestValuesBase
+        {
+            public FakeValues(NameValueCollection form, NameValueCollection query)
+            {
+                Form = form ?? new NameValueCollection();
+                QueryString = query ?? new NameValueCollection();
+            }
+
+            public override NameValueCollection Form { get; }
+
+            public override NameValueCollection QueryString { get; }
+        }
+
+        private sealed class FakeFiles : HttpFileCollectionBase
+        {
+            private readonly FakeFile[] _files;
+
+            public FakeFiles(FakeFile[] files)
+            {
+                _files = files;
+            }
+
+            public override string[] AllKeys => Array.ConvertAll(_files, file => file.Key);
+
+            public override int Count => _files.Length;
+
+            public override HttpPostedFileBase this[int index] => _files[index];
+
+            public override HttpPostedFileBase this[string name] => Array.Find(_files, file => string.Equals(file.Key, name, StringComparison.OrdinalIgnoreCase));
         }
 
         private sealed class FakeResponse : HttpResponseBase
@@ -125,6 +168,26 @@ namespace JETFTAX.Tests.Support
 
             public override void Remove(string name) => _values.Remove(name);
         }
+    }
+
+    /// <summary>上傳檔案；沒有選檔時，瀏覽器會送出沒有檔名的空檔案。</summary>
+    internal sealed class FakeFile : HttpPostedFileBase
+    {
+        public FakeFile(string key, string fileName, string content = "內容")
+        {
+            Key = key;
+            FileName = fileName;
+            InputStream = new MemoryStream(Encoding.UTF8.GetBytes(content));
+        }
+
+        /// <summary>表單欄位名稱。</summary>
+        public string Key { get; }
+
+        public override string FileName { get; }
+
+        public override Stream InputStream { get; }
+
+        public override int ContentLength => (int)InputStream.Length;
     }
 
     /// <summary>測試用的 Controller，讓篩選器與結果可取得 ControllerContext。</summary>

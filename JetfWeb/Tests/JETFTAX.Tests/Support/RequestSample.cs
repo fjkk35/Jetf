@@ -2,43 +2,81 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Web;
-using System.Web.Mvc;
 
 namespace JETFTAX.Tests.Support
 {
-    /// <summary>依 Action 的參數型別產生範例 JSON，並檢查繫結後的內容是否相同。</summary>
-    internal static class JsonSample
+    /// <summary>依 Action 的參數型別產生範例資料，並檢查繫結後的內容是否相同。</summary>
+    internal static class RequestSample
     {
         private const int MaxDepth = 4;
 
-        /// <summary>有參數、不限 GET，且不是上傳檔案的 Action。</summary>
-        public static bool CanReceive(MethodInfo action)
+        /// <summary>參數中有上傳檔案。</summary>
+        public static bool HasFile(MethodInfo action) => action.GetParameters().Any(parameter => IsFile(parameter.ParameterType));
+
+        /// <summary>以參數名稱為欄位的範例；上傳檔案以檔名表示。</summary>
+        public static JObject Create(MethodInfo action)
+            => new JObject(action.GetParameters().Select(parameter => new JProperty(parameter.Name, Create(parameter.ParameterType, parameter.Name, 0))));
+
+        /// <summary>Model 的內容直接放在最上層，與畫面實際送出的格式相同。</summary>
+        public static JObject Flatten(JObject sample)
+            => new JObject(sample.Properties().SelectMany(property => property.Value is JObject model ? model.Properties() : new[] { property }));
+
+        /// <summary>將範例分成表單欄位與上傳檔案。</summary>
+        public static JObject SplitFiles(MethodInfo action, JObject sample, out FakeFile[] files)
         {
-            var parameters = action.GetParameters();
-            return parameters.Length > 0 && !action.IsDefined(typeof(HttpGetAttribute)) &&
-                   !parameters.Any(parameter => IsFile(parameter.ParameterType));
+            var names = action.GetParameters().Where(parameter => IsFile(parameter.ParameterType)).Select(parameter => parameter.Name).ToList();
+            files = names.SelectMany(name => (sample[name] as JArray ?? new JArray(sample[name])).Select(file => new FakeFile(name, (string)file))).ToArray();
+            return new JObject(sample.Properties().Where(property => !names.Contains(property.Name)));
         }
 
-        /// <summary>以參數名稱為欄位的 JSON；只有一個 Model 時，也產生直接送出 Model 內容的 JSON。</summary>
-        public static IEnumerable<JObject> Requests(MethodInfo action)
+        /// <summary>移除網址參數無法表示的巢狀物件及物件清單。</summary>
+        public static JObject WithoutNested(JObject sample)
+            => new JObject(sample.Properties().Select(property => property.Value is JObject model ? new JProperty(property.Name, ValuesOnly(model)) : property)
+                .Where(property => property.Value is JObject || IsFlat(property)));
+
+        /// <summary>轉成表單欄位；jQuery 使用 Items[0][Name]、Ids[]，FormData 與網址參數使用 Items[0].Name、重複的 Ids。</summary>
+        public static NameValueCollection ToFields(JObject content, bool jquery)
         {
-            var parameters = action.GetParameters();
-            yield return new JObject(parameters.Select(parameter => new JProperty(parameter.Name, Create(parameter.ParameterType, parameter.Name, 0))));
-            if (parameters.Length == 1 && Create(parameters[0].ParameterType, parameters[0].Name, 0) is JObject model) yield return model;
+            var fields = new NameValueCollection();
+            foreach (var property in content.Properties()) AddFields(fields, property.Name, property.Value, jquery);
+            return fields;
         }
 
         /// <summary>列出與範例不同的欄位。</summary>
-        public static IEnumerable<string> Differences(MethodInfo action, IDictionary<string, object> values)
-            => action.GetParameters().SelectMany(parameter =>
-                Compare(Create(parameter.ParameterType, parameter.Name, 0), values[parameter.Name], parameter.Name));
+        public static IEnumerable<string> Differences(JObject sample, IDictionary<string, object> values)
+            => sample.Properties().SelectMany(property => Compare(property.Value, values[property.Name], property.Name));
+
+        private static void AddFields(NameValueCollection fields, string name, JToken value, bool jquery)
+        {
+            if (value is JObject model)
+            {
+                foreach (var property in model.Properties()) AddFields(fields, jquery ? $"{name}[{property.Name}]" : $"{name}.{property.Name}", property.Value, jquery);
+            }
+            else if (value is JArray items)
+            {
+                for (var index = 0; index < items.Count; index++)
+                    AddFields(fields, items[index] is JObject ? $"{name}[{index}]" : jquery ? $"{name}[]" : name, items[index], jquery);
+            }
+            else
+            {
+                var content = ((JValue)value).Value;
+                fields.Add(name, content is bool flag ? (flag ? "true" : "false") : Text(content));
+            }
+        }
+
+        private static JObject ValuesOnly(JObject model) => new JObject(model.Properties().Where(IsFlat));
+
+        private static bool IsFlat(JProperty property) => property.Value is JValue || property.Value is JArray items && items.All(item => item is JValue);
 
         private static JToken Create(Type type, string name, int depth)
         {
             var target = Nullable.GetUnderlyingType(type) ?? type;
+            if (typeof(HttpPostedFileBase).IsAssignableFrom(target)) return $"{name}.xlsx";
             // 每個欄位使用不同的值，才能發現欄位對錯。
             var number = name.Aggregate(7, (sum, character) => (sum * 31 + character) % 9973) + 1;
             if (target == typeof(string) || target == typeof(object)) return $"{name} 測試";
@@ -78,6 +116,7 @@ namespace JETFTAX.Tests.Support
 
         private static string Text(object value)
         {
+            if (value is HttpPostedFileBase file) return file.FileName;
             if (value is DateTime date) return date.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
             if (value is Enum) value = Convert.ToInt64(value, CultureInfo.InvariantCulture);
             return Convert.ToString(value, CultureInfo.InvariantCulture);
