@@ -135,6 +135,29 @@ namespace Service.Extensions
             return style;
         }
 
+        /// <summary>建立水平、垂直置中並自動換行的樣式。</summary>
+        /// <param name="workbook">工作簿</param>
+        /// <returns>樣式</returns>
+        public static ICellStyle CreateCenterWrapStyle(IWorkbook workbook)
+        {
+            var style = workbook.CreateCellStyle();
+            style.WrapText = true;
+            style.Alignment = HorizontalAlignment.Center;
+            style.VerticalAlignment = VerticalAlignment.Center;
+            return style;
+        }
+
+        /// <summary>建立指定數值或日期格式的樣式。</summary>
+        /// <param name="workbook">工作簿</param>
+        /// <param name="format">Excel 格式，例如 yyyy/mm/dd。</param>
+        /// <returns>樣式</returns>
+        public static ICellStyle CreateFormatStyle(IWorkbook workbook, string format)
+        {
+            var style = workbook.CreateCellStyle();
+            style.DataFormat = workbook.CreateDataFormat().GetFormat(format);
+            return style;
+        }
+
         /// <summary>
         /// 建立標題樣式
         /// </summary>

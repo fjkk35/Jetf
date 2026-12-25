@@ -442,7 +442,6 @@
     <Compile Include="Models\CainiaoYtoSeaTax\CainiaoYtoSeaTaxViewModel.cs" />
     <Compile Include="Models\CargoSignReceiptViewModel.cs" />
     <Compile Include="Models\CCLWork\B6FUnpackingDetailsViewModel.cs" />
-    <Compile Include="Models\CCLWork\CargoManifestModel.cs" />
     <Compile Include="Models\CCLWork\ScanCargoDetailsViewModel.cs" />
     <Compile Include="Models\CCLWork\UploadFileB6FViewModel.cs" />
     <Compile Include="Models\CompanySeaTax\CompanySeaTaxViewModel.cs" />
@@ -1067,6 +1066,10 @@
     <Content Include="Views\SjlTaxResponse\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\Lib\CompanyRegistrationLibrary\CompanyRegistrationLibrary.csproj">
+      <Project>{632fdddc-deb4-4340-9116-cfc71751a59d}</Project>
+      <Name>CompanyRegistrationLibrary</Name>
+    </ProjectReference>
     <ProjectReference Include="..\..\Lib\TelegramLibrary\TelegramLibrary.csproj">
       <Project>{032C4F4D-E742-46B2-ABD7-FBA58D2F52B3}</Project>
       <Name>TelegramLibrary</Name>

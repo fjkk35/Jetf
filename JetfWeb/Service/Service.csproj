@@ -529,6 +529,19 @@
     <Compile Include="Services\CainiaoTaixinStarSeaTax\CainiaoTaixinStarSeaTaxService.cs" />
     <Compile Include="Services\CainiaoTaixinStarTax\CainiaoTaixinStarTaxService.cs" />
     <Compile Include="Services\CainiaoYtoSeaTax\CainiaoYtoSeaTaxService.cs" />
+    <Compile Include="Models\CCLWork\CargoManifestModel.cs" />
+    <Compile Include="Services\CCLWorkService.Excel.cs" />
+    <Compile Include="Services\CCLWorkService.Pdf.cs" />
+    <Compile Include="Services\CaptchaService.cs" />
+    <Compile Include="Services\CargoService.Excel.cs" />
+    <Compile Include="Services\CargoService.Ftp.cs" />
+    <Compile Include="Services\DownloadEtlNew\DownloadEtlNewService.Excel.cs" />
+    <Compile Include="Services\DownloadService.Excel.cs" />
+    <Compile Include="Services\IncomeService.Excel.cs" />
+    <Compile Include="Services\InvoiceService.Excel.cs" />
+    <Compile Include="Services\UploadService.Excel.cs" />
+    <Compile Include="Services\WorkLoad\WorkLoadService.ClearanceStatus.cs" />
+    <Compile Include="Services\WorkLoad\WorkLoadService.EtlBagNo.cs" />
     <Compile Include="Services\CargoService.cs" />
     <Compile Include="Services\CCLWorkService.cs" />
     <Compile Include="Services\CoupangReportForm\CoupangNccApproval.cs" />
@@ -983,6 +996,7 @@
     <Compile Include="Services\SeaTaxUpload\SeaTaxUploadExcelRow.cs" />
     <Compile Include="Services\SeaTaxUpload\SeaTaxUploadJoinedRow.cs" />
     <Compile Include="Services\SeaTaxUpload\SeaTaxUploadService.cs" />
+    <Compile Include="Services\SeaTaxUpload\SeaTaxUploadService.Validation.cs" />
     <Compile Include="Services\SeaTaxUpload\UploadKey.cs" />
     <Compile Include="Services\SeaTaxGUpload\SeaTaxGUploadRow.cs" />
     <Compile Include="Services\SeaTaxGUpload\SeaTaxGUploadService.cs" />

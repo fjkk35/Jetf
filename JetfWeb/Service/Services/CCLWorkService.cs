@@ -3,6 +3,7 @@ using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
+using Service.Services.ScanCargoCustomer;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -14,14 +15,16 @@ using System.Threading.Tasks;
 
 namespace Service.Services
 {
-    public class CCLWorkService
+    public partial class CCLWorkService
     {
         private readonly SqlConnection conn;
+        private readonly ScanCargoCustomerService _scanCargoCustomerService;
         /// <summary>
         /// 建構式
         /// </summary>
-        public CCLWorkService(SqlConnection connection)
+        public CCLWorkService(ScanCargoCustomerService scanCargoCustomerService, SqlConnection connection)
         {
+            _scanCargoCustomerService = scanCargoCustomerService;
             conn = connection ?? throw new ArgumentNullException(nameof(connection));
         }
 

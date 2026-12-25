@@ -1,0 +1,22 @@
+﻿[捷豐清關主單資料(無主號)]
+1: "Cargo Manifest"
+2: "TO:" | "To4" |  | "BROKER:" | "Broker4" | "DATE:" | "Date4"
+3: "BILLING CODE:" | "BillingCode4" |  | "TEL:" | "Tel4" | "FAX:" | "Fax4"
+4: "FLIGHT NO." | "FlightNo4" |  | "MAWB.NO" | ""
+5: "ITEM" | "MASTER BAG NO." | "CTN" | "G.W." | "DESCRIPTION" | "DECLARED TO" | "Remark" | "原袋號進來日期"
+6: 1 | "MasterBagNo4" | 4 | 4.5 | "Description4" | "DeclaredTo4" | "Remark4"
+[捷豐清關主單資料(M1)]
+1: "Cargo Manifest"
+2: "TO:" | "To1" |  | "BROKER:" | "Broker1" | "DATE:" | "Date1"
+3: "BILLING CODE:" | "BillingCode1" |  | "TEL:" | "Tel1" | "FAX:" | "Fax1"
+4: "FLIGHT NO." | "FlightNo1" |  | "MAWB.NO" | "M1"
+5: "ITEM" | "MASTER BAG NO." | "CTN" | "G.W." | "DESCRIPTION" | "DECLARED TO" | "Remark" | "原袋號進來日期"
+6: 1 | "MasterBagNo1" | 1 | 1.5 | "Description1" | "DeclaredTo1" | "Remark1" | 2026-01-01 08:30:00 {yyyy/mm/dd hh:mm:ss}
+7: 2 | "MasterBagNo2" | "Ctn2" | "GrossWeight2" | "Description2" | "DeclaredTo2" | "Remark2"
+[捷豐清關主單資料(M2)]
+1: "Cargo Manifest"
+2: "TO:" | "To3" |  | "BROKER:" | "Broker3" | "DATE:" | "Date3"
+3: "BILLING CODE:" | "BillingCode3" |  | "TEL:" | "Tel3" | "FAX:" | "Fax3"
+4: "FLIGHT NO." | "FlightNo3" |  | "MAWB.NO" | "M2"
+5: "ITEM" | "MASTER BAG NO." | "CTN" | "G.W." | "DESCRIPTION" | "DECLARED TO" | "Remark" | "原袋號進來日期"
+6: 1 | "MasterBagNo3" | 3 | 3.5 | "Description3" | "DeclaredTo3" | "Remark3" | 2026-01-03 08:30:00 {yyyy/mm/dd hh:mm:ss}

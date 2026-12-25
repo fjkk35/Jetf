@@ -22,7 +22,7 @@ namespace Service.Services.SeaTaxUpload
     /// <summary>
     /// 海運稅金資料上傳服務。
     /// </summary>
-    public class SeaTaxUploadService : _BaseService
+    public partial class SeaTaxUploadService : _BaseService
     {
         private const string SeaSourceType = "1";
         private const int CommandTimeoutSeconds = 600;

@@ -4,6 +4,7 @@ using JETFTAX.Tests.Support;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
+using Service.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -20,7 +21,7 @@ namespace JETFTAX.Tests
         [Fact]
         public void 驗證碼依畫面分別保存五位數字()
         {
-            var controller = new CaptchaController();
+            var controller = new CaptchaController(new CaptchaService());
             controller.ControllerContext = new ControllerContext(new FakeHttpContext(), new RouteData(), controller);
 
             var file = Assert.IsType<FileContentResult>(controller.GetValidateCode("Login"));

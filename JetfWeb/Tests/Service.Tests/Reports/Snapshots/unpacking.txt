@@ -1,0 +1,5 @@
+﻿[拆袋明細表]
+1: "作業地區" | "袋號" | "分提單號" | "作業人員" | "作業時間"
+2: "DataType1" | "BagNo1" | "TrackingNo1" | "UploadOpe1" | 2026-01-02 09:12:00 {yyyy/mm/dd hh:mm:ss}
+3: "DataType2" | "BagNo2" | "TrackingNo2" | "UploadOpe2" | 2026-01-03 09:12:00 {yyyy/mm/dd hh:mm:ss}
+4: "DataType3" | "BagNo3" | "TrackingNo3" | "UploadOpe3"

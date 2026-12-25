@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Service.Services
 {
-    public class InvoiceService
+    public partial class InvoiceService
     {
         private readonly SqlConnection conn;
         private readonly CustomerService _customerService;

@@ -64,10 +64,6 @@ CCLWork/B6FUnpackingDetails() [Any] UserAuthorize(UnpackingBagNoDetails)
 CCLWork/B6FUnpackingDetailsExcel(B6FUnpackingDetailsViewModel vm) [Any] UserAuthorize(UnpackingBagNoDetails)
 CCLWork/ETLCCLMainDetails() [Any] UserAuthorize(EtlClearanceMainDetails)
 CCLWork/ETLCCLMainDetailsExcel(EtlClearanceDetailsViewModel vm) [Any] UserAuthorize(EtlClearanceMainDetails)
-CCLWork/GetClearanceInfoScanCargoDetailsSheet(IWorkbook workbook, DataTable dt, DataTable dt_Cust) [Any] 僅需登入
-CCLWork/GetHandoverDetailSheet(IWorkbook workbook, String sheetName, DataTable dt) [Any] 僅需登入
-CCLWork/GetHandoverReportSheet(IWorkbook workbook, DataTable dt) [Any] 僅需登入
-CCLWork/GetScanCargoDetailsWorkbook(DataTable dt, DataTable dt_Exclude) [Any] 僅需登入
 CCLWork/ScanCargoDetails() [Any] UserAuthorize(ScanCargoDetails)
 CCLWork/ScanCargoDetailsExcel(ScanCargoDetailsViewModel vm) [Any] UserAuthorize(ScanCargoDetails)
 CCLWork/ScanCargoDetailsPdf(ScanCargoDetailsViewModel vm) [Any] UserAuthorize(ScanCargoDetails)
@@ -99,7 +95,6 @@ Cargo/BatchSearchCargoShopeeExcel(String upload_time, String upload_ope) [Any] U
 Cargo/CargoSignReceipt(String cargoNumber) [HttpGet] UserAuthorize(SearchCargo)
 Cargo/DownloadFile(String filePath, String fileName) [Any] UserAuthorize(SearchCargo)
 Cargo/DownloadProcess() [Any] UserAuthorize(DownloadProcess)
-Cargo/GetProcessWorkbook(IList<ProcessReportRowModel> rows) [Any] 僅需登入
 Cargo/GetTaxNumberPdf(String taxNumber) [HttpGet] UserAuthorize(SearchCargo)
 Cargo/ProcessExcel(DownloadProcessViewModel vm) [Any] UserAuthorize(DownloadProcess)
 CompanySeaTax/Index() [Any] 僅需登入

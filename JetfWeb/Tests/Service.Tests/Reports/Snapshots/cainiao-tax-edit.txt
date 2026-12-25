@@ -1,0 +1,5 @@
+﻿[菜鳥包稅稅金方式修改]
+1: "分提單號" | "稅金支付方式" | "派件公司"
+2: "TrackingNo1" | "TAX_PAYMENT1" | "TRANS_TAXPAYMENT1"
+3: "TrackingNo2" | "TAX_PAYMENT2" | "TRANS_TAXPAYMENT2"
+4: "TrackingNo3" | "TAX_PAYMENT3" | "TRANS_TAXPAYMENT3"

@@ -18,12 +18,14 @@ namespace Service.Services.WorkLoad
     {
         private readonly WorkDayService _workDayService;
         private readonly CustomerService _customerService;
+        private readonly IncomeService _incomeService;
 
-        public WorkLoadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, WorkDayService workDayService, CustomerService customerService)
+        public WorkLoadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, WorkDayService workDayService, CustomerService customerService, IncomeService incomeService)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _workDayService = workDayService;
             _customerService = customerService;
+            _incomeService = incomeService;
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 ﻿using Autofac;
 using Autofac.Core.Lifetime;
 using Autofac.Extensions.DependencyInjection;
+using CompanyRegistrationLibrary;
 using Hangfire;
 using JETFTAX.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -85,6 +86,9 @@ namespace JETFTAX
                            type.Name.EndsWith("Api", StringComparison.Ordinal)))
                    .AsSelf()
                    .InstancePerMatchingLifetimeScope(Scopes);
+
+            // 經濟部公司登記查詢，由共用程式庫提供。
+            builder.RegisterType<CompanyRegistration>().InstancePerMatchingLifetimeScope(Scopes);
 
             builder.Register(scope => new TelegramBot(scope.Resolve<JetfConnectionFactory>().CreateConnection))
                    .InstancePerMatchingLifetimeScope(Scopes);

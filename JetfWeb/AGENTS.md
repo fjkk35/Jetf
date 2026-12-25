@@ -5,6 +5,8 @@
 目標是升級到 .NET 10，新程式避免使用只有 MVC 5 才有的寫法。
 
 - Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。
+- Controller 只負責接收參數、檢查登入與上傳檔案、呼叫服務、回傳結果。產生 Excel／PDF、計算、業務規則與外部連線寫在該 Controller 對應的 Service（例如 `IncomeController` 對應 `IncomeService`）；內容較多時用 partial 分檔，例如 `IncomeService.Excel.cs`。
+- 需要其他服務時由建構式注入，不要用 `new` 建立。
 - Session 只存文字，不存物件。外部系統的登入狀態使用 `IExternalSessionStore`。
 - 新增或調整排程只改 `App_Start/HangfireJobs.cs`。
 - 前端網址用 `Router.action('Controller', 'Action')` 組成，不要寫死 `/Controller/Action`，網站放在子目錄時才不會失效。

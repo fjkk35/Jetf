@@ -14,10 +14,11 @@ namespace Service.Services.BusinessRegistryNew
     {
         private readonly CompanyRegistration _companyRegistration;
 
-        public BusinessRegistryNewService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext) 
+        public BusinessRegistryNewService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, CompanyRegistration companyRegistration)
             : base(jetfDbContext, dataCenterDbContext)
         {
-            _companyRegistration = new CompanyRegistration();        }
+            _companyRegistration = companyRegistration;
+        }
 
         public async Task<ResponseModel> Search(string businessId)
         {

@@ -1,0 +1,5 @@
+﻿[Details]
+1: "Region" | "shopee_batch" | "lm_tracking_no" | "ordersn" | "sls_trace_no" | "Return_type" | "Cargo_ready_date" | "return_sls_trace_no" | "Return_lm_tracking_no" | "Carton_number" | "Width_cm" | "Length_cm" | "Height_cm" | "cbm" | "weight"
+2: "TW" |  | "EXPRESS_NO1" | "TrackingNo1" | "ORDER_NO1" | "FD" |  | "-" | "-" | "-" | "-" | "-" | "-" | "-" | "-"
+3: "TW" |  | "-" | "TrackingNo2" | "ORDER_NO2" | "FD" |  | "-" | "-" | "-" | "-" | "-" | "-" | "-" | "-"
+4: "TW" |  | "EXPRESS_NO3" | "TrackingNo3" | "ORDER_NO3" | "FD" |  | "-" | "-" | "-" | "-" | "-" | "-" | "-" | "-"

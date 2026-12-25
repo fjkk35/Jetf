@@ -1,0 +1,5 @@
+﻿[報表]
+1: "輸入日期" | "倉儲" | "客戶名稱" | "到港日" | "主提單號" | "清關袋號" | "物流貨號" | "入倉日期" | "出倉日期" | "收件人名稱" | "收件人電話" | "處置說明" | "輸入時間" | "輸入人員姓名" | "處置說明結案碼" | "輸入結案碼時間" | "輸入結案碼人員姓名"
+2: "DataDate1" | "IDataType1" | "Customer1" | 2026-01-02 09:58:00 {yyyy/mm/dd} | "MainNumber1" | "BlNo1" | "DlvInv1" | 2026-01-02 09:56:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-02 08:51:00 {yyyy/mm/dd hh:mm:ss} | "Importer1" | "ImPhoneNo1" | "Remark1" | 2026-01-02 08:49:00 {yyyy/mm/dd hh:mm:ss} | "UserName1" | "Finish1" | 2026-01-02 09:02:00 {yyyy/mm/dd hh:mm:ss} | "FinishUserName1"
+3: "DataDate2" | "IDataType2" | "Customer2" | 2026-01-03 09:58:00 {yyyy/mm/dd} | "MainNumber2" | "BlNo2" | "DlvInv2" | 2026-01-03 09:56:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-03 08:51:00 {yyyy/mm/dd hh:mm:ss} | "Importer2" | "ImPhoneNo2" | "Remark2" | 2026-01-03 08:49:00 {yyyy/mm/dd hh:mm:ss} | "UserName2" | "Finish2" | 2026-01-03 09:02:00 {yyyy/mm/dd hh:mm:ss} | "FinishUserName2"
+4: "DataDate3" | "IDataType3" | "Customer3" | "" | "MainNumber3" | "BlNo3" | "DlvInv3" |  |  | "Importer3" | "ImPhoneNo3" | "" |  | "UserName3" | "Finish3" |  | "FinishUserName3"

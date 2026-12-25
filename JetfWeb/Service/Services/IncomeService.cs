@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Service.Services
 {
-    public class IncomeService
+    public partial class IncomeService
     {
         private readonly SqlConnection conn;
         /// <summary>

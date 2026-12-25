@@ -10,8 +10,6 @@ using System.Web.Mvc;
 using Service.Services;
 using static JETFTAX.Controllers.AccountController;
 using NPOI.SS.UserModel;
-using NPOI.XSSF.UserModel;
-using System.Data;
 using Service.EnumTax;
 
 namespace JETFTAX.Controllers
@@ -35,10 +33,6 @@ namespace JETFTAX.Controllers
             _uploadService = uploadService;
         }
 
-        IFont fontB;
-        XSSFDataFormat format;
-        XSSFFont font1;
-        XSSFCellStyle cs_Title, cs_Title_Left, cs_Center, cs_Center_Blue, cs_Int, cs_Int_Blue, cs_Double, cs_Percent2, dateStyle, date2Style;
 
         /// <summary>
         /// 2-1.G類資料上傳
@@ -189,7 +183,7 @@ namespace JETFTAX.Controllers
             IWorkbook workbook;
             try
             {
-                workbook = GetCainiaoTaxEditWorkbook(source, column, upload_time, upload_ope);
+                workbook = _uploadService.GetCainiaoTaxEditWorkbook(source, column, upload_time, upload_ope);
                 fileName = $"菜鳥包稅稅金方式修改_{DateTime.Now.ToString("yyyyMMddHHmmss")}.xlsx";
                 handle = _downloads.Save(workbook);
             }
@@ -199,140 +193,6 @@ namespace JETFTAX.Controllers
             }
 
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
-        }
-
-        /// <summary>
-        /// 3-7.菜鳥包稅稅金方式修改上傳Workbook
-        /// </summary>
-        /// <param name="upload_time"></param>
-        /// <param name="upload_ope"></param>
-        /// <returns></returns>
-        IWorkbook GetCainiaoTaxEditWorkbook(string source, string column, string upload_time, string upload_ope)
-        {
-            IWorkbook workbook = new XSSFWorkbook();
-            //取得菜鳥包稅稅金方式修改資料
-            DataTable dt_Report = _uploadService.GetCainiaoTaxEdit(source, column, upload_time, upload_ope).dt;
-            //產生EXCEL
-            GetCainiaoTaxEditSheet(workbook, dt_Report, "菜鳥包稅稅金方式修改");
-            return workbook;
-        }
-
-        /// <summary>
-        /// 3-7.菜鳥包稅稅金方式修改上傳Sheet
-        /// </summary>
-        /// <param name="workbook"></param>
-        /// <param name="dt_Report"></param>
-        /// <param name="sheetName"></param>
-        void GetCainiaoTaxEditSheet(IWorkbook workbook, DataTable dt_Report, string sheetName)
-        {
-            //取得EXCEL格式
-            GetWorkbookStyle(workbook);
-
-            ISheet sheet = workbook.CreateSheet(sheetName);
-            //表頭 
-            IRow row = sheet.CreateRow(0);
-            row.CreateCell(0).SetCellValue("分提單號");
-            row.CreateCell(1).SetCellValue("稅金支付方式");
-            row.CreateCell(2).SetCellValue("派件公司");
-
-            row.GetCell(0).CellStyle = cs_Center;
-            row.GetCell(1).CellStyle = cs_Center;
-            row.GetCell(2).CellStyle = cs_Center;
-
-            sheet.SetColumnWidth(0, 5000);
-            sheet.SetColumnWidth(1, 5000);
-            sheet.SetColumnWidth(2, 5000);
-          
-            for (int i = 0; i < dt_Report.Rows.Count; i++)
-            {
-                row = sheet.CreateRow(i + 1);
-                row.CreateCell(0).SetCellValue(dt_Report.Rows[i]["TrackingNo"].ToString());
-                row.CreateCell(1).SetCellValue(dt_Report.Rows[i]["TAX_PAYMENT"].ToString());
-                row.CreateCell(2).SetCellValue(dt_Report.Rows[i]["TRANS_TAXPAYMENT"].ToString());
-            }
-        }
-
-        /// <summary>
-        /// Excel Style
-        /// </summary>
-        /// <param name="workbook"></param>
-        void GetWorkbookStyle(IWorkbook workbook)
-        {
-            //藍色的Style
-            fontB = workbook.CreateFont();
-            fontB.Color = NPOI.SS.UserModel.IndexedColors.Blue.Index;
-
-            font1 = (XSSFFont)workbook.CreateFont();
-            //標題
-            cs_Title = (XSSFCellStyle)workbook.CreateCellStyle();
-            cs_Title.Alignment = NPOI.SS.UserModel.HorizontalAlignment.Center;
-            cs_Title.VerticalAlignment = NPOI.SS.UserModel.VerticalAlignment.Center;
-            //標題
-            cs_Title_Left = (XSSFCellStyle)workbook.CreateCellStyle();
-            cs_Title_Left.Alignment = NPOI.SS.UserModel.HorizontalAlignment.Left;
-            cs_Title_Left.VerticalAlignment = NPOI.SS.UserModel.VerticalAlignment.Center;
-            //cs_Title.BorderTop = BorderStyle.Thin;
-            //cs_Title.BorderBottom = BorderStyle.Thin;
-            //cs_Title.BorderLeft = BorderStyle.Thin;
-            //cs_Title.BorderRight = BorderStyle.Thin;
-            //cs_Title.SetFont(font1);
-
-            cs_Center = (XSSFCellStyle)workbook.CreateCellStyle();
-            cs_Center.WrapText = true;//設置換行這個要先設置
-            cs_Center.Alignment = NPOI.SS.UserModel.HorizontalAlignment.Center;
-            cs_Center.VerticalAlignment = NPOI.SS.UserModel.VerticalAlignment.Center;
-            //cs_Center.BorderTop = BorderStyle.Thin;
-            //cs_Center.BorderBottom = BorderStyle.Thin;
-            //cs_Center.BorderLeft = BorderStyle.Thin;
-            //cs_Center.BorderRight = BorderStyle.Thin;
-
-            cs_Center_Blue = (XSSFCellStyle)workbook.CreateCellStyle();
-            cs_Center_Blue.Alignment = NPOI.SS.UserModel.HorizontalAlignment.Center;
-            cs_Center_Blue.VerticalAlignment = NPOI.SS.UserModel.VerticalAlignment.Center;
-            //cs_Center_Blue.BorderTop = BorderStyle.Thin;
-            //cs_Center_Blue.BorderBottom = BorderStyle.Thin;
-            //cs_Center_Blue.BorderLeft = BorderStyle.Thin;
-            //cs_Center_Blue.BorderRight = BorderStyle.Thin;
-            cs_Center_Blue.SetFont(fontB);
-
-            format = (XSSFDataFormat)workbook.CreateDataFormat();
-            cs_Int = (XSSFCellStyle)workbook.CreateCellStyle();
-            //cs_Int.BorderTop = BorderStyle.Thin;
-            //cs_Int.BorderBottom = BorderStyle.Thin;
-            //cs_Int.BorderLeft = BorderStyle.Thin;
-            //cs_Int.BorderRight = BorderStyle.Thin;
-            cs_Int.DataFormat = format.GetFormat("#,##0");
-
-            cs_Int_Blue = (XSSFCellStyle)workbook.CreateCellStyle();
-            //cs_Int_Blue.BorderTop = BorderStyle.Thin;
-            //cs_Int_Blue.BorderBottom = BorderStyle.Thin;
-            //cs_Int_Blue.BorderLeft = BorderStyle.Thin;
-            //cs_Int_Blue.BorderRight = BorderStyle.Thin;
-            cs_Int_Blue.DataFormat = format.GetFormat("#,##0");
-            cs_Int_Blue.SetFont(fontB);
-
-            cs_Double = (XSSFCellStyle)workbook.CreateCellStyle();
-            //cs_Double.BorderTop = BorderStyle.Thin;
-            //cs_Double.BorderBottom = BorderStyle.Thin;
-            //cs_Double.BorderLeft = BorderStyle.Thin;
-            //cs_Double.BorderRight = BorderStyle.Thin;
-            cs_Double.DataFormat = format.GetFormat("#,##0.000");
-
-            cs_Percent2 = (XSSFCellStyle)workbook.CreateCellStyle();
-            //cs_Percent.BorderTop = NPOI.SS.UserModel.BorderStyle.Thin;
-            //cs_Percent.BorderBottom = NPOI.SS.UserModel.BorderStyle.Thin;
-            //cs_Percent.BorderLeft = NPOI.SS.UserModel.BorderStyle.Thin;
-            //cs_Percent.BorderRight = NPOI.SS.UserModel.BorderStyle.Thin;
-            cs_Percent2.DataFormat = format.GetFormat("0.000%");
-            cs_Percent2.SetFont(font1);
-
-
-            dateStyle = (XSSFCellStyle)workbook.CreateCellStyle();
-            dateStyle.DataFormat = format.GetFormat("yyyy/mm/dd hh:mm:ss");
-
-            date2Style = (XSSFCellStyle)workbook.CreateCellStyle();
-            date2Style.DataFormat = format.GetFormat("yyyy/mm/dd");
-
         }
 
         /// <summary>
@@ -396,10 +256,6 @@ namespace JETFTAX.Controllers
 
         //    return Json(resopnseModel);
         //}
-
-
-
-
 
     }
 }

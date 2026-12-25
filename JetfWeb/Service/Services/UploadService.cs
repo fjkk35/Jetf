@@ -10,7 +10,7 @@ using System.Text;
 
 namespace Service.Services
 {
-    public class UploadService : _BaseService
+    public partial class UploadService : _BaseService
     {
         public UploadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)

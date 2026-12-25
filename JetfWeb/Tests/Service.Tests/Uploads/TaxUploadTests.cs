@@ -7,6 +7,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Service.EnumTax;
+using Service.Models;
+using Service.Services.SeaTaxUpload;
 using Xunit;
 
 namespace Service.Tests.Uploads
@@ -14,6 +17,24 @@ namespace Service.Tests.Uploads
     /// <summary>海運 G 類稅金與空快代收銷帳的檔案解析。檔案由測試產生，不連線到華儲或遠雄網站。</summary>
     public class TaxUploadTests
     {
+        [Theory]
+        [InlineData("tpct0102.xlsx", ".xlsx", SeaTaxType.TPCT, "")]
+        [InlineData("鼎泰0102.xlsx", ".xlsx", SeaTaxType.DTKL, "")]
+        [InlineData("台中港0102.xlsx", ".xlsx", SeaTaxType.JSTC, "")]
+        [InlineData("tpct0102.xls", ".xls", SeaTaxType.TPCT, "海運-[台北貨櫃]副檔名需為xlsx")]
+        [InlineData("萬海0102.xlsx", ".xlsx", SeaTaxType.TPCT, "海運-[台北貨櫃]檔名不包含tpct或TPCT，請確認")]
+        [InlineData("港務0103.xlsx", ".xlsx", SeaTaxType.TIPC, "海運-檔名日期需和上傳日期相同")]
+        public void 海運稅金檔名規則(string fileName, string fileType, SeaTaxType taxType, string expected)
+        {
+            var result = (ResponseModel)Target.Call<SeaTaxUploadService>("ValidateFile", fileName, fileType, taxType, "20260102");
+
+            Assert.Equal((expected.Length == 0 ? Status.success : Status.error, expected), (result.status, result.msg ?? ""));
+        }
+
+        [Fact]
+        public void 每種海運稅金類型都有檔名規則() =>
+            Assert.All(Enum.GetValues(typeof(SeaTaxType)).Cast<SeaTaxType>(), type => Target.Call<SeaTaxUploadService>("ValidateFile", "x", ".xlsx", type, "20260102"));
+
         private static readonly object[] SeaHeaders =
         {
             "倉儲", "分提單號", "派送單號", "稅金", "報關費", "到付款", "代收手續", "稅金類別", "客戶名", "客戶"

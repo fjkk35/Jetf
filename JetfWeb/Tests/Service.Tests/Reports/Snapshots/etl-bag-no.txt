@@ -1,0 +1,5 @@
+﻿[空快錯單袋號]
+1: "袋號" | "主號" | "分提單號"
+2: "BAGNO1" | "MAINNUMBER1" | "TRACKINGNO1"
+3: "BAGNO2" | "MAINNUMBER2" | "TRACKINGNO2"
+4: "BAGNO3" | "MAINNUMBER3" | "TRACKINGNO3"

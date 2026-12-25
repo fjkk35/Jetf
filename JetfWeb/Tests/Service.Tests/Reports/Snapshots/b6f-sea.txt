@@ -1,0 +1,5 @@
+﻿[拆袋明細表]
+1: "作業地區" | "主號" | "分提單號" | "PDT訊息" | "掃描人員" | "掃描時間"
+2: "DATATYPE1" | "MAINNUMBER1" | "TRACKINGNO1" | "PDTMESSAGE1" | "SCAN_UPLOAD_OPE1" | 2026-01-02 09:45:00 {yyyy/mm/dd hh:mm:ss}
+3: "DATATYPE2" | "MAINNUMBER2" | "TRACKINGNO2" | "PDTMESSAGE2" | "SCAN_UPLOAD_OPE2" | 2026-01-03 09:45:00 {yyyy/mm/dd hh:mm:ss}
+4: "DATATYPE3" | "MAINNUMBER3" | "TRACKINGNO3" | "PDTMESSAGE3" | "SCAN_UPLOAD_OPE3"

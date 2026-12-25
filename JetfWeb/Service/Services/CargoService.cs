@@ -18,7 +18,7 @@ using System.Threading.Tasks;
 
 namespace Service.Services
 {
-    public class CargoService
+    public partial class CargoService
     {
         private readonly SqlConnection conn;
         private readonly GlobalService _globalService;

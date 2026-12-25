@@ -1,0 +1,6 @@
+﻿[報表]
+1: "項次" | "狀態" | "調整日" | "作業日期" | "倉儲" | "客戶" | "清關袋號" | "運單號" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "納稅義務人" | "電話" | "備註" | "派件公司" | "稅金類別"
+2: 1 | "MEMO1" | "MODIFY_DATADATE1" | "DATADATE1" | "SOURCE1" | "CUST_NAME1" | "TRACKINGNO1" | "DLV_INV1" | 0 | 193 | 151 | 120 | 114 | 121 | "RECIPIENT1" | "RECPHONE1" | "併單" | "DLV_COM1" | "不包稅"
+3: 2 | "MEMO2" | "MODIFY_DATADATE2" | "DATADATE2" | "SOURCE2" | "CUST_NAME2" | "TRACKINGNO2" | "DLV_INV2" | 200 | 293 | 251 | 220 | 214 | 221 | "RECIPIENT2" | "RECPHONE2" | "G類" | "DLV_COM2" | "包稅"
+4: 3 | "MEMO3" | "MODIFY_DATADATE3" | "DATADATE3" | "SOURCE3" | "CUST_NAME3" | "TRACKINGNO3" | "DLV_INV3" | 300 | 393 | 351 | 320 | 314 | 321 | "RECIPIENT3" | "RECPHONE3" | "單" | "DLV_COM3" | "收客匯款"
+5: 4 | "MEMO4" | "MODIFY_DATADATE4" | "DATADATE4" | "SOURCE4" | "CUST_NAME4" | "TRACKINGNO4" | "DLV_INV4" | 400 | 493 | 451 | 420 | 414 | 421 | "RECIPIENT4" | "RECPHONE4" | "單" | "DLV_COM4" | "客戶付款"

@@ -17,7 +17,7 @@
 | 選單 | 網址 | 權限 | 程式位置 |
 | --- | --- | --- | --- |
 | 空快清關明細表 | `/EtlClearanceDetails/Index` | `EtlClearanceDetails` | `JETFTAX/Controllers/EtlClearanceDetailsController.cs`、`Service/Services/EtlClearanceDetails/EtlClearanceDetailsService.cs` |
-| 空快清關主號明細表 | `/CCLWork/ETLCCLMainDetails` | `EtlClearanceMainDetails` | `JETFTAX/Controllers/CCLWorkController.cs`、`Service/Services/CCLWorkService.cs` |
+| 空快清關主號明細表 | `/CCLWork/ETLCCLMainDetails` | `EtlClearanceMainDetails` | `JETFTAX/Controllers/CCLWorkController.cs`、`Service/Services/CCLWorkService.cs`、`CCLWorkService.Excel.cs` |
 | 空快B6F錯單G報表 | `/EtlErrorG/Index` | 下載要 `EtlErrorG`；開啟畫面不檢查 | `JETFTAX/Controllers/EtlErrorGController.cs`、`Service/Services/EtlErrorG/EtlErrorGService.cs` |
 
 ## 空快清關明細表

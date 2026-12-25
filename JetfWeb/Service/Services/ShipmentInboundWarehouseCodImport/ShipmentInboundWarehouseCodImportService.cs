@@ -50,6 +50,61 @@ namespace Service.Services.ShipmentInboundWarehouseCodImport
         }
 
         /// <summary>
+        /// 建立上傳用的 Excel 範例。
+        /// </summary>
+        /// <returns>Excel 檔案內容。</returns>
+        public byte[] CreateExample()
+        {
+            var workbook = new XSSFWorkbook();
+            try
+            {
+                var sheet = workbook.CreateSheet("倉庫代收");
+                var headerRow = sheet.CreateRow(0);
+                var headerStyle = workbook.CreateCellStyle();
+                var headerFont = workbook.CreateFont();
+                headerFont.IsBold = true;
+                headerStyle.SetFont(headerFont);
+                for (var index = 0; index < RequiredHeaders.Length; index++)
+                {
+                    var cell = headerRow.CreateCell(index);
+                    cell.SetCellValue(RequiredHeaders[index]);
+                    cell.CellStyle = headerStyle;
+                }
+
+                var dataRow = sheet.CreateRow(1);
+                dataRow.CreateCell(0).SetCellValue("05705950927");
+                dataRow.CreateCell(1).SetCellValue("20260701061111781");
+                dataRow.CreateCell(2).SetCellValue(1);
+                dataRow.CreateCell(3).SetCellValue("久爺-maogougo");
+                dataRow.CreateCell(4).SetCellValue("王小明");
+                dataRow.CreateCell(5).SetCellValue(string.Empty);
+                dataRow.CreateCell(6).SetCellValue("0911123456");
+                dataRow.CreateCell(7).SetCellValue("日翊物流");
+                dataRow.CreateCell(8).SetCellValue("0001");
+                dataRow.CreateCell(9).SetCellValue("配送完成");
+                dataRow.CreateCell(10).SetCellValue(1000);
+                dataRow.CreateCell(11).SetCellValue("正物流");
+                dataRow.CreateCell(12).SetCellValue("B400000000001");
+                dataRow.CreateCell(13).SetCellValue("已完成");
+
+                for (var index = 0; index < RequiredHeaders.Length; index++)
+                {
+                    sheet.AutoSizeColumn(index);
+                }
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.Write(stream);
+                    return stream.ToArray();
+                }
+            }
+            finally
+            {
+                workbook.Close();
+            }
+        }
+
+        /// <summary>
         /// 讀取 Excel、檢查重複資料並批次寫入 FEE_MASTER_COD。
         /// </summary>
         /// <param name="filePath">已保存的 Excel 檔案路徑。</param>

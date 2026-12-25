@@ -6,11 +6,14 @@ using System.Text;
 
 namespace Service.Services
 {
-    public class DownloadService : _BaseService
+    public partial class DownloadService : _BaseService
     {
-        public DownloadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly GlobalService _globalService;
+
+        public DownloadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, GlobalService globalService)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _globalService = globalService;
         }
 
         /// <summary>

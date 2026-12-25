@@ -1,0 +1,5 @@
+﻿[拆袋明細表]
+1: "航班日期" | "申請單位" | "航班號" | "主號" | "袋號" | "申請拆袋分提單號" | "備註" | "袋號掃描時間" | "分提單號掃描時間" | "袋號掃描人員" | "分提單號掃描人員" | "ZZZA上傳時間"
+2: "FLIGHTDATE1" | "CUSTOMER1" | "FLIGHTNUMBER1" | "MAINNUMBER1" | "BAGNO1" | "TRACKINGNO1" | "REMARK1" | 2026-01-02 09:45:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-02 08:58:00 {yyyy/mm/dd hh:mm:ss} | "SCAN_UPLOAD_OPE1" | "SCAN_UPLOAD_OPE21" | 2026-01-02 08:50:00 {yyyy/mm/dd hh:mm:ss}
+3: "FLIGHTDATE2" | "CUSTOMER2" | "FLIGHTNUMBER2" | "MAINNUMBER2" | "BAGNO2" | "TRACKINGNO2" | "REMARK2" | 2026-01-03 09:45:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-03 08:58:00 {yyyy/mm/dd hh:mm:ss} | "SCAN_UPLOAD_OPE2" | "SCAN_UPLOAD_OPE22" | 2026-01-03 08:50:00 {yyyy/mm/dd hh:mm:ss}
+4: "FLIGHTDATE3" | "CUSTOMER3" | "FLIGHTNUMBER3" | "MAINNUMBER3" | "BAGNO3" | "TRACKINGNO3" | "REMARK3" |  |  | "SCAN_UPLOAD_OPE3" | "SCAN_UPLOAD_OPE23"

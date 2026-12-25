@@ -13,7 +13,7 @@ using System.Linq;
 
 namespace Service.Services.DownloadEtlNew
 {
-    public class DownloadEtlNewService : _BaseService
+    public partial class DownloadEtlNewService : _BaseService
     {
         private const string AirSourceType = "3";
         private const string TactSource = "tact";
@@ -22,6 +22,7 @@ namespace Service.Services.DownloadEtlNew
         private const int CommandTimeoutSeconds = 600;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly TaxTransferGuardService _taxTransferGuardService;
+        private readonly GlobalService _globalService;
 
         /// <summary>
         /// 初始化物流代收檔下載服務。
@@ -32,10 +33,12 @@ namespace Service.Services.DownloadEtlNew
         public DownloadEtlNewService(
             JetfDbContext jetfDbContext,
             DataCenterDbContext dataCenterDbContext,
-            TaxTransferGuardService taxTransferGuardService)
+            TaxTransferGuardService taxTransferGuardService,
+            GlobalService globalService)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _taxTransferGuardService = taxTransferGuardService;
+            _globalService = globalService;
         }
 
         /// <summary>
