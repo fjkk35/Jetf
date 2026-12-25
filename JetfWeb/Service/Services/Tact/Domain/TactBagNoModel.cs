@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,92 +7,92 @@ using System.Threading.Tasks;
 namespace Service.Services.Tact.Domain
 {
     /// <summary>
-    /// Tact ¨Ö³U¸¹¬d¸ßµ²ªG
+    /// Tact ä½µè¢‹è™ŸæŸ¥è©¢çµæœ
     /// </summary>
     public class TactBagNoModel
     {
         /// <summary>
-        /// ¨Ö³U¸¹
+        /// ä½µè¢‹è™Ÿ
         /// </summary>
         public string BagNumber { get; set; }
 
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string Mwb { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ³øÃöÃş§O
+        /// å ±é—œé¡åˆ¥
         /// </summary>
         public string DeclType { get; set; }
 
         /// <summary>
-        /// ³ø³æ¸¹½X
+        /// å ±å–®è™Ÿç¢¼
         /// </summary>
         public string DeclNo { get; set; }
 
         /// <summary>
-        /// ³qÃö¤è¦¡
+        /// é€šé—œæ–¹å¼
         /// </summary>
         public string ClearanceType { get; set; }
 
         /// <summary>
-        /// ¥Ó³ø¥ó¼Æ
+        /// ç”³å ±ä»¶æ•¸
         /// </summary>
         public string Piece { get; set; }
 
         /// <summary>
-        /// ¶i­Ü¥ó¼Æ
+        /// é€²å€‰ä»¶æ•¸
         /// </summary>
         public string GciPiece { get; set; }
 
         /// <summary>
-        /// ¥X­Ü¥ó¼Æ
+        /// å‡ºå€‰ä»¶æ•¸
         /// </summary>
         public string GcoPiece { get; set; }
 
         /// <summary>
-        /// ¥Ó³ø­«¶q
+        /// ç”³å ±é‡é‡
         /// </summary>
         public string Weight { get; set; }
 
         /// <summary>
-        /// ¶i­Ü­«¶q
+        /// é€²å€‰é‡é‡
         /// </summary>
         public string GciWeight { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public string GciDate1 { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public string GcoDate1 { get; set; }
 
         /// <summary>
-        /// ¯è¾÷¯Z¦¸
+        /// èˆªæ©Ÿç­æ¬¡
         /// </summary>
         public string FlightNo { get; set; }
 
         /// <summary>
-        /// §ó§ï«á³ø³æ¸¹
+        /// æ›´æ”¹å¾Œå ±å–®è™Ÿ
         /// </summary>
         public string UpdateDecl { get; set; }
 
         /// <summary>
-        /// ­p¶Oª÷ÃB
+        /// è¨ˆè²»é‡‘é¡
         /// </summary>
         public string Amount { get; set; }
 
         /// <summary>
-        /// ³Æµù
+        /// å‚™è¨»
         /// </summary>
         public string Remark { get; set; }
     }

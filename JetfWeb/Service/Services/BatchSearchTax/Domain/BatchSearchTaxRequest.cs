@@ -1,12 +1,12 @@
-namespace Service.Services.BatchSearchTax.Domain
+ï»¿namespace Service.Services.BatchSearchTax.Domain
 {
     /// <summary>
-    /// §å¶q¬d¸ß½Ğ¨D¼Ò«¬
+    /// æ‰¹é‡æŸ¥è©¢è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class BatchSearchTaxRequest
     {
         /// <summary>
-        /// ª«¬y³f¸¹¦Cªí¡]´«¦æ¤À¹j¡^
+        /// ç‰©æµè²¨è™Ÿåˆ—è¡¨ï¼ˆæ›è¡Œåˆ†éš”ï¼‰
         /// </summary>
         public string DlvInvList { get; set; }
     }

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Models.SeaClearanceCustomer
 {
     /// <summary>
-    /// ®ü§Ö«á¬q«È¤á¼Ò«¬
+    /// æµ·å¿«å¾Œæ®µå®¢æˆ¶æ¨¡å‹
     /// </summary>
     public class SeaClearanceCustomerModel
     {
@@ -16,7 +16,7 @@ namespace Service.Models.SeaClearanceCustomer
     }
 
     /// <summary>
-    /// ¥i¥Î«È¤á¼Ò«¬¡]¨Ó·½¦Û DATA_CENTER¡^
+    /// å¯ç”¨å®¢æˆ¶æ¨¡å‹ï¼ˆä¾†æºè‡ª DATA_CENTERï¼‰
     /// </summary>
     public class AvailableCustomerModel
     {
@@ -26,11 +26,11 @@ namespace Service.Models.SeaClearanceCustomer
     }
 
     /// <summary>
-    /// §å¶q¾Ş§@½Ğ¨D¼Ò«¬
+    /// æ‰¹é‡æ“ä½œè«‹æ±‚æ¨¡å‹
     /// </summary>
     public class CustomerBatchOperationModel
     {
         public List<string> CustomerCodes { get; set; }
-        public string Operation { get; set; } // "Add" ©Î "Delete"
+        public string Operation { get; set; } // "Add" æˆ– "Delete"
     }
 }

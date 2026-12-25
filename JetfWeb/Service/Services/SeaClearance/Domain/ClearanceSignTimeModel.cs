@@ -1,16 +1,16 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SeaClearance.Domain
 {
     public class ClearanceSignTimeModel
     {
         /// <summary>
-        /// ¤J­Ü¤é´Á
+        /// å…¥å€‰æ—¥æœŸ
         /// </summary>
         public DateTime? SignInTime { get; set; }
 
         /// <summary>
-        /// ¥X­Ü¤é´Á
+        /// å‡ºå€‰æ—¥æœŸ
         /// </summary>
         public DateTime? SignOutTime { get; set; }
     }

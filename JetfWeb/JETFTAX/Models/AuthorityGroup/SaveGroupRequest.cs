@@ -1,33 +1,33 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace JETFTAX.Models.AuthorityGroup
 {
     /// <summary>
-    /// ·s¼W/­×§ïÅv­­¸s²Õ½Ğ¨Dª«¥ó
+    /// æ–°å¢/ä¿®æ”¹æ¬Šé™ç¾¤çµ„è«‹æ±‚ç‰©ä»¶
     /// </summary>
     public class SaveGroupRequest
     {
         /// <summary>
-        /// ¸s²ÕID¡]­×§ï®É¨Ï¥Î¡^
+        /// ç¾¤çµ„IDï¼ˆä¿®æ”¹æ™‚ä½¿ç”¨ï¼‰
         /// </summary>
         public int? Id { get; set; }
 
         /// <summary>
-        /// ¸s²Õ¦WºÙ
+        /// ç¾¤çµ„åç¨±
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿é¤J¸s²Õ¦WºÙ")]
-        [StringLength(50, ErrorMessage = "¸s²Õ¦WºÙ¤£¯à¶W¹L50­Ó¦r¤¸")]
+        [Required(ErrorMessage = "è«‹è¼¸å…¥ç¾¤çµ„åç¨±")]
+        [StringLength(50, ErrorMessage = "ç¾¤çµ„åç¨±ä¸èƒ½è¶…é50å€‹å­—å…ƒ")]
         public string GroupName { get; set; }
 
         /// <summary>
-        /// ³Æµù
+        /// å‚™è¨»
         /// </summary>
-        [StringLength(200, ErrorMessage = "³Æµù¤£¯à¶W¹L200­Ó¦r¤¸")]
+        [StringLength(200, ErrorMessage = "å‚™è¨»ä¸èƒ½è¶…é200å€‹å­—å…ƒ")]
         public string Memo { get; set; }
 
         /// <summary>
-        /// Åv­­ID²M³æ
+        /// æ¬Šé™IDæ¸…å–®
         /// </summary>
         public List<string> AuthorityIds { get; set; }
     }

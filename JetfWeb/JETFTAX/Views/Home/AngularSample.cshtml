@@ -1,14 +1,14 @@
-@model dynamic
+ï»¿@model dynamic
 
 @{
-    ViewBag.Title = "Angular½d¨Ò";
+    ViewBag.Title = "Angularç¯„ä¾‹";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <div class="container-fluid">
     <!-- Page Heading -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Angular½d¨Ò</h1>
+        <h1 class="h3 mb-0 text-gray-800">Angularç¯„ä¾‹</h1>
     </div>
 
     <div class="row" ng-cloak>
@@ -16,15 +16,15 @@
         <div class="col-lg-6 mb-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">¸ê®Æ¸j©w½d¨Ò</h6>
+                    <h6 class="m-0 font-weight-bold text-primary">è³‡æ–™ç¶å®šç¯„ä¾‹</h6>
                 </div>
                 <div class="card-body">
                     <div class="form-group">
-                        <label for="exampleInputName">¿é¤J¦WºÙ</label>
-                        <input type="text" class="form-control" id="exampleInputName" ng-model="vm.name" placeholder="½Ğ¿é¤J¦WºÙ">
+                        <label for="exampleInputName">è¼¸å…¥åç¨±</label>
+                        <input type="text" class="form-control" id="exampleInputName" ng-model="vm.name" placeholder="è«‹è¼¸å…¥åç¨±">
                     </div>
                     <div class="form-group">
-                        <p>±z¿é¤Jªº¦WºÙ¬O: <strong>{{vm.name || '¥¼¿é¤J'}}</strong></p>
+                        <p>æ‚¨è¼¸å…¥çš„åç¨±æ˜¯: <strong>{{vm.name || 'æœªè¼¸å…¥'}}</strong></p>
                     </div>
                 </div>
             </div>
@@ -34,13 +34,13 @@
         <div class="col-lg-6 mb-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">¦Cªí½d¨Ò</h6>
+                    <h6 class="m-0 font-weight-bold text-primary">åˆ—è¡¨ç¯„ä¾‹</h6>
                 </div>
                 <div class="card-body">
                     <div class="input-group mb-3">
-                        <input type="text" class="form-control" ng-model="vm.newItem" placeholder="·s¶µ¥Ø">
+                        <input type="text" class="form-control" ng-model="vm.newItem" placeholder="æ–°é …ç›®">
                         <div class="input-group-append">
-                            <button class="btn btn-outline-secondary" type="button" ng-click="vm.addItem()">·s¼W</button>
+                            <button class="btn btn-outline-secondary" type="button" ng-click="vm.addItem()">æ–°å¢</button>
                         </div>
                     </div>
                     <ul class="list-group">
@@ -50,7 +50,7 @@
                                 <span>&times;</span>
                             </button>
                         </li>
-                        <li class="list-group-item text-muted" ng-if="vm.items.length === 0">¥Ø«e¨S¦³¶µ¥Ø</li>
+                        <li class="list-group-item text-muted" ng-if="vm.items.length === 0">ç›®å‰æ²’æœ‰é …ç›®</li>
                     </ul>
                 </div>
             </div>
@@ -65,10 +65,10 @@
             var vm = this;
             
             // Controller properties
-            vm.title = '¶i¤f§Ö»¼ºŞ²z¨t²Î';
+            vm.title = 'é€²å£å¿«éç®¡ç†ç³»çµ±';
             vm.name = '';
             vm.newItem = '';
-            vm.items = ['¶µ¥Ø¤@', '¶µ¥Ø¤G', '¶µ¥Ø¤T'];
+            vm.items = ['é …ç›®ä¸€', 'é …ç›®äºŒ', 'é …ç›®ä¸‰'];
             
             // Controller methods
             vm.initialize = initialize;

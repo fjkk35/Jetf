@@ -1,91 +1,91 @@
-using Service.Models.EtlCustWorkLoad;
+ï»¿using Service.Models.EtlCustWorkLoad;
 using System;
 using System.Collections.Generic;
 
 namespace Service.Services.EtlCustomerWorkLoadReport.Domain
 {
     /// <summary>
-    /// ªÅ§Ö«È¤á§@·~¶q³øªí(³ÕÂ×®æ¦¡)¨C¦C¸ê®Æ¼Ò«¬
+    /// ç©ºå¿«å®¢æˆ¶ä½œæ¥­é‡å ±è¡¨(åšè±æ ¼å¼)æ¯åˆ—è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustWorkLoadReportRowModel
     {
         /// <summary>
-        /// ¬£¥ó¤½¥q½s¸¹
+        /// æ´¾ä»¶å…¬å¸ç·¨è™Ÿ
         /// </summary>
         public int? TransNo { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¦WºÙ
+        /// æ´¾ä»¶å…¬å¸åç¨±
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CustName { get; set; }
 
         /// <summary>
-        /// ¥D´£³æ¸¹
+        /// ä¸»æå–®è™Ÿ
         /// </summary>
         public string Mainnumber { get; set; }
 
         /// <summary>
-        /// ­ì³æ³U¼Æ
+        /// åŸå–®è¢‹æ•¸
         /// </summary>
         public int TotalBlNo { get; set; }
 
         /// <summary>
-        /// ­ì³æ¥ó¼Æ
+        /// åŸå–®ä»¶æ•¸
         /// </summary>
         public int TotalPiece { get; set; }
 
         /// <summary>
-        /// GW (¤ò­«)
+        /// GW (æ¯›é‡)
         /// </summary>
         public double TotalGW { get; set; }
 
         /// <summary>
-        /// ¤J­Ü³U¼Æ
+        /// å…¥å€‰è¢‹æ•¸
         /// </summary>
         public int TotalInBlNo { get; set; }
 
         /// <summary>
-        /// ¥X­Ü³U¼Æ
+        /// å‡ºå€‰è¢‹æ•¸
         /// </summary>
         public int TotalOutBlNo { get; set; }
 
         /// <summary>
-        /// C3³U¼Æ(¤w¤J­Ü ¥¼¥X­Ü)
+        /// C3è¢‹æ•¸(å·²å…¥å€‰ æœªå‡ºå€‰)
         /// </summary>
         public int TotalC3BlNo { get; set; }
 
         /// <summary>
-        /// ¥¼¨£³U¼Æ(¥¼¤J­Ü)
+        /// æœªè¦‹è¢‹æ•¸(æœªå…¥å€‰)
         /// </summary>
         public int TotalNoBlNo { get; set; }
 
         /// <summary>
-        /// A03³U¼Æ
+        /// A03è¢‹æ•¸
         /// </summary>
         public int TotalA03BlNo { get; set; }
 
         /// <summary>
-        /// B6F³U¼Æ
+        /// B6Fè¢‹æ•¸
         /// </summary>
         public int TotalB6FBlNo { get; set; }
 
         /// <summary>
-        /// ²§±`³U¸¹¦r¦ê
+        /// ç•°å¸¸è¢‹è™Ÿå­—ä¸²
         /// </summary>
         public string ErrorBlNo { get; set; }
 
         /// <summary>
-        /// ¯Z¦¸¨ì¹F¸ê°T
+        /// ç­æ¬¡åˆ°é”è³‡è¨Š
         /// </summary>
         public CustWorkLoadArriveInfo ArriveInfo { get; set; }
 
         /// <summary>
-        /// ¥X­Ü¤é´Á¦Cªí
+        /// å‡ºå€‰æ—¥æœŸåˆ—è¡¨
         /// </summary>
         public List<SignOutTimeModel> SignOutDateList { get; set; }
     }

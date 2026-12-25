@@ -1,94 +1,94 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SjlBatchImport.Domain
 {
     /// <summary>
-    /// ±¶§Q¦«¹B¸ê®Æ¬d¸ßµ²ªG¡C
+    /// æ·åˆ©æ‰˜é‹è³‡æ–™æŸ¥è©¢çµæœã€‚
     /// </summary>
     public class SjlShippingDataModel
     {
         /// <summary>
-        /// ¹B°e½s¸¹¡C
+        /// é‹é€ç·¨è™Ÿã€‚
         /// </summary>
         public string JetfSerial { get; set; }
 
         /// <summary>
-        /// ³æ¾Ú½s¸¹¡C
+        /// å–®æ“šç·¨è™Ÿã€‚
         /// </summary>
         public string BagNumber { get; set; }
 
         /// <summary>
-        /// ½s¸¹¡C
+        /// ç·¨è™Ÿã€‚
         /// </summary>
         public string Seq { get; set; }
 
         /// <summary>
-        /// ¦¬¥ó¤H¡C
+        /// æ”¶ä»¶äººã€‚
         /// </summary>
         public string Importer { get; set; }
 
         /// <summary>
-        /// ¬£°e¤é¡C
+        /// æ´¾é€æ—¥ã€‚
         /// </summary>
         public DateTime? DeliveryDate { get; set; }
 
         /// <summary>
-        /// ¨ä¥L¶O¥Î¡C
+        /// å…¶ä»–è²»ç”¨ã€‚
         /// </summary>
         public decimal? OtherFee { get; set; }
 
         /// <summary>
-        /// ¥N¦¬¡C
+        /// ä»£æ”¶ã€‚
         /// </summary>
         public decimal? Cod { get; set; }
 
         /// <summary>
-        /// ¦a§}¡C
+        /// åœ°å€ã€‚
         /// </summary>
         public string ImporterAddr { get; set; }
 
         /// <summary>
-        /// «~¦W¡C
+        /// å“åã€‚
         /// </summary>
         public string ItemName { get; set; }
 
         /// <summary>
-        /// ¥ó¼Æ¡C
+        /// ä»¶æ•¸ã€‚
         /// </summary>
         public int? Qty { get; set; }
 
         /// <summary>
-        /// §÷¿n¡C
+        /// æç©ã€‚
         /// </summary>
         public decimal? Volume { get; set; }
 
         /// <summary>
-        /// ­«¶q¡C
+        /// é‡é‡ã€‚
         /// </summary>
         public decimal? Gw { get; set; }
 
         /// <summary>
-        /// ¦¬¥ó¤H¹q¸Ü¡C
+        /// æ”¶ä»¶äººé›»è©±ã€‚
         /// </summary>
         public string ImporterPhone { get; set; }
 
         /// <summary>
-        /// ­×§ï¤H­û¡C
+        /// ä¿®æ”¹äººå“¡ã€‚
         /// </summary>
         public string UpdatedOpe { get; set; }
 
         /// <summary>
-        /// ­×§ï®É¶¡¡C
+        /// ä¿®æ”¹æ™‚é–“ã€‚
         /// </summary>
         public DateTime? UpdatedTime { get; set; }
 
         /// <summary>
-        /// ¤W¶Ç¤H­û¡C
+        /// ä¸Šå‚³äººå“¡ã€‚
         /// </summary>
         public string CreatedOpe { get; set; }
 
         /// <summary>
-        /// ¤W¶Ç®É¶¡¡C
+        /// ä¸Šå‚³æ™‚é–“ã€‚
         /// </summary>
         public DateTime? CreatedTime { get; set; }
     }

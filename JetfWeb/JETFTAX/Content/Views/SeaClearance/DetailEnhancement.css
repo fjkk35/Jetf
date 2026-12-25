@@ -1,8 +1,8 @@
-/* ¼W±j±ÂÅvªí³æ¾ú¥v°O¿ıªí®æªº©T©wªíÀY®ÄªG */
+ï»¿/* å¢å¼·æˆæ¬Šè¡¨å–®æ­·å²è¨˜éŒ„è¡¨æ ¼çš„å›ºå®šè¡¨é ­æ•ˆæœ */
 
-/* °òÂ¦©T©wªíÀY³]©w */
+/* åŸºç¤å›ºå®šè¡¨é ­è¨­å®š */
 .authorization-history-table thead th {
-    position: -webkit-sticky !important; /* Safari ¤ä´© */
+    position: -webkit-sticky !important; /* Safari æ”¯æ´ */
     position: sticky !important;
     top: 0 !important;
     z-index: 20 !important;
@@ -12,15 +12,15 @@
     border-top: 1px solid #dee2e6 !important;
 }
 
-/* ®e¾¹³]©w */
+/* å®¹å™¨è¨­å®š */
 .authorization-history-section {
     position: relative !important;
     overflow: auto !important;
-    /* ¨Ï¥Î CSS containment ¨ÓÀu¤Æ©Ê¯à */
+    /* ä½¿ç”¨ CSS containment ä¾†å„ªåŒ–æ€§èƒ½ */
     contain: layout style paint;
 }
 
-/* ªí®æ³]©w */
+/* è¡¨æ ¼è¨­å®š */
 .authorization-history-table {
     position: relative !important;
     width: 100% !important;
@@ -28,7 +28,7 @@
     border-spacing: 0 !important;
 }
 
-/* Modal ¤ºªº¯S§O³]©w */
+/* Modal å…§çš„ç‰¹åˆ¥è¨­å®š */
 .modal-body .authorization-history-section {
     position: relative !important;
     overflow: auto !important;
@@ -44,7 +44,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25) !important;
 }
 
-/* ­×¥¿¥i¯àªººu°Ê°İÃD */
+/* ä¿®æ­£å¯èƒ½çš„æ»¾å‹•å•é¡Œ */
 .authorization-history-section::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -64,7 +64,7 @@
     background: #a8a8a8;
 }
 
-/* °w¹ï¤£¦PÂsÄı¾¹ªº­İ®e©Ê³]©w */
+/* é‡å°ä¸åŒç€è¦½å™¨çš„å…¼å®¹æ€§è¨­å®š */
 @supports (position: sticky) {
     .authorization-history-table thead th {
         position: sticky;
@@ -72,7 +72,7 @@
     }
 }
 
-/* Firefox ¯S§O³]©w */
+/* Firefox ç‰¹åˆ¥è¨­å®š */
 @-moz-document url-prefix() {
     .authorization-history-table thead th {
         position: -moz-sticky;
@@ -82,18 +82,18 @@
     }
 }
 
-/* Edge/IE ³Æ¥Î¤è®× */
+/* Edge/IE å‚™ç”¨æ–¹æ¡ˆ */
 .authorization-history-table thead th {
     background: #f8f9fa;
     border-bottom: 2px solid #dee2e6;
 }
 
-/* ½T«Oªí®æ¤º®e¤£·|³QªíÀY¾B¾× */
+/* ç¢ºä¿è¡¨æ ¼å…§å®¹ä¸æœƒè¢«è¡¨é ­é®æ“‹ */
 .authorization-history-table tbody tr:first-child td {
     border-top: none;
 }
 
-/* ¼W±jµøÄ±®ÄªG */
+/* å¢å¼·è¦–è¦ºæ•ˆæœ */
 .authorization-history-table thead th {
     font-weight: 600;
     color: #495057;
@@ -103,7 +103,7 @@
     border-bottom: 2px solid #dee2e6;
 }
 
-/* ÅTÀ³¦¡³]­p */
+/* éŸ¿æ‡‰å¼è¨­è¨ˆ */
 @media (max-width: 768px) {
     .authorization-history-section {
         max-height: 250px;

@@ -1,74 +1,74 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.EtlErrorWork.Domain
 {
     /// <summary>
-    /// ªÅ§Ö¿ù³æ©ú²Ó¸ê®Æ¼Ò«¬
+    /// ç©ºå¿«éŒ¯å–®æ˜ç´°è³‡æ–™æ¨¡å‹
     /// </summary>
     public class EtlErrorWorkDetailsModel
     {
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string CUST { get; set; }
 
         /// <summary>
-        /// µo¥X®É¶¡
+        /// ç™¼å‡ºæ™‚é–“
         /// </summary>
         public DateTime? OUT_TIME { get; set; }
 
         /// <summary>
-        /// ¤J­Ü®É¶¡
+        /// å…¥å€‰æ™‚é–“
         /// </summary>
         public DateTime? sign_in_time { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? sign_out_time { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string HAWB { get; set; }
 
         /// <summary>
-        /// ¦¬¥ó¤H
+        /// æ”¶ä»¶äºº
         /// </summary>
         public string RECIPIENT { get; set; }
 
         /// <summary>
-        /// ¦¬¥ó¤H¹q¸Ü
+        /// æ”¶ä»¶äººé›»è©±
         /// </summary>
         public string RECPHONE { get; set; }
 
         /// <summary>
-        /// °İÃD­ì¦]
+        /// å•é¡ŒåŸå› 
         /// </summary>
         public string REASON { get; set; }
 
         /// <summary>
-        /// ¥D´£³æ¸¹
+        /// ä¸»æå–®è™Ÿ
         /// </summary>
         public string MAWB { get; set; }
 
         /// <summary>
-        /// ³U¸¹
+        /// è¢‹è™Ÿ
         /// </summary>
         public string BAG_NO { get; set; }
 
         /// <summary>
-        /// °e¹F¤é´Á
+        /// é€é”æ—¥æœŸ
         /// </summary>
         public DateTime? DELIVERYDATE { get; set; }
 
         /// <summary>
-        /// Äæ¦ìX («È¤á¥~½c¸¹)
+        /// æ¬„ä½X (å®¢æˆ¶å¤–ç®±è™Ÿ)
         /// </summary>
         public string FIELD_X { get; set; }
 
         /// <summary>
-        /// ­q³æ¸¹
+        /// è¨‚å–®è™Ÿ
         /// </summary>
         public string ORDER_NO { get; set; }
     }

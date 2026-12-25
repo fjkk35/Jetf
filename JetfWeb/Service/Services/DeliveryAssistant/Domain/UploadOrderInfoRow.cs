@@ -1,9 +1,9 @@
-namespace Service.Services.DeliveryAssistant.Domain
+﻿namespace Service.Services.DeliveryAssistant.Domain
 {
     public class UploadOrderInfoRow
     {
         /// <summary>
-        /// �Ȥ�渹
+        /// 客戶單號
         /// </summary>
         public string cusOrder { get; set; }
     }

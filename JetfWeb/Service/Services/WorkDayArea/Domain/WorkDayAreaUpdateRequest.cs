@@ -1,4 +1,4 @@
-using Service.EnumTax;
+ï»¿using Service.EnumTax;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,22 +8,22 @@ using System.Threading.Tasks;
 namespace Service.Services.WorkDayArea.Domain
 {
     /// <summary>
-    /// ¤u§@¤Ñ§@·~¦a°Ï§ó·s½Ğ¨D
+    /// å·¥ä½œå¤©ä½œæ¥­åœ°å€æ›´æ–°è«‹æ±‚
     /// </summary>
     public class WorkDayAreaUpdateRequest
     {
         /// <summary>
-        /// §@·~¦a°ÏId
+        /// ä½œæ¥­åœ°å€Id
         /// </summary>
         public int WorkAreaId { get; set; }
 
         /// <summary>
-        /// ¤é´Á
+        /// æ—¥æœŸ
         /// </summary>
         public DateTime Date { get; set; }
 
         /// <summary>
-        /// ¤é´ÁÃş«¬¡G1¤u§@¤Ñ¡A2°²¤é
+        /// æ—¥æœŸé¡å‹ï¼š1å·¥ä½œå¤©ï¼Œ2å‡æ—¥
         /// </summary>
         public int DateType { get; set; }
     }

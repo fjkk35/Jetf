@@ -1,53 +1,53 @@
-namespace Service.Services.DeliveryAssistant.Domain
+ï»¿namespace Service.Services.DeliveryAssistant.Domain
 {
     /// <summary>
-    /// ¬£°e§U²z¤W¶Ç¾ãÅéµ²ªG
+    /// æ´¾é€åŠ©ç†ä¸Šå‚³æ•´é«”çµæœ
     /// </summary>
     public class DeliveryAssistantUploadResult
     {
         /// <summary>
-        /// °U¹B¸ê®Æ API µ²ªG
+        /// è¨—é‹è³‡æ–™ API çµæœ
         /// </summary>
         public DeliveryAssistantApiResult UploadOrderInfo { get; set; }
 
         /// <summary>
-        /// ¨®¦¸ API µ²ªG
+        /// è»Šæ¬¡ API çµæœ
         /// </summary>
         public DeliveryAssistantApiResult EstablishDcShip { get; set; }
     }
 
     /// <summary>
-    /// ³æ¤@ API Åã¥Üµ²ªG
+    /// å–®ä¸€ API é¡¯ç¤ºçµæœ
     /// </summary>
     public class DeliveryAssistantApiResult
     {
         /// <summary>
-        /// Åã¥Ü¼ĞÃD
+        /// é¡¯ç¤ºæ¨™é¡Œ
         /// </summary>
         public string title { get; set; }
 
         /// <summary>
-        /// ¬O§_¦¨¥\
+        /// æ˜¯å¦æˆåŠŸ
         /// </summary>
         public bool success { get; set; }
 
         /// <summary>
-        /// µ²ªG¥N½X
+        /// çµæœä»£ç¢¼
         /// </summary>
         public string resultCode { get; set; }
 
         /// <summary>
-        /// Åã¥Ü°T®§
+        /// é¡¯ç¤ºè¨Šæ¯
         /// </summary>
         public string msg { get; set; }
 
         /// <summary>
-        /// ³æµ§¸ê®Æ
+        /// å–®ç­†è³‡æ–™
         /// </summary>
         public object row { get; set; }
 
         /// <summary>
-        /// ©ú²Ó¸ê®Æ
+        /// æ˜ç´°è³‡æ–™
         /// </summary>
         public object rows { get; set; }
     }

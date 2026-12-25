@@ -1,41 +1,41 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.PdtScanCargoArrivalTime.Domain
 {
     public class PdtScanCargoArrivalTimeQueryRow
     {
         /// <summary>
-        /// ¥DÁä
+        /// ä¸»éµ
         /// </summary>
         public string Id { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡
+        /// äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? ArrivalTime { get; set; }
 
         /// <summary>
-        /// ±½³f¤W¶Ç®É¶¡
+        /// æƒè²¨ä¸Šå‚³æ™‚é–“
         /// </summary>
         public DateTime? UploadTime { get; set; }
 
         /// <summary>
-        /// ±½´y¸ê®Æ
+        /// æƒæè³‡æ–™
         /// </summary>
         public string Data { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¥N½X
+        /// æ´¾ä»¶å…¬å¸ä»£ç¢¼
         /// </summary>
         public string TransNo { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü®É¶¡
+        /// æ›´æ–°äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? UpdateArrivalTime { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü¤H­û
+        /// æ›´æ–°äº¤å€‰äººå“¡
         /// </summary>
         public string UpdateArrivalTimeOpe { get; set; }
     }

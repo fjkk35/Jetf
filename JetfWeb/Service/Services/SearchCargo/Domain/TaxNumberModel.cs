@@ -1,9 +1,9 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-  /// µ|³æ½s¸¹¼Ò«¬
+  /// ç¨…å–®ç·¨è™Ÿæ¨¡åž‹
     /// </summary>
     internal class TaxNumberModel
     {

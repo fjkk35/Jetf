@@ -1,11 +1,11 @@
-/**
- * ¦@¥Îªº AngularJS Filters
- * ¥]§t¤é´Á®æ¦¡¤Æµ¥±`¥Î¹LÂo¾¹
+ï»¿/**
+ * å…±ç”¨çš„ AngularJS Filters
+ * åŒ…å«æ—¥æœŸæ ¼å¼åŒ–ç­‰å¸¸ç”¨éæ¿¾å™¨
  */
 (function() {
     'use strict';
 
-    // ³Ğ«Ø common filters ¼Ò²Õ
+    // å‰µå»º common filters æ¨¡çµ„
     angular.module('commonFilters', [])
         
         .filter('customDate', function () {
@@ -16,7 +16,7 @@
 
                 var formatPattern = format ? format : 'YYYY/MM/DD';
 
-                // ­Y¤é´Á¬°ªÅ©ÎµL®Ä¡Aª½±µ¦^¶ÇªÅ¦r¦ê
+                // è‹¥æ—¥æœŸç‚ºç©ºæˆ–ç„¡æ•ˆï¼Œç›´æ¥å›å‚³ç©ºå­—ä¸²
                 if (!jsonDate || !moment(jsonDate).isValid()) {
                     return '';
                 }
@@ -30,7 +30,7 @@
 
                 var formatPattern = format ? format : 'HH:mm:ss';
 
-                // ­Y¤é´Á¬°ªÅ©ÎµL®Ä¡Aª½±µ¦^¶ÇªÅ¦r¦ê
+                // è‹¥æ—¥æœŸç‚ºç©ºæˆ–ç„¡æ•ˆï¼Œç›´æ¥å›å‚³ç©ºå­—ä¸²
                 if (!jsonDate || !moment(jsonDate).isValid()) {
                     return '';
                 }
@@ -44,7 +44,7 @@
 
                 var formatPattern = format ? format : 'YYYY/MM/DD HH:mm:ss';
 
-                // ­Y¤é´Á¬°ªÅ©ÎµL®Ä¡Aª½±µ¦^¶ÇªÅ¦r¦ê
+                // è‹¥æ—¥æœŸç‚ºç©ºæˆ–ç„¡æ•ˆï¼Œç›´æ¥å›å‚³ç©ºå­—ä¸²
                 if (!jsonDate || !moment(jsonDate).isValid()) {
                     return '';
                 }
@@ -55,7 +55,7 @@
 
         /**
          * formatDateStr Filter
-         * ®æ¦¡¤Æ¤é´Á¦r¦ê (¨Ò¦p: 20231225 -> 2023/12/25)
+         * æ ¼å¼åŒ–æ—¥æœŸå­—ä¸² (ä¾‹å¦‚: 20231225 -> 2023/12/25)
          */
         .filter('formatDateStr', function() {
             return function(dateStr, sep) {
@@ -71,7 +71,7 @@
 
         /**
          * dateToInput Filter
-         * Âà´«¤é´Á¬° HTML date input ¥i¥Î®æ¦¡ (YYYY-MM-DD)
+         * è½‰æ›æ—¥æœŸç‚º HTML date input å¯ç”¨æ ¼å¼ (YYYY-MM-DD)
          */
         .filter('dateToInput', function() {
             return function(dateValue) {
@@ -91,7 +91,7 @@
 
         /**
          * currency Filter
-         * ®æ¦¡¤Æ³f¹ôÅã¥Ü
+         * æ ¼å¼åŒ–è²¨å¹£é¡¯ç¤º
          */
         .filter('currency', function() {
             return function(amount, symbol) {
@@ -109,7 +109,7 @@
 
         /**
          * truncate Filter
-         * ºIÂ_¦r¦ê¨Ã¥[¤W¬Ù²¤²Å¸¹
+         * æˆªæ–·å­—ä¸²ä¸¦åŠ ä¸Šçœç•¥ç¬¦è™Ÿ
          */
         .filter('truncate', function() {
             return function(text, length, suffix) {
@@ -128,7 +128,7 @@
 
         /**
          * range Filter
-         * ²£¥Í¼Æ¦r½d³òªº°}¦C¡A¥Î©ó¤À­¶µ¥³õ´º
+         * ç”¢ç”Ÿæ•¸å­—ç¯„åœçš„é™£åˆ—ï¼Œç”¨æ–¼åˆ†é ç­‰å ´æ™¯
          */
         .filter('range', function() {
             return function(input, start, end) {

@@ -1,4 +1,4 @@
-/* ³fªp¬d¸ß­¶­±¼Ë¦¡ */
+ï»¿/* è²¨æ³æŸ¥è©¢é é¢æ¨£å¼ */
 
 .search-section {
     background: #fff;
@@ -96,7 +96,7 @@ margin-top: 10px;
     margin-right: 10px;
 }
 
-/* ÅTÀ³¦¡³]­p */
+/* éŸ¿æ‡‰å¼è¨­è¨ˆ */
 @media (max-width: 768px) {
     .search-row {
         flex-direction: column;

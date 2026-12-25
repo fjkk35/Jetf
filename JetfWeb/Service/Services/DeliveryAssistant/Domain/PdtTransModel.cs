@@ -1,19 +1,19 @@
-namespace Service.Services.DeliveryAssistant.Domain
+ï»¿namespace Service.Services.DeliveryAssistant.Domain
 {
     public class PdtTransModel
     {
         /// <summary>
-        /// ¬£¥ó¤½¥q¥N½X¡]Key¡^
+        /// æ´¾ä»¶å…¬å¸ä»£ç¢¼ï¼ˆKeyï¼‰
         /// </summary>
         public string TransNo { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¦WºÙ
+        /// æ´¾ä»¶å…¬å¸åç¨±
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// ±Æ§Ç
+        /// æ’åº
         /// </summary>
         public int? Sort { get; set; }
     }

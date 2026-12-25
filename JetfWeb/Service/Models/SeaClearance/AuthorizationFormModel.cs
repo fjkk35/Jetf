@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Models.SeaClearance
 {
     /// <summary>
-    /// ±ÂÅvªí³æ Model
+    /// æˆæ¬Šè¡¨å–® Model
     /// </summary>
     public class AuthorizationFormModel
     {
@@ -17,13 +17,13 @@ namespace Service.Models.SeaClearance
         public int Id { get; set; }
 
         /// <summary>
-        /// ªí³æ¦WºÙ
+        /// è¡¨å–®åç¨±
         /// </summary>
         public string FormName { get; set; }
     }
 
     /// <summary>
-    /// ®üÃö³qÃö±ÂÅvªí³æ Model
+    /// æµ·é—œé€šé—œæˆæ¬Šè¡¨å–® Model
     /// </summary>
     public class SeaClearanceAuthorizationFormModel
     {
@@ -33,28 +33,28 @@ namespace Service.Models.SeaClearance
         public int Id { get; set; }
 
         /// <summary>
-        /// ¸ê®Æ¤é´Á
+        /// è³‡æ–™æ—¥æœŸ
         /// </summary>
         public DateTime DataDate { get; set; }
 
         /// <summary>
-        /// Ãş«¬ (1=¦¬¨ì¥¿¥»¿ï³æ¡B2=±H¤å¥ó¿ï³æ)
+        /// é¡å‹ (1=æ”¶åˆ°æ­£æœ¬é¸å–®ã€2=å¯„æ–‡ä»¶é¸å–®)
         /// </summary>
         public int Type { get; set; }
 
         /// <summary>
-        /// ®üÃö³qÃö©ú²Ó Id
+        /// æµ·é—œé€šé—œæ˜ç´° Id
         /// </summary>
         public int SeaClearanceDetailId { get; set; }
 
         /// <summary>
-        /// ©ú²Ó¦Cªí
+        /// æ˜ç´°åˆ—è¡¨
         /// </summary>
         public List<SeaClearanceAuthorizationFormDetailModel> Details { get; set; } = new List<SeaClearanceAuthorizationFormDetailModel>();
     }
 
     /// <summary>
-    /// ®üÃö³qÃö±ÂÅvªí³æ©ú²Ó Model
+    /// æµ·é—œé€šé—œæˆæ¬Šè¡¨å–®æ˜ç´° Model
     /// </summary>
     public class SeaClearanceAuthorizationFormDetailModel
     {
@@ -64,48 +64,48 @@ namespace Service.Models.SeaClearance
         public int Id { get; set; }
 
         /// <summary>
-        /// ®üÃö³qÃö±ÂÅvªí³æ Id
+        /// æµ·é—œé€šé—œæˆæ¬Šè¡¨å–® Id
         /// </summary>
         public int SeaClearanceAuthorizationFormId { get; set; }
 
         /// <summary>
-        /// ±ÂÅvªí³æ Id
+        /// æˆæ¬Šè¡¨å–® Id
         /// </summary>
         public int AuthorizationFormId { get; set; }
 
         /// <summary>
-        /// ªí³æ¦WºÙ
+        /// è¡¨å–®åç¨±
         /// </summary>
         public string FormName { get; set; }
     }
 
     /// <summary>
-    /// ±ÂÅvªí³æ¾ú¥v°O¿ı Model
+    /// æˆæ¬Šè¡¨å–®æ­·å²è¨˜éŒ„ Model
     /// </summary>
     public class AuthorizationFormHistoryModel
     {
         /// <summary>
-        /// ¤é´Á
+        /// æ—¥æœŸ
         /// </summary>
         public string DataDate { get; set; }
 
         /// <summary>
-        /// ¿ï³æÃş«¬¦WºÙ
+        /// é¸å–®é¡å‹åç¨±
         /// </summary>
         public string TypeName { get; set; }
 
         /// <summary>
-        /// ®É¶¡
+        /// æ™‚é–“
         /// </summary>
         public DateTime CreateTime { get; set; }
 
         /// <summary>
-        /// «Ø¥ß¤H­û
+        /// å»ºç«‹äººå“¡
         /// </summary>
         public string CreateUser { get; set; }
 
         /// <summary>
-        /// ªí³æ¦WºÙ¦Cªí
+        /// è¡¨å–®åç¨±åˆ—è¡¨
         /// </summary>
         public string FormNames { get; set; }
     }

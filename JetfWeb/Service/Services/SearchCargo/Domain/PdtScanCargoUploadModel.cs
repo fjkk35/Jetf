@@ -1,9 +1,9 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SearchCargo.Domain
 {
 /// <summary>
-    /// ±½³f¤W¨®¸ê®Æ¼Ò«¬
+    /// æŽƒè²¨ä¸Šè»Šè³‡æ–™æ¨¡åž‹
  /// </summary>
 internal class PdtScanCargoUploadModel
     {

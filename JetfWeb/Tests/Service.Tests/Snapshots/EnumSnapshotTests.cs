@@ -11,7 +11,7 @@ using Xunit;
 namespace Service.Tests.Snapshots
 {
     /// <summary>
-    /// 記錄全部列舉的數值與中文說明。部分程式檔仍是 Big5 編碼，換編譯環境後中文變成亂碼時會在此失敗。
+    /// 記錄全部列舉的數值與中文說明。程式檔編碼錯誤或換編譯環境造成中文變成亂碼時，會在此失敗。
     /// </summary>
     public class EnumSnapshotTests
     {

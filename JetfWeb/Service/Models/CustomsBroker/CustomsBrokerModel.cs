@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Service.Models.CustomsBroker
 {
     /// <summary>
-    /// ³øÅç¤½¥q Model
+    /// å ±é©—å…¬å¸ Model
     /// </summary>
     public class CustomsBrokerModel
     {
@@ -18,33 +18,33 @@ namespace Service.Models.CustomsBroker
         public int Id { get; set; }
 
         /// <summary>
-        /// ³øÅç¤½¥q¦WºÙ
+        /// å ±é©—å…¬å¸åç¨±
         /// </summary>
-        [Required(ErrorMessage = "³øÅç¤½¥q¦WºÙ¬°¥²¶ñÄæ¦ì")]
-        [Display(Name = "³øÅç¤½¥q¦WºÙ")]
+        [Required(ErrorMessage = "å ±é©—å…¬å¸åç¨±ç‚ºå¿…å¡«æ¬„ä½")]
+        [Display(Name = "å ±é©—å…¬å¸åç¨±")]
         public string Name { get; set; }
 
         /// <summary>
-        /// ´ä°Ï
+        /// æ¸¯å€
         /// </summary>
-        [Display(Name = "´ä°Ï")]
+        [Display(Name = "æ¸¯å€")]
         public string PortArea { get; set; }
 
         /// <summary>
-        /// §ó·s®É¶¡
+        /// æ›´æ–°æ™‚é–“
         /// </summary>
-        [Display(Name = "§ó·s®É¶¡")]
+        [Display(Name = "æ›´æ–°æ™‚é–“")]
         public DateTime UpdateDateTime { get; set; }
 
         /// <summary>
-        /// §ó·s¤H­û
+        /// æ›´æ–°äººå“¡
         /// </summary>
-        [Display(Name = "§ó·s¤H­û")]
+        [Display(Name = "æ›´æ–°äººå“¡")]
         public string UpdateOperator { get; set; }
     }
 
     /// <summary>
-    /// ³øÅç¤½¥qÁpµ¸¤H Model
+    /// å ±é©—å…¬å¸è¯çµ¡äºº Model
     /// </summary>
     public class CustomsBrokerContactModel
     {
@@ -54,107 +54,107 @@ namespace Service.Models.CustomsBroker
         public int Id { get; set; }
 
         /// <summary>
-        /// ³øÅç¤½¥q ID
+        /// å ±é©—å…¬å¸ ID
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿ï¾Ü³øÅç¤½¥q")]
+        [Required(ErrorMessage = "è«‹é¸æ“‡å ±é©—å…¬å¸")]
         public int CustomsBrokerId { get; set; }
 
         /// <summary>
-        /// Ápµ¸¤H
+        /// è¯çµ¡äºº
         /// </summary>
-        [Required(ErrorMessage = "Ápµ¸¤H¬°¥²¶ñÄæ¦ì")]
-        [Display(Name = "Ápµ¸¤H")]
+        [Required(ErrorMessage = "è¯çµ¡äººç‚ºå¿…å¡«æ¬„ä½")]
+        [Display(Name = "è¯çµ¡äºº")]
         public string ContactPerson { get; set; }
 
         /// <summary>
-        /// ¹q¤l¶l¥ó
+        /// é›»å­éƒµä»¶
         /// </summary>
-        [Display(Name = "¹q¤l¶l¥ó")]
+        [Display(Name = "é›»å­éƒµä»¶")]
         public string Email { get; set; }
 
         /// <summary>
-        /// ¹q¸Ü
+        /// é›»è©±
         /// </summary>
-        [Display(Name = "¹q¸Ü")]
+        [Display(Name = "é›»è©±")]
         public string Phone { get; set; }
 
         /// <summary>
-        /// Ãş§O
+        /// é¡åˆ¥
         /// </summary>
-        [Display(Name = "Ãş§O")]
+        [Display(Name = "é¡åˆ¥")]
         public string Category { get; set; }
 
         /// <summary>
-        /// §ó·s®É¶¡
+        /// æ›´æ–°æ™‚é–“
         /// </summary>
-        [Display(Name = "§ó·s®É¶¡")]
+        [Display(Name = "æ›´æ–°æ™‚é–“")]
         public DateTime? UpdateDateTime { get; set; }
 
         /// <summary>
-        /// §ó·s¤H­û
+        /// æ›´æ–°äººå“¡
         /// </summary>
-        [Display(Name = "§ó·s¤H­û")]
+        [Display(Name = "æ›´æ–°äººå“¡")]
         public string UpdateOperator { get; set; }
     }
 
     /// <summary>
-    /// ³øÅç¤½¥q¬d¸ßµ²ªG (§tÁpµ¸¤H)
+    /// å ±é©—å…¬å¸æŸ¥è©¢çµæœ (å«è¯çµ¡äºº)
     /// </summary>
     public class CustomsBrokerWithContactModel
     {
         /// <summary>
-        /// ³øÅç¤½¥q ID
+        /// å ±é©—å…¬å¸ ID
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// ³øÅç¤½¥q¦WºÙ
+        /// å ±é©—å…¬å¸åç¨±
         /// </summary>
         public string Name { get; set; }
 
         /// <summary>
-        /// ´ä°Ï
+        /// æ¸¯å€
         /// </summary>
         public string PortArea { get; set; }
 
         /// <summary>
-        /// Ápµ¸¤H ID
+        /// è¯çµ¡äºº ID
         /// </summary>
         public int? ContactId { get; set; }
 
         /// <summary>
-        /// Ápµ¸¤H
+        /// è¯çµ¡äºº
         /// </summary>
         public string ContactPerson { get; set; }
 
         /// <summary>
-        /// ¹q¤l¶l¥ó
+        /// é›»å­éƒµä»¶
         /// </summary>
         public string Email { get; set; }
 
         /// <summary>
-        /// ¹q¸Ü
+        /// é›»è©±
         /// </summary>
         public string Phone { get; set; }
 
         /// <summary>
-        /// Ãş§O
+        /// é¡åˆ¥
         /// </summary>
         public string Category { get; set; }
 
         /// <summary>
-        /// §ó·s®É¶¡
+        /// æ›´æ–°æ™‚é–“
         /// </summary>
         public DateTime UpdateDateTime { get; set; }
 
         /// <summary>
-        /// §ó·s¤H­û
+        /// æ›´æ–°äººå“¡
         /// </summary>
         public string UpdateOperator { get; set; }
     }
 
     /// <summary>
-    /// ³øÅç¤½¥q½Ğ¨D Model
+    /// å ±é©—å…¬å¸è«‹æ±‚ Model
     /// </summary>
     public class CustomsBrokerRequest
     {
@@ -169,7 +169,7 @@ namespace Service.Models.CustomsBroker
     }
 
     /// <summary>
-    /// ³øÅç¤½¥q¦^À³ Model
+    /// å ±é©—å…¬å¸å›æ‡‰ Model
     /// </summary>
     public class CustomsBrokerResponse
     {
@@ -178,7 +178,7 @@ namespace Service.Models.CustomsBroker
     }
 
     /// <summary>
-    /// ³øÅç¤½¥q¤U©Ô¿ï³æ Model
+    /// å ±é©—å…¬å¸ä¸‹æ‹‰é¸å–® Model
     /// </summary>
     public class CustomsBrokerDropdownModel
     {

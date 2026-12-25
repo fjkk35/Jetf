@@ -1,11 +1,11 @@
-using Service.EnumTax;
+ï»¿using Service.EnumTax;
 using Service.Extensions;
 using System;
 
 namespace Service.Services.Authority.Domain
 {
     /// <summary>
-    /// Åv­­¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityDto
     {
@@ -15,12 +15,12 @@ namespace Service.Services.Authority.Domain
         public int Sort { get; set; }
 
         /// <summary>
-        /// Åv­­¤ÀÃş¦WºÙ
+        /// æ¬Šé™åˆ†é¡åç¨±
         /// </summary>
         public string PartnerName => PartnerId.ToEnum<AuthorityPartner>().ToDescription();
 
         /// <summary>
-        /// Åv­­¤ÀÃş±Æ§Ç
+        /// æ¬Šé™åˆ†é¡æ’åº
         /// </summary>
         public int PartnerSort
         {
@@ -33,7 +33,7 @@ namespace Service.Services.Authority.Domain
     }
 
     /// <summary>
-    /// Åv­­½s¿è¥Î¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™ç·¨è¼¯ç”¨è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityEditDto
     {
@@ -44,7 +44,7 @@ namespace Service.Services.Authority.Domain
     }
 
     /// <summary>
-    /// Åv­­¤ÀÃş¿ï¶µ
+    /// æ¬Šé™åˆ†é¡é¸é …
     /// </summary>
     public class PartnerOptionDto
     {

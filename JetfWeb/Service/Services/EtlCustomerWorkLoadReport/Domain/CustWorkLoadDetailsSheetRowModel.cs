@@ -1,59 +1,59 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.EtlCustomerWorkLoadReport.Domain
 {
     /// <summary>
-    /// ³U¸¹©ú²Ó­¶Ã±¦C¸ê®Æ¼Ò«¬
+    /// è¢‹è™Ÿæ˜ç´°é ç°½åˆ—è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustWorkLoadDetailsSheetRowModel
     {
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CustName { get; set; }
 
         /// <summary>
-        /// ¥D´£³æ¸¹
+        /// ä¸»æå–®è™Ÿ
         /// </summary>
         public string Mainnumber { get; set; }
 
         /// <summary>
-        /// ³U¸¹
+        /// è¢‹è™Ÿ
         /// </summary>
         public string BlNo { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¦WºÙ
+        /// æ´¾ä»¶å…¬å¸åç¨±
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// ³qÃö¤è¦¡
+        /// é€šé—œæ–¹å¼
         /// </summary>
         public string ClearanceType { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public DateTime? SignInTime { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? SignOutTime { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡
+        /// äº¤å€‰æ™‚é–“
         /// </summary>
         public string ArrivalTime { get; set; }
 
         /// <summary>
-        /// ²§±`Ãş§O
+        /// ç•°å¸¸é¡åˆ¥
         /// </summary>
         public string Remark { get; set; }
 
         /// <summary>
-        /// ´ë¹D¥N½X
+        /// æ¸ é“ä»£ç¢¼
         /// </summary>
         public string LineCode { get; set; }
     }

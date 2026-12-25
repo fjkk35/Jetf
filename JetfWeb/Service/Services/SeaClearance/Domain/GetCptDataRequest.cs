@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,22 +7,22 @@ using System.Threading.Tasks;
 namespace Service.Services.SeaClearance.Domain
 {
     /// <summary>
-    /// ¨ú±oÃö¶TGB301¡BGB321¸ê®Æ½Ğ¨DModel
+    /// å–å¾—é—œè²¿GB301ã€GB321è³‡æ–™è«‹æ±‚Model
     /// </summary>
     public class GetCptDataRequest
     {
         /// <summary>
-        /// ®ü¹B³qÃö©ú²ÓID
+        /// æµ·é‹é€šé—œæ˜ç´°ID
         /// </summary>
         public int SeaClearanceDetailId { get; set; }
 
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MainNumber { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
     }

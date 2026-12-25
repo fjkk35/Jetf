@@ -1,29 +1,29 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.EtlErrorWork.Domain
 {
     /// <summary>
-    /// ªÅ§Ö¿ù³æ²Î­p³øªí¶Ç¿éµ§¼Æ¼Ò«¬
+    /// ç©ºå¿«éŒ¯å–®çµ±è¨ˆå ±è¡¨å‚³è¼¸ç­†æ•¸æ¨¡å‹
     /// </summary>
     public class EtlErrorWorkReportCountModel
     {
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string CUST { get; set; }
 
         /// <summary>
-        /// µo¦æ¤é´Á
+        /// ç™¼è¡Œæ—¥æœŸ
         /// </summary>
         public string ISSUEDATE { get; set; }
 
         /// <summary>
-        /// Á`­p
+        /// ç¸½è¨ˆ
         /// </summary>
         public int TOTAL { get; set; }
 
         /// <summary>
-        /// ¸ê®Æ¤é´Á (®æ¦¡¤Æ«á)
+        /// è³‡æ–™æ—¥æœŸ (æ ¼å¼åŒ–å¾Œ)
         /// </summary>
         public string DATADATE { get; set; }
     }

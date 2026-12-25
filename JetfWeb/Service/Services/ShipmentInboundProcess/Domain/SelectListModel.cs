@@ -1,14 +1,14 @@
-namespace Service.Services.ShipmentInboundProcess.Domain
+ï»¿namespace Service.Services.ShipmentInboundProcess.Domain
 {
     public class SelectListModel
     {
         /// <summary>
-        /// ­È
+        /// å€¼
         /// </summary>
         public string Value { get; set; }
 
         /// <summary>
-        /// Åã¥Ü¤å¦r
+        /// é¡¯ç¤ºæ–‡å­—
         /// </summary>
         public string Text { get; set; }
     }

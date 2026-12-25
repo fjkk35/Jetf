@@ -1,26 +1,26 @@
-using System;
+ï»¿using System;
 
 namespace JETFTAX.Models.PdtScanCargoArrivalTime
 {
     public class PdtScanCargoArrivalTimeSearchVm
     {
         /// <summary>
-        /// ¶}©l®É¶¡
+        /// é–‹å§‹æ™‚é–“
         /// </summary>
         public DateTime? StartTime { get; set; }
 
         /// <summary>
-        /// µ²§ô®É¶¡
+        /// çµæŸæ™‚é–“
         /// </summary>
         public DateTime? EndTime { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¥N½X
+        /// æ´¾ä»¶å…¬å¸ä»£ç¢¼
         /// </summary>
         public string TransNo { get; set; }
 
         /// <summary>
-        /// §@·~¦a°Ï
+        /// ä½œæ¥­åœ°å€
         /// </summary>
         public string DataType { get; set; }
     }

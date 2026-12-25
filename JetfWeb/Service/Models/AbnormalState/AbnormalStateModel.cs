@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Models.AbnormalState
 {
     /// <summary>
-    /// ²§±`ª¬ºA¼Ò«¬
+    /// ç•°å¸¸ç‹€æ…‹æ¨¡å‹
     /// </summary>
     public class AbnormalStateModel
     {
@@ -18,7 +18,7 @@ namespace Service.Models.AbnormalState
     }
 
     /// <summary>
-    /// ²§±`ª¬ºA¸Ô²Ó¼Ò«¬
+    /// ç•°å¸¸ç‹€æ…‹è©³ç´°æ¨¡å‹
     /// </summary>
     public class AbnormalStateDetailModel
     {
@@ -29,7 +29,7 @@ namespace Service.Models.AbnormalState
     }
 
     /// <summary>
-    /// ²§±`ª¬ºA¸Ô²Ó½Ğ¨D¼Ò«¬
+    /// ç•°å¸¸ç‹€æ…‹è©³ç´°è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class AbnormalStateDetailRequestModel
     {
@@ -40,7 +40,7 @@ namespace Service.Models.AbnormalState
     }
 
     /// <summary>
-    /// ±Æ§Ç§ó·s¼Ò«¬
+    /// æ’åºæ›´æ–°æ¨¡å‹
     /// </summary>
     public class AbnormalStateSortUpdateModel
     {
@@ -49,7 +49,7 @@ namespace Service.Models.AbnormalState
     }
 
     /// <summary>
-    /// ²§±`ª¬ºA¸Ô²Ó±Æ§Ç§ó·s¼Ò«¬
+    /// ç•°å¸¸ç‹€æ…‹è©³ç´°æ’åºæ›´æ–°æ¨¡å‹
     /// </summary>
     public class AbnormalStateDetailSortUpdateModel
     {

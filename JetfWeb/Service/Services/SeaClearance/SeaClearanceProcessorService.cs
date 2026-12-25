@@ -1,22 +1,22 @@
-using Dapper;
+ï»¿using Dapper;
 using System;
 
 namespace Service.Services.SeaClearance
 {
     public partial class SeaClearanceService
     {
-        #region ­t³d¤H¬ÛÃö¤èªk
+        #region è² è²¬äººç›¸é—œæ–¹æ³•
 
         /// <summary>
-        /// ¨ú±o­t³d¤H
+        /// å–å¾—è² è²¬äºº
         /// </summary>
-        /// <param name="seaClearanceDetailId">®ü¹B³qÃö©ú²ÓID</param>
+        /// <param name="seaClearanceDetailId">æµ·é‹é€šé—œæ˜ç´°ID</param>
         /// <returns></returns>
         public string GetProcessor(int seaClearanceDetailId)
         {
             try
             {
-                // 1. ¨ú±o©ú²Ó¸ê®Æ
+                // 1. å–å¾—æ˜ç´°è³‡æ–™
                 var sql = @"
                     SELECT 
                         a.CurrentStepId,
@@ -34,12 +34,12 @@ namespace Service.Services.SeaClearance
                     return string.Empty;
                 }
 
-                // 2. §PÂ_¨BÆJID¡A¦pªG CurrentStepId ¬° null¡A«h¨Ï¥Î¨BÆJ Id=2
+                // 2. åˆ¤æ–·æ­¥é©ŸIDï¼Œå¦‚æœ CurrentStepId ç‚º nullï¼Œå‰‡ä½¿ç”¨æ­¥é©Ÿ Id=2
                 int stepId = detail.CurrentStepId ?? 2;
                 string postEntry = detail.Post_Entry;
                 string custCode = detail.Cust_Code;
 
-                // 3. ¬d¸ß­t³d¤H
+                // 3. æŸ¥è©¢è² è²¬äºº
                 var processorSql = @"
                     SELECT 
                         [X2], [X3], [G1], [MoveWarehouse], [TransferG1], [TransferWarehouse]
@@ -58,7 +58,7 @@ namespace Service.Services.SeaClearance
                     return string.Empty;
                 }
 
-                // 4. ®Ú¾Ú³øÃö¤è¦¡§ä¥X¹ïÀ³ªº­t³d¤H
+                // 4. æ ¹æ“šå ±é—œæ–¹å¼æ‰¾å‡ºå°æ‡‰çš„è² è²¬äºº
                 string processorName = string.Empty;
 
                 switch (postEntry)
@@ -72,13 +72,13 @@ namespace Service.Services.SeaClearance
                     case "G1":
                         processorName = processor.G1;
                         break;
-                    case "²¾­Ü":
+                    case "ç§»å€‰":
                         processorName = processor.MoveWarehouse;
                         break;
-                    case "ÂàG1":
+                    case "è½‰G1":
                         processorName = processor.TransferG1;
                         break;
-                    case "Âà²¾­Ü":
+                    case "è½‰ç§»å€‰":
                         processorName = processor.TransferWarehouse;
                         break;
                 }
@@ -87,7 +87,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
-                // °O¿ı¿ù»~¦ı¤£¼vÅT¨ä¥L¥\¯à
+                // è¨˜éŒ„éŒ¯èª¤ä½†ä¸å½±éŸ¿å…¶ä»–åŠŸèƒ½
                 return string.Empty;
             }
         }

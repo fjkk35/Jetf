@@ -1,12 +1,12 @@
-namespace Service.Services.MainTaxSearch.Domain
+ï»¿namespace Service.Services.MainTaxSearch.Domain
 {
     /// <summary>
-    /// ¥D¸¹µ|ª÷¬d¸ß½Ğ¨D
+    /// ä¸»è™Ÿç¨…é‡‘æŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class MainTaxSearchRequest
     {
         /// <summary>
-        /// ¥D¸¹²M³æ¡]´«¦æ¤À¹j¦hµ§¡^
+        /// ä¸»è™Ÿæ¸…å–®ï¼ˆæ›è¡Œåˆ†éš”å¤šç­†ï¼‰
         /// </summary>
         public string MainNumberList { get; set; }
     }

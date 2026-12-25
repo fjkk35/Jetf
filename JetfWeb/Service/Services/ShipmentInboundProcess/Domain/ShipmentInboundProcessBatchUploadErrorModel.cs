@@ -1,29 +1,29 @@
-namespace Service.Services.ShipmentInboundProcess.Domain
+ï»¿namespace Service.Services.ShipmentInboundProcess.Domain
 {
     public class ShipmentInboundProcessBatchUploadErrorModel
     {
         /// <summary>
-        /// ³æ¸¹
+        /// å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ³B²z¤è¦¡(¤¤¤å)
+        /// è™•ç†æ–¹å¼(ä¸­æ–‡)
         /// </summary>
         public string ProcessTypeText { get; set; }
 
         /// <summary>
-        /// Äæ¦ì¦WºÙ
+        /// æ¬„ä½åç¨±
         /// </summary>
         public string FieldName { get; set; }
 
         /// <summary>
-        /// ¥¢±Ñ­ì¦]»¡©ú
+        /// å¤±æ•—åŸå› èªªæ˜
         /// </summary>
         public string Reason { get; set; }
 
         /// <summary>
-        /// Excel ¦C¸¹
+        /// Excel åˆ—è™Ÿ
         /// </summary>
         public int RowNo { get; set; }
     }

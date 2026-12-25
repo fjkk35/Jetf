@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,57 +7,57 @@ using System.Threading.Tasks;
 namespace Service.Services.InvoiceNew.Domain
 {
     /// <summary>
-    /// ¶}¥ß¹q¤lµo²¼§@·~New Model
+    /// é–‹ç«‹é›»å­ç™¼ç¥¨ä½œæ¥­New Model
     /// </summary>
     public class InvoiceWorkNewModel
     {
         /// <summary>
-        /// §Ç¸¹
+        /// åºè™Ÿ
         /// </summary>
         public string Seq { get; set; }
 
         /// <summary>
-        /// µo²¼¤é´Á
+        /// ç™¼ç¥¨æ—¥æœŸ
         /// </summary>
         public string InvoiceDate { get; set; }
 
         /// <summary>
-        /// µo²¼¸¹½X
+        /// ç™¼ç¥¨è™Ÿç¢¼
         /// </summary>
         public string InvoiceNo { get; set; }
 
         /// <summary>
-        /// °lÂÜ³æ¸¹
+        /// è¿½è¹¤å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ª÷ÃB¡]¤£§tµ|¡^
+        /// é‡‘é¡ï¼ˆä¸å«ç¨…ï¼‰
         /// </summary>
         public string Amount { get; set; }
 
         /// <summary>
-        /// µ|ÃB
+        /// ç¨…é¡
         /// </summary>
         public string Tax { get; set; }
 
         /// <summary>
-        /// Á`ª÷ÃB¡]§tµ|¡^
+        /// ç¸½é‡‘é¡ï¼ˆå«ç¨…ï¼‰
         /// </summary>
         public string TotalAmount { get; set; }
 
         /// <summary>
-        /// «~¦W
+        /// å“å
         /// </summary>
         public string ProductName { get; set; }
 
         /// <summary>
-        /// ²Î½s©ïÀY
+        /// çµ±ç·¨æŠ¬é ­
         /// </summary>
         public string VATTitle { get; set; }
 
         /// <summary>
-        /// ²Î¤@½s¸¹
+        /// çµ±ä¸€ç·¨è™Ÿ
         /// </summary>
         public string VATNo { get; set; }
 

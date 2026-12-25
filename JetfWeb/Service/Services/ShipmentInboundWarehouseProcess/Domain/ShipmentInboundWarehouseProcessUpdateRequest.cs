@@ -1,19 +1,19 @@
-using Service.EnumTax;
+ï»¿using Service.EnumTax;
 
 namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
 {
     /// <summary>
-    /// ­Ü®w³B²zª¬ºA§ó·s½Ğ¨D
+    /// å€‰åº«è™•ç†ç‹€æ…‹æ›´æ–°è«‹æ±‚
     /// </summary>
     public class ShipmentInboundWarehouseProcessUpdateRequest
     {
         /// <summary>
-        /// ¥DÁä Id
+        /// ä¸»éµ Id
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// ³B²zª¬ºA
+        /// è™•ç†ç‹€æ…‹
         /// </summary>
         public WarehouseProcessType WarehouseProcessType { get; set; }
     }

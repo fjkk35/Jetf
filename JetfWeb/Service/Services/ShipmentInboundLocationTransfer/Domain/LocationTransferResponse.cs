@@ -1,19 +1,19 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace Service.Services.ShipmentInboundLocationTransfer.Domain
 {
     /// <summary>
-    /// Àx¦ì½Õ¼·¬d¸ß¦^À³¼Ò«¬
+    /// å„²ä½èª¿æ’¥æŸ¥è©¢å›æ‡‰æ¨¡å‹
     /// </summary>
     public class LocationTransferResponse
     {
         /// <summary>
-        /// ¸ê®Æ¦Cªí
+        /// è³‡æ–™åˆ—è¡¨
         /// </summary>
         public List<LocationTransferModel> Data { get; set; }
 
         /// <summary>
-        /// Á`µ§¼Æ
+        /// ç¸½ç­†æ•¸
         /// </summary>
         public int TotalCount { get; set; }
     }

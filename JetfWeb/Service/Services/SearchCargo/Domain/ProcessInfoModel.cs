@@ -1,9 +1,9 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-    /// ³B¸m»¡©ú¸ê°TModel
+    /// è™•ç½®èªªæ˜Žè³‡è¨ŠModel
     /// </summary>
     public class ProcessInfoModel
     {

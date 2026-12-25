@@ -1,4 +1,4 @@
-using Service.Models.CustomerTaxCalculate;
+ï»¿using Service.Models.CustomerTaxCalculate;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,79 +8,79 @@ using System.Threading.Tasks;
 namespace Service.Services.CustomerTaxStatistics.Domain
 {
     /// <summary>
-    /// «È¤á¸ê®Æ¼Ò«¬
+    /// å®¢æˆ¶è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustomerTaxStatisticsCustomerModel
     {
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CUST_NAME { get; set; }
     }
 
     /// <summary>
-    /// µ|ª÷®t²§¶µ¥Ø¼Ò«¬
+    /// ç¨…é‡‘å·®ç•°é …ç›®æ¨¡å‹
     /// </summary>
     public class TaxStatisticsDifferenceItemModel
     {
         /// <summary>
-        /// «È¤á­ì©l¸ê®Æ
+        /// å®¢æˆ¶åŸå§‹è³‡æ–™
         /// </summary>
         public CustomerTaxFeeMasterDataModel CustomerData { get; set; }
 
         /// <summary>
-        /// µ|ª÷Á`ªí¸ê®Æ
+        /// ç¨…é‡‘ç¸½è¡¨è³‡æ–™
         /// </summary>
         public CustomerTaxFeeMasterDataModel FeeMasterData { get; set; }
 
         /// <summary>
-        /// «È¤á­ì©l¸ê®Æµ|ÃBÁ`­p
+        /// å®¢æˆ¶åŸå§‹è³‡æ–™ç¨…é¡ç¸½è¨ˆ
         /// </summary>
         public int CustomerTotalTax { get; set; }
 
         /// <summary>
-        /// µ|ª÷Á`ªíµ|ÃBÁ`­p
+        /// ç¨…é‡‘ç¸½è¡¨ç¨…é¡ç¸½è¨ˆ
         /// </summary>
         public int FeeMasterTotalTax { get; set; }
 
         /// <summary>
-        /// ®t²§ª÷ÃB (µ|ª÷Á`ªí - «È¤á­ì©l¸ê®Æ)
+        /// å·®ç•°é‡‘é¡ (ç¨…é‡‘ç¸½è¡¨ - å®¢æˆ¶åŸå§‹è³‡æ–™)
         /// </summary>
         public int DifferenceAmount { get; set; }
     }
 
     /// <summary>
-    /// ¶×¥Xµ²ªG¼Ò«¬
+    /// åŒ¯å‡ºçµæœæ¨¡å‹
     /// </summary>
     public class CustomerTaxStatisticsExportResult
     {
         /// <summary>
-        /// ¬O§_¦¨¥\
+        /// æ˜¯å¦æˆåŠŸ
         /// </summary>
         public bool Success { get; set; }
 
         /// <summary>
-        /// ÀÉ®×¦WºÙ
+        /// æª”æ¡ˆåç¨±
         /// </summary>
         public string FileName { get; set; }
 
         /// <summary>
-        /// ÀÉ®×¸ê®Æ
+        /// æª”æ¡ˆè³‡æ–™
         /// </summary>
         public byte[] FileData { get; set; }
 
         /// <summary>
-        /// °O¿ı¼Æ¶q
+        /// è¨˜éŒ„æ•¸é‡
         /// </summary>
         public int RecordCount { get; set; }
 
         /// <summary>
-        /// °T®§
+        /// è¨Šæ¯
         /// </summary>
         public string Message { get; set; }
     }

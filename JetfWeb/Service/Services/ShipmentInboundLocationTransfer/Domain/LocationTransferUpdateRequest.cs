@@ -1,19 +1,19 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace Service.Services.ShipmentInboundLocationTransfer.Domain
 {
     /// <summary>
-    /// Àx¦ì½Õ¼·§ó·s½Ğ¨D¼Ò«¬
+    /// å„²ä½èª¿æ’¥æ›´æ–°è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class LocationTransferUpdateRequest
     {
         /// <summary>
-        /// »İ­n§ó·sªº Id ¦Cªí
+        /// éœ€è¦æ›´æ–°çš„ Id åˆ—è¡¨
         /// </summary>
         public List<int> Ids { get; set; }
 
         /// <summary>
-        /// ·sÀx¦ì
+        /// æ–°å„²ä½
         /// </summary>
         public string NewLocationCode { get; set; }
     }

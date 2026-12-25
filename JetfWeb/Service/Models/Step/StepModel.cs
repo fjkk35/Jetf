@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,14 +7,14 @@ using System.Threading.Tasks;
 namespace Service.Models.Step
 {
     /// <summary>
-    /// ¨BÆJ¼Ò«¬
+    /// æ­¥é©Ÿæ¨¡å‹
     /// </summary>
     public class StepModel
     {
         public int Id { get; set; }
         public string StepName { get; set; }
         /// <summary>
-        /// ¬O§_¥i¥H¦h¿ï
+        /// æ˜¯å¦å¯ä»¥å¤šé¸
         /// </summary>
         public bool IsMultiple { get; set; }
         public int? Sort { get; set; }
@@ -22,7 +22,7 @@ namespace Service.Models.Step
     }
 
     /// <summary>
-    /// ¨BÆJ¸Ô²Ó¼Ò«¬
+    /// æ­¥é©Ÿè©³ç´°æ¨¡å‹
     /// </summary>
     public class StepDetailModel
     {
@@ -33,7 +33,7 @@ namespace Service.Models.Step
     }
 
     /// <summary>
-    /// ¨BÆJ¸Ô²Ó½Ğ¨D¼Ò«¬
+    /// æ­¥é©Ÿè©³ç´°è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class StepDetailRequestModel
     {
@@ -44,7 +44,7 @@ namespace Service.Models.Step
     }
 
     /// <summary>
-    /// ±Æ§Ç§ó·s¼Ò«¬
+    /// æ’åºæ›´æ–°æ¨¡å‹
     /// </summary>
     public class StepSortUpdateModel
     {
@@ -53,7 +53,7 @@ namespace Service.Models.Step
     }
 
     /// <summary>
-    /// ¨BÆJ¸Ô²Ó±Æ§Ç§ó·s¼Ò«¬
+    /// æ­¥é©Ÿè©³ç´°æ’åºæ›´æ–°æ¨¡å‹
     /// </summary>
     public class StepDetailSortUpdateModel
     {

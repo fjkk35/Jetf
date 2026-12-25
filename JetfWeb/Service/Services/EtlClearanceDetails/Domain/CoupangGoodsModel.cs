@@ -1,22 +1,22 @@
-namespace Service.Services.EtlClearanceDetails.Domain
+ï»¿namespace Service.Services.EtlClearanceDetails.Domain
 {
     /// <summary>
-    /// Coupang °Ó«~¸ê®Æ¼Ò«¬
+    /// Coupang å•†å“è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CoupangGoodsModel
     {
         /// <summary>
-        /// °Ó«~´y­z
+        /// å•†å“æè¿°
         /// </summary>
         public string Goods { get; set; }
 
         /// <summary>
-        /// ²£¦a°ê®a¥N½X
+        /// ç”¢åœ°åœ‹å®¶ä»£ç¢¼
         /// </summary>
         public string Country { get; set; }
 
         /// <summary>
-        /// ²£«~¤¤¤å¦WºÙ
+        /// ç”¢å“ä¸­æ–‡åç¨±
         /// </summary>
         public string ProductName { get; set; }
     }

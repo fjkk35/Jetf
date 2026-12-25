@@ -1,4 +1,4 @@
-using Dapper;
+ï»¿using Dapper;
 using System;
 using System.Text;
 
@@ -8,7 +8,7 @@ namespace Service.Extensions
     {
 
         /// <summary>
-        /// ±ø¥ó¦¨¥ß®É¡A·s¼W¤£§t°Ñ¼Æªº WHERE ¤l¥y
+        /// æ¢ä»¶æˆç«‹æ™‚ï¼Œæ–°å¢ä¸å«åƒæ•¸çš„ WHERE å­å¥
         /// </summary>
         public static StringBuilder WhereIf(
             this StringBuilder sql,
@@ -27,7 +27,7 @@ namespace Service.Extensions
         }
 
         /// <summary>
-        /// ±ø¥ó¦¨¥ß®É¡A·s¼W WHERE ¤l¥y¨Ã¥[¤J°Ñ¼Æ
+        /// æ¢ä»¶æˆç«‹æ™‚ï¼Œæ–°å¢ WHERE å­å¥ä¸¦åŠ å…¥åƒæ•¸
         /// </summary>
         public static StringBuilder WhereIf(
             this StringBuilder sql,

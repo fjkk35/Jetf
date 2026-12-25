@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,17 +7,17 @@ using System.Threading.Tasks;
 namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-  /// ³fªp¬d¸ß½Ğ¨D
+  /// è²¨æ³æŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class SearchCargoRequest
     {
         /// <summary>
- /// ¬d¸ßÃş«¬
+ /// æŸ¥è©¢é¡å‹
         /// </summary>
         public string SearchType { get; set; }
 
 /// <summary>
-    /// ¬d¸ß­È
+    /// æŸ¥è©¢å€¼
         /// </summary>
         public string SearchValue { get; set; }
     }

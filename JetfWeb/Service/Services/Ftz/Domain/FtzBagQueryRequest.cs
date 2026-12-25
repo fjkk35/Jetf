@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace Service.Services.Ftz.Domain
 {
     /// <summary>
-    /// Ftz ¨Ö³U¸¹¬d¸ß½Ğ¨D
+    /// Ftz ä½µè¢‹è™ŸæŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class FtzBagQueryRequest
     {
         /// <summary>
-        /// ¬d¸ß³U¸¹¡]¦hµ§¡A´«¦æ¤À¹j¡^
+        /// æŸ¥è©¢è¢‹è™Ÿï¼ˆå¤šç­†ï¼Œæ›è¡Œåˆ†éš”ï¼‰
         /// </summary>
         public string BagNoList { get; set; }
     }

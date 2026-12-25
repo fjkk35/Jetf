@@ -1,31 +1,31 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.PdtScanCargoArrivalTime.Domain
 {
     public class PdtScanCargoArrivalTimeDetailModel
     {
         /// <summary>
-        /// ¬£¥ó¤½¥q
+        /// æ´¾ä»¶å…¬å¸
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡
+        /// äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? ArrivalTime { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡¥ó¼Æ(ArrivalTime ¦³­È´Nºâ 1)
+        /// äº¤å€‰æ™‚é–“ä»¶æ•¸(ArrivalTime æœ‰å€¼å°±ç®— 1)
         /// </summary>
         public int ArrivedCount { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü®É¶¡
+        /// æ›´æ–°äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? UpdateArrivalTime { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü¤H­û
+        /// æ›´æ–°äº¤å€‰äººå“¡
         /// </summary>
         public string UpdateArrivalTimeOpe { get; set; }
     }

@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,37 +7,37 @@ using System.Threading.Tasks;
 namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-    /// ³qÃö¤À´£³æ¸¹©ú²Ó
+    /// é€šé—œåˆ†æå–®è™Ÿæ˜ç´°
     /// </summary>
     public class CargoTargetTrackingNoModel
     {
         /// <summary>
-        /// ³qÃö¤À´£³æ¸¹
+        /// é€šé—œåˆ†æå–®è™Ÿ
         /// </summary>
         public string TARGET_CODE { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string SOURCE_CODE { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public DateTime? SIGN_IN_TIME { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? SIGN_OUT_TIME { get; set; }
 
         /// <summary>
-        /// ®æ¦¡¤Æ¶i­Ü®É¶¡
+        /// æ ¼å¼åŒ–é€²å€‰æ™‚é–“
         /// </summary>
         public string Format_SIGN_IN_TIME { get; set; }
 
         /// <summary>
-        /// ®æ¦¡¤Æ¥X­Ü®É¶¡
+        /// æ ¼å¼åŒ–å‡ºå€‰æ™‚é–“
         /// </summary>
         public string Format_SIGN_OUT_TIME { get; set; }
     }

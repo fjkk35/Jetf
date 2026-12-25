@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Services.SeaClearanceProcessor.Domain
 {
     /// <summary>
-    /// ­t³d¤H«ØÀÉ¼Ò«¬
+    /// è² è²¬äººå»ºæª”æ¨¡å‹
     /// </summary>
     public class SeaClearanceProcessorModel
     {
@@ -17,119 +17,119 @@ namespace Service.Services.SeaClearanceProcessor.Domain
         public int Id { get; set; }
 
         /// <summary>
-        /// ¨BÆJID
+        /// æ­¥é©ŸID
         /// </summary>
         public int StepId { get; set; }
 
         /// <summary>
-        /// ¨BÆJ¦WºÙ¡]¥Î©óÅã¥Ü¡^
+        /// æ­¥é©Ÿåç¨±ï¼ˆç”¨æ–¼é¡¯ç¤ºï¼‰
         /// </summary>
         public string StepName { get; set; }
 
         /// <summary>
-        /// «È¤á¥N½X
+        /// å®¢æˆ¶ä»£ç¢¼
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ¡]¥Î©óÅã¥Ü¡^
+        /// å®¢æˆ¶åç¨±ï¼ˆç”¨æ–¼é¡¯ç¤ºï¼‰
         /// </summary>
         public string Cust_Name { get; set; }
 
         /// <summary>
-        /// X2­t³d¤H
+        /// X2è² è²¬äºº
         /// </summary>
         public string X2 { get; set; }
 
         /// <summary>
-        /// X3­t³d¤H
+        /// X3è² è²¬äºº
         /// </summary>
         public string X3 { get; set; }
 
         /// <summary>
-        /// G1­t³d¤H
+        /// G1è² è²¬äºº
         /// </summary>
         public string G1 { get; set; }
 
         /// <summary>
-        /// ²¾­Ü­t³d¤H
+        /// ç§»å€‰è² è²¬äºº
         /// </summary>
         public string MoveWarehouse { get; set; }
 
         /// <summary>
-        /// ÂàG1­t³d¤H
+        /// è½‰G1è² è²¬äºº
         /// </summary>
         public string TransferG1 { get; set; }
 
         /// <summary>
-        /// Âà²¾­Ü­t³d¤H
+        /// è½‰ç§»å€‰è² è²¬äºº
         /// </summary>
         public string TransferWarehouse { get; set; }
     }
 
     /// <summary>
-    /// ¬d¸ß½Ğ¨D¼Ò«¬
+    /// æŸ¥è©¢è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class SeaClearanceProcessorQueryModel
     {
         /// <summary>
-        /// ¨BÆJID¡]¿z¿ï¥Î¡^
+        /// æ­¥é©ŸIDï¼ˆç¯©é¸ç”¨ï¼‰
         /// </summary>
         public int? StepId { get; set; }
 
         /// <summary>
-        /// «È¤á¥N½X¡]¿z¿ï¥Î¡^
+        /// å®¢æˆ¶ä»£ç¢¼ï¼ˆç¯©é¸ç”¨ï¼‰
         /// </summary>
         public string Cust_Code { get; set; }
     }
 
     /// <summary>
-    /// ·s¼W/­×§ï½Ğ¨D¼Ò«¬
+    /// æ–°å¢/ä¿®æ”¹è«‹æ±‚æ¨¡å‹
     /// </summary>
     public class SeaClearanceProcessorRequestModel
     {
         /// <summary>
-        /// ID¡]½s¿è®É»İ­n¡^
+        /// IDï¼ˆç·¨è¼¯æ™‚éœ€è¦ï¼‰
         /// </summary>
         public int? Id { get; set; }
 
         /// <summary>
-        /// ¨BÆJID
+        /// æ­¥é©ŸID
         /// </summary>
         public int StepId { get; set; }
 
         /// <summary>
-        /// «È¤á¥N½X
+        /// å®¢æˆ¶ä»£ç¢¼
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// X2­t³d¤H
+        /// X2è² è²¬äºº
         /// </summary>
         public string X2 { get; set; }
 
         /// <summary>
-        /// X3­t³d¤H
+        /// X3è² è²¬äºº
         /// </summary>
         public string X3 { get; set; }
 
         /// <summary>
-        /// G1­t³d¤H
+        /// G1è² è²¬äºº
         /// </summary>
         public string G1 { get; set; }
 
         /// <summary>
-        /// ²¾­Ü­t³d¤H
+        /// ç§»å€‰è² è²¬äºº
         /// </summary>
         public string MoveWarehouse { get; set; }
 
         /// <summary>
-        /// ÂàG1­t³d¤H
+        /// è½‰G1è² è²¬äºº
         /// </summary>
         public string TransferG1 { get; set; }
 
         /// <summary>
-        /// Âà²¾­Ü­t³d¤H
+        /// è½‰ç§»å€‰è² è²¬äºº
         /// </summary>
         public string TransferWarehouse { get; set; }
     }

@@ -1,41 +1,41 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.DeliveryAssistant.Domain
 {
     public class DeliveryAssistantExportModel
     {
         /// <summary>
-        /// ¤W¶Ç®É¶¡
+        /// ä¸Šå‚³æ™‚é–“
         /// </summary>
         public DateTime? UploadTime { get; set; }
 
         /// <summary>
-        /// «È¤á³æ¸¹¡]Data¡^
+        /// å®¢æˆ¶å–®è™Ÿï¼ˆDataï¼‰
         /// </summary>
         public string Data { get; set; }
 
         /// <summary>
-        /// Ápµ¸¤H¡]IMPORTER¡^
+        /// è¯çµ¡äººï¼ˆIMPORTERï¼‰
         /// </summary>
         public string Importer { get; set; }
 
         /// <summary>
-        /// ³sµ¸¹q¸Ü¡]ImporterPhone¡^
+        /// é€£çµ¡é›»è©±ï¼ˆImporterPhoneï¼‰
         /// </summary>
         public string ImporterPhone { get; set; }
 
         /// <summary>
-        /// ¦í§}¡]IM_ADD¡^
+        /// ä½å€ï¼ˆIM_ADDï¼‰
         /// </summary>
         public string ImporterAddr { get; set; }
 
         /// <summary>
-        /// ­«¶q¡]GW¡^
+        /// é‡é‡ï¼ˆGWï¼‰
         /// </summary>
         public decimal? GW { get; set; }
 
         /// <summary>
-        /// À³¦¬´Ú¡]TO_DLV_COD¡^
+        /// æ‡‰æ”¶æ¬¾ï¼ˆTO_DLV_CODï¼‰
         /// </summary>
         public decimal? TO_DLV_COD { get; set; }
     }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 using System;
 
 namespace Service.Services.PdtScanCargoArrivalTime.Domain
@@ -6,47 +6,47 @@ namespace Service.Services.PdtScanCargoArrivalTime.Domain
     public class PdtScanCargoArrivalTimeGroupModel
     {
         /// <summary>
-        /// ¬£¥ó¤½¥q¥N½X
+        /// æ´¾ä»¶å…¬å¸ä»£ç¢¼
         /// </summary>
         public string TransNo { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¦WºÙ
+        /// æ´¾ä»¶å…¬å¸åç¨±
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// ¥ó¼Æ(Á`¼Æ)
+        /// ä»¶æ•¸(ç¸½æ•¸)
         /// </summary>
         public int TotalCount { get; set; }
 
         /// <summary>
-        /// ¤w¥æ­Ü®É¶¡¥ó¼Æ(ArrivalTime ¦³­È)
+        /// å·²äº¤å€‰æ™‚é–“ä»¶æ•¸(ArrivalTime æœ‰å€¼)
         /// </summary>
         public int ArrivedCount { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡
+        /// äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? LastArrivalTime { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü®É¶¡
+        /// æ›´æ–°äº¤å€‰æ™‚é–“
         /// </summary>
         public DateTime? LastUpdateArrivalTime { get; set; }
 
         /// <summary>
-        /// §ó·s¥æ­Ü¤H­û
+        /// æ›´æ–°äº¤å€‰äººå“¡
         /// </summary>
         public string LastUpdateArrivalTimeOpe { get; set; }
 
         /// <summary>
-        /// ¦¹¬£¥ó¤½¥q¤U©Ò¦³ Id
+        /// æ­¤æ´¾ä»¶å…¬å¸ä¸‹æ‰€æœ‰ Id
         /// </summary>
         public List<string> Ids { get; set; }
 
         /// <summary>
-        /// ©ú²Ó(¨Ì ¥æ­Ü®É¶¡/§ó·s¥æ­Ü®É¶¡/§ó·s¥æ­Ü¤H­û ¤À²Õ)
+        /// æ˜ç´°(ä¾ äº¤å€‰æ™‚é–“/æ›´æ–°äº¤å€‰æ™‚é–“/æ›´æ–°äº¤å€‰äººå“¡ åˆ†çµ„)
         /// </summary>
         public List<PdtScanCargoArrivalTimeDetailModel> Details { get; set; }
     }

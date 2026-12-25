@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,281 +7,281 @@ using System.Threading.Tasks;
 namespace Service.Models.CustomerTaxCalculate
 {
     /// <summary>
-    /// µ|ª÷®É¶¡¼Ò«¬
+    /// ç¨…é‡‘æ™‚é–“æ¨¡å‹
     /// </summary>
     public class TaxTimeModel
     {
         /// <summary>
-        /// ®É¶¡ID
+        /// æ™‚é–“ID
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// µ|ª÷®É¶¡ (¨Ò¦p 11:00, 13:00)
+        /// ç¨…é‡‘æ™‚é–“ (ä¾‹å¦‚ 11:00, 13:00)
         /// </summary>
         public string TaxTime { get; set; }
     }
 
     /// <summary>
-    /// «È¤á¼Ò«¬
+    /// å®¢æˆ¶æ¨¡å‹
     /// </summary>
     public class CustomerTaxCalculateCustomerModel
     {
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CUST_NAME { get; set; }
     }
 
     /// <summary>
-    /// µ|ª÷­pºâ¸ê®Æ¼Ò«¬
+    /// ç¨…é‡‘è¨ˆç®—è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustomerTaxCalculateDataModel
     {
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MAINNUMBER { get; set; }
 
         /// <summary>
-        /// ²MÃö³U¸¹
+        /// æ¸…é—œè¢‹è™Ÿ
         /// </summary>
         public string BL_NO { get; set; }
 
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string DESPATCH_NAME { get; set; }
 
         /// <summary>
-        /// ¹B¿éµ|ª÷¥I´Ú¤è¦¡
+        /// é‹è¼¸ç¨…é‡‘ä»˜æ¬¾æ–¹å¼
         /// </summary>
         public string TRANS_TAXPAYMENT { get; set; }
 
         /// <summary>
-        /// ¯Çµ|¸q°È¤H
+        /// ç´ç¨…ç¾©å‹™äºº
         /// </summary>
         public string IMPORTER { get; set; }
 
         /// <summary>
-        /// ¹q¸Ü
+        /// é›»è©±
         /// </summary>
         public string IM_PHONENO { get; set; }
 
         /// <summary>
-        /// ¦a§}
+        /// åœ°å€
         /// </summary>
         public string IM_ADD { get; set; }
 
         /// <summary>
-        /// ¥Ó³ø¤H¨­¥÷ÃÒ
+        /// ç”³å ±äººèº«ä»½è­‰
         /// </summary>
         public string IMPORTER_ID { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹/¹B³æ¸¹
+        /// åˆ†æå–®è™Ÿ/é‹å–®è™Ÿ
         /// </summary>
         public string JETF_SERIAL { get; set; }
 
         /// <summary>
-        /// ¨ì¥I´Ú
+        /// åˆ°ä»˜æ¬¾
         /// </summary>
         public string CC { get; set; }
 
         /// <summary>
-        /// ³Æµù
+        /// å‚™è¨»
         /// </summary>
         public string MEMO { get; set; }
 
         /// <summary>
-        /// ¨ì³f®É¶¡
+        /// åˆ°è²¨æ™‚é–“
         /// </summary>
         public string ARRIVAL { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q
+        /// æ´¾ä»¶å…¬å¸
         /// </summary>
         public string TRANS_NAME { get; set; }
 
         /// <summary>
-        /// µ|³æ¸¹½X
+        /// ç¨…å–®è™Ÿç¢¼
         /// </summary>
         public string TAX_NUMBER { get; set; }
 
         /// <summary>
-        /// ³ø³æ¸¹½X
+        /// å ±å–®è™Ÿç¢¼
         /// </summary>
         public string CLEARANCE_NUMBER { get; set; }
 
         /// <summary>
-        /// µ|°ò
+        /// ç¨…åŸº
         /// </summary>
         public int? TAX_BASE { get; set; }
 
         /// <summary>
-        /// µ|ª÷
+        /// ç¨…é‡‘
         /// </summary>
         public int? TAX_AMOUNT { get; set; }
 
         /// <summary>
-        /// ¸ê®Æ¨Ó·½
+        /// è³‡æ–™ä¾†æº
         /// </summary>
         public string DATA_TYPE { get; set; }
 
         /// <summary>
-        /// ³øÃöÃş§O
+        /// å ±é—œé¡åˆ¥
         /// </summary>
         public string CLEARANCE_TYPE { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public DateTime? SIGN_IN_TIME { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? SIGN_OUT_TIME { get; set; }
     }
 
     /// <summary>
-    /// µ|ª÷Á`ªí¸ê®Æ¼Ò«¬
+    /// ç¨…é‡‘ç¸½è¡¨è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustomerTaxFeeMasterDataModel
     {
         /// <summary>
-        /// §@·~¤é
+        /// ä½œæ¥­æ—¥
         /// </summary>
         public string DATADATE { get; set; }
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MAIN_NUMBER { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string TRACKINGNO { get; set; }
 
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string CUSTOMER { get; set; }
 
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string DESPATCH_NAME { get; set; }
 
         /// <summary>
-        /// ¹B³æ¸¹
+        /// é‹å–®è™Ÿ
         /// </summary>
         public string DLV_INV { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q
+        /// æ´¾ä»¶å…¬å¸
         /// </summary>
         public string DLV_COM { get; set; }
 
         /// <summary>
-        /// µ|³æ¸¹½X
+        /// ç¨…å–®è™Ÿç¢¼
         /// </summary>
         public string TAX_NUMBER { get; set; }
 
         /// <summary>
-        /// ³ø³æ¸¹½X
+        /// å ±å–®è™Ÿç¢¼
         /// </summary>
         public string CLEARANCE_NUMBER { get; set; }
 
         /// <summary>
-        /// µ|°ò
+        /// ç¨…åŸº
         /// </summary>
         public int? TAX_BASE { get; set; }
 
         /// <summary>
-        /// µ|ª÷1
+        /// ç¨…é‡‘1
         /// </summary>
         public int? TAX1 { get; set; }
 
         /// <summary>
-        /// µ|ª÷2
+        /// ç¨…é‡‘2
         /// </summary>
         public int? TAX2 { get; set; }
 
         /// <summary>
-        /// µ|ª÷¦X­p
+        /// ç¨…é‡‘åˆè¨ˆ
         /// </summary>
         public int TotalTax => (TAX1 ?? 0) + (TAX2 ?? 0);
 
         /// <summary>
-        /// ¸ê®Æ¨Ó·½
+        /// è³‡æ–™ä¾†æº
         /// </summary>
         public string SOURCE { get; set; }
 
         /// <summary>
-        /// ³øÃöÃş§O
+        /// å ±é—œé¡åˆ¥
         /// </summary>
         public string TYPE { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public DateTime? IN_DATETIME { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? OUT_DATETIME { get; set; }
 
         /// <summary>
-        /// ¯Çµ|¸q°È¤H
+        /// ç´ç¨…ç¾©å‹™äºº
         /// </summary>
         public string RECIPIENT { get; set; }
 
         /// <summary>
-        /// ¹q¸Ü
+        /// é›»è©±
         /// </summary>
         public string RECPHONE { get; set; }
 
         /// <summary>
-        /// ®t²§ª÷ÃB
+        /// å·®ç•°é‡‘é¡
         /// </summary>
         public int DIFF_AMOUNT { get; set; }
     }
 
     /// <summary>
-    /// µ|ª÷®t²§¶µ¥Ø¼Ò«¬
+    /// ç¨…é‡‘å·®ç•°é …ç›®æ¨¡å‹
     /// </summary>
     public class TaxDifferenceItemModel
     {
         /// <summary>
-        /// µ|ª÷Á`ªí¸ê®Æ
+        /// ç¨…é‡‘ç¸½è¡¨è³‡æ–™
         /// </summary>
         public CustomerTaxFeeMasterDataModel FeeMasterData { get; set; }
 
         /// <summary>
-        /// µ|ª÷Á`ªíµ|ÃBÁ`­p
+        /// ç¨…é‡‘ç¸½è¡¨ç¨…é¡ç¸½è¨ˆ
         /// </summary>
         public decimal FeeMasterTotalTax { get; set; }
 
         /// <summary>
-        /// ­ì©l¸ê®Æµ|ÃBÁ`­p
+        /// åŸå§‹è³‡æ–™ç¨…é¡ç¸½è¨ˆ
         /// </summary>
         public decimal DataListTotalTax { get; set; }
 
         /// <summary>
-        /// ®t²§ª÷ÃB (µ|ª÷Á`ªí - ­ì©l¸ê®Æ)
+        /// å·®ç•°é‡‘é¡ (ç¨…é‡‘ç¸½è¡¨ - åŸå§‹è³‡æ–™)
         /// </summary>
         public decimal DifferenceAmount { get; set; }
     }
 
     /// <summary>
-    /// ¶×¥Xµ²ªG¼Ò«¬
+    /// åŒ¯å‡ºçµæœæ¨¡å‹
     /// </summary>
     public class CustomerTaxCalculateExportResult
     {

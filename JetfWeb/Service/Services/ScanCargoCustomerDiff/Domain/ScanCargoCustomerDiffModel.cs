@@ -1,34 +1,34 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.ScanCargoCustomerDiff.Domain
 {
     /// <summary>
-    /// ¨êºj§@·~®t²§ªíModel
+    /// åˆ·æ§ä½œæ¥­å·®ç•°è¡¨Model
     /// </summary>
     public class ScanCargoCustomerDiffModel
     {
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MAIN_NUMBER { get; set; }
 
         /// <summary>
-        /// ³U¸¹
+        /// è¢‹è™Ÿ
         /// </summary>
         public string BAG_NUMBER { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string MERGE_NUMBER { get; set; }
 
         /// <summary>
-        /// ¬dÅç®É¶¡
+        /// æŸ¥é©—æ™‚é–“
         /// </summary>
         public DateTime? SIGN_OUT_TIME { get; set; }
 
         /// <summary>
-        /// ¨êºj¸ê®Æ
+        /// åˆ·æ§è³‡æ–™
         /// </summary>
         public string Data { get; set; }
     }

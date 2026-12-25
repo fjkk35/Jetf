@@ -1,36 +1,36 @@
-using System.ComponentModel.DataAnnotations;
+ï»¿using System.ComponentModel.DataAnnotations;
 
 namespace JETFTAX.Models.Authority
 {
     /// <summary>
-    /// ·s¼W/­×§ïÅv­­½Ğ¨Dª«¥ó
+    /// æ–°å¢/ä¿®æ”¹æ¬Šé™è«‹æ±‚ç‰©ä»¶
     /// </summary>
     public class SaveAuthorityRequest
     {
         /// <summary>
-        /// Åv­­ID
+        /// æ¬Šé™ID
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿é¤JÅv­­ID")]
-        [StringLength(50, ErrorMessage = "Åv­­ID¤£¯à¶W¹L50­Ó¦r¤¸")]
+        [Required(ErrorMessage = "è«‹è¼¸å…¥æ¬Šé™ID")]
+        [StringLength(50, ErrorMessage = "æ¬Šé™IDä¸èƒ½è¶…é50å€‹å­—å…ƒ")]
         public string Id { get; set; }
 
         /// <summary>
-        /// Åv­­»¡©ú
+        /// æ¬Šé™èªªæ˜
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿é¤JÅv­­»¡©ú")]
-        [StringLength(100, ErrorMessage = "Åv­­»¡©ú¤£¯à¶W¹L100­Ó¦r¤¸")]
+        [Required(ErrorMessage = "è«‹è¼¸å…¥æ¬Šé™èªªæ˜")]
+        [StringLength(100, ErrorMessage = "æ¬Šé™èªªæ˜ä¸èƒ½è¶…é100å€‹å­—å…ƒ")]
         public string Text { get; set; }
 
         /// <summary>
-        /// Åv­­¤ÀÃş
+        /// æ¬Šé™åˆ†é¡
         /// </summary>
-        [Required(ErrorMessage = "½Ğ¿ï¾ÜÅv­­¤ÀÃş")]
+        [Required(ErrorMessage = "è«‹é¸æ“‡æ¬Šé™åˆ†é¡")]
         public string PartnerId { get; set; }
 
         /// <summary>
-        /// ±Æ§Ç
+        /// æ’åº
         /// </summary>
-        [Range(0, 9999, ErrorMessage = "±Æ§Ç¥²¶·¤¶©ó0-9999¤§¶¡")]
+        [Range(0, 9999, ErrorMessage = "æ’åºå¿…é ˆä»‹æ–¼0-9999ä¹‹é–“")]
         public int Sort { get; set; }
     }
 }

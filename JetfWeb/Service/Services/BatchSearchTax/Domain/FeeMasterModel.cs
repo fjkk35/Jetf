@@ -1,114 +1,114 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.BatchSearchTax.Domain
 {
     /// <summary>
-    /// ¶O¥Î¥DÀÉ¸ê®Æ¼Ò«¬
+    /// è²»ç”¨ä¸»æª”è³‡æ–™æ¨¡å‹
     /// </summary>
     public class FeeMasterModel
     {
         /// <summary>
-        /// 1®ü¹B 2®ü¹BGÃş 3 ªÅ¹B
+        /// 1æµ·é‹ 2æµ·é‹Gé¡ 3 ç©ºé‹
         /// </summary>
         public string Source_Type { get; set; }
 
         /// <summary>
-        /// ª«¬y³f¸¹
+        /// ç‰©æµè²¨è™Ÿ
         /// </summary>
         public string Dlv_Inv { get; set; }
 
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// ²MÃö³U¸¹
+        /// æ¸…é—œè¢‹è™Ÿ
         /// </summary>
         public string Bag_Number { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string Main_Number { get; set; }
 
         /// <summary>
-        /// ³ø³æ¸¹½X
+        /// å ±å–®è™Ÿç¢¼
         /// </summary>
         public string Clearance_Number { get; set; }
 
         /// <summary>
-        /// µ|³æ¸¹½X
+        /// ç¨…å–®è™Ÿç¢¼
         /// </summary>
         public string Tax_Number { get; set; }
 
         /// <summary>
-        /// µ|°ò
+        /// ç¨…åŸº
         /// </summary>
         public decimal? Tax_Base { get; set; }
 
         /// <summary>
-        /// µ|ª÷1
+        /// ç¨…é‡‘1
         /// </summary>
         public decimal? Tax1 { get; set; }
 
         /// <summary>
-        /// µ|ª÷2
+        /// ç¨…é‡‘2
         /// </summary>
         public decimal? Tax2 { get; set; }
 
         /// <summary>
-        /// ³øÃö¶O
+        /// å ±é—œè²»
         /// </summary>
         public decimal? Ccfee { get; set; }
 
         /// <summary>
-        /// ¨ì¥I´Ú
+        /// åˆ°ä»˜æ¬¾
         /// </summary>
         public decimal? Cod { get; set; }
 
         /// <summary>
-        /// ¤âÄò¶O
+        /// æ‰‹çºŒè²»
         /// </summary>
         public decimal? Fee { get; set; }
 
         /// <summary>
-        /// ¸ò¬£¥ó¦¬µ|ª÷
+        /// è·Ÿæ´¾ä»¶æ”¶ç¨…é‡‘
         /// </summary>
         public decimal? Trans_Cod { get; set; }
 
         /// <summary>
-        /// ¸ò¼t°Ó¦¬µ|ª÷
+        /// è·Ÿå» å•†æ”¶ç¨…é‡‘
         /// </summary>
         public decimal? Customer_Cod { get; set; }
 
         /// <summary>
-        /// ¬O§_¥]µ|
+        /// æ˜¯å¦åŒ…ç¨…
         /// </summary>
         public string Include_Tax { get; set; }
 
         /// <summary>
-        /// ¬£¥óª«¬y¤½¥q¥N¸¹
+        /// æ´¾ä»¶ç‰©æµå…¬å¸ä»£è™Ÿ
         /// </summary>
         public string Dlv_Com { get; set; }
 
         /// <summary>
-        /// ª«¬y¥N¦¬³f´Úª÷ÃB
+        /// ç‰©æµä»£æ”¶è²¨æ¬¾é‡‘é¡
         /// </summary>
         public decimal? To_Dlv_Cod { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q
+        /// æ´¾ä»¶å…¬å¸
         /// </summary>
         public string Trans_Name { get; set; }
 
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string Customer { get; set; }
     }

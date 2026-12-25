@@ -1,13 +1,13 @@
-using System.ComponentModel.DataAnnotations;
+ï»¿using System.ComponentModel.DataAnnotations;
 
 namespace JETFTAX.Models.UnpackingStatistics
 {
     public class UnpackingStatisticsViewModel
     {
-        [Display(Name = "°_©l¤é´Á")]
+        [Display(Name = "èµ·å§‹æ—¥æœŸ")]
         public string StartDate { get; set; }
 
-        [Display(Name = "µ²§ô¤é´Á")]
+        [Display(Name = "çµæŸæ—¥æœŸ")]
         public string EndDate { get; set; }
     }
 }

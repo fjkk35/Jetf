@@ -1,27 +1,27 @@
-namespace Service.Services.MainTaxSearch.Domain
+ï»¿namespace Service.Services.MainTaxSearch.Domain
 {
     /// <summary>
-    /// ¥D¸¹µ|ª÷¬d¸ßµ²ªG
+    /// ä¸»è™Ÿç¨…é‡‘æŸ¥è©¢çµæœ
     /// </summary>
     public class MainTaxSearchModel
     {
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CUST_NAME { get; set; }
 
         /// <summary>
-        /// ²MÃö·~ªÌ¦WºÙ
+        /// æ¸…é—œæ¥­è€…åç¨±
         /// </summary>
         public string SourceName { get; set; }
 
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MAIN_NUMBER { get; set; }
 
         /// <summary>
-        /// µ|ª÷¦X­p¡]TAX1 + TAX2¡^
+        /// ç¨…é‡‘åˆè¨ˆï¼ˆTAX1 + TAX2ï¼‰
         /// </summary>
         public decimal TotalTax { get; set; }
     }

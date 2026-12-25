@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,23 +7,23 @@ using System.Threading.Tasks;
 namespace Service.Models.CustomerTaxSetting
 {
     /// <summary>
-    /// SEA«È¤á¼Ò«¬
+    /// SEAå®¢æˆ¶æ¨¡å‹
     /// </summary>
     public class SeaCustomerModel
     {
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string Cust_Name { get; set; }
     }
 
     /// <summary>
-    /// µ|ª÷®É¶¡¼Ò«¬
+    /// ç¨…é‡‘æ™‚é–“æ¨¡å‹
     /// </summary>
     public class TaxTimeModel
     {
@@ -33,13 +33,13 @@ namespace Service.Models.CustomerTaxSetting
         public int Id { get; set; }
 
         /// <summary>
-        /// µ|ª÷®É¶¡
+        /// ç¨…é‡‘æ™‚é–“
         /// </summary>
         public string TaxTime { get; set; }
     }
 
     /// <summary>
-    /// «È¤áµ|ª÷®É¶¡³]©w¼Ò«¬
+    /// å®¢æˆ¶ç¨…é‡‘æ™‚é–“è¨­å®šæ¨¡å‹
     /// </summary>
     public class CustomerTaxSettingModel
     {
@@ -49,22 +49,22 @@ namespace Service.Models.CustomerTaxSetting
         public int Id { get; set; }
 
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string Cust_Name { get; set; }
 
         /// <summary>
-        /// µ|ª÷®É¶¡ID¦Cªí
+        /// ç¨…é‡‘æ™‚é–“IDåˆ—è¡¨
         /// </summary>
         public List<int> TaxTimeIds { get; set; }
 
         /// <summary>
-        /// µ|ª÷®É¶¡¦r¦ê¦Cªí
+        /// ç¨…é‡‘æ™‚é–“å­—ä¸²åˆ—è¡¨
         /// </summary>
         public List<string> TaxTimes { get; set; }
 
@@ -76,22 +76,22 @@ namespace Service.Models.CustomerTaxSetting
     }
 
     /// <summary>
-    /// «È¤áµ|ª÷®É¶¡³]©wÅã¥Ü¼Ò«¬
+    /// å®¢æˆ¶ç¨…é‡‘æ™‚é–“è¨­å®šé¡¯ç¤ºæ¨¡å‹
     /// </summary>
     public class CustomerTaxSettingDisplayModel
     {
         /// <summary>
-        /// «È¤á¥N¸¹
+        /// å®¢æˆ¶ä»£è™Ÿ
         /// </summary>
         public string Cust_Code { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string Cust_Name { get; set; }
 
         /// <summary>
-        /// µ|ª÷®É¶¡³]©w (Key: µ|ª÷®É¶¡, Value: ¬O§_¤Ä¿ï)
+        /// ç¨…é‡‘æ™‚é–“è¨­å®š (Key: ç¨…é‡‘æ™‚é–“, Value: æ˜¯å¦å‹¾é¸)
         /// </summary>
         public Dictionary<string, bool> TaxTimeSettings { get; set; }
 

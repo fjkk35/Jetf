@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace Service.Services.Ftz.Domain
 {
     /// <summary>
-    /// Ftz ¬d¸ß½Ğ¨D
+    /// Ftz æŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class FtzQueryRequest
     {
         /// <summary>
-        /// ¬d¸ß¸ê®Æ¡]¦hµ§¡A´«¦æ¤À¹j¡^
+        /// æŸ¥è©¢è³‡æ–™ï¼ˆå¤šç­†ï¼Œæ›è¡Œåˆ†éš”ï¼‰
         /// </summary>
         public string HwbqList { get; set; }
     }

@@ -1,4 +1,4 @@
-using Service.Services.ShipmentInboundProcess.Domain;
+ï»¿using Service.Services.ShipmentInboundProcess.Domain;
 using System.Collections.Generic;
 
 namespace Service.Services.ShipmentInboundRecord.Domain
@@ -8,7 +8,7 @@ namespace Service.Services.ShipmentInboundRecord.Domain
     { 
         public string Cust_Type { get; set; }
 
-        public string TypeName => Cust_Type == "SEA" ? "®ü¹B" : "ªÅ¹B";
+        public string TypeName => Cust_Type == "SEA" ? "æµ·é‹" : "ç©ºé‹";
 
         public string Cust_Code { get; set; }
 

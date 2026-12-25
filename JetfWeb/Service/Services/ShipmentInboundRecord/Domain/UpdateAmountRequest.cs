@@ -1,22 +1,22 @@
-namespace Service.Services.ShipmentInboundRecord.Domain
+ï»¿namespace Service.Services.ShipmentInboundRecord.Domain
 {
     /// <summary>
-    /// §ó·sª÷ÃB½Ğ¨D
+    /// æ›´æ–°é‡‘é¡è«‹æ±‚
     /// </summary>
     public class UpdateAmountRequest
     {
         /// <summary>
-        /// ³f¥ó¤J®w Id
+        /// è²¨ä»¶å…¥åº« Id
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// Äæ¦ì¦WºÙ
+        /// æ¬„ä½åç¨±
         /// </summary>
         public string FieldName { get; set; }
 
         /// <summary>
-        /// ·s­È
+        /// æ–°å€¼
         /// </summary>
         public int NewValue { get; set; }
     }

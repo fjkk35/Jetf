@@ -1,9 +1,9 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-    /// °t°eª¬ºA©ú²Ó¼Ò«¬
+    /// é…é€ç‹€æ…‹æ˜ç´°æ¨¡å‹
     /// </summary>
     internal class CargoStatusDetailModel
     {

@@ -1,84 +1,84 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.EtlCustomerWorkLoadReport.Domain
 {
     /// <summary>
-    /// «È¤á§@·~¶q©ú²Ó¸ê®Æ¼Ò«¬
+    /// å®¢æˆ¶ä½œæ¥­é‡æ˜ç´°è³‡æ–™æ¨¡å‹
     /// </summary>
     public class CustWorkLoadDetailModel
     {
         /// <summary>
-        /// «È¤á¥N½X
+        /// å®¢æˆ¶ä»£ç¢¼
         /// </summary>
         public string CustCode { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string CustName { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q½s¸¹
+        /// æ´¾ä»¶å…¬å¸ç·¨è™Ÿ
         /// </summary>
         public int? TransNo { get; set; }
 
         /// <summary>
-        /// ¬£¥ó¤½¥q¦WºÙ
+        /// æ´¾ä»¶å…¬å¸åç¨±
         /// </summary>
         public string TransName { get; set; }
 
         /// <summary>
-        /// ¥D´£³æ¸¹
+        /// ä¸»æå–®è™Ÿ
         /// </summary>
         public string Mainnumber { get; set; }
 
         /// <summary>
-        /// ³U¸¹
+        /// è¢‹è™Ÿ
         /// </summary>
         public string BlNo { get; set; }
 
         /// <summary>
-        /// ´ë¹D¥N½X
+        /// æ¸ é“ä»£ç¢¼
         /// </summary>
         public string LineCode { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public DateTime? SignInTime { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public DateTime? SignOutTime { get; set; }
 
         /// <summary>
-        /// ¥X­Ü¤é´Á (®æ¦¡: yyyyMMdd)
+        /// å‡ºå€‰æ—¥æœŸ (æ ¼å¼: yyyyMMdd)
         /// </summary>
         public string SignOutDate { get; set; }
 
         /// <summary>
-        /// ³fª«¥ó¼Æ
+        /// è²¨ç‰©ä»¶æ•¸
         /// </summary>
         public int? CargoPiece { get; set; }
 
         /// <summary>
-        /// ³fª«­«¶q
+        /// è²¨ç‰©é‡é‡
         /// </summary>
         public double? CargoWeight { get; set; }
 
         /// <summary>
-        /// ¥æ­Ü®É¶¡
+        /// äº¤å€‰æ™‚é–“
         /// </summary>
         public string ArrivalTime { get; set; }
 
         /// <summary>
-        /// ²§±`Ãş§O (C3/¥¼¨£/A03/B6F)
+        /// ç•°å¸¸é¡åˆ¥ (C3/æœªè¦‹/A03/B6F)
         /// </summary>
         public string Remark { get; set; }
 
         /// <summary>
-        /// ®æ¦¡¤Æ³U¸¹ (§t³U¼Æ)
+        /// æ ¼å¼åŒ–è¢‹è™Ÿ (å«è¢‹æ•¸)
         /// </summary>
         public string FormatBlNo { get; set; }
     }

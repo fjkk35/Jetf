@@ -1,14 +1,14 @@
-namespace Service.Services.DeliveryAssistant.Domain
+ï»¿namespace Service.Services.DeliveryAssistant.Domain
 {
     public class DataTypeModel
     {
         /// <summary>
-        /// §@·~¦a°Ï¥N½X¡]Key¡^
+        /// ä½œæ¥­åœ°å€ä»£ç¢¼ï¼ˆKeyï¼‰
         /// </summary>
         public string DataType { get; set; }
 
         /// <summary>
-        /// ±Æ§Ç
+        /// æ’åº
         /// </summary>
         public int? Sort { get; set; }
     }

@@ -1,14 +1,14 @@
-namespace Service.Services.ShipmentInboundRecord.Domain
+﻿namespace Service.Services.ShipmentInboundRecord.Domain
 {
     public class ShipmentInboundRecordExportExcelResult
     {
         /// <summary>
-        /// �ɦW
+        /// 檔名
         /// </summary>
         public string FileName { get; set; }
 
         /// <summary>
-        /// �ɮפ��e(bytes)
+        /// 檔案內容(bytes)
         /// </summary>
         public byte[] FileBytes { get; set; }
     }

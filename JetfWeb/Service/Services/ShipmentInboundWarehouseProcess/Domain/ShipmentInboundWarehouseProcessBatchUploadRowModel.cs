@@ -1,26 +1,26 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
 {
     public class ShipmentInboundWarehouseProcessBatchUploadRowModel
     {
         /// <summary>
-        /// ³æ¸¹
+        /// å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ³B²zª¬ºA(¤¤¤å)
+        /// è™•ç†ç‹€æ…‹(ä¸­æ–‡)
         /// </summary>
         public string WarehouseProcessTypeText { get; set; }
 
         /// <summary>
-        /// ³B²zª¬ºA(Enum ­È)
+        /// è™•ç†ç‹€æ…‹(Enum å€¼)
         /// </summary>
         public byte? WarehouseProcessType { get; set; }
 
         /// <summary>
-        /// ²Ä´X¦C(Excel Row)
+        /// ç¬¬å¹¾åˆ—(Excel Row)
         /// </summary>
         public int RowNo { get; set; }
     }

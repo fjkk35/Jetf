@@ -1,49 +1,49 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.EtlErrorWork.Domain
 {
     /// <summary>
-    /// ªÅ§Ö¿ù³æ²Î­p³øªí¸ê®Æ¼Ò«¬
+    /// ç©ºå¿«éŒ¯å–®çµ±è¨ˆå ±è¡¨è³‡æ–™æ¨¡å‹
     /// </summary>
     public class EtlErrorWorkReportModel
     {
         /// <summary>
-        /// «È¤á
+        /// å®¢æˆ¶
         /// </summary>
         public string CUST { get; set; }
 
         /// <summary>
-        /// °İÃD­ì¦]
+        /// å•é¡ŒåŸå› 
         /// </summary>
         public string REASON { get; set; }
 
         /// <summary>
-        /// ¥D´£³æ¸¹
+        /// ä¸»æå–®è™Ÿ
         /// </summary>
         public string MAWB { get; set; }
 
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string HAWB { get; set; }
 
         /// <summary>
-        /// ³U¸¹
+        /// è¢‹è™Ÿ
         /// </summary>
         public string BAG_NO { get; set; }
 
         /// <summary>
-        /// µo¥X®É¶¡
+        /// ç™¼å‡ºæ™‚é–“
         /// </summary>
         public DateTime? OUT_TIME { get; set; }
 
         /// <summary>
-        /// µo¦æ¤é´Á
+        /// ç™¼è¡Œæ—¥æœŸ
         /// </summary>
         public DateTime? ISSUEDATE { get; set; }
 
         /// <summary>
-        /// ¸ê®Æ¤é´Á (®æ¦¡¤Æ«á)
+        /// è³‡æ–™æ—¥æœŸ (æ ¼å¼åŒ–å¾Œ)
         /// </summary>
         public string DATADATE { get; set; }
     }

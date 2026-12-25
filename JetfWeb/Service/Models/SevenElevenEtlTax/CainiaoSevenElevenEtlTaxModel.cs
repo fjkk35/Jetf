@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,21 +8,21 @@ namespace Service.Models.SevenElevenEtlTax
 {
     public class CainiaoSevenElevenEtlTaxModel
     {
-        // ¥À¥N¸¹
+        // æ¯ä»£è™Ÿ
         public string ParentCode { get; set; }
 
-        // ¤l¥N¸¹
+        // å­ä»£è™Ÿ
         public string ChildCode { get; set; }
 
-        // °t°e½s¸¹
+        // é…é€ç·¨è™Ÿ
         public string DLV_INV { get; set; }
 
         public string DlvInv => DLV_INV;
 
-        // ªA°ÈÃþ«¬
+        // æœå‹™é¡žåž‹
         public string ServiceType { get; set; }
 
-        // ¥X³f³æª÷ÃB
+        // å‡ºè²¨å–®é‡‘é¡
         public string TO_DLV_COD { get; set; }
 
         public string ToDlvCod => TO_DLV_COD;

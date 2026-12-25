@@ -1,12 +1,12 @@
-namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
+ï»¿namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
 {
     /// <summary>
-    /// ­Ü®w³B²zª¬ºA¬d¸ß½Ğ¨D
+    /// å€‰åº«è™•ç†ç‹€æ…‹æŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class ShipmentInboundWarehouseProcessRequest
     {
         /// <summary>
-        /// ³æ¸¹
+        /// å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
     }

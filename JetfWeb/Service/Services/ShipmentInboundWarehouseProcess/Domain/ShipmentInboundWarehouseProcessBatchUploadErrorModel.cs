@@ -1,24 +1,24 @@
-namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
+ï»¿namespace Service.Services.ShipmentInboundWarehouseProcess.Domain
 {
     public class ShipmentInboundWarehouseProcessBatchUploadErrorModel
     {
         /// <summary>
-        /// ³æ¸¹
+        /// å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ³B²zª¬ºA(¤¤¤å)
+        /// è™•ç†ç‹€æ…‹(ä¸­æ–‡)
         /// </summary>
         public string WarehouseProcessTypeText { get; set; }
 
         /// <summary>
-        /// ¥¢±Ñ­ì¦]»¡©ú
+        /// å¤±æ•—åŸå› èªªæ˜
         /// </summary>
         public string Reason { get; set; }
 
         /// <summary>
-        /// Excel ¦C¸¹
+        /// Excel åˆ—è™Ÿ
         /// </summary>
         public int RowNo { get; set; }
     }

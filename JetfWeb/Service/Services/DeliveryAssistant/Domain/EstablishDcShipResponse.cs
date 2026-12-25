@@ -1,71 +1,71 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace Service.Services.DeliveryAssistant.Domain
 {
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API ¦^À³¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API å›æ‡‰è³‡æ–™
     /// </summary>
     public class EstablishDcShipResponse
     {
         /// <summary>
-        /// µ²ªG¥N½X
+        /// çµæœä»£ç¢¼
         /// </summary>
         public string resultCode { get; set; }
 
         /// <summary>
-        /// ¿ù»~°T®§
+        /// éŒ¯èª¤è¨Šæ¯
         /// </summary>
         public string error { get; set; }
 
         /// <summary>
-        /// ¨®¦¸¸ê®Æ
+        /// è»Šæ¬¡è³‡æ–™
         /// </summary>
         public EstablishDcShipRow row { get; set; }
 
         /// <summary>
-        /// «È¤á­q³æ¸ê®Æ²M³æ
+        /// å®¢æˆ¶è¨‚å–®è³‡æ–™æ¸…å–®
         /// </summary>
         public List<EstablishDcShipResponseOrderRow> rows { get; set; }
     }
 
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API ¨®¦¸¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API è»Šæ¬¡è³‡æ–™
     /// </summary>
     public class EstablishDcShipRow
     {
         /// <summary>
-        /// ¨®¦¸½s¸¹
+        /// è»Šæ¬¡ç·¨è™Ÿ
         /// </summary>
         public string dcShip { get; set; }
 
         /// <summary>
-        /// ¨®¸¹
+        /// è»Šè™Ÿ
         /// </summary>
         public string carId { get; set; }
 
         /// <summary>
-        /// ¾r¾p¥N½X
+        /// é§•é§›ä»£ç¢¼
         /// </summary>
         public string driverId { get; set; }
 
         /// <summary>
-        /// ¨ì³f¤é´Á
+        /// åˆ°è²¨æ—¥æœŸ
         /// </summary>
         public string arriveDate { get; set; }
     }
 
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API «È¤á­q³æ¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API å®¢æˆ¶è¨‚å–®è³‡æ–™
     /// </summary>
     public class EstablishDcShipResponseOrderRow
     {
         /// <summary>
-        /// «È¤á³æ¸¹
+        /// å®¢æˆ¶å–®è™Ÿ
         /// </summary>
         public string cusOrder { get; set; }
 
         /// <summary>
-        /// ¨ì³f¤é´Á
+        /// åˆ°è²¨æ—¥æœŸ
         /// </summary>
         public string arriveDate { get; set; }
     }

@@ -1,59 +1,59 @@
-namespace Service.Services.DeliveryAssistant.Domain
+ï»¿namespace Service.Services.DeliveryAssistant.Domain
 {
     public class UploadOrderInfoItem
     {
         /// <summary>
-        /// ¨®¦¸½s¸¹
+        /// è»Šæ¬¡ç·¨è™Ÿ
         /// </summary>
         public string dcShip { get; set; }
 
         /// <summary>
-        /// «È¤á³æ¸¹
+        /// å®¢æˆ¶å–®è™Ÿ
         /// </summary>
         public string cusOrder { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string cusOwnerName { get; set; }
 
         /// <summary>
-        /// ¨ì³f¤é´Á
+        /// åˆ°è²¨æ—¥æœŸ
         /// </summary>
         public string arriveDate { get; set; }
 
         /// <summary>
-        /// ¾r¾p
+        /// é§•é§›
         /// </summary>
         public string driverName { get; set; }
 
         /// <summary>
-        /// Ápµ¸¤H
+        /// è¯çµ¡äºº
         /// </summary>
         public string contactPerson { get; set; }
 
         /// <summary>
-        /// ³sµ¸¹q¸Ü
+        /// é€£çµ¡é›»è©±
         /// </summary>
         public string contactTel { get; set; }
 
         /// <summary>
-        /// À³¦¬´Ú
+        /// æ‡‰æ”¶æ¬¾
         /// </summary>
         public string accountsReceivable { get; set; }
 
         /// <summary>
-        /// ¦í§}
+        /// ä½å€
         /// </summary>
         public string addr { get; set; }
 
         /// <summary>
-        /// ¥ó¼Æ
+        /// ä»¶æ•¸
         /// </summary>
         public string cases { get; set; }
 
         /// <summary>
-        /// ­«¶q
+        /// é‡é‡
         /// </summary>
         public string wgt { get; set; }
     }

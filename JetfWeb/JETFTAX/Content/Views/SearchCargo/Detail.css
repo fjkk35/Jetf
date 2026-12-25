@@ -1,6 +1,6 @@
-/* ³fªp©ú²Ó¼Ë¦¡ */
+ï»¿/* è²¨æ³æ˜Žç´°æ¨£å¼ */
 
-/* ¾ãÅé­I´º */
+/* æ•´é«”èƒŒæ™¯ */
 body {
     background-color: #f0f4f8;
 }
@@ -14,7 +14,7 @@ body {
     margin: 0 auto;
 }
 
-/* ¼ÐÃD°Ï°ì */
+/* æ¨™é¡Œå€åŸŸ */
 .detail-header {
     display: flex;
     justify-content: space-between;
@@ -34,7 +34,7 @@ body {
     letter-spacing: 0.5px;
 }
 
-/* °Ï¶ô¼Ë¦¡ */
+/* å€å¡Šæ¨£å¼ */
 .detail-section {
     margin: 0;
     border: 1px solid #e2e8f0;
@@ -47,7 +47,7 @@ body {
     border-top: 0;
 }
 
-/* °Ï¶ô¼ÐÃD */
+/* å€å¡Šæ¨™é¡Œ */
 .section-title {
     background: #f1f5f9;
     padding: 6px 12px;
@@ -75,7 +75,7 @@ body {
     gap: 6px;
 }
 
-/* ªí®æ¼Ë¦¡ */
+/* è¡¨æ ¼æ¨£å¼ */
 .detail-table {
     width: 100%;
     border-collapse: collapse;
@@ -110,7 +110,7 @@ body {
     font-size: 16px;
 }
 
-/* ³sµ²¼Ë¦¡ */
+/* é€£çµæ¨£å¼ */
 .detail-table a {
     color: #3b82f6;
     text-decoration: none;
@@ -125,18 +125,18 @@ body {
     border-bottom-color: #2563eb;
 }
 
-/* µ|ª÷¸ê®Æ¯S®í¼Ë¦¡ */
-.detail-section:has(.section-title:contains("µ|ª÷Ãþ§O")) .section-title {
+/* ç¨…é‡‘è³‡æ–™ç‰¹æ®Šæ¨£å¼ */
+.detail-section:has(.section-title:contains("ç¨…é‡‘é¡žåˆ¥")) .section-title {
     background: #fffbeb;
     border-bottom-color: #fcd34d;
 }
 
-.detail-section:has(.section-title:contains("µ|ª÷Ãþ§O")) .detail-table td.label {
+.detail-section:has(.section-title:contains("ç¨…é‡‘é¡žåˆ¥")) .detail-table td.label {
     background: #fffbeb;
     color: #d97706;
 }
 
-/* ³B¸m»¡©úªí®æ */
+/* è™•ç½®èªªæ˜Žè¡¨æ ¼ */
 .table-striped tbody tr:nth-of-type(odd) {
     background-color: #ffffff;
 }
@@ -168,7 +168,7 @@ body {
     font-size: 16px;
 }
 
-/* °t°e¶i«×ªí®æ */
+/* é…é€é€²åº¦è¡¨æ ¼ */
 .status-table {
     width: 100%;
     border-collapse: collapse;
@@ -208,7 +208,7 @@ body {
     border-bottom: none;
 }
 
-/* «ö¶s¼Ë¦¡Àu¤Æ */
+/* æŒ‰éˆ•æ¨£å¼å„ªåŒ– */
 .btn-info {
     background: #3b82f6;
     border: none;
@@ -310,7 +310,7 @@ body {
     font-size: 14px;
 }
 
-/* «ö¶s°Ï°ì */
+/* æŒ‰éˆ•å€åŸŸ */
 .button-section {
     max-width: 1400px;
     margin: 0 auto;
@@ -323,7 +323,7 @@ body {
     padding: 8px 0;
 }
 
-/* ¸ü¤J°Êµe */
+/* è¼‰å…¥å‹•ç•« */
 .loading-container {
     display: flex;
     justify-content: center;
@@ -331,7 +331,7 @@ body {
     min-height: 400px;
 }
 
-/* Modal ¼Ë¦¡Àu¤Æ */
+/* Modal æ¨£å¼å„ªåŒ– */
 .modal-header {
     background: #f8fafc;
     color: #334155;
@@ -374,7 +374,7 @@ body {
     padding: 16px 24px;
 }
 
-/* ªí³æ¼Ë¦¡ */
+/* è¡¨å–®æ¨£å¼ */
 .form-control {
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -414,7 +414,7 @@ body {
     color: #ef4444;
 }
 
-/* ¤å¦rÃC¦âÀu¤Æ */
+/* æ–‡å­—é¡è‰²å„ªåŒ– */
 .text-danger {
     color: #ef4444 !important;
     font-size: 15px;
@@ -425,13 +425,13 @@ body {
     font-size: 15px;
 }
 
-/* ¤À¹j½u */
+/* åˆ†éš”ç·š */
 hr {
     border-top: 1px solid #e2e8f0;
     margin: 16px 0;
 }
 
-/* ÅTÀ³¦¡³]­p */
+/* éŸ¿æ‡‰å¼è¨­è¨ˆ */
 @media (max-width: 768px) {
     .detail-container {
         padding: 0 8px;
@@ -479,7 +479,7 @@ hr {
     }
 }
 
-/* ¼Æ¦r¥k¹ï»ô¼Ë¦¡¼W±j */
+/* æ•¸å­—å³å°é½Šæ¨£å¼å¢žå¼· */
 .detail-table td[style*="text-align: right"] {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     font-weight: 500;
@@ -488,17 +488,17 @@ hr {
     font-size: 16px;
 }
 
-/* ¹Ï¥Ü»P¤å¦r¹ï»ô */
+/* åœ–ç¤ºèˆ‡æ–‡å­—å°é½Š */
 .btn i {
     margin-right: 6px;
 }
 
-/* ªí®æ¸ê®Æ¸m¤¤ */
+/* è¡¨æ ¼è³‡æ–™ç½®ä¸­ */
 .table tbody td {
     vertical-align: middle;
 }
 
-/* Àu¤Æ¶¡¶Z */
+/* å„ªåŒ–é–“è· */
 .detail-section > .table {
     margin-bottom: 0;
 }

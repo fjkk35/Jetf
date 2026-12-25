@@ -1,17 +1,17 @@
-namespace Service.Services.ScanCargoCustomerDiff.Domain
+ï»¿namespace Service.Services.ScanCargoCustomerDiff.Domain
 {
     /// <summary>
-    /// «È¤á¦WºÙModel
+    /// å®¢æˆ¶åç¨±Model
     /// </summary>
     public class CustomerNameModel
     {
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string MAIN_NUMBER { get; set; }
 
         /// <summary>
-        /// «È¤á¦WºÙ
+        /// å®¢æˆ¶åç¨±
         /// </summary>
         public string DESPATCHNAME { get; set; }
     }

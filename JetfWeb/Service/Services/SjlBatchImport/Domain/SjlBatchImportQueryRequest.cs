@@ -1,17 +1,17 @@
-namespace Service.Services.SjlBatchImport.Domain
+ï»¿namespace Service.Services.SjlBatchImport.Domain
 {
     /// <summary>
-    /// ±¶§Q¦«¹B¸ê®Æ¬d¸ß±ø¥ó¡C
+    /// æ·åˆ©æ‰˜é‹è³‡æ–™æŸ¥è©¢æ¢ä»¶ã€‚
     /// </summary>
     public class SjlBatchImportQueryRequest
     {
         /// <summary>
-        /// ¹B°e½s¸¹¡C
+        /// é‹é€ç·¨è™Ÿã€‚
         /// </summary>
         public string JetfSerial { get; set; }
 
         /// <summary>
-        /// ³æ¾Ú½s¸¹¡C
+        /// å–®æ“šç·¨è™Ÿã€‚
         /// </summary>
         public string BagNumber { get; set; }
     }

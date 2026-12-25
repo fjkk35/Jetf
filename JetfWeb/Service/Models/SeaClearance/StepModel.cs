@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,14 +7,14 @@ using System.Threading.Tasks;
 namespace Service.Models.SeaClearance
 {
     /// <summary>
-    /// ¨BÆJ¼Ò«¬
+    /// æ­¥é©Ÿæ¨¡å‹
     /// </summary>
     public class StepModel
     {
         public int Id { get; set; }
         public string StepName { get; set; }
         /// <summary>
-        /// ¬O§_¦h¿ï
+        /// æ˜¯å¦å¤šé¸
         /// </summary>
         public bool IsMultiple { get; set; }
         public int Sort { get; set; }

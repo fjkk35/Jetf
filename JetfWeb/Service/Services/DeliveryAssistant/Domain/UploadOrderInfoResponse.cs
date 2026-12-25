@@ -1,21 +1,21 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace Service.Services.DeliveryAssistant.Domain
 {
     public class UploadOrderInfoResponse
     {
         /// <summary>
-        /// µ²ªG¥N½X¡A01:¿ù»~ 10:¥¿½T
+        /// çµæœä»£ç¢¼ï¼Œ01:éŒ¯èª¤ 10:æ­£ç¢º
         /// </summary>
         public string resultCode { get; set; }
 
         /// <summary>
-        /// ¿ù»~°T®§
+        /// éŒ¯èª¤è¨Šæ¯
         /// </summary>
         public string error { get; set; }
 
         /// <summary>
-        /// °U¹B³æ¸¹ List
+        /// è¨—é‹å–®è™Ÿ List
         /// </summary>
         public List<UploadOrderInfoRow> rows { get; set; }
     }

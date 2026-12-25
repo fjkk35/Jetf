@@ -1,4 +1,4 @@
-using Service.EnumTax;
+ï»¿using Service.EnumTax;
 using Service.Extensions;
 using System;
 using System.Collections.Generic;
@@ -7,7 +7,7 @@ using System.Linq;
 namespace Service.Services.AuthorityGroup.Domain
 {
     /// <summary>
-    /// Åv­­¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityDto
     {
@@ -17,12 +17,12 @@ namespace Service.Services.AuthorityGroup.Domain
         public int Sort { get; set; }
 
         /// <summary>
-        /// Åv­­¤ÀÃş¦WºÙ
+        /// æ¬Šé™åˆ†é¡åç¨±
         /// </summary>
         public string PartnerName => PartnerId.ToEnum<AuthorityPartner>().ToDescription();
 
         /// <summary>
-        /// Åv­­¤ÀÃş±Æ§Ç
+        /// æ¬Šé™åˆ†é¡æ’åº
         /// </summary>
         public int PartnerSort
         {
@@ -35,7 +35,7 @@ namespace Service.Services.AuthorityGroup.Domain
     }
 
     /// <summary>
-    /// Åv­­¸s²Õ¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™ç¾¤çµ„è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityGroupDto
     {
@@ -44,23 +44,23 @@ namespace Service.Services.AuthorityGroup.Domain
         public string Memo { get; set; }
 
         /// <summary>
-        /// ¸s²Õ¾Ö¦³ªºÅv­­²M³æ
+        /// ç¾¤çµ„æ“æœ‰çš„æ¬Šé™æ¸…å–®
         /// </summary>
         public List<AuthorityDto> Authorities { get; set; } = new List<AuthorityDto>();
 
         /// <summary>
-        /// Åv­­¼Æ¶q
+        /// æ¬Šé™æ•¸é‡
         /// </summary>
         public int AuthorityCount => Authorities?.Count ?? 0;
 
         /// <summary>
-        /// Åv­­¦WºÙ¦Cªí¡]¥Î©óÅã¥Ü¡^
+        /// æ¬Šé™åç¨±åˆ—è¡¨ï¼ˆç”¨æ–¼é¡¯ç¤ºï¼‰
         /// </summary>
-        public string AuthorityNames => string.Join("¡B", Authorities?.Select(a => a.Text) ?? new List<string>());
+        public string AuthorityNames => string.Join("ã€", Authorities?.Select(a => a.Text) ?? new List<string>());
     }
 
     /// <summary>
-    /// Åv­­¸s²Õ½s¿è¥Î¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™ç¾¤çµ„ç·¨è¼¯ç”¨è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityGroupEditDto
     {

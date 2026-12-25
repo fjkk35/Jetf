@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Models.SeaClearance
 {
     /// <summary>
-    /// ®ü¹B³qÃö²§±`ª¬ºA¼Ò«¬
+    /// æµ·é‹é€šé—œç•°å¸¸ç‹€æ…‹æ¨¡å‹
     /// </summary>
     public class SeaClearanceAbnormalStateModel
     {
@@ -22,7 +22,7 @@ namespace Service.Models.SeaClearance
     }
 
     /// <summary>
-    /// ®ü¹B³qÃö²§±`ª¬ºA¸Ô²Ó¶µ¥Ø¼Ò«¬
+    /// æµ·é‹é€šé—œç•°å¸¸ç‹€æ…‹è©³ç´°é …ç›®æ¨¡å‹
     /// </summary>
     public class SeaClearanceAbnormalStateDetailItemModel
     {

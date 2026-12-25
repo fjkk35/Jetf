@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,97 +7,97 @@ using System.Threading.Tasks;
 namespace Service.Services.Ftz.Domain
 {
     /// <summary>
-    /// Ftz ¬d¸ßµ²ªG
+    /// Ftz æŸ¥è©¢çµæœ
     /// </summary>
     public class FtzQueryResult
     {
         /// <summary>
-        /// ¥D¸¹
+        /// ä¸»è™Ÿ
         /// </summary>
         public string Mwb { get; set; }
 
         /// <summary>
-        /// ³ø³æ¸¹½X
+        /// å ±å–®è™Ÿç¢¼
         /// </summary>
         public string DeclNo { get; set; }
 
         /// <summary>
-        /// Ãş§O
+        /// é¡åˆ¥
         /// </summary>
         public string DeclType { get; set; }
 
         /// <summary>
-        /// ³qÃö¤è¦¡
+        /// é€šé—œæ–¹å¼
         /// </summary>
         public string ClearanceType { get; set; }
 
         /// <summary>
-        /// ½c¸¹
+        /// ç®±è™Ÿ
         /// </summary>
         public string BoxNo { get; set; }
 
         /// <summary>
-        /// ¶i¥X¤f§O
+        /// é€²å‡ºå£åˆ¥
         /// </summary>
         public string IE { get; set; }
 
         /// <summary>
-        /// ©ñ¦æ®É¶¡
+        /// æ”¾è¡Œæ™‚é–“
         /// </summary>
         public string ReleaseTime { get; set; }
 
         /// <summary>
-        /// ¤½¥q½s¸¹
+        /// å…¬å¸ç·¨è™Ÿ
         /// </summary>
         public string BoxNoExpressId { get; set; }
 
         /// <summary>
-        /// ¥Ó³ø¥ó¼Æ
+        /// ç”³å ±ä»¶æ•¸
         /// </summary>
         public string Piece { get; set; }
 
         /// <summary>
-        /// ¥Ó³ø­«¶q
+        /// ç”³å ±é‡é‡
         /// </summary>
         public string Weight { get; set; }
 
         /// <summary>
-        /// ¶i­Ü®É¶¡
+        /// é€²å€‰æ™‚é–“
         /// </summary>
         public string GciDate1 { get; set; }
 
         /// <summary>
-        /// ¤½¥q¦WºÙ
+        /// å…¬å¸åç¨±
         /// </summary>
         public string BoxNoExpressCName { get; set; }
 
         /// <summary>
-        /// ¶i­Ü¥ó¼Æ
+        /// é€²å€‰ä»¶æ•¸
         /// </summary>
         public string GciPiece { get; set; }
 
         /// <summary>
-        /// ¶i­Ü­«¶q
+        /// é€²å€‰é‡é‡
         /// </summary>
         public string GciWeight { get; set; }
 
         /// <summary>
-        /// ¥X­Ü®É¶¡
+        /// å‡ºå€‰æ™‚é–“
         /// </summary>
         public string GcoDate1 { get; set; }
 
         /// <summary>
-        /// ¥X­Ü¥ó¼Æ
+        /// å‡ºå€‰ä»¶æ•¸
         /// </summary>
         public string GcoPiece { get; set; }
 
         /// <summary>
-        /// ¬d¸ß¸¹½X¡]­ì©l¿é¤J¡^
+        /// æŸ¥è©¢è™Ÿç¢¼ï¼ˆåŸå§‹è¼¸å…¥ï¼‰
         /// </summary>
         public string Hwbq { get; set; }
 
         /// <summary>
-        /// ³Æµù
+        /// å‚™è¨»
         /// </summary>
         public string Remark { get; set; }
     }

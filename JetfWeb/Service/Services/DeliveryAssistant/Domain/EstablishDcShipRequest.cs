@@ -1,40 +1,40 @@
-using System.Collections.Generic;
+ï»¿using System.Collections.Generic;
 
 namespace Service.Services.DeliveryAssistant.Domain
 {
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API ½Ð¨D¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API è«‹æ±‚è³‡æ–™
     /// </summary>
     public class EstablishDcShipRequest
     {
         /// <summary>
-        /// ¨®¦¸½s¸¹
+        /// è»Šæ¬¡ç·¨è™Ÿ
         /// </summary>
         public string dcShip { get; set; }
 
         /// <summary>
-        /// ¨ì³f¤é´Á
+        /// åˆ°è²¨æ—¥æœŸ
         /// </summary>
         public string arriveDate { get; set; }
 
         /// <summary>
-        /// ¾r¾p¸ê®Æ
+        /// é§•é§›è³‡æ–™
         /// </summary>
         public EstablishDcShipDriverData driverData { get; set; }
 
         /// <summary>
-        /// «È¤á­q³æ¸ê®Æ²M³æ
+        /// å®¢æˆ¶è¨‚å–®è³‡æ–™æ¸…å–®
         /// </summary>
         public List<EstablishDcShipCusOrderInfo> cusOrderInfoList { get; set; }
     }
 
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API ¾r¾p¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API é§•é§›è³‡æ–™
     /// </summary>
     public class EstablishDcShipDriverData
     {
         /// <summary>
-        /// ¾r¾p¥N½X
+        /// é§•é§›ä»£ç¢¼
         /// </summary>
         public string driverId { get; set; }
 
@@ -42,17 +42,17 @@ namespace Service.Services.DeliveryAssistant.Domain
     }
 
     /// <summary>
-    /// «Ø¥ß¨®¦¸ API «È¤á­q³æ¸ê®Æ
+    /// å»ºç«‹è»Šæ¬¡ API å®¢æˆ¶è¨‚å–®è³‡æ–™
     /// </summary>
     public class EstablishDcShipCusOrderInfo
     {
         /// <summary>
-        /// «È¤á³æ¸¹
+        /// å®¢æˆ¶å–®è™Ÿ
         /// </summary>
         public string cusOrder { get; set; }
 
         /// <summary>
-        /// ¨ì³f¤é´Á
+        /// åˆ°è²¨æ—¥æœŸ
         /// </summary>
         public string arriveDate { get; set; }
     }

@@ -1,34 +1,34 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.ShipmentOutboundBatchImportRevoke.Domain
 {
     /// <summary>
-    /// ³f¥ó¥X®w¨ú®ø¤W¶Çµ²ªG
+    /// è²¨ä»¶å‡ºåº«å–æ¶ˆä¸Šå‚³çµæœ
     /// </summary>
     public class ShipmentOutboundRevokeModel
     {
         /// <summary>
-        /// ³æ¸¹
+        /// å–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ¥X®w¤é´Á
+        /// å‡ºåº«æ—¥æœŸ
         /// </summary>
         public DateTime? OutboundDate { get; set; }
 
         /// <summary>
-        /// ·sª«¬y³æ¸¹
+        /// æ–°ç‰©æµå–®è™Ÿ
         /// </summary>
         public string OutboundTrackingNo { get; set; }
 
         /// <summary>
-        /// ª¬ºA
+        /// ç‹€æ…‹
         /// </summary>
         public string Status { get; set; }
 
         /// <summary>
-        /// ¥¢±Ñ­ì¦]
+        /// å¤±æ•—åŸå› 
         /// </summary>
         public string FailReason { get; set; }
 

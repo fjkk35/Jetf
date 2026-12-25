@@ -1,4 +1,4 @@
-using System;
+Ôªøusing System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Services.WorkDayArea.Domain
 {
     /// <summary>
-    /// ß@∑~¶a∞œ
+    /// ‰ΩúÊ•≠Âú∞ÂçÄ
     /// </summary>
     public class WorkAreaModel
     {

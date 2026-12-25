@@ -1,34 +1,34 @@
-using System;
+ï»¿using System;
 
 namespace Service.Services.ShipmentInboundLocationTransfer.Domain
 {
     /// <summary>
-    /// Àx¦ì¾ú¥v¬ö¿ı¼Ò«¬
+    /// å„²ä½æ­·å²ç´€éŒ„æ¨¡å‹
     /// </summary>
     public class LocationHistoryModel
     {
         /// <summary>
-        /// ¥DÁä Id
+        /// ä¸»éµ Id
         /// </summary>
         public int Id { get; set; }
 
         /// <summary>
-        /// ÂÂÀx¦ì
+        /// èˆŠå„²ä½
         /// </summary>
         public string OldLocationCode { get; set; }
 
         /// <summary>
-        /// ·sÀx¦ì
+        /// æ–°å„²ä½
         /// </summary>
         public string NewLocationCode { get; set; }
 
         /// <summary>
-        /// ­×§ï¤H­û
+        /// ä¿®æ”¹äººå“¡
         /// </summary>
         public string CreatedOpe { get; set; }
 
         /// <summary>
-        /// ­×§ï®É¶¡
+        /// ä¿®æ”¹æ™‚é–“
         /// </summary>
         public DateTime CreatedTime { get; set; }
     }

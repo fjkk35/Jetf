@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,17 +7,17 @@ using System.Threading.Tasks;
 namespace Service.Services.Tact.Domain
 {
     /// <summary>
-    /// Tact µn¤J½Ð¨D
+    /// Tact ç™»å…¥è«‹æ±‚
     /// </summary>
     public class TactLoginRequest
     {
         /// <summary>
-        /// ±b¸¹
+        /// å¸³è™Ÿ
         /// </summary>
         public string AcctId { get; set; }
 
         /// <summary>
-        /// ±K½X
+        /// å¯†ç¢¼
         /// </summary>
         public string AcctPw { get; set; }
     }

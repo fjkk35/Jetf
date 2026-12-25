@@ -1,7 +1,7 @@
-namespace Service.Services.SearchCargo.Domain
+ï»¿namespace Service.Services.SearchCargo.Domain
 {
     /// <summary>
-    /// ¿ù³æ­ì¦]¼Ò«¬
+    /// éŒ¯å–®åŽŸå› æ¨¡åž‹
     /// </summary>
     internal class ErrorReasonModel
   {

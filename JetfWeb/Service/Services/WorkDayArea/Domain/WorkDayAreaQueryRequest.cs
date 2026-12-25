@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,22 +7,22 @@ using System.Threading.Tasks;
 namespace Service.Services.WorkDayArea.Domain
 {
     /// <summary>
-    /// ¤u§@¤Ñ§@·~¦a°Ï¬d¸ß½Ğ¨D
+    /// å·¥ä½œå¤©ä½œæ¥­åœ°å€æŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class WorkDayAreaQueryRequest
     {
         /// <summary>
-        /// §@·~¦a°ÏId
+        /// ä½œæ¥­åœ°å€Id
         /// </summary>
         public int WorkAreaId { get; set; }
 
         /// <summary>
-        /// ¶}©l¤é´Á
+        /// é–‹å§‹æ—¥æœŸ
         /// </summary>
         public DateTime StartDate { get; set; }
 
         /// <summary>
-        /// µ²§ô¤é´Á
+        /// çµæŸæ—¥æœŸ
         /// </summary>
         public DateTime EndDate { get; set; }
     }

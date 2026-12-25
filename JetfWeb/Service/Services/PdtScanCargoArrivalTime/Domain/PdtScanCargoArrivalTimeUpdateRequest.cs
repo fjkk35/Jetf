@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Service.Services.PdtScanCargoArrivalTime.Domain
@@ -6,12 +6,12 @@ namespace Service.Services.PdtScanCargoArrivalTime.Domain
     public class PdtScanCargoArrivalTimeUpdateRequest
     {
         /// <summary>
-        /// ��ܮɶ�(�ϥΪ̿�J)
+        /// 交倉時間(使用者輸入)
         /// </summary>
         public DateTime? ArrivalTime { get; set; }
 
         /// <summary>
-        /// �s�դ��Ҧ� Id
+        /// 群組內所有 Id
         /// </summary>
         public List<string> Ids { get; set; }
     }

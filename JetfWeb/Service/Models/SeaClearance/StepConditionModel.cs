@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Service.Models.SeaClearance
 {
     /// <summary>
-    /// ¨BÆJ¸õÂà±ø¥ó¼Ò«¬
+    /// æ­¥é©Ÿè·³è½‰æ¢ä»¶æ¨¡å‹
     /// </summary>
     public class StepConditionModel
     {
@@ -18,18 +18,18 @@ namespace Service.Models.SeaClearance
         public int ConditionType { get; set; }
         
         /// <summary>
-        /// ¤U¤@¨BÆJ¦WºÙ
+        /// ä¸‹ä¸€æ­¥é©Ÿåç¨±
         /// </summary>
         public string NextStepName { get; set; }
         
         /// <summary>
-        /// ¥²­n±ø¥ó¨BÆJ¸Ô²Ó¦WºÙ
+        /// å¿…è¦æ¢ä»¶æ­¥é©Ÿè©³ç´°åç¨±
         /// </summary>
         public string RequiredStepDetailName { get; set; }
     }
     
     /// <summary>
-    /// ¥i¥Î¨BÆJ¼Ò«¬¡]¥]§t¨BÆJ¤Î¨ä¥i¥Î±ø¥ó¡^
+    /// å¯ç”¨æ­¥é©Ÿæ¨¡å‹ï¼ˆåŒ…å«æ­¥é©ŸåŠå…¶å¯ç”¨æ¢ä»¶ï¼‰
     /// </summary>
     public class AvailableStepModel
     {

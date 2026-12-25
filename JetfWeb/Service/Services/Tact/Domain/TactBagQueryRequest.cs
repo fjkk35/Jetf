@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 namespace Service.Services.Tact.Domain
 {
     /// <summary>
-    /// Tact ¨Ö³U¸¹¬d¸ß½Ğ¨D
+    /// Tact ä½µè¢‹è™ŸæŸ¥è©¢è«‹æ±‚
     /// </summary>
     public class TactBagQueryRequest
     {
         /// <summary>
-        /// ¨Ö³U¸¹¦Cªí¡]¤ä´©´«¦æ¤À¹j¡^
+        /// ä½µè¢‹è™Ÿåˆ—è¡¨ï¼ˆæ”¯æ´æ›è¡Œåˆ†éš”ï¼‰
         /// </summary>
         public string BagNoList { get; set; }
     }

@@ -1,10 +1,10 @@
-using System;
+ï»¿using System;
 using System.Collections.Generic;
 
 namespace Service.Services.UserMaster.Domain
 {
     /// <summary>
-    /// ·|­û²M³æ¶Ç¿éª«¥ó
+    /// æœƒå“¡æ¸…å–®å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class UserMasterDto
     {
@@ -13,24 +13,24 @@ namespace Service.Services.UserMaster.Domain
         public string UserStatus { get; set; }
 
         /// <summary>
-        /// PDT §@·~¦a°Ï¡C
+        /// PDT ä½œæ¥­åœ°å€ã€‚
         /// </summary>
         public string PdtDataType { get; set; }
         
-        // ·s¼W¡G¤ä´©¦h­ÓÅv­­¸s²Õ
+        // æ–°å¢ï¼šæ”¯æ´å¤šå€‹æ¬Šé™ç¾¤çµ„
         public List<AuthorityGroupDto> AuthorityGroups { get; set; } = new List<AuthorityGroupDto>();
         
         public string UpdOpe { get; set; }
         public DateTime? UpdTime { get; set; }
 
         /// <summary>
-        /// ª¬ºAÅã¥Ü¤å¦r
+        /// ç‹€æ…‹é¡¯ç¤ºæ–‡å­—
         /// </summary>
-        public string UserStatusText => UserStatus == "1" ? "±Ò¥Î" : "°±¥Î";
+        public string UserStatusText => UserStatus == "1" ? "å•Ÿç”¨" : "åœç”¨";
     }
 
     /// <summary>
-    /// ·|­û½s¿è¸ê®Æ¶Ç¿éª«¥ó
+    /// æœƒå“¡ç·¨è¼¯è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class UserMasterEditDto
     {
@@ -39,16 +39,16 @@ namespace Service.Services.UserMaster.Domain
         public string UserStatus { get; set; }
 
         /// <summary>
-        /// PDT §@·~¦a°Ï¡C
+        /// PDT ä½œæ¥­åœ°å€ã€‚
         /// </summary>
         public string PdtDataType { get; set; }
         
-        // ·s¼W¡G¤ä´©¦h­ÓÅv­­¸s²ÕID
+        // æ–°å¢ï¼šæ”¯æ´å¤šå€‹æ¬Šé™ç¾¤çµ„ID
         public List<int> AuthorityGroupIds { get; set; } = new List<int>();
     }
 
     /// <summary>
-    /// Åv­­¸s²Õ¿ï¶µ
+    /// æ¬Šé™ç¾¤çµ„é¸é …
     /// </summary>
     public class AuthorityGroupOptionDto
     {
@@ -57,11 +57,11 @@ namespace Service.Services.UserMaster.Domain
     }
 
     /// <summary>
-    /// Åv­­¸s²Õ¸ê®Æ¶Ç¿éª«¥ó
+    /// æ¬Šé™ç¾¤çµ„è³‡æ–™å‚³è¼¸ç‰©ä»¶
     /// </summary>
     public class AuthorityGroupDto
     {
-        public int GroupId { get; set; }  // ­×§ï¬° GroupId ¥H²Å¦X SQL ¬d¸ßªºÄæ¦ì¦WºÙ
+        public int GroupId { get; set; }  // ä¿®æ”¹ç‚º GroupId ä»¥ç¬¦åˆ SQL æŸ¥è©¢çš„æ¬„ä½åç¨±
         public string GroupName { get; set; }
     }
 }

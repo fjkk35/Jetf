@@ -1,36 +1,36 @@
-using System;
+ï»¿using System;
 
 namespace Service.Models.SeaClearanceCreate
 {
     public class SeaClearanceDetailEditHistoryModel
     {
         /// <summary>
-        /// Äæ¦ì¦WºÙ
+        /// æ¬„ä½åç¨±
         /// </summary>
         public string FieldName { get; set; }
 
         /// <summary>
-        /// ÂÂ­È
+        /// èˆŠå€¼
         /// </summary>
         public string OldValue { get; set; }
 
         /// <summary>
-        /// ·s­È
+        /// æ–°å€¼
         /// </summary>
         public string NewValue { get; set; }
 
         /// <summary>
-        /// ¸Ô²Ó
+        /// è©³ç´°
         /// </summary>
         public string Memo { get; set; }
 
         /// <summary>
-        /// ½s¿è®É¶¡
+        /// ç·¨è¼¯æ™‚é–“
         /// </summary>
         public DateTime EditTime { get; set; }
 
         /// <summary>
-        /// ½s¿è¤H­û
+        /// ç·¨è¼¯äººå“¡
         /// </summary>
         public string EditUser { get; set; }
     }

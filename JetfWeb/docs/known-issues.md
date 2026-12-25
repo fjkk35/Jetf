@@ -68,7 +68,6 @@
 | 39 | 低 | 接駁統計的蝦皮客戶代號、掃貨比對的原單起始日寫在程式中 | `TransferBagReportService.cs`、`ScanCargoCustomerService.cs:135` | 掃貨上車與接駁 |
 | 44 | 低 | 海快錯單統計的預委筆數查詢失敗時當作 0，沒有提示 | `SeaWorkErrorOrderReportService.cs:728` | 海快作業錯單與具結 |
 | 48 | 低 | 海快後段自動跳轉的條件依步驟 ID 寫在程式中，跳轉設定沒有維護畫面 | `SeaClearanceStep.cs:397` | 海快後段報關系統、海快正式報關基本資料 |
-| 49 | 低 | 約 90 個程式檔是 Big5 編碼，換建置環境時中文判斷可能失效 | `SeaClearanceProcessorService.cs` 等 | 海快後段報關系統 |
 | 53 | 低 | 入庫上傳略過日期錯誤的列、出庫上傳錯誤訊息不明確 | `ShipmentInboundBatchImportService.cs:117`、`ShipmentOutboundBatchImportService.cs:214` | 貨件回倉入庫與處理、貨件撿貨出庫與倉庫狀態 |
 | 54 | 低 | 貨件回倉處理修改收件人、電話、地址、門市沒有編輯紀錄 | `ShipmentInboundProcessService.cs:155` | 貨件回倉入庫與處理、貨件紀錄與異常查詢 |
 | 58 | 低 | 派送助理上傳只用第一列建立車次，駕駛固定 | `DeliveryAssistantService.cs:264` | 派送助理 |
@@ -446,10 +445,6 @@
 ## 48. 自動跳轉條件寫在程式中（低）
 
 `Service/Services/SeaClearance/SeaClearanceStep.cs:397` 依步驟 ID（2、7、17、18、20、22）與步驟詳細 ID（25、74、83）判斷必要條件；下一步與跳轉條件存在 `Step`、`StepCondition`，但步驟管理畫面沒有維護功能。步驟刪除後重建會得到新的 ID，條件就不會生效。
-
-## 49. 程式檔編碼不一致（低）
-
-`Service` 專案約有 90 個 `.cs` 檔是 Big5 編碼，大多是 Model 註解，但 `Service/Services/SeaClearance/SeaClearanceProcessorService.cs` 有中文判斷（移倉、轉G1、轉移倉）。目前在繁體中文 Windows 建置結果正確（2026-12-22 檢查 `Service.dll` 沒有亂碼字串）；若改在英文 Windows、Linux 或 CI 建置，中文會變亂碼，負責人就帶不出來。建議統一轉成 UTF-8 with BOM。
 
 ## 53. 入庫、出庫上傳的提示不足（低）
 

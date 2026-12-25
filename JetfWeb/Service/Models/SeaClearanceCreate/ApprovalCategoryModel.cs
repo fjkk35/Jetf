@@ -1,9 +1,9 @@
-using System;
+ï»¿using System;
 
 namespace Service.Models.SeaClearanceCreate
 {
     /// <summary>
-    /// Ã±¼fÃş§O¼Ò«¬
+    /// ç°½å¯©é¡åˆ¥æ¨¡å‹
     /// </summary>
     public class ApprovalCategoryModel
     {
@@ -13,28 +13,28 @@ namespace Service.Models.SeaClearanceCreate
         public int Id { get; set; }
 
         /// <summary>
-        /// Ãş§O¦WºÙ
+        /// é¡åˆ¥åç¨±
         /// </summary>
         public string CategoryName { get; set; }
     }
 
     /// <summary>
-    /// ®üÃö©ú²ÓÃ±¼fÃş§OÃöÁp¼Ò«¬
+    /// æµ·é—œæ˜ç´°ç°½å¯©é¡åˆ¥é—œè¯æ¨¡å‹
     /// </summary>
     public class SeaClearanceDetailApprovalCategoryModel
     {
         /// <summary>
-        /// ®üÃö©ú²ÓID
+        /// æµ·é—œæ˜ç´°ID
         /// </summary>
         public int SeaClearanceDetailId { get; set; }
 
         /// <summary>
-        /// Ã±¼fÃş§OID
+        /// ç°½å¯©é¡åˆ¥ID
         /// </summary>
         public int ApprovalCategoryId { get; set; }
 
         /// <summary>
-        /// Ãş§O¦WºÙ
+        /// é¡åˆ¥åç¨±
         /// </summary>
         public string CategoryName { get; set; }
     }

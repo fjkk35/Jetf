@@ -1,17 +1,17 @@
-namespace Service.Services.BatchSearchShenzhenCargo.Domain
+ï»¿namespace Service.Services.BatchSearchShenzhenCargo.Domain
 {
     /// <summary>
-    /// ³t¬£·s»¼ª«¬y³f¸¹¬d¸ßµ²ªG
+    /// é€Ÿæ´¾æ–°éç‰©æµè²¨è™ŸæŸ¥è©¢çµæœ
     /// </summary>
     public class ShenzhenCargoModel
     {
         /// <summary>
-        /// ¤À´£³æ¸¹
+        /// åˆ†æå–®è™Ÿ
         /// </summary>
         public string TrackingNo { get; set; }
 
         /// <summary>
-        /// ª«¬y³f¸¹
+        /// ç‰©æµè²¨è™Ÿ
         /// </summary>
         public string DeliveryNo { get; set; }
     }
