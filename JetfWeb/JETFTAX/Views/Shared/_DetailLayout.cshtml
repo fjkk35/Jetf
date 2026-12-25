@@ -35,7 +35,7 @@
 
     @Scripts.Render("~/Scripts/lib/sweetalert.min.js")
 
-    @Scripts.Render(RouteJs.RouteJsHandler.HandlerUrl)
+    <script src="~/Scripts/common/router.js" data-base-url="@Url.Content("~/")"></script>
 
     @Scripts.Render("~/bundles/angularDetailCore")
 

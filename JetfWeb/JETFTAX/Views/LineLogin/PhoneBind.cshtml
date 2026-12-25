@@ -179,7 +179,7 @@
     <script src="~/Scripts/js/sb-admin-2.min.js"></script>
 
     @Scripts.Render("~/Scripts/lib/sweetalert.min.js")
-    @Scripts.Render(RouteJs.RouteJsHandler.HandlerUrl)
+    <script src="~/Scripts/common/router.js" data-base-url="@Url.Content("~/")"></script>
 
     <script>
         const isBind = '@Model.IsBind';

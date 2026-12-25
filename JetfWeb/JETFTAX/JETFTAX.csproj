@@ -168,12 +168,6 @@
     <Reference Include="Polly.Core, Version=8.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
       <HintPath>..\packages\Polly.Core.8.5.0\lib\net472\Polly.Core.dll</HintPath>
     </Reference>
-    <Reference Include="RouteJs, Version=2.2.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RouteJs.Mvc5.2.2.0\lib\net45\RouteJs.dll</HintPath>
-    </Reference>
-    <Reference Include="RouteJs.Mvc5, Version=2.2.0.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\RouteJs.Mvc5.2.2.0\lib\net45\RouteJs.Mvc5.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
@@ -517,6 +511,7 @@
     <Content Include="img\undraw_rocket.svg" />
     <Content Include="Scripts\common\angular-filters.js" />
     <Content Include="Scripts\common\angular-session.js" />
+    <Content Include="Scripts\common\router.js" />
     <Content Include="Scripts\directives\customerMultiSelect\customerMultiSelect.js" />
     <Content Include="Scripts\directives\reconciliationCustomerSelector\reconciliationCustomerSelector.js" />
     <Content Include="Scripts\dist\Account.js" />

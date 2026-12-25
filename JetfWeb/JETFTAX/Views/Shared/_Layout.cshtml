@@ -131,7 +131,7 @@
     @Scripts.Render("~/Scripts/lib/DatePicker/WdatePicker.js")
     @Scripts.Render("~/Scripts/lib/sweetalert.min.js")
     @Scripts.Render("~/Scripts/lib/jquery.tmpl.js")
-    @Scripts.Render(RouteJs.RouteJsHandler.HandlerUrl)
+    <script src="~/Scripts/common/router.js" data-base-url="@Url.Content("~/")"></script>
     @Scripts.Render("~/Scripts/lib/jquery.twbsPagination.min.js")
     @Scripts.Render("~/bundles/angular")
     <script src="~/Scripts/lib/jquery-ui.min.js"></script>

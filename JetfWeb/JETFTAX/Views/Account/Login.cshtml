@@ -86,7 +86,7 @@
 
     @Scripts.Render("~/Scripts/lib/sweetalert.min.js")
     @Scripts.Render("~/Scripts/Dist/Account.js?v=20260715")
-    @Scripts.Render(RouteJs.RouteJsHandler.HandlerUrl)
+    <script src="~/Scripts/common/router.js" data-base-url="@Url.Content("~/")"></script>
 </body>
 
 </html>
