@@ -1,0 +1,54 @@
+﻿## CreateTransferRow(SeaShenzhenOriginalEntity original, Int32 tax, String dataDate, String customer, SeaShenzhenTaxDataType dataType, Nullable<Int32> feeMasterId, String userId, DateTime now, Nullable<Int32> feeOverride)
+範例資料 => { Cod=170, CreatedTime=2026-01-02 09:19:00, CreatedUser="userId1", Customer="customer1", DataDate="dataDate1", DataType=Jetf, DlvCom="TransName1", DlvInv="JetfSerial1", Fee=169, FeeMasterId=130, Id=0, IncludeTax="TaxPayment1", ModifiedTime=2026-01-02 09:19:00, ModifiedUser="userId1", RecAddress="ImporterAddress1", RecPhone="ImporterPhone1", Recipient="Importer1", Tax=142, ToDlvCod=481, TrackingNo="TrackingNo1" }
+範例資料 => { Cod=270, CreatedTime=2026-01-03 09:19:00, CreatedUser="userId2", Customer="customer2", DataDate="dataDate2", DataType=Shenzhen, DlvCom="TransName2", DlvInv="JetfSerial2", Fee=269, FeeMasterId=230, Id=0, IncludeTax="TaxPayment2", ModifiedTime=2026-01-03 09:19:00, ModifiedUser="userId2", RecAddress="ImporterAddress2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax=242, ToDlvCod=781, TrackingNo="TrackingNo2" }
+範例資料 => { Cod=370, CreatedTime=2026-01-04 09:19:00, CreatedUser="userId3", Customer="customer3", DataDate="dataDate3", DataType=Yiguang, DlvCom="TransName3", DlvInv="JetfSerial3", Fee=369, FeeMasterId=330, Id=0, IncludeTax="TaxPayment3", ModifiedTime=2026-01-04 09:19:00, ModifiedUser="userId3", RecAddress="ImporterAddress3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax=342, ToDlvCod=1081, TrackingNo="TrackingNo3" }
+## CalculateToDlvCod(String includeTax, Int32 tax, Int32 cod, Int32 fee)
+"includeTax1", 142, 119, 113 => 374
+"includeTax2", 242, 219, 213 => 674
+"includeTax3", 342, 319, 313 => 974
+## GetOriginalCod(Nullable<Double> value)
+null => 0
+-1 => -1
+0 => 0
+0.4 => 0
+0.5 => 1
+1 => 1
+1.5 => 2
+2.5 => 3
+4 => 4
+5 => 5
+20.01 => 20
+99.99 => 100
+1234 => 1234
+100000 => 100000
+## GetJetfSerialNumber(String jetfSerial)
+null => 79228162514264337593543950335
+"" => 79228162514264337593543950335
+" " => 79228162514264337593543950335
+"0" => 0
+"1" => 1
+"-1" => 79228162514264337593543950335
+" 12 " => 12
+"12.5" => 79228162514264337593543950335
+"1,234" => 79228162514264337593543950335
+"1e3" => 79228162514264337593543950335
+"abc" => 79228162514264337593543950335
+"Y" => 79228162514264337593543950335
+"N" => 79228162514264337593543950335
+"C" => 79228162514264337593543950335
+"D" => 79228162514264337593543950335
+"2026-01-02" => 79228162514264337593543950335
+"2026/1/2" => 79228162514264337593543950335
+"20260102" => 20260102
+"2026/01/02 13:45" => 79228162514264337593543950335
+"2026-02-30" => 79228162514264337593543950335
+"中文 測試" => 79228162514264337593543950335
+"全形１２" => 79228162514264337593543950335
+"TACT" => 79228162514264337593543950335
+"ftz" => 79228162514264337593543950335
+"海運" => 79228162514264337593543950335
+"空運" => 79228162514264337593543950335
+"0912345678" => 912345678
+"a,b\r\nc a" => 79228162514264337593543950335
+"A/B:C*D" => 79228162514264337593543950335
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 79228162514264337593543950335

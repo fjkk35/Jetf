@@ -1,0 +1,43 @@
+﻿## TryFindHeaderRow(ISheet sheet, out Int32 headerRowIndex, out Dictionary<String, Int32> columnIndexes)
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+## ParseCc(String value)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12.5
+"1,234" => 1234
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## IsEmptyRow(ShipmentInboundWarehouseCodImportRow row)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## AppendFailReason(ShipmentInboundWarehouseCodImportRow row, String reason)
+範例資料 => row: { Cc=169.5, CcText="CcText1", Customer="Customer1", DlvInv="DlvInv1", FailReason="FailReason1；reason1", OrderNo="OrderNo1", RowNo=116, ShipmentNo="ShipmentNo1", TrackingNo="TrackingNo1", Type="Type1", VendorOrderNo="VendorOrderNo1" }
+範例資料 => row: { Cc=269.5, CcText="CcText2", Customer="Customer2", DlvInv="DlvInv2", FailReason="FailReason2；reason2", OrderNo="OrderNo2", RowNo=216, ShipmentNo="ShipmentNo2", TrackingNo="TrackingNo2", Type="Type2", VendorOrderNo="VendorOrderNo2" }
+範例資料 => row: { Cc=369.5, CcText="CcText3", Customer="Customer3", DlvInv="DlvInv3", FailReason="FailReason3；reason3", OrderNo="OrderNo3", RowNo=316, ShipmentNo="ShipmentNo3", TrackingNo="TrackingNo3", Type="Type3", VendorOrderNo="VendorOrderNo3" }

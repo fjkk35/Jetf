@@ -1,0 +1,24 @@
+﻿## ExportExceptionExcel(SeaShenzhenFeeTransferExceptionExportRequest request)
+範例資料 => [轉檔異常明細]
+1: "原因" | "主號" | "分提單號" | "物流貨號" | "收件人" | "收件人電話" | "收件地址" | "稅金1" | "稅金2"
+2: "Reason1" | "MainNumber1" | "TrackingNo1" | "DlvInv1" | "Recipient1" | "RecPhone1" | "RecAddress1" | 159 | 160
+3: "Reason2" | "MainNumber2" | "TrackingNo2" | "DlvInv2" | "Recipient2" | "RecPhone2" | "RecAddress2" | 259 | 260
+4: "Reason3" | "MainNumber3" | "TrackingNo3" | "DlvInv3" | "Recipient3" | "RecPhone3" | "RecAddress3" | 359 | 360
+範例資料 => [轉檔異常明細]
+1: "原因" | "主號" | "分提單號" | "物流貨號" | "收件人" | "收件人電話" | "收件地址" | "稅金1" | "稅金2"
+2: "Reason2" | "MainNumber2" | "TrackingNo2" | "DlvInv2" | "Recipient2" | "RecPhone2" | "RecAddress2" | 259 | 260
+3: "Reason3" | "MainNumber3" | "TrackingNo3" | "DlvInv3" | "Recipient3" | "RecPhone3" | "RecAddress3" | 359 | 360
+4: "Reason4" | "MainNumber4" | "TrackingNo4" | "DlvInv4" | "Recipient4" | "RecPhone4" | "RecAddress4" | 459 | 460
+範例資料 => [轉檔異常明細]
+1: "原因" | "主號" | "分提單號" | "物流貨號" | "收件人" | "收件人電話" | "收件地址" | "稅金1" | "稅金2"
+2: "Reason3" | "MainNumber3" | "TrackingNo3" | "DlvInv3" | "Recipient3" | "RecPhone3" | "RecAddress3" | 359 | 360
+3: "Reason4" | "MainNumber4" | "TrackingNo4" | "DlvInv4" | "Recipient4" | "RecPhone4" | "RecAddress4" | 459 | 460
+4: "Reason5" | "MainNumber5" | "TrackingNo5" | "DlvInv5" | "Recipient5" | "RecPhone5" | "RecAddress5" | 559 | 560
+## CreateExceptionRow(FeeMasterEntity feeMaster, String reason)
+範例資料 => { DlvInv="DlvInv1", MainNumber="MainNumber1", Reason="reason1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", Tax1=159, Tax2=160, TrackingNo="TrackingNo1" }
+範例資料 => { DlvInv="DlvInv2", MainNumber="MainNumber2", Reason="reason2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax1=259, Tax2=260, TrackingNo="TrackingNo2" }
+範例資料 => { DlvInv="DlvInv3", MainNumber="MainNumber3", Reason="reason3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax1=359, Tax2=360, TrackingNo="TrackingNo3" }
+## GetRequiredDataDate(SeaShenzhenFeeTransferRequest request)
+範例資料 => "DataDate1"
+範例資料 => "DataDate2"
+範例資料 => "DataDate3"

@@ -1,0 +1,180 @@
+﻿## CreateShipmentRow(SeaShenzhenOriginalEntity original, Int32 palletFee)
+範例資料 => { BlNo="BlNo1", Cc=169.5, Claimant="Claimant1", Gw=193.5, Id=176, Importer="Importer1", ImporterAddress="ImporterAddress1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", Memo="Memo1", OrderNo="OrderNo1", PalletFee=141, Quantity=187, TaxPayment="", TrackingNo="TrackingNo1", TransName="TransName1", TransTimeText="2026-01-02 09:16:00", Volume=150.5 }
+範例資料 => { BlNo="BlNo2", Cc=269.5, Claimant="Claimant2", Gw=293.5, Id=276, Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", Memo="Memo2", OrderNo="OrderNo2", PalletFee=241, Quantity=287, TaxPayment="", TrackingNo="TrackingNo2", TransName="TransName2", TransTimeText="2026-01-03 09:16:00", Volume=250.5 }
+範例資料 => { BlNo="BlNo3", Cc=369.5, Claimant="Claimant3", Gw=393.5, Id=376, Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", Memo="Memo3", OrderNo="OrderNo3", PalletFee=341, Quantity=387, TaxPayment="", TrackingNo="TrackingNo3", TransName="TransName3", TransTimeText="2026-01-04 09:16:00", Volume=350.5 }
+## CreateShipmentWorkbook(IEnumerable<SeaShenzhenPalletDeliveryShipmentRow> rows)
+範例資料 => [貨件轉棧板配送查詢]
+1: "報關號碼" | "提單號碼" | "訂單編號" | "託運單號(條碼號)" | "廠商交易時間" | "寄件通路" | "*收件人姓名" | "收件門市代碼/地址(含配送備註)" | "*收件人手機/電話" | "商品名稱" | "*代收金額" | "數量" | "材積" | "重量" | "備註" | "認領人" | "稅金支付方式" | "棧板費"
+2: "TrackingNo1" | "BlNo1" | "OrderNo1" | "JetfSerial1" | "TransTimeText1" | "TransName1" | "Importer1" | "ImporterAddress1" | "ImporterPhone1" | "ItemName1" | 169.5 | 187 | 150.5 | 193.5 | "Memo1" | "Claimant1" | "TaxPayment1" | 109
+3: "TrackingNo2" | "BlNo2" | "OrderNo2" | "JetfSerial2" | "TransTimeText2" | "TransName2" | "Importer2" | "ImporterAddress2" | "ImporterPhone2" | "ItemName2" | 269.5 | 287 | 250.5 | 293.5 | "Memo2" | "Claimant2" | "TaxPayment2" | 209
+4: "TrackingNo3" | "BlNo3" | "OrderNo3" | "JetfSerial3" | "TransTimeText3" | "TransName3" | "Importer3" | "ImporterAddress3" | "ImporterPhone3" | "ItemName3" | 369.5 | 387 | 350.5 | 393.5 | "Memo3" | "Claimant3" | "TaxPayment3" | 309
+範例資料 => [貨件轉棧板配送查詢]
+1: "報關號碼" | "提單號碼" | "訂單編號" | "託運單號(條碼號)" | "廠商交易時間" | "寄件通路" | "*收件人姓名" | "收件門市代碼/地址(含配送備註)" | "*收件人手機/電話" | "商品名稱" | "*代收金額" | "數量" | "材積" | "重量" | "備註" | "認領人" | "稅金支付方式" | "棧板費"
+2: "TrackingNo2" | "BlNo2" | "OrderNo2" | "JetfSerial2" | "TransTimeText2" | "TransName2" | "Importer2" | "ImporterAddress2" | "ImporterPhone2" | "ItemName2" | 269.5 | 287 | 250.5 | 293.5 | "Memo2" | "Claimant2" | "TaxPayment2" | 209
+3: "TrackingNo3" | "BlNo3" | "OrderNo3" | "JetfSerial3" | "TransTimeText3" | "TransName3" | "Importer3" | "ImporterAddress3" | "ImporterPhone3" | "ItemName3" | 369.5 | 387 | 350.5 | 393.5 | "Memo3" | "Claimant3" | "TaxPayment3" | 309
+4: "TrackingNo4" | "BlNo4" | "OrderNo4" | "JetfSerial4" | "TransTimeText4" | "TransName4" | "Importer4" | "ImporterAddress4" | "ImporterPhone4" | "ItemName4" | 469.5 | 487 | 450.5 | 493.5 | "Memo4" | "Claimant4" | "TaxPayment4" | 409
+範例資料 => [貨件轉棧板配送查詢]
+1: "報關號碼" | "提單號碼" | "訂單編號" | "託運單號(條碼號)" | "廠商交易時間" | "寄件通路" | "*收件人姓名" | "收件門市代碼/地址(含配送備註)" | "*收件人手機/電話" | "商品名稱" | "*代收金額" | "數量" | "材積" | "重量" | "備註" | "認領人" | "稅金支付方式" | "棧板費"
+2: "TrackingNo3" | "BlNo3" | "OrderNo3" | "JetfSerial3" | "TransTimeText3" | "TransName3" | "Importer3" | "ImporterAddress3" | "ImporterPhone3" | "ItemName3" | 369.5 | 387 | 350.5 | 393.5 | "Memo3" | "Claimant3" | "TaxPayment3" | 309
+3: "TrackingNo4" | "BlNo4" | "OrderNo4" | "JetfSerial4" | "TransTimeText4" | "TransName4" | "Importer4" | "ImporterAddress4" | "ImporterPhone4" | "ItemName4" | 469.5 | 487 | 450.5 | 493.5 | "Memo4" | "Claimant4" | "TaxPayment4" | 409
+4: "TrackingNo5" | "BlNo5" | "OrderNo5" | "JetfSerial5" | "TransTimeText5" | "TransName5" | "Importer5" | "ImporterAddress5" | "ImporterPhone5" | "ItemName5" | 569.5 | 587 | 550.5 | 593.5 | "Memo5" | "Claimant5" | "TaxPayment5" | 509
+## ParseJetfSerials(String jetfSerialList)
+null => (空)
+"" => (空)
+" " => (空)
+"0" => 
+- "0"
+"1" => 
+- "1"
+"-1" => 
+- "-1"
+" 12 " => 
+- "12"
+"12.5" => 
+- "12.5"
+"1,234" => 
+- "1"
+- "234"
+"1e3" => 
+- "1e3"
+"abc" => 
+- "abc"
+"Y" => 
+- "Y"
+"N" => 
+- "N"
+"C" => 
+- "C"
+"D" => 
+- "D"
+"2026-01-02" => 
+- "2026-01-02"
+"2026/1/2" => 
+- "2026/1/2"
+"20260102" => 
+- "20260102"
+"2026/01/02 13:45" => 
+- "2026/01/02"
+- "13:45"
+"2026-02-30" => 
+- "2026-02-30"
+"中文 測試" => 
+- "中文"
+- "測試"
+"全形１２" => 
+- "全形１２"
+"TACT" => 
+- "TACT"
+"ftz" => 
+- "ftz"
+"海運" => 
+- "海運"
+"空運" => 
+- "空運"
+"0912345678" => 
+- "0912345678"
+"a,b\r\nc a" => 
+- "a"
+- "b"
+- "c"
+"A/B:C*D" => 
+- "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseFee(String text, String fieldName, List<String> errors, Boolean allowZero)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## ParseDateOnly(String text)
+null => null
+"" => null
+" " => null
+"0" => Exception: 日期格式錯誤
+"1" => Exception: 日期格式錯誤
+"-1" => Exception: 日期格式錯誤
+" 12 " => Exception: 日期格式錯誤
+"12.5" => 2026-12-05 00:00:00
+"1,234" => 0234-01-01 00:00:00
+"1e3" => Exception: 日期格式錯誤
+"abc" => Exception: 日期格式錯誤
+"Y" => Exception: 日期格式錯誤
+"N" => Exception: 日期格式錯誤
+"C" => Exception: 日期格式錯誤
+"D" => Exception: 日期格式錯誤
+"2026-01-02" => 2026-01-02 00:00:00
+"2026/1/2" => 2026-01-02 00:00:00
+"20260102" => Exception: 日期格式錯誤
+"2026/01/02 13:45" => 2026-01-02 00:00:00
+"2026-02-30" => Exception: 日期格式錯誤
+"中文 測試" => Exception: 日期格式錯誤
+"全形１２" => Exception: 日期格式錯誤
+"TACT" => Exception: 日期格式錯誤
+"ftz" => Exception: 日期格式錯誤
+"海運" => Exception: 日期格式錯誤
+"空運" => Exception: 日期格式錯誤
+"0912345678" => Exception: 日期格式錯誤
+"a,b\r\nc a" => Exception: 日期格式錯誤
+"A/B:C*D" => Exception: 日期格式錯誤
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => Exception: 日期格式錯誤
+## NullIfEmpty(String text)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## GetTaxPaymentDescription(String taxPayment)
+null => ""
+"" => ""
+" " => ""
+"0" => "包稅"
+"1" => "不包稅"
+"-1" => ""
+" 12 " => ""
+"12.5" => ""
+"1,234" => ""
+"1e3" => ""
+"abc" => ""
+"Y" => ""
+"N" => ""
+"C" => "不包稅"
+"D" => ""
+"2026-01-02" => ""
+"2026/1/2" => ""
+"20260102" => ""
+"2026/01/02 13:45" => ""
+"2026-02-30" => ""
+"中文 測試" => ""
+"全形１２" => ""
+"TACT" => ""
+"ftz" => ""
+"海運" => ""
+"空運" => ""
+"0912345678" => ""
+"a,b\r\nc a" => ""
+"A/B:C*D" => ""
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => ""

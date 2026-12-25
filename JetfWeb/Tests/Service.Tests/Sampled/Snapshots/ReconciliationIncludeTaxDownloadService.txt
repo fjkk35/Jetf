@@ -1,0 +1,184 @@
+﻿## GetFileGroupKey(String customerCode, IDictionary<String, ReconciliationIncludeTaxDownloadCustomerGroup> customerGroups)
+範例資料 => "C:customerCode1"
+範例資料 => "C:customerCode2"
+範例資料 => "C:customerCode3"
+## GetFileGroupName(String groupKey, String customerCode, IDictionary<String, ReconciliationIncludeTaxDownloadCustomerGroup> customerGroups, IDictionary<String, String> customerNames)
+範例資料 => "customerCode1"
+範例資料 => "customerCode2"
+範例資料 => "customerCode3"
+## CreateExcelBytes(IReadOnlyList<ReconciliationIncludeTaxDownloadRow> rows, ReconciliationIncludeTaxFormatDetail format)
+範例資料 => [明細]
+1: "ColumnName1" | "ColumnName2" | "ColumnName3"
+2: "" | "DefaultValue2" | ""
+3: "" | "DefaultValue2" | ""
+4: "" | "DefaultValue2" | ""
+範例資料 => [明細]
+1: "ColumnName2" | "ColumnName3" | "ColumnName4"
+2: "DefaultValue2" | "" | "DefaultValue4"
+3: "DefaultValue2" | "" | "DefaultValue4"
+4: "DefaultValue2" | "" | "DefaultValue4"
+範例資料 => [明細]
+1: "ColumnName3" | "ColumnName4" | "ColumnName5"
+2: "" | "DefaultValue4" | ""
+3: "" | "DefaultValue4" | ""
+4: "" | "DefaultValue4" | ""
+## CreateZipBytes(IReadOnlyList<ReconciliationIncludeTaxDownloadFileGroup> fileGroups, ReconciliationIncludeTaxFormatDetail format)
+範例資料 => <包稅客戶明細_Name1.xlsx>
+[明細]
+1: "ColumnName1" | "ColumnName2" | "ColumnName3"
+2: "" | "DefaultValue2" | ""
+3: "" | "DefaultValue2" | ""
+4: "" | "DefaultValue2" | ""
+<包稅客戶明細_Name2.xlsx>
+[明細]
+1: "ColumnName1" | "ColumnName2" | "ColumnName3"
+2: "" | "DefaultValue2" | ""
+3: "" | "DefaultValue2" | ""
+4: "" | "DefaultValue2" | ""
+<包稅客戶明細_Name3.xlsx>
+[明細]
+1: "ColumnName1" | "ColumnName2" | "ColumnName3"
+2: "" | "DefaultValue2" | ""
+3: "" | "DefaultValue2" | ""
+4: "" | "DefaultValue2" | ""
+範例資料 => <包稅客戶明細_Name2.xlsx>
+[明細]
+1: "ColumnName2" | "ColumnName3" | "ColumnName4"
+2: "DefaultValue2" | "" | "DefaultValue4"
+3: "DefaultValue2" | "" | "DefaultValue4"
+4: "DefaultValue2" | "" | "DefaultValue4"
+<包稅客戶明細_Name3.xlsx>
+[明細]
+1: "ColumnName2" | "ColumnName3" | "ColumnName4"
+2: "DefaultValue2" | "" | "DefaultValue4"
+3: "DefaultValue2" | "" | "DefaultValue4"
+4: "DefaultValue2" | "" | "DefaultValue4"
+<包稅客戶明細_Name4.xlsx>
+[明細]
+1: "ColumnName2" | "ColumnName3" | "ColumnName4"
+2: "DefaultValue2" | "" | "DefaultValue4"
+3: "DefaultValue2" | "" | "DefaultValue4"
+4: "DefaultValue2" | "" | "DefaultValue4"
+範例資料 => <包稅客戶明細_Name3.xlsx>
+[明細]
+1: "ColumnName3" | "ColumnName4" | "ColumnName5"
+2: "" | "DefaultValue4" | ""
+3: "" | "DefaultValue4" | ""
+4: "" | "DefaultValue4" | ""
+<包稅客戶明細_Name4.xlsx>
+[明細]
+1: "ColumnName3" | "ColumnName4" | "ColumnName5"
+2: "" | "DefaultValue4" | ""
+3: "" | "DefaultValue4" | ""
+4: "" | "DefaultValue4" | ""
+<包稅客戶明細_Name5.xlsx>
+[明細]
+1: "ColumnName3" | "ColumnName4" | "ColumnName5"
+2: "" | "DefaultValue4" | ""
+3: "" | "DefaultValue4" | ""
+4: "" | "DefaultValue4" | ""
+## CreateExcelFileName(String name)
+null => "包稅客戶明細_未指定客戶.xlsx"
+"" => "包稅客戶明細_未指定客戶.xlsx"
+" " => "包稅客戶明細_未指定客戶.xlsx"
+"0" => "包稅客戶明細_0.xlsx"
+"1" => "包稅客戶明細_1.xlsx"
+"-1" => "包稅客戶明細_-1.xlsx"
+" 12 " => "包稅客戶明細_12.xlsx"
+"12.5" => "包稅客戶明細_12.5.xlsx"
+"1,234" => "包稅客戶明細_1,234.xlsx"
+"1e3" => "包稅客戶明細_1e3.xlsx"
+"abc" => "包稅客戶明細_abc.xlsx"
+"Y" => "包稅客戶明細_Y.xlsx"
+"N" => "包稅客戶明細_N.xlsx"
+"C" => "包稅客戶明細_C.xlsx"
+"D" => "包稅客戶明細_D.xlsx"
+"2026-01-02" => "包稅客戶明細_2026-01-02.xlsx"
+"2026/1/2" => "包稅客戶明細_2026_1_2.xlsx"
+"20260102" => "包稅客戶明細_20260102.xlsx"
+"2026/01/02 13:45" => "包稅客戶明細_2026_01_02 13_45.xlsx"
+"2026-02-30" => "包稅客戶明細_2026-02-30.xlsx"
+"中文 測試" => "包稅客戶明細_中文 測試.xlsx"
+"全形１２" => "包稅客戶明細_全形１２.xlsx"
+"TACT" => "包稅客戶明細_TACT.xlsx"
+"ftz" => "包稅客戶明細_ftz.xlsx"
+"海運" => "包稅客戶明細_海運.xlsx"
+"空運" => "包稅客戶明細_空運.xlsx"
+"0912345678" => "包稅客戶明細_0912345678.xlsx"
+"a,b\r\nc a" => "包稅客戶明細_a,b__c a.xlsx"
+"A/B:C*D" => "包稅客戶明細_A_B_C_D.xlsx"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "包稅客戶明細_長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長.xlsx"
+## CreateUniqueExcelFileName(String name, ISet<String> usedFileNames)
+範例資料 => "包稅客戶明細_name1.xlsx"
+範例資料 => "包稅客戶明細_name2.xlsx"
+範例資料 => "包稅客戶明細_name3.xlsx"
+## SanitizeFileName(String name)
+null => "未指定客戶"
+"" => "未指定客戶"
+" " => "未指定客戶"
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026_1_2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026_01_02 13_45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b__c a"
+"A/B:C*D" => "A_B_C_D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## IsReconciliationAirSource(String source)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => true
+"ftz" => true
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## GetFieldValue(ReconciliationIncludeTaxDownloadRow row, String fieldKey)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## ValidateRequest(ReconciliationIncludeTaxDownloadRequest request)
+範例資料 => ArgumentException: 日期為必填，請選擇開始日期。
+範例資料 => ArgumentException: 日期為必填，請選擇開始日期。
+範例資料 => ArgumentException: 日期為必填，請選擇開始日期。

@@ -1,0 +1,65 @@
+﻿## ResetResolvedFields(ShipmentInboundModel shipment)
+範例資料 => shipment: { Ccfee=0, Cod=0, CreatedTime=2026-01-02 08:58:00, FailReason="FailReason1", Fee=0, Id=176, InboundDate=2026-01-02 09:04:00, IsOrderOriginal=false, LocationCode="LocationCode1", Remark="Remark1", ReturnReason="ReturnReason1", ReturnTrackingNo="ReturnTrackingNo1", SeqNo="SeqNo1", Size="Size1", SourceType="SourceType1", SourceTypeDisplay="SourceTypeDisplay1", Tax=0, TrackingNo="TrackingNo1", UploadOpe="UploadOpe1", UploadStatus="UploadStatus1" }
+範例資料 => shipment: { Ccfee=0, Cod=0, CreatedTime=2026-01-03 08:58:00, FailReason="FailReason2", Fee=0, Id=276, InboundDate=2026-01-03 09:04:00, IsOrderOriginal=false, LocationCode="LocationCode2", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", SeqNo="SeqNo2", Size="Size2", SourceType="SourceType2", SourceTypeDisplay="SourceTypeDisplay2", Tax=0, TrackingNo="TrackingNo2", UploadOpe="UploadOpe2", UploadStatus="UploadStatus2" }
+範例資料 => shipment: { Ccfee=0, Cod=0, CreatedTime=2026-01-04 08:58:00, FailReason="FailReason3", Fee=0, Id=376, InboundDate=2026-01-04 09:04:00, IsOrderOriginal=false, LocationCode="LocationCode3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeDisplay="SourceTypeDisplay3", Tax=0, TrackingNo="TrackingNo3", UploadOpe="UploadOpe3", UploadStatus="UploadStatus3" }
+## ParseAmountToInt(Nullable<Decimal> amount)
+null => 0
+-1 => -1
+0 => 0
+0.4 => 0
+0.5 => 0
+1 => 1
+1.5 => 1
+2.5 => 2
+4 => 4
+5 => 5
+20.01 => 20
+99.99 => 99
+1234 => 1234
+100000 => 100000
+## ParseAmountToInt(Nullable<Double> amount)
+null => 0
+-1 => -1
+0 => 0
+0.4 => 0
+0.5 => 0
+1 => 1
+1.5 => 1
+2.5 => 2
+4 => 4
+5 => 5
+20.01 => 20
+99.99 => 99
+1234 => 1234
+100000 => 100000
+## ParseAmountToInt(String amount)
+null => 0
+"" => 0
+" " => 0
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12
+"1,234" => 1234
+"1e3" => 1000
+"abc" => 0
+"Y" => 0
+"N" => 0
+"C" => 0
+"D" => 0
+"2026-01-02" => 0
+"2026/1/2" => 0
+"20260102" => 20260102
+"2026/01/02 13:45" => 0
+"2026-02-30" => 0
+"中文 測試" => 0
+"全形１２" => 0
+"TACT" => 0
+"ftz" => 0
+"海運" => 0
+"空運" => 0
+"0912345678" => 912345678
+"a,b\r\nc a" => 0
+"A/B:C*D" => 0
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 0

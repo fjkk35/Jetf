@@ -1,0 +1,121 @@
+﻿## Export(DownloadIncludeTaxRequest request)
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+## ValidateRequest(DownloadIncludeTaxRequest request, out DateTime startDate, out DateTime endDate)
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 日期格式錯誤，請使用 yyyy-MM-dd。
+## RemoveAirMakelistDuplicates(IEnumerable<DownloadIncludeTaxReportModel> reportRows)
+範例資料 => 
+- { Arrival="Arrival1", BagNumber="BagNumber1", ClearanceNumber="ClearanceNumber1", Cod=184, CustId="CustId1", CustName="CustName1", CustomerCod=161, DataDate="DataDate1", DlvInv="DlvInv1", Fee=178, Importer="Importer1", ImporterId="ImporterId1", InDateTime=2026-01-02 10:01:00, IncludeTax="IncludeTax1", MainNumber="MainNumber1", OutDateTime=2026-01-02 08:56:00, RecPhone="RecPhone1", Recipient="Recipient1", ReconciliationAirRecipient="ReconciliationAirRecipient1", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId1", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo1", Source="Source1", Tax1=159, Tax2=160, TaxBase=101, TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", TrackingNo="TrackingNo1", TransCod=122, TransName="TransName1", TransNo="TransNo1", Type="Type1" }
+- { Arrival="Arrival2", BagNumber="BagNumber2", ClearanceNumber="ClearanceNumber2", Cod=284, CustId="CustId2", CustName="CustName2", CustomerCod=261, DataDate="DataDate2", DlvInv="DlvInv2", Fee=278, Importer="Importer2", ImporterId="ImporterId2", InDateTime=2026-01-03 10:01:00, IncludeTax="IncludeTax2", MainNumber="MainNumber2", OutDateTime=2026-01-03 08:56:00, RecPhone="RecPhone2", Recipient="Recipient2", ReconciliationAirRecipient="ReconciliationAirRecipient2", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId2", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo2", Source="Source2", Tax1=259, Tax2=260, TaxBase=201, TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TrackingNo="TrackingNo2", TransCod=222, TransName="TransName2", TransNo="TransNo2", Type="Type2" }
+- { Arrival="Arrival3", BagNumber="BagNumber3", ClearanceNumber="ClearanceNumber3", Cod=384, CustId="CustId3", CustName="CustName3", CustomerCod=361, DataDate="DataDate3", DlvInv="DlvInv3", Fee=378, Importer="Importer3", ImporterId="ImporterId3", InDateTime=2026-01-04 10:01:00, IncludeTax="IncludeTax3", MainNumber="MainNumber3", OutDateTime=2026-01-04 08:56:00, RecPhone="RecPhone3", Recipient="Recipient3", ReconciliationAirRecipient="ReconciliationAirRecipient3", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId3", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo3", Source="Source3", Tax1=359, Tax2=360, TaxBase=301, TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TrackingNo="TrackingNo3", TransCod=322, TransName="TransName3", TransNo="TransNo3", Type="Type3" }
+範例資料 => 
+- { Arrival="Arrival2", BagNumber="BagNumber2", ClearanceNumber="ClearanceNumber2", Cod=284, CustId="CustId2", CustName="CustName2", CustomerCod=261, DataDate="DataDate2", DlvInv="DlvInv2", Fee=278, Importer="Importer2", ImporterId="ImporterId2", InDateTime=2026-01-03 10:01:00, IncludeTax="IncludeTax2", MainNumber="MainNumber2", OutDateTime=2026-01-03 08:56:00, RecPhone="RecPhone2", Recipient="Recipient2", ReconciliationAirRecipient="ReconciliationAirRecipient2", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId2", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo2", Source="Source2", Tax1=259, Tax2=260, TaxBase=201, TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TrackingNo="TrackingNo2", TransCod=222, TransName="TransName2", TransNo="TransNo2", Type="Type2" }
+- { Arrival="Arrival3", BagNumber="BagNumber3", ClearanceNumber="ClearanceNumber3", Cod=384, CustId="CustId3", CustName="CustName3", CustomerCod=361, DataDate="DataDate3", DlvInv="DlvInv3", Fee=378, Importer="Importer3", ImporterId="ImporterId3", InDateTime=2026-01-04 10:01:00, IncludeTax="IncludeTax3", MainNumber="MainNumber3", OutDateTime=2026-01-04 08:56:00, RecPhone="RecPhone3", Recipient="Recipient3", ReconciliationAirRecipient="ReconciliationAirRecipient3", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId3", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo3", Source="Source3", Tax1=359, Tax2=360, TaxBase=301, TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TrackingNo="TrackingNo3", TransCod=322, TransName="TransName3", TransNo="TransNo3", Type="Type3" }
+- { Arrival="Arrival4", BagNumber="BagNumber4", ClearanceNumber="ClearanceNumber4", Cod=484, CustId="CustId4", CustName="CustName4", CustomerCod=461, DataDate="DataDate4", DlvInv="DlvInv4", Fee=478, Importer="Importer4", ImporterId="ImporterId4", InDateTime=2026-01-05 10:01:00, IncludeTax="IncludeTax4", MainNumber="MainNumber4", OutDateTime=2026-01-05 08:56:00, RecPhone="RecPhone4", Recipient="Recipient4", ReconciliationAirRecipient="ReconciliationAirRecipient4", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId4", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo4", Source="Source4", Tax1=459, Tax2=460, TaxBase=401, TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", TrackingNo="TrackingNo4", TransCod=422, TransName="TransName4", TransNo="TransNo4", Type="Type4" }
+範例資料 => 
+- { Arrival="Arrival3", BagNumber="BagNumber3", ClearanceNumber="ClearanceNumber3", Cod=384, CustId="CustId3", CustName="CustName3", CustomerCod=361, DataDate="DataDate3", DlvInv="DlvInv3", Fee=378, Importer="Importer3", ImporterId="ImporterId3", InDateTime=2026-01-04 10:01:00, IncludeTax="IncludeTax3", MainNumber="MainNumber3", OutDateTime=2026-01-04 08:56:00, RecPhone="RecPhone3", Recipient="Recipient3", ReconciliationAirRecipient="ReconciliationAirRecipient3", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId3", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo3", Source="Source3", Tax1=359, Tax2=360, TaxBase=301, TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TrackingNo="TrackingNo3", TransCod=322, TransName="TransName3", TransNo="TransNo3", Type="Type3" }
+- { Arrival="Arrival4", BagNumber="BagNumber4", ClearanceNumber="ClearanceNumber4", Cod=484, CustId="CustId4", CustName="CustName4", CustomerCod=461, DataDate="DataDate4", DlvInv="DlvInv4", Fee=478, Importer="Importer4", ImporterId="ImporterId4", InDateTime=2026-01-05 10:01:00, IncludeTax="IncludeTax4", MainNumber="MainNumber4", OutDateTime=2026-01-05 08:56:00, RecPhone="RecPhone4", Recipient="Recipient4", ReconciliationAirRecipient="ReconciliationAirRecipient4", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId4", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo4", Source="Source4", Tax1=459, Tax2=460, TaxBase=401, TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", TrackingNo="TrackingNo4", TransCod=422, TransName="TransName4", TransNo="TransNo4", Type="Type4" }
+- { Arrival="Arrival5", BagNumber="BagNumber5", ClearanceNumber="ClearanceNumber5", Cod=584, CustId="CustId5", CustName="CustName5", CustomerCod=561, DataDate="DataDate5", DlvInv="DlvInv5", Fee=578, Importer="Importer5", ImporterId="ImporterId5", InDateTime=2026-01-06 10:01:00, IncludeTax="IncludeTax5", MainNumber="MainNumber5", OutDateTime=2026-01-06 08:56:00, RecPhone="RecPhone5", Recipient="Recipient5", ReconciliationAirRecipient="ReconciliationAirRecipient5", ReconciliationAirTaxRecId="ReconciliationAirTaxRecId5", ReconciliationAirTrackingNo="ReconciliationAirTrackingNo5", Source="Source5", Tax1=559, Tax2=560, TaxBase=501, TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", TrackingNo="TrackingNo5", TransCod=522, TransName="TransName5", TransNo="TransNo5", Type="Type5" }
+## CreateWorkbook(List<DownloadIncludeTaxReportModel> reportRows)
+範例資料 => [稅金總表]
+1: "項次" | "日期" | "資料來源" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate1" | "Source1" | 159 | 160 | 319 | 184
+3: 2 | "DataDate2" | "Source2" | 259 | 260 | 519 | 284
+4: 3 | "DataDate3" | "Source3" | 359 | 360 | 719 | 384
+5:  |  | "合計" | 777 | 780 | 1557 | 852
+[CustName1總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate1" | "Source1" | "CustName1" | 159 | 160 | 319 | 184
+[CustName2總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate2" | "Source2" | "CustName2" | 259 | 260 | 519 | 284
+[CustName3總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate3" | "Source3" | "CustName3" | 359 | 360 | 719 | 384
+[Source1明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate1" | "Source1" | "Type1" | "CustName1" | "BagNumber1" | "TrackingNo1" | "MainNumber1" | "ClearanceNumber1" | "TaxNumber1" | "2026-01-02 10:01:00" | "2026-01-02 08:56:00" | 101 | 159 | 160 | 319 | 122 | 161 | "ReconciliationAirRecipient1" | "RecPhone1" | "TransName1" | 184 | "CustId1" | "TransNo1" | "IncludeTax1" | 178 | "DlvInv1" | "Importer1" | "ImporterId1" | "Arrival1" | "ReconciliationAirTaxRecId1"
+[Source2明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "CustName2" | "BagNumber2" | "TrackingNo2" | "MainNumber2" | "ClearanceNumber2" | "TaxNumber2" | "2026-01-03 10:01:00" | "2026-01-03 08:56:00" | 201 | 259 | 260 | 519 | 222 | 261 | "ReconciliationAirRecipient2" | "RecPhone2" | "TransName2" | 284 | "CustId2" | "TransNo2" | "IncludeTax2" | 278 | "DlvInv2" | "Importer2" | "ImporterId2" | "Arrival2" | "ReconciliationAirTaxRecId2"
+[Source3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+[CustName1明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate1" | "Source1" | "Type1" | "CustName1" | "BagNumber1" | "TrackingNo1" | "MainNumber1" | "ClearanceNumber1" | "TaxNumber1" | "2026-01-02 10:01:00" | "2026-01-02 08:56:00" | 101 | 159 | 160 | 319 | 122 | 161 | "ReconciliationAirRecipient1" | "RecPhone1" | "TransName1" | 184 | "CustId1" | "TransNo1" | "IncludeTax1" | 178 | "DlvInv1" | "Importer1" | "ImporterId1" | "Arrival1" | "ReconciliationAirTaxRecId1"
+[CustName2明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "CustName2" | "BagNumber2" | "TrackingNo2" | "MainNumber2" | "ClearanceNumber2" | "TaxNumber2" | "2026-01-03 10:01:00" | "2026-01-03 08:56:00" | 201 | 259 | 260 | 519 | 222 | 261 | "ReconciliationAirRecipient2" | "RecPhone2" | "TransName2" | 284 | "CustId2" | "TransNo2" | "IncludeTax2" | 278 | "DlvInv2" | "Importer2" | "ImporterId2" | "Arrival2" | "ReconciliationAirTaxRecId2"
+[CustName3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+範例資料 => [稅金總表]
+1: "項次" | "日期" | "資料來源" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate2" | "Source2" | 259 | 260 | 519 | 284
+3: 2 | "DataDate3" | "Source3" | 359 | 360 | 719 | 384
+4: 3 | "DataDate4" | "Source4" | 459 | 460 | 919 | 484
+5:  |  | "合計" | 1077 | 1080 | 2157 | 1152
+[CustName2總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate2" | "Source2" | "CustName2" | 259 | 260 | 519 | 284
+[CustName3總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate3" | "Source3" | "CustName3" | 359 | 360 | 719 | 384
+[CustName4總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate4" | "Source4" | "CustName4" | 459 | 460 | 919 | 484
+[Source2明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "CustName2" | "BagNumber2" | "TrackingNo2" | "MainNumber2" | "ClearanceNumber2" | "TaxNumber2" | "2026-01-03 10:01:00" | "2026-01-03 08:56:00" | 201 | 259 | 260 | 519 | 222 | 261 | "ReconciliationAirRecipient2" | "RecPhone2" | "TransName2" | 284 | "CustId2" | "TransNo2" | "IncludeTax2" | 278 | "DlvInv2" | "Importer2" | "ImporterId2" | "Arrival2" | "ReconciliationAirTaxRecId2"
+[Source3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+[Source4明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "CustName4" | "BagNumber4" | "TrackingNo4" | "MainNumber4" | "ClearanceNumber4" | "TaxNumber4" | "2026-01-05 10:01:00" | "2026-01-05 08:56:00" | 401 | 459 | 460 | 919 | 422 | 461 | "ReconciliationAirRecipient4" | "RecPhone4" | "TransName4" | 484 | "CustId4" | "TransNo4" | "IncludeTax4" | 478 | "DlvInv4" | "Importer4" | "ImporterId4" | "Arrival4" | "ReconciliationAirTaxRecId4"
+[CustName2明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "CustName2" | "BagNumber2" | "TrackingNo2" | "MainNumber2" | "ClearanceNumber2" | "TaxNumber2" | "2026-01-03 10:01:00" | "2026-01-03 08:56:00" | 201 | 259 | 260 | 519 | 222 | 261 | "ReconciliationAirRecipient2" | "RecPhone2" | "TransName2" | 284 | "CustId2" | "TransNo2" | "IncludeTax2" | 278 | "DlvInv2" | "Importer2" | "ImporterId2" | "Arrival2" | "ReconciliationAirTaxRecId2"
+[CustName3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+[CustName4明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "CustName4" | "BagNumber4" | "TrackingNo4" | "MainNumber4" | "ClearanceNumber4" | "TaxNumber4" | "2026-01-05 10:01:00" | "2026-01-05 08:56:00" | 401 | 459 | 460 | 919 | 422 | 461 | "ReconciliationAirRecipient4" | "RecPhone4" | "TransName4" | 484 | "CustId4" | "TransNo4" | "IncludeTax4" | 478 | "DlvInv4" | "Importer4" | "ImporterId4" | "Arrival4" | "ReconciliationAirTaxRecId4"
+範例資料 => [稅金總表]
+1: "項次" | "日期" | "資料來源" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate3" | "Source3" | 359 | 360 | 719 | 384
+3: 2 | "DataDate4" | "Source4" | 459 | 460 | 919 | 484
+4: 3 | "DataDate5" | "Source5" | 559 | 560 | 1119 | 584
+5:  |  | "合計" | 1377 | 1380 | 2757 | 1452
+[CustName3總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate3" | "Source3" | "CustName3" | 359 | 360 | 719 | 384
+[CustName4總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate4" | "Source4" | "CustName4" | 459 | 460 | 919 | 484
+[CustName5總表]
+1: "項次" | "日期" | "資料來源" | "客戶" | "稅金1" | "稅金2" | "稅金合計" | "到付款"
+2: 1 | "DataDate5" | "Source5" | "CustName5" | 559 | 560 | 1119 | 584
+[Source3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+[Source4明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "CustName4" | "BagNumber4" | "TrackingNo4" | "MainNumber4" | "ClearanceNumber4" | "TaxNumber4" | "2026-01-05 10:01:00" | "2026-01-05 08:56:00" | 401 | 459 | 460 | 919 | 422 | 461 | "ReconciliationAirRecipient4" | "RecPhone4" | "TransName4" | 484 | "CustId4" | "TransNo4" | "IncludeTax4" | 478 | "DlvInv4" | "Importer4" | "ImporterId4" | "Arrival4" | "ReconciliationAirTaxRecId4"
+[Source5明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate5" | "Source5" | "Type5" | "CustName5" | "BagNumber5" | "TrackingNo5" | "MainNumber5" | "ClearanceNumber5" | "TaxNumber5" | "2026-01-06 10:01:00" | "2026-01-06 08:56:00" | 501 | 559 | 560 | 1119 | 522 | 561 | "ReconciliationAirRecipient5" | "RecPhone5" | "TransName5" | 584 | "CustId5" | "TransNo5" | "IncludeTax5" | 578 | "DlvInv5" | "Importer5" | "ImporterId5" | "Arrival5" | "ReconciliationAirTaxRecId5"
+[CustName3明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "CustName3" | "BagNumber3" | "TrackingNo3" | "MainNumber3" | "ClearanceNumber3" | "TaxNumber3" | "2026-01-04 10:01:00" | "2026-01-04 08:56:00" | 301 | 359 | 360 | 719 | 322 | 361 | "ReconciliationAirRecipient3" | "RecPhone3" | "TransName3" | 384 | "CustId3" | "TransNo3" | "IncludeTax3" | 378 | "DlvInv3" | "Importer3" | "ImporterId3" | "Arrival3" | "ReconciliationAirTaxRecId3"
+[CustName4明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "CustName4" | "BagNumber4" | "TrackingNo4" | "MainNumber4" | "ClearanceNumber4" | "TaxNumber4" | "2026-01-05 10:01:00" | "2026-01-05 08:56:00" | 401 | 459 | 460 | 919 | 422 | 461 | "ReconciliationAirRecipient4" | "RecPhone4" | "TransName4" | 484 | "CustId4" | "TransNo4" | "IncludeTax4" | 478 | "DlvInv4" | "Importer4" | "ImporterId4" | "Arrival4" | "ReconciliationAirTaxRecId4"
+[CustName5明細]
+1: "項次" | "日期" | "資料來源" | "報關類別" | "客戶" | "清關袋號" | "分提單號" | "主號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "跟派件收" | "跟廠商收" | "納稅義務人" | "電話" | "派件公司" | "到付款" | "CUST_ID" | "TRANS_NO" | "是否包稅" | "手續費" | "物流貨號" | "制單納稅義務人" | "制單統一編號" | "菜鳥LP單號" | "納稅義務人身分證號"
+2: 1 | "DataDate5" | "Source5" | "Type5" | "CustName5" | "BagNumber5" | "TrackingNo5" | "MainNumber5" | "ClearanceNumber5" | "TaxNumber5" | "2026-01-06 10:01:00" | "2026-01-06 08:56:00" | 501 | 559 | 560 | 1119 | 522 | 561 | "ReconciliationAirRecipient5" | "RecPhone5" | "TransName5" | 584 | "CustId5" | "TransNo5" | "IncludeTax5" | 578 | "DlvInv5" | "Importer5" | "ImporterId5" | "Arrival5" | "ReconciliationAirTaxRecId5"

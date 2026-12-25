@@ -1,0 +1,12 @@
+﻿## GetEtlTaxTypeList()
+ => 
+- { Text="TACT-華儲", Value="tact" }
+- { Text="FTZ-遠雄", Value="ftz" }
+## GetTactReptileUrlList()
+ => 
+- { Text="分號", Value="Hwb" }
+- { Text="併袋號", Value="Bagno" }
+## GetFtzReptileUrlList()
+ => 
+- { Text="分號", Value="Hwb" }
+- { Text="併袋號", Value="BagNo" }

@@ -1,0 +1,51 @@
+﻿## BuildRequestXml(IEnumerable<String> trackingNos)
+範例資料 => "<?xml version="1.0" encoding="utf-8"?><qrylist><order orderid="trackingNos1"></order><order orderid="trackingNos2"></order><order orderid="trackingNos3"></order></qrylist>"
+範例資料 => "<?xml version="1.0" encoding="utf-8"?><qrylist><order orderid="trackingNos2"></order><order orderid="trackingNos3"></order><order orderid="trackingNos4"></order></qrylist>"
+範例資料 => "<?xml version="1.0" encoding="utf-8"?><qrylist><order orderid="trackingNos3"></order><order orderid="trackingNos4"></order><order orderid="trackingNos5"></order></qrylist>"
+## ParseResponseXml(String xml, IEnumerable<String> trackingNos)
+範例資料 => XmlException
+範例資料 => XmlException
+範例資料 => XmlException
+## ParseWorkTime(String value)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => 2026-01-02 13:45:00
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## BuildUrl(String url, String encryptedContent)
+"url1", "encryptedContent1" => "url1?no=encryptedContent1&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
+"url2", "encryptedContent2" => "url2?no=encryptedContent2&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
+"url3", "encryptedContent3" => "url3?no=encryptedContent3&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
+## Encrypt(String content, String key, String iv)
+"content1", "key1", "iv1" => CryptographicException
+"content2", "key2", "iv2" => CryptographicException
+"content3", "key3", "iv3" => CryptographicException
+## Decrypt(String content, String key, String iv)
+"content1", "key1", "iv1" => CryptographicException
+"content2", "key2", "iv2" => CryptographicException
+"content3", "key3", "iv3" => CryptographicException

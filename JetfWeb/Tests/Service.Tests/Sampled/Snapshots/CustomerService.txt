@@ -1,0 +1,16 @@
+﻿## CreateExcelWorkbook(List<CustomerListItem> data)
+範例資料 => [客戶查詢]
+1: "序號" | "ID" | "運送類型" | "客戶編號" | "客戶" | "派件公司編號" | "派件公司" | "是否包稅" | "是否包稅中文" | "物流公司" | "手續費" | "菜鳥尊榮服務"
+2: 1 | 176 | "TranType1" | "CustId1" | "Customer1" | "TransNo1" | "TransName1" | "IncludeTax1" | "IncludeTaxName1" | "Company1" | 165 {#,##0} | "是"
+3: 2 | 276 | "TranType2" | "CustId2" | "Customer2" | "TransNo2" | "TransName2" | "IncludeTax2" | "IncludeTaxName2" | "Company2" | 265 {#,##0} | "否"
+4: 3 | 376 | "TranType3" | "CustId3" | "Customer3" | "TransNo3" | "TransName3" | "IncludeTax3" | "IncludeTaxName3" | "Company3" | 365 {#,##0} | "是"
+範例資料 => [客戶查詢]
+1: "序號" | "ID" | "運送類型" | "客戶編號" | "客戶" | "派件公司編號" | "派件公司" | "是否包稅" | "是否包稅中文" | "物流公司" | "手續費" | "菜鳥尊榮服務"
+2: 1 | 276 | "TranType2" | "CustId2" | "Customer2" | "TransNo2" | "TransName2" | "IncludeTax2" | "IncludeTaxName2" | "Company2" | 265 {#,##0} | "否"
+3: 2 | 376 | "TranType3" | "CustId3" | "Customer3" | "TransNo3" | "TransName3" | "IncludeTax3" | "IncludeTaxName3" | "Company3" | 365 {#,##0} | "是"
+4: 3 | 476 | "TranType4" | "CustId4" | "Customer4" | "TransNo4" | "TransName4" | "IncludeTax4" | "IncludeTaxName4" | "Company4" | 465 {#,##0} | "否"
+範例資料 => [客戶查詢]
+1: "序號" | "ID" | "運送類型" | "客戶編號" | "客戶" | "派件公司編號" | "派件公司" | "是否包稅" | "是否包稅中文" | "物流公司" | "手續費" | "菜鳥尊榮服務"
+2: 1 | 376 | "TranType3" | "CustId3" | "Customer3" | "TransNo3" | "TransName3" | "IncludeTax3" | "IncludeTaxName3" | "Company3" | 365 {#,##0} | "是"
+3: 2 | 476 | "TranType4" | "CustId4" | "Customer4" | "TransNo4" | "TransName4" | "IncludeTax4" | "IncludeTaxName4" | "Company4" | 465 {#,##0} | "否"
+4: 3 | 576 | "TranType5" | "CustId5" | "Customer5" | "TransNo5" | "TransName5" | "IncludeTax5" | "IncludeTaxName5" | "Company5" | 565 {#,##0} | "是"

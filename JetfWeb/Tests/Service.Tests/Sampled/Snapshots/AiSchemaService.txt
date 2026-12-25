@@ -1,0 +1,109 @@
+﻿## NormalizeDatabase(String databaseName)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## ApplyEntitySummaries(AiTableSchema schema)
+範例資料 => schema: { ApproximateRowCount=155, Columns=
+  - { ColumnName="ColumnName1", DataType="DataType1", Description="Description1", IsIdentity=true, IsNullable=true, IsPrimaryKey=true, MaxLength=131, Precision=1, Scale=1 }
+  - { ColumnName="ColumnName2", DataType="DataType2", Description="Description2", IsIdentity=false, IsNullable=false, IsPrimaryKey=false, MaxLength=231, Precision=2, Scale=2 }
+  - { ColumnName="ColumnName3", DataType="DataType3", Description="Description3", IsIdentity=true, IsNullable=true, IsPrimaryKey=true, MaxLength=331, Precision=3, Scale=3 }, DatabaseName="DatabaseName1", Description="Description1", Indexes=
+  - { ColumnName="ColumnName1", IndexName="IndexName1", IndexType="IndexType1", IsIncluded=true, IsPrimaryKey=true, IsUnique=true, KeyOrdinal=1 }
+  - { ColumnName="ColumnName2", IndexName="IndexName2", IndexType="IndexType2", IsIncluded=false, IsPrimaryKey=false, IsUnique=false, KeyOrdinal=2 }
+  - { ColumnName="ColumnName3", IndexName="IndexName3", IndexType="IndexType3", IsIncluded=true, IsPrimaryKey=true, IsUnique=true, KeyOrdinal=3 }, ObjectType="ObjectType1", TableName="TableName1" }
+範例資料 => schema: { ApproximateRowCount=255, Columns=
+  - { ColumnName="ColumnName2", DataType="DataType2", Description="Description2", IsIdentity=false, IsNullable=false, IsPrimaryKey=false, MaxLength=231, Precision=2, Scale=2 }
+  - { ColumnName="ColumnName3", DataType="DataType3", Description="Description3", IsIdentity=true, IsNullable=true, IsPrimaryKey=true, MaxLength=331, Precision=3, Scale=3 }
+  - { ColumnName="ColumnName4", DataType="DataType4", Description="Description4", IsIdentity=false, IsNullable=false, IsPrimaryKey=false, MaxLength=431, Precision=4, Scale=4 }, DatabaseName="DatabaseName2", Description="Description2", Indexes=
+  - { ColumnName="ColumnName2", IndexName="IndexName2", IndexType="IndexType2", IsIncluded=false, IsPrimaryKey=false, IsUnique=false, KeyOrdinal=2 }
+  - { ColumnName="ColumnName3", IndexName="IndexName3", IndexType="IndexType3", IsIncluded=true, IsPrimaryKey=true, IsUnique=true, KeyOrdinal=3 }
+  - { ColumnName="ColumnName4", IndexName="IndexName4", IndexType="IndexType4", IsIncluded=false, IsPrimaryKey=false, IsUnique=false, KeyOrdinal=4 }, ObjectType="ObjectType2", TableName="TableName2" }
+範例資料 => schema: { ApproximateRowCount=355, Columns=
+  - { ColumnName="ColumnName3", DataType="DataType3", Description="Description3", IsIdentity=true, IsNullable=true, IsPrimaryKey=true, MaxLength=331, Precision=3, Scale=3 }
+  - { ColumnName="ColumnName4", DataType="DataType4", Description="Description4", IsIdentity=false, IsNullable=false, IsPrimaryKey=false, MaxLength=431, Precision=4, Scale=4 }
+  - { ColumnName="ColumnName5", DataType="DataType5", Description="Description5", IsIdentity=true, IsNullable=true, IsPrimaryKey=true, MaxLength=531, Precision=5, Scale=5 }, DatabaseName="DatabaseName3", Description="Description3", Indexes=
+  - { ColumnName="ColumnName3", IndexName="IndexName3", IndexType="IndexType3", IsIncluded=true, IsPrimaryKey=true, IsUnique=true, KeyOrdinal=3 }
+  - { ColumnName="ColumnName4", IndexName="IndexName4", IndexType="IndexType4", IsIncluded=false, IsPrimaryKey=false, IsUnique=false, KeyOrdinal=4 }
+  - { ColumnName="ColumnName5", IndexName="IndexName5", IndexType="IndexType5", IsIncluded=true, IsPrimaryKey=true, IsUnique=true, KeyOrdinal=5 }, ObjectType="ObjectType3", TableName="TableName3" }
+## ApplyEntitySummaries(IEnumerable<AiSchemaTableMatch> rows)
+範例資料 => rows: 
+- { ColumnName="ColumnName1", DatabaseName="DatabaseName1", Description="Description1", ObjectType="ObjectType1", TableName="TableName1" }
+- { ColumnName="ColumnName2", DatabaseName="DatabaseName2", Description="Description2", ObjectType="ObjectType2", TableName="TableName2" }
+- { ColumnName="ColumnName3", DatabaseName="DatabaseName3", Description="Description3", ObjectType="ObjectType3", TableName="TableName3" }
+範例資料 => rows: 
+- { ColumnName="ColumnName2", DatabaseName="DatabaseName2", Description="Description2", ObjectType="ObjectType2", TableName="TableName2" }
+- { ColumnName="ColumnName3", DatabaseName="DatabaseName3", Description="Description3", ObjectType="ObjectType3", TableName="TableName3" }
+- { ColumnName="ColumnName4", DatabaseName="DatabaseName4", Description="Description4", ObjectType="ObjectType4", TableName="TableName4" }
+範例資料 => rows: 
+- { ColumnName="ColumnName3", DatabaseName="DatabaseName3", Description="Description3", ObjectType="ObjectType3", TableName="TableName3" }
+- { ColumnName="ColumnName4", DatabaseName="DatabaseName4", Description="Description4", ObjectType="ObjectType4", TableName="TableName4" }
+- { ColumnName="ColumnName5", DatabaseName="DatabaseName5", Description="Description5", ObjectType="ObjectType5", TableName="TableName5" }
+## SearchEntitySummaries(String keyword, IEnumerable<String> databases, IReadOnlyCollection<AiSchemaTableMatch> existing)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## Contains(String text, String keyword)
+"text1", "keyword1" => false
+"text2", "keyword2" => false
+"text3", "keyword3" => false
+## BuildMatchKey(String databaseName, String tableName, String columnName)
+"databaseName1", "tableName1", "columnName1" => "databaseName1	tableName1	columnName1"
+"databaseName2", "tableName2", "columnName2" => "databaseName2	tableName2	columnName2"
+"databaseName3", "tableName3", "columnName3" => "databaseName3	tableName3	columnName3"
+## EscapeLike(String value)
+null => ""
+"" => ""
+" " => " "
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => " 12 "
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"

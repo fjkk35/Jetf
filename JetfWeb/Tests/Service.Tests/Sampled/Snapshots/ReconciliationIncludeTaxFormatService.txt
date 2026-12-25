@@ -1,0 +1,28 @@
+﻿## GetFieldOptions()
+ => 
+- { Key="FeeMaster.OutDateTime", Name="出倉時間" }
+- { Key="FeeMaster.Source", Name="資料來源" }
+- { Key="FeeMaster.Type", Name="報關類別" }
+- { Key="FeeMaster.Customer", Name="客戶" }
+- { Key="FeeMasterDetail.TaxNumber", Name="稅單號碼" }
+- { Key="FeeMasterDetail.MainNumber", Name="主號" }
+- { Key="FeeMasterDetail.BagNumber", Name="清關袋號" }
+- { Key="FeeMasterDetail.ClearanceNumber", Name="報單號碼" }
+- { Key="FeeMasterDetail.TrackingNo", Name="分提單號" }
+- { Key="FeeMasterDetail.DlvInv", Name="物流貨號" }
+- { Key="FeeMasterDetail.TaxPayer", Name="納稅義務人" }
+- { Key="FeeMasterDetail.Recipient", Name="原單納稅義務人" }
+- { Key="FeeMasterDetail.Tax", Name="稅金" }
+- { Key="FeeMasterDetail.TaxBase", Name="稅基" }
+- { Key="FeeMasterDetail.Ccfee", Name="報關費" }
+- { Key="ReconciliationAir.BusinessTax", Name="營業稅" }
+- { Key="ReconciliationAir.ImportTax", Name="進口稅" }
+- { Key="OriginalList.ExpressNo", Name="尾程單號" }
+## ToColumnRequest(ReconciliationIncludeTaxFormatColumnEntity entity)
+範例資料 => { ColumnName="ColumnName1", DefaultValue="DefaultValue1", FieldKey="FieldKey1", SourceType=Field }
+範例資料 => { ColumnName="ColumnName2", DefaultValue="DefaultValue2", FieldKey="FieldKey2", SourceType=Constant }
+範例資料 => { ColumnName="ColumnName3", DefaultValue="DefaultValue3", FieldKey="FieldKey3", SourceType=Field }
+## ValidateRequest(ReconciliationIncludeTaxFormatSaveRequest request)
+範例資料 => ArgumentException: 匯出欄位尚未選擇有效的資料欄位。
+範例資料 => ArgumentException: 匯出欄位尚未選擇有效的資料欄位。
+範例資料 => ArgumentException: 匯出欄位尚未選擇有效的資料欄位。

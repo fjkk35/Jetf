@@ -1,0 +1,55 @@
+﻿## GetTaxP(TaxCalculationInput input)
+範例資料 => { CustomerCod=319, CustomerTax=319, ToDlvCod=184, TransCod=0 }
+範例資料 => { CustomerCod=519, CustomerTax=519, ToDlvCod=284, TransCod=0 }
+範例資料 => { CustomerCod=719, CustomerTax=719, ToDlvCod=384, TransCod=0 }
+## GetTaxN(TaxCalculationInput input)
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=681, TransCod=319 }
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=1081, TransCod=519 }
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=1481, TransCod=719 }
+## GetTaxC(TaxCalculationInput input)
+範例資料 => { CustomerCod=319, CustomerTax=319, ToDlvCod=184, TransCod=0 }
+範例資料 => { CustomerCod=519, CustomerTax=519, ToDlvCod=284, TransCod=0 }
+範例資料 => { CustomerCod=719, CustomerTax=719, ToDlvCod=384, TransCod=0 }
+## GetTaxD(TaxCalculationInput input)
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=184, TransCod=319 }
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=284, TransCod=519 }
+範例資料 => { CustomerCod=0, CustomerTax=0, ToDlvCod=384, TransCod=719 }
+## GetTaxY(TaxCalculationInput input)
+範例資料 => { CustomerCod=319, CustomerTax=319, ToDlvCod=184, TransCod=0 }
+範例資料 => { CustomerCod=519, CustomerTax=519, ToDlvCod=284, TransCod=0 }
+範例資料 => { CustomerCod=719, CustomerTax=719, ToDlvCod=384, TransCod=0 }
+## IsSeaSpecial(IEnumerable<String> customerSpecialPhones, String company, String phone)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## NormalizePhone(String phone)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "1"
+" 12 " => "12"
+"12.5" => "125"
+"1,234" => "1234"
+"1e3" => "13"
+"abc" => ""
+"Y" => ""
+"N" => ""
+"C" => ""
+"D" => ""
+"2026-01-02" => "20260102"
+"2026/1/2" => "202612"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "601021345"
+"2026-02-30" => "20260230"
+"中文 測試" => ""
+"全形１２" => ""
+"TACT" => ""
+"ftz" => ""
+"海運" => ""
+"空運" => ""
+"0912345678" => "912345678"
+"a,b\r\nc a" => ""
+"A/B:C*D" => ""
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => ""

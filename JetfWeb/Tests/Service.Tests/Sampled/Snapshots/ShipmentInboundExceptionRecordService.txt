@@ -1,0 +1,149 @@
+﻿## FillCustomerNames(List<ShipmentInboundExceptionRecordModel> data)
+範例資料 => data: 
+- { CustCode="CustCode1", CustName="CustCode1", DataType="DataType1", ExceptionReason="ExceptionReason1", ExceptionReasonId=183, Id=176, InboundDate=2026-01-02 09:04:00, MainNumber="MainNumber1", TrackingNo="TrackingNo1" }
+- { CustCode="CustCode2", CustName="CustCode2", DataType="DataType2", ExceptionReason="ExceptionReason2", ExceptionReasonId=283, Id=276, InboundDate=2026-01-03 09:04:00, MainNumber="MainNumber2", TrackingNo="TrackingNo2" }
+- { CustCode="CustCode3", CustName="CustCode3", DataType="DataType3", ExceptionReason="ExceptionReason3", ExceptionReasonId=383, Id=376, InboundDate=2026-01-04 09:04:00, MainNumber="MainNumber3", TrackingNo="TrackingNo3" }
+範例資料 => data: 
+- { CustCode="CustCode2", CustName="CustCode2", DataType="DataType2", ExceptionReason="ExceptionReason2", ExceptionReasonId=283, Id=276, InboundDate=2026-01-03 09:04:00, MainNumber="MainNumber2", TrackingNo="TrackingNo2" }
+- { CustCode="CustCode3", CustName="CustCode3", DataType="DataType3", ExceptionReason="ExceptionReason3", ExceptionReasonId=383, Id=376, InboundDate=2026-01-04 09:04:00, MainNumber="MainNumber3", TrackingNo="TrackingNo3" }
+- { CustCode="CustCode4", CustName="CustCode4", DataType="DataType4", ExceptionReason="ExceptionReason4", ExceptionReasonId=483, Id=476, InboundDate=2026-01-05 09:04:00, MainNumber="MainNumber4", TrackingNo="TrackingNo4" }
+範例資料 => data: 
+- { CustCode="CustCode3", CustName="CustCode3", DataType="DataType3", ExceptionReason="ExceptionReason3", ExceptionReasonId=383, Id=376, InboundDate=2026-01-04 09:04:00, MainNumber="MainNumber3", TrackingNo="TrackingNo3" }
+- { CustCode="CustCode4", CustName="CustCode4", DataType="DataType4", ExceptionReason="ExceptionReason4", ExceptionReasonId=483, Id=476, InboundDate=2026-01-05 09:04:00, MainNumber="MainNumber4", TrackingNo="TrackingNo4" }
+- { CustCode="CustCode5", CustName="CustCode5", DataType="DataType5", ExceptionReason="ExceptionReason5", ExceptionReasonId=583, Id=576, InboundDate=2026-01-06 09:04:00, MainNumber="MainNumber5", TrackingNo="TrackingNo5" }
+## NormalizeRequest(ShipmentInboundExceptionRecordRequest request)
+範例資料 => { CustCode="CustCode1", CustCodes=
+  - "CustCodes1"
+  - "CustCodes2"
+  - "CustCodes3", ExceptionReasons=
+  - "ExceptionReasons1"
+  - "ExceptionReasons2"
+  - "ExceptionReasons3", InboundDateEnd="InboundDateEnd1", InboundDateStart="InboundDateStart1", MainNumber="MainNumber1", Page=190, PageSize=116, TrackingNo="TrackingNo1" }
+範例資料 => { CustCode="CustCode2", CustCodes=
+  - "CustCodes2"
+  - "CustCodes3"
+  - "CustCodes4", ExceptionReasons=
+  - "ExceptionReasons2"
+  - "ExceptionReasons3"
+  - "ExceptionReasons4", InboundDateEnd="InboundDateEnd2", InboundDateStart="InboundDateStart2", MainNumber="MainNumber2", Page=290, PageSize=216, TrackingNo="TrackingNo2" }
+範例資料 => { CustCode="CustCode3", CustCodes=
+  - "CustCodes3"
+  - "CustCodes4"
+  - "CustCodes5", ExceptionReasons=
+  - "ExceptionReasons3"
+  - "ExceptionReasons4"
+  - "ExceptionReasons5", InboundDateEnd="InboundDateEnd3", InboundDateStart="InboundDateStart3", MainNumber="MainNumber3", Page=390, PageSize=316, TrackingNo="TrackingNo3" }
+## SplitLines(String value)
+null => (空)
+"" => (空)
+" " => (空)
+"0" => 
+- "0"
+"1" => 
+- "1"
+"-1" => 
+- "-1"
+" 12 " => 
+- "12"
+"12.5" => 
+- "12.5"
+"1,234" => 
+- "1,234"
+"1e3" => 
+- "1e3"
+"abc" => 
+- "abc"
+"Y" => 
+- "Y"
+"N" => 
+- "N"
+"C" => 
+- "C"
+"D" => 
+- "D"
+"2026-01-02" => 
+- "2026-01-02"
+"2026/1/2" => 
+- "2026/1/2"
+"20260102" => 
+- "20260102"
+"2026/01/02 13:45" => 
+- "2026/01/02 13:45"
+"2026-02-30" => 
+- "2026-02-30"
+"中文 測試" => 
+- "中文 測試"
+"全形１２" => 
+- "全形１２"
+"TACT" => 
+- "TACT"
+"ftz" => 
+- "ftz"
+"海運" => 
+- "海運"
+"空運" => 
+- "空運"
+"0912345678" => 
+- "0912345678"
+"a,b\r\nc a" => 
+- "a,b"
+- "c a"
+"A/B:C*D" => 
+- "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## CreateExcel(List<ShipmentInboundExceptionRecordModel> data)
+範例資料 => [異常件紀錄]
+1: "客戶" | "主號" | "單號" | "異常原因"
+2: "CustName1" | "MainNumber1" | "TrackingNo1" | "ExceptionReason1"
+3: "CustName2" | "MainNumber2" | "TrackingNo2" | "ExceptionReason2"
+4: "CustName3" | "MainNumber3" | "TrackingNo3" | "ExceptionReason3"
+範例資料 => [異常件紀錄]
+1: "客戶" | "主號" | "單號" | "異常原因"
+2: "CustName2" | "MainNumber2" | "TrackingNo2" | "ExceptionReason2"
+3: "CustName3" | "MainNumber3" | "TrackingNo3" | "ExceptionReason3"
+4: "CustName4" | "MainNumber4" | "TrackingNo4" | "ExceptionReason4"
+範例資料 => [異常件紀錄]
+1: "客戶" | "主號" | "單號" | "異常原因"
+2: "CustName3" | "MainNumber3" | "TrackingNo3" | "ExceptionReason3"
+3: "CustName4" | "MainNumber4" | "TrackingNo4" | "ExceptionReason4"
+4: "CustName5" | "MainNumber5" | "TrackingNo5" | "ExceptionReason5"
+## BuildImageEntryName(ShipmentInboundExceptionRecordModel item, Int32 index, String extension)
+範例資料 => "異常圖片/20260102/MainNumber1/MainNumber1#TrackingNo1#ExceptionReason1(151)extension1"
+範例資料 => "異常圖片/20260103/MainNumber2/MainNumber2#TrackingNo2#ExceptionReason2(251)extension2"
+範例資料 => "異常圖片/20260104/MainNumber3/MainNumber3#TrackingNo3#ExceptionReason3(351)extension3"
+## SanitizeZipSegment(String value)
+null => "未填"
+"" => "未填"
+" " => "未填"
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026_1_2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026_01_02 13_45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b__c a"
+"A/B:C*D" => "A_B_C_D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## EnsureUniqueEntryName(String entryName, HashSet<String> usedEntryNames)
+範例資料 => "entryName1"
+範例資料 => "entryName2"
+範例資料 => "entryName3"

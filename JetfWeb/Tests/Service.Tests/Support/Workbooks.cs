@@ -50,6 +50,15 @@ namespace Service.Tests.Support
             }
         }
 
+        /// <summary>將 xlsx 存到暫存資料夾並回傳路徑，供只接受檔案路徑的解析方法使用。</summary>
+        public static string Save(TemporaryDirectory directory, params object[][] rows)
+        {
+            var path = directory.Combine($"{Guid.NewGuid():N}.xlsx");
+            using (var stream = Xlsx("工作表1", rows))
+                File.WriteAllBytes(path, stream.ToArray());
+            return path;
+        }
+
         private static MemoryStream Create(IWorkbook workbook, string sheetName, object[][] rows)
         {
             var sheet = workbook.CreateSheet(sheetName);

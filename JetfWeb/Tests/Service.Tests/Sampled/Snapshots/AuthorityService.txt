@@ -1,0 +1,16 @@
+﻿## GetPartnerOptions()
+ => 
+- { Sort=10, Text="稅金操作", Value="Tax" }
+- { Sort=15, Text="新遞", Value="SeaShenzhen" }
+- { Sort=20, Text="查詢", Value="Search" }
+- { Sort=30, Text="營收", Value="Income" }
+- { Sort=40, Text="作業量", Value="WorkLoad" }
+- { Sort=50, Text="清關作業", Value="ClearanceWork" }
+- { Sort=60, Text="海快作業", Value="SeaWork" }
+- { Sort=70, Text="海快正式報關", Value="SeaClearance" }
+- { Sort=80, Text="貨件回倉作業", Value="ShipmentInbound" }
+- { Sort=90, Text="捷穩通", Value="Jetft" }
+- { Sort=95, Text="代收銷帳作業", Value="Reconciliation" }
+- { Sort=100, Text="發送訊息", Value="Send" }
+- { Sort=120, Text="Telegram", Value="Line" }
+- { Sort=130, Text="會員", Value="User" }

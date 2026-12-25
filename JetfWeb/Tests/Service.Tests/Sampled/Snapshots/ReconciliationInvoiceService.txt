@@ -1,0 +1,38 @@
+﻿## NormalizeRow(ReconciliationInvoiceUploadRow row)
+範例資料 => { DlvInv="DlvInv1", FailReason="FailReason1", InvoiceDate=2026-01-02 09:02:00, InvoiceDateText="InvoiceDateText1", InvoiceNo="InvoiceNo1", InvoiceType="InvoiceType1", RowNo=116, TrackingNo="TrackingNo1" }
+範例資料 => { DlvInv="DlvInv2", FailReason="FailReason2", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+範例資料 => { DlvInv="DlvInv3", FailReason="FailReason3", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+## IsEmptyRow(ReconciliationInvoiceUploadRow row)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## ValidateRows(List<ReconciliationInvoiceUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv1", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-02 09:02:00, InvoiceDateText="InvoiceDateText1", InvoiceNo="InvoiceNo1", InvoiceType="InvoiceType1", RowNo=116, TrackingNo="TrackingNo1" }
+- { DlvInv="DlvInv2", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv2", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-05 09:02:00, InvoiceDateText="InvoiceDateText4", InvoiceNo="InvoiceNo4", InvoiceType="InvoiceType4", RowNo=416, TrackingNo="TrackingNo4" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv3", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-05 09:02:00, InvoiceDateText="InvoiceDateText4", InvoiceNo="InvoiceNo4", InvoiceType="InvoiceType4", RowNo=416, TrackingNo="TrackingNo4" }
+- { DlvInv="DlvInv5", FailReason="開立日期格式錯誤", InvoiceDate=2026-01-06 09:02:00, InvoiceDateText="InvoiceDateText5", InvoiceNo="InvoiceNo5", InvoiceType="InvoiceType5", RowNo=516, TrackingNo="TrackingNo5" }
+## ValidateDeleteRows(List<ReconciliationInvoiceUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv1", FailReason="", InvoiceDate=2026-01-02 09:02:00, InvoiceDateText="InvoiceDateText1", InvoiceNo="InvoiceNo1", InvoiceType="InvoiceType1", RowNo=116, TrackingNo="TrackingNo1" }
+- { DlvInv="DlvInv2", FailReason="", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", FailReason="", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv2", FailReason="", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", FailReason="", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", FailReason="", InvoiceDate=2026-01-05 09:02:00, InvoiceDateText="InvoiceDateText4", InvoiceNo="InvoiceNo4", InvoiceType="InvoiceType4", RowNo=416, TrackingNo="TrackingNo4" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv3", FailReason="", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", FailReason="", InvoiceDate=2026-01-05 09:02:00, InvoiceDateText="InvoiceDateText4", InvoiceNo="InvoiceNo4", InvoiceType="InvoiceType4", RowNo=416, TrackingNo="TrackingNo4" }
+- { DlvInv="DlvInv5", FailReason="", InvoiceDate=2026-01-06 09:02:00, InvoiceDateText="InvoiceDateText5", InvoiceNo="InvoiceNo5", InvoiceType="InvoiceType5", RowNo=516, TrackingNo="TrackingNo5" }
+## AppendFailReason(ReconciliationInvoiceUploadRow row, String reason)
+範例資料 => row: { DlvInv="DlvInv1", FailReason="FailReason1", InvoiceDate=2026-01-02 09:02:00, InvoiceDateText="InvoiceDateText1", InvoiceNo="InvoiceNo1", InvoiceType="InvoiceType1", RowNo=116, TrackingNo="TrackingNo1" }
+範例資料 => row: { DlvInv="DlvInv2", FailReason="FailReason2", InvoiceDate=2026-01-03 09:02:00, InvoiceDateText="InvoiceDateText2", InvoiceNo="InvoiceNo2", InvoiceType="InvoiceType2", RowNo=216, TrackingNo="TrackingNo2" }
+範例資料 => row: { DlvInv="DlvInv3", FailReason="FailReason3", InvoiceDate=2026-01-04 09:02:00, InvoiceDateText="InvoiceDateText3", InvoiceNo="InvoiceNo3", InvoiceType="InvoiceType3", RowNo=316, TrackingNo="TrackingNo3" }

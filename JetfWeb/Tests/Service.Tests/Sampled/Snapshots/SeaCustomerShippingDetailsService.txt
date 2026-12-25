@@ -1,0 +1,84 @@
+﻿## Export(String dataType, String despatchName, String startDateText, String endDateText)
+"dataType1", "despatchName1", "startDateText1", "endDateText1" => { Files=(空), Rows=(空), msg="請選擇出倉日", status="error" }
+"dataType2", "despatchName2", "startDateText2", "endDateText2" => { Files=(空), Rows=(空), msg="請選擇出倉日", status="error" }
+"dataType3", "despatchName3", "startDateText3", "endDateText3" => { Files=(空), Rows=(空), msg="請選擇出倉日", status="error" }
+## GroupByJetfSerial(List<SeaCustomerShippingDetailsRow> rows)
+範例資料 => 
+- { BagNumber="BagNumber1", Cc=169.5, DespatchName="DespatchName1", Gw=193.5, ImAdd="ImAdd1", ImPhoneNo="ImPhoneNo1", Importer="Importer1", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", Nw=103.5, Quantity=187, ToDlvCod="ToDlvCod1", TransName="TransName1" }
+- { BagNumber="BagNumber2", Cc=269.5, DespatchName="DespatchName2", Gw=293.5, ImAdd="ImAdd2", ImPhoneNo="ImPhoneNo2", Importer="Importer2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", Nw=203.5, Quantity=287, ToDlvCod="ToDlvCod2", TransName="TransName2" }
+- { BagNumber="BagNumber3", Cc=369.5, DespatchName="DespatchName3", Gw=393.5, ImAdd="ImAdd3", ImPhoneNo="ImPhoneNo3", Importer="Importer3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", Nw=303.5, Quantity=387, ToDlvCod="ToDlvCod3", TransName="TransName3" }
+範例資料 => 
+- { BagNumber="BagNumber2", Cc=269.5, DespatchName="DespatchName2", Gw=293.5, ImAdd="ImAdd2", ImPhoneNo="ImPhoneNo2", Importer="Importer2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", Nw=203.5, Quantity=287, ToDlvCod="ToDlvCod2", TransName="TransName2" }
+- { BagNumber="BagNumber3", Cc=369.5, DespatchName="DespatchName3", Gw=393.5, ImAdd="ImAdd3", ImPhoneNo="ImPhoneNo3", Importer="Importer3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", Nw=303.5, Quantity=387, ToDlvCod="ToDlvCod3", TransName="TransName3" }
+- { BagNumber="BagNumber4", Cc=469.5, DespatchName="DespatchName4", Gw=493.5, ImAdd="ImAdd4", ImPhoneNo="ImPhoneNo4", Importer="Importer4", JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", Nw=403.5, Quantity=487, ToDlvCod="ToDlvCod4", TransName="TransName4" }
+範例資料 => 
+- { BagNumber="BagNumber3", Cc=369.5, DespatchName="DespatchName3", Gw=393.5, ImAdd="ImAdd3", ImPhoneNo="ImPhoneNo3", Importer="Importer3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", Nw=303.5, Quantity=387, ToDlvCod="ToDlvCod3", TransName="TransName3" }
+- { BagNumber="BagNumber4", Cc=469.5, DespatchName="DespatchName4", Gw=493.5, ImAdd="ImAdd4", ImPhoneNo="ImPhoneNo4", Importer="Importer4", JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", Nw=403.5, Quantity=487, ToDlvCod="ToDlvCod4", TransName="TransName4" }
+- { BagNumber="BagNumber5", Cc=569.5, DespatchName="DespatchName5", Gw=593.5, ImAdd="ImAdd5", ImPhoneNo="ImPhoneNo5", Importer="Importer5", JetfSerial="JetfSerial5", MainNumber="MainNumber5", Memo="Memo5", Nw=503.5, Quantity=587, ToDlvCod="ToDlvCod5", TransName="TransName5" }
+## CreateWorkbookBytes(IReadOnlyList<SeaCustomerShippingDetailsRow> rows)
+範例資料 => [海運客戶託運明細表]
+1: "序號" | "物流貨號" | "訂單號" | "收件人姓名" | "收件人地址" | "收件人電話" | "託運備註" | "商品別編號" | "商品數量" | "才積/重量/總長" | "代收貨款" | "指定配送日期" | "指定配送時間" | "派件公司"
+2: 1 | "JetfSerial1" | "BagNumber1" | "Importer1" | "ImAdd1" | "ImPhoneNo1" | "Memo1" | "" | 187 | 193 | 169.5 | "" | "" | "TransName1"
+3: 2 | "JetfSerial2" | "BagNumber2" | "Importer2" | "ImAdd2" | "ImPhoneNo2" | "Memo2" | "" | 287 | 293 | 269.5 | "" | "" | "TransName2"
+4: 3 | "JetfSerial3" | "BagNumber3" | "Importer3" | "ImAdd3" | "ImPhoneNo3" | "Memo3" | "" | 387 | 393 | 369.5 | "" | "" | "TransName3"
+範例資料 => [海運客戶託運明細表]
+1: "序號" | "物流貨號" | "訂單號" | "收件人姓名" | "收件人地址" | "收件人電話" | "託運備註" | "商品別編號" | "商品數量" | "才積/重量/總長" | "代收貨款" | "指定配送日期" | "指定配送時間" | "派件公司"
+2: 1 | "JetfSerial2" | "BagNumber2" | "Importer2" | "ImAdd2" | "ImPhoneNo2" | "Memo2" | "" | 287 | 293 | 269.5 | "" | "" | "TransName2"
+3: 2 | "JetfSerial3" | "BagNumber3" | "Importer3" | "ImAdd3" | "ImPhoneNo3" | "Memo3" | "" | 387 | 393 | 369.5 | "" | "" | "TransName3"
+4: 3 | "JetfSerial4" | "BagNumber4" | "Importer4" | "ImAdd4" | "ImPhoneNo4" | "Memo4" | "" | 487 | 493 | 469.5 | "" | "" | "TransName4"
+範例資料 => [海運客戶託運明細表]
+1: "序號" | "物流貨號" | "訂單號" | "收件人姓名" | "收件人地址" | "收件人電話" | "託運備註" | "商品別編號" | "商品數量" | "才積/重量/總長" | "代收貨款" | "指定配送日期" | "指定配送時間" | "派件公司"
+2: 1 | "JetfSerial3" | "BagNumber3" | "Importer3" | "ImAdd3" | "ImPhoneNo3" | "Memo3" | "" | 387 | 393 | 369.5 | "" | "" | "TransName3"
+3: 2 | "JetfSerial4" | "BagNumber4" | "Importer4" | "ImAdd4" | "ImPhoneNo4" | "Memo4" | "" | 487 | 493 | 469.5 | "" | "" | "TransName4"
+4: 3 | "JetfSerial5" | "BagNumber5" | "Importer5" | "ImAdd5" | "ImPhoneNo5" | "Memo5" | "" | 587 | 593 | 569.5 | "" | "" | "TransName5"
+## CreateICmsOrderWorkbookBytes(IReadOnlyList<SeaCustomerShippingDetailsRow> rows)
+範例資料 => [ICms訂單]
+1: "配送單號" | "客戶單號" | "配送公司" | "件數" | "重量" | "品名" | "價值" | "代收款" | "發件人" | "發件人電話" | "發件人地址" | "收件人" | "收件人電話" | "收件人手機" | "收件人地址" | "統編" | "備註" | "錯誤提示"
+2: "JetfSerial1" | "BagNumber1" | "" | 1 | 103.5 | "" | "" | 169.5 | "" | "" | "" | "Importer1" | "ImPhoneNo1" | "" | "ImAdd1" | "" | "" | ""
+3: "JetfSerial2" | "BagNumber2" | "" | 1 | 203.5 | "" | "" | 269.5 | "" | "" | "" | "Importer2" | "ImPhoneNo2" | "" | "ImAdd2" | "" | "" | ""
+4: "JetfSerial3" | "BagNumber3" | "" | 1 | 303.5 | "" | "" | 369.5 | "" | "" | "" | "Importer3" | "ImPhoneNo3" | "" | "ImAdd3" | "" | "" | ""
+範例資料 => [ICms訂單]
+1: "配送單號" | "客戶單號" | "配送公司" | "件數" | "重量" | "品名" | "價值" | "代收款" | "發件人" | "發件人電話" | "發件人地址" | "收件人" | "收件人電話" | "收件人手機" | "收件人地址" | "統編" | "備註" | "錯誤提示"
+2: "JetfSerial2" | "BagNumber2" | "" | 1 | 203.5 | "" | "" | 269.5 | "" | "" | "" | "Importer2" | "ImPhoneNo2" | "" | "ImAdd2" | "" | "" | ""
+3: "JetfSerial3" | "BagNumber3" | "" | 1 | 303.5 | "" | "" | 369.5 | "" | "" | "" | "Importer3" | "ImPhoneNo3" | "" | "ImAdd3" | "" | "" | ""
+4: "JetfSerial4" | "BagNumber4" | "" | 1 | 403.5 | "" | "" | 469.5 | "" | "" | "" | "Importer4" | "ImPhoneNo4" | "" | "ImAdd4" | "" | "" | ""
+範例資料 => [ICms訂單]
+1: "配送單號" | "客戶單號" | "配送公司" | "件數" | "重量" | "品名" | "價值" | "代收款" | "發件人" | "發件人電話" | "發件人地址" | "收件人" | "收件人電話" | "收件人手機" | "收件人地址" | "統編" | "備註" | "錯誤提示"
+2: "JetfSerial3" | "BagNumber3" | "" | 1 | 303.5 | "" | "" | 369.5 | "" | "" | "" | "Importer3" | "ImPhoneNo3" | "" | "ImAdd3" | "" | "" | ""
+3: "JetfSerial4" | "BagNumber4" | "" | 1 | 403.5 | "" | "" | 469.5 | "" | "" | "" | "Importer4" | "ImPhoneNo4" | "" | "ImAdd4" | "" | "" | ""
+4: "JetfSerial5" | "BagNumber5" | "" | 1 | 503.5 | "" | "" | 569.5 | "" | "" | "" | "Importer5" | "ImPhoneNo5" | "" | "ImAdd5" | "" | "" | ""
+## GetICmsOrderColumnWidth(Int32 column)
+-1 => 5000
+0 => 5000
+1 => 5000
+4 => 5000
+5 => 5000
+1234 => 5000
+100000 => 5000
+## GetColumnWidth(Int32 column)
+-1 => 6000
+0 => 3000
+1 => 6000
+4 => 12000
+5 => 6000
+1234 => 6000
+100000 => 6000
+## GetCollectAmount(SeaCustomerShippingDetailsRow row)
+範例資料 => 169.5
+範例資料 => 269.5
+範例資料 => 369.5
+## GetExportGw(Nullable<Decimal> value)
+null => 0
+-1 => 0
+0 => 0
+0.4 => 1
+0.5 => 1
+1 => 1
+1.5 => 1
+2.5 => 2
+4 => 4
+5 => 5
+20.01 => 20
+99.99 => 99
+1234 => 1234
+100000 => 100000

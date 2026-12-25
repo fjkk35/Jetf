@@ -1,0 +1,15 @@
+﻿## AddErrorCodeRow(ISheet sheet, Int32 rowIndex, String code, String description, ICellStyle style)
+範例資料 => sheet: [sheet]
+173: "code1" | "description1"
+範例資料 => sheet: [sheet]
+273: "code2" | "description2"
+範例資料 => sheet: [sheet]
+373: "code3" | "description3"
+## GetColumnLetter(Int32 column)
+-1 => ""
+0 => "A"
+1 => "B"
+4 => "E"
+5 => "F"
+1234 => "AUM"
+100000 => "EQXE"

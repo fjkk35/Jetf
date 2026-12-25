@@ -1,0 +1,72 @@
+﻿## Search(ReceivableCodQueryRequest request)
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+## ExportExcel(ReceivableCodQueryRequest request)
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+## BuildListItems(IReadOnlyCollection<ReceivableCodDataRow> rows)
+範例資料 => 
+- { CodAmount=133.5, CustomerCode="CustomerCode1", CustomerName="CustomerCode1", DlvInv="DlvInv1", Fee=178.5, FreightFee=115.5, Id=176, OutDateTime="2026/01/02 09:15:00", PostingDate="2026/01/02", ReceivableAmount=186.5, ReceivedAmount=177, Source="CustomerType1", TrackingNo="TrackingNo1", Type="DataType1", UnreceivedAmount=9.5 }
+- { CodAmount=233.5, CustomerCode="CustomerCode2", CustomerName="CustomerCode2", DlvInv="DlvInv2", Fee=278.5, FreightFee=215.5, Id=276, OutDateTime="2026/01/03 09:15:00", PostingDate="2026/01/03", ReceivableAmount=286.5, ReceivedAmount=277, Source="CustomerType2", TrackingNo="TrackingNo2", Type="DataType2", UnreceivedAmount=9.5 }
+- { CodAmount=333.5, CustomerCode="CustomerCode3", CustomerName="CustomerCode3", DlvInv="DlvInv3", Fee=378.5, FreightFee=315.5, Id=376, OutDateTime="2026/01/04 09:15:00", PostingDate="2026/01/04", ReceivableAmount=386.5, ReceivedAmount=377, Source="CustomerType3", TrackingNo="TrackingNo3", Type="DataType3", UnreceivedAmount=9.5 }
+範例資料 => 
+- { CodAmount=233.5, CustomerCode="CustomerCode2", CustomerName="CustomerCode2", DlvInv="DlvInv2", Fee=278.5, FreightFee=215.5, Id=276, OutDateTime="2026/01/03 09:15:00", PostingDate="2026/01/03", ReceivableAmount=286.5, ReceivedAmount=277, Source="CustomerType2", TrackingNo="TrackingNo2", Type="DataType2", UnreceivedAmount=9.5 }
+- { CodAmount=333.5, CustomerCode="CustomerCode3", CustomerName="CustomerCode3", DlvInv="DlvInv3", Fee=378.5, FreightFee=315.5, Id=376, OutDateTime="2026/01/04 09:15:00", PostingDate="2026/01/04", ReceivableAmount=386.5, ReceivedAmount=377, Source="CustomerType3", TrackingNo="TrackingNo3", Type="DataType3", UnreceivedAmount=9.5 }
+- { CodAmount=433.5, CustomerCode="CustomerCode4", CustomerName="CustomerCode4", DlvInv="DlvInv4", Fee=478.5, FreightFee=415.5, Id=476, OutDateTime="2026/01/05 09:15:00", PostingDate="2026/01/05", ReceivableAmount=486.5, ReceivedAmount=477, Source="CustomerType4", TrackingNo="TrackingNo4", Type="DataType4", UnreceivedAmount=9.5 }
+範例資料 => 
+- { CodAmount=333.5, CustomerCode="CustomerCode3", CustomerName="CustomerCode3", DlvInv="DlvInv3", Fee=378.5, FreightFee=315.5, Id=376, OutDateTime="2026/01/04 09:15:00", PostingDate="2026/01/04", ReceivableAmount=386.5, ReceivedAmount=377, Source="CustomerType3", TrackingNo="TrackingNo3", Type="DataType3", UnreceivedAmount=9.5 }
+- { CodAmount=433.5, CustomerCode="CustomerCode4", CustomerName="CustomerCode4", DlvInv="DlvInv4", Fee=478.5, FreightFee=415.5, Id=476, OutDateTime="2026/01/05 09:15:00", PostingDate="2026/01/05", ReceivableAmount=486.5, ReceivedAmount=477, Source="CustomerType4", TrackingNo="TrackingNo4", Type="DataType4", UnreceivedAmount=9.5 }
+- { CodAmount=533.5, CustomerCode="CustomerCode5", CustomerName="CustomerCode5", DlvInv="DlvInv5", Fee=578.5, FreightFee=515.5, Id=576, OutDateTime="2026/01/06 09:15:00", PostingDate="2026/01/06", ReceivableAmount=586.5, ReceivedAmount=577, Source="CustomerType5", TrackingNo="TrackingNo5", Type="DataType5", UnreceivedAmount=9.5 }
+## GetSourceName(String customerType)
+null => null
+"" => ""
+" " => " "
+"0" => "海運"
+"1" => "空運"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseDate(String value, String fieldName)
+"value1", "fieldName1" => ArgumentException: fieldName1格式錯誤，請使用 yyyy-MM-dd。
+"value2", "fieldName2" => ArgumentException: fieldName2格式錯誤，請使用 yyyy-MM-dd。
+"value3", "fieldName3" => ArgumentException: fieldName3格式錯誤，請使用 yyyy-MM-dd。
+## CreateExcelWorkbook(IReadOnlyList<ReceivableCodListItem> data)
+範例資料 => [到付款應收未收明細]
+1: "序號" | "掛帳日" | "資料來源" | "報關類別" | "客戶" | "出倉時間" | "分提單號" | "物流貨號" | "到付款" | "運費" | "手續費" | "應收金額" | "已收金額" | "未收金額"
+2: 1 | "PostingDate1" | "Source1" | "Type1" | "CustomerName1" | "OutDateTime1" | "TrackingNo1" | "DlvInv1" | 133.5 {#,##0} | 115.5 {#,##0} | 178.5 {#,##0} | 186.5 {#,##0} | 177.5 {#,##0} | 113.5 {#,##0}
+3: 2 | "PostingDate2" | "Source2" | "Type2" | "CustomerName2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | 233.5 {#,##0} | 215.5 {#,##0} | 278.5 {#,##0} | 286.5 {#,##0} | 277.5 {#,##0} | 213.5 {#,##0}
+4: 3 | "PostingDate3" | "Source3" | "Type3" | "CustomerName3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | 333.5 {#,##0} | 315.5 {#,##0} | 378.5 {#,##0} | 386.5 {#,##0} | 377.5 {#,##0} | 313.5 {#,##0}
+範例資料 => [到付款應收未收明細]
+1: "序號" | "掛帳日" | "資料來源" | "報關類別" | "客戶" | "出倉時間" | "分提單號" | "物流貨號" | "到付款" | "運費" | "手續費" | "應收金額" | "已收金額" | "未收金額"
+2: 1 | "PostingDate2" | "Source2" | "Type2" | "CustomerName2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | 233.5 {#,##0} | 215.5 {#,##0} | 278.5 {#,##0} | 286.5 {#,##0} | 277.5 {#,##0} | 213.5 {#,##0}
+3: 2 | "PostingDate3" | "Source3" | "Type3" | "CustomerName3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | 333.5 {#,##0} | 315.5 {#,##0} | 378.5 {#,##0} | 386.5 {#,##0} | 377.5 {#,##0} | 313.5 {#,##0}
+4: 3 | "PostingDate4" | "Source4" | "Type4" | "CustomerName4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | 433.5 {#,##0} | 415.5 {#,##0} | 478.5 {#,##0} | 486.5 {#,##0} | 477.5 {#,##0} | 413.5 {#,##0}
+範例資料 => [到付款應收未收明細]
+1: "序號" | "掛帳日" | "資料來源" | "報關類別" | "客戶" | "出倉時間" | "分提單號" | "物流貨號" | "到付款" | "運費" | "手續費" | "應收金額" | "已收金額" | "未收金額"
+2: 1 | "PostingDate3" | "Source3" | "Type3" | "CustomerName3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | 333.5 {#,##0} | 315.5 {#,##0} | 378.5 {#,##0} | 386.5 {#,##0} | 377.5 {#,##0} | 313.5 {#,##0}
+3: 2 | "PostingDate4" | "Source4" | "Type4" | "CustomerName4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | 433.5 {#,##0} | 415.5 {#,##0} | 478.5 {#,##0} | 486.5 {#,##0} | 477.5 {#,##0} | 413.5 {#,##0}
+4: 3 | "PostingDate5" | "Source5" | "Type5" | "CustomerName5" | "OutDateTime5" | "TrackingNo5" | "DlvInv5" | 533.5 {#,##0} | 515.5 {#,##0} | 578.5 {#,##0} | 586.5 {#,##0} | 577.5 {#,##0} | 513.5 {#,##0}

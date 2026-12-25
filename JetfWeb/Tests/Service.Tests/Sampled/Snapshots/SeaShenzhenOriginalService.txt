@@ -1,0 +1,273 @@
+﻿## GetHctSendStatus(SeaShenzhenOriginalEntity original)
+範例資料 => Success
+範例資料 => null
+範例資料 => Success
+## ParseHctRequestFields(String requestJson)
+null => (空)
+"" => (空)
+" " => (空)
+"0" => (空)
+"1" => (空)
+"-1" => (空)
+" 12 " => (空)
+"12.5" => (空)
+"1,234" => (空)
+"1e3" => (空)
+"abc" => (空)
+"Y" => (空)
+"N" => (空)
+"C" => (空)
+"D" => (空)
+"2026-01-02" => (空)
+"2026/1/2" => (空)
+"20260102" => (空)
+"2026/01/02 13:45" => (空)
+"2026-02-30" => (空)
+"中文 測試" => (空)
+"全形１２" => (空)
+"TACT" => (空)
+"ftz" => (空)
+"海運" => (空)
+"空運" => (空)
+"0912345678" => (空)
+"a,b\r\nc a" => (空)
+"A/B:C*D" => (空)
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => (空)
+## FormatJson(String json)
+null => null
+"" => ""
+" " => " "
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1000.0"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## GetHeaderMap(ISheet sheet, out Int32 headerRowIndex)
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：報關號碼、提單號碼、訂單編號、託運單號(條碼號)、廠商交易時間、寄件通路、*收件人姓名、收件門市代碼/地址(含配送備註)、*收件人手機/電話、商品名稱、*代收金額、數量、材積、重量、備註、認領人、稅金支付方式、主提單號碼、報關行
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：報關號碼、提單號碼、訂單編號、託運單號(條碼號)、廠商交易時間、寄件通路、*收件人姓名、收件門市代碼/地址(含配送備註)、*收件人手機/電話、商品名稱、*代收金額、數量、材積、重量、備註、認領人、稅金支付方式、主提單號碼、報關行
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：報關號碼、提單號碼、訂單編號、託運單號(條碼號)、廠商交易時間、寄件通路、*收件人姓名、收件門市代碼/地址(含配送備註)、*收件人手機/電話、商品名稱、*代收金額、數量、材積、重量、備註、認領人、稅金支付方式、主提單號碼、報關行
+## ValidateUploadRows(List<SeaShenzhenOriginalUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { BlNo="BlNo1", Cc=169, CcText="CcText1", Claimant="Claimant1", DataType=Jetf, DataTypeText="DataTypeText1", FailFieldName="FailFieldName1、寄件通路、稅金支付方式、報關行", FailReason="FailReason1；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=193.5, GwText="GwText1", Importer="Importer1", ImporterAddress="ImporterAddress1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", OrderNo="OrderNo1", Quantity=187, QuantityText="QuantityText1", RowNo=116, TaxPayment="TaxPayment1", TrackingNo="TrackingNo1", TransName="TransName1", TransTime=2026-01-02 09:16:00, TransTimeText="TransTimeText1", UploadStatus="失敗", Volume=150.5 }
+- { BlNo="BlNo2", Cc=269, CcText="CcText2", Claimant="Claimant2", DataType=Shenzhen, DataTypeText="DataTypeText2", FailFieldName="FailFieldName2、寄件通路、稅金支付方式、報關行", FailReason="FailReason2；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", OrderNo="OrderNo2", Quantity=287, QuantityText="QuantityText2", RowNo=216, TaxPayment="TaxPayment2", TrackingNo="TrackingNo2", TransName="TransName2", TransTime=2026-01-03 09:16:00, TransTimeText="TransTimeText2", UploadStatus="失敗", Volume=250.5 }
+- { BlNo="BlNo3", Cc=369, CcText="CcText3", Claimant="Claimant3", DataType=Yiguang, DataTypeText="DataTypeText3", FailFieldName="FailFieldName3、寄件通路、稅金支付方式、報關行", FailReason="FailReason3；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", OrderNo="OrderNo3", Quantity=387, QuantityText="QuantityText3", RowNo=316, TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, TransTimeText="TransTimeText3", UploadStatus="失敗", Volume=350.5 }
+範例資料 => uploadRows: 
+- { BlNo="BlNo2", Cc=269, CcText="CcText2", Claimant="Claimant2", DataType=Shenzhen, DataTypeText="DataTypeText2", FailFieldName="FailFieldName2、寄件通路、稅金支付方式、報關行", FailReason="FailReason2；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", OrderNo="OrderNo2", Quantity=287, QuantityText="QuantityText2", RowNo=216, TaxPayment="TaxPayment2", TrackingNo="TrackingNo2", TransName="TransName2", TransTime=2026-01-03 09:16:00, TransTimeText="TransTimeText2", UploadStatus="失敗", Volume=250.5 }
+- { BlNo="BlNo3", Cc=369, CcText="CcText3", Claimant="Claimant3", DataType=Yiguang, DataTypeText="DataTypeText3", FailFieldName="FailFieldName3、寄件通路、稅金支付方式、報關行", FailReason="FailReason3；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", OrderNo="OrderNo3", Quantity=387, QuantityText="QuantityText3", RowNo=316, TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, TransTimeText="TransTimeText3", UploadStatus="失敗", Volume=350.5 }
+- { BlNo="BlNo4", Cc=469, CcText="CcText4", Claimant="Claimant4", DataType=Xianghe, DataTypeText="DataTypeText4", FailFieldName="FailFieldName4、寄件通路、稅金支付方式、報關行", FailReason="FailReason4；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=493.5, GwText="GwText4", Importer="Importer4", ImporterAddress="ImporterAddress4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", OrderNo="OrderNo4", Quantity=487, QuantityText="QuantityText4", RowNo=416, TaxPayment="TaxPayment4", TrackingNo="TrackingNo4", TransName="TransName4", TransTime=2026-01-05 09:16:00, TransTimeText="TransTimeText4", UploadStatus="失敗", Volume=450.5 }
+範例資料 => uploadRows: 
+- { BlNo="BlNo3", Cc=369, CcText="CcText3", Claimant="Claimant3", DataType=Yiguang, DataTypeText="DataTypeText3", FailFieldName="FailFieldName3、寄件通路、稅金支付方式、報關行", FailReason="FailReason3；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", OrderNo="OrderNo3", Quantity=387, QuantityText="QuantityText3", RowNo=316, TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, TransTimeText="TransTimeText3", UploadStatus="失敗", Volume=350.5 }
+- { BlNo="BlNo4", Cc=469, CcText="CcText4", Claimant="Claimant4", DataType=Xianghe, DataTypeText="DataTypeText4", FailFieldName="FailFieldName4、寄件通路、稅金支付方式、報關行", FailReason="FailReason4；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=493.5, GwText="GwText4", Importer="Importer4", ImporterAddress="ImporterAddress4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", OrderNo="OrderNo4", Quantity=487, QuantityText="QuantityText4", RowNo=416, TaxPayment="TaxPayment4", TrackingNo="TrackingNo4", TransName="TransName4", TransTime=2026-01-05 09:16:00, TransTimeText="TransTimeText4", UploadStatus="失敗", Volume=450.5 }
+- { BlNo="BlNo5", Cc=569, CcText="CcText5", Claimant="Claimant5", DataType=Jiulong, DataTypeText="DataTypeText5", FailFieldName="FailFieldName5、寄件通路、稅金支付方式、報關行", FailReason="FailReason5；寄件通路：僅支援新竹；稅金支付方式：僅支援 XD 或 C；報關行：僅支援捷豐、新遞、億光行、祥和、九龍", Gw=593.5, GwText="GwText5", Importer="Importer5", ImporterAddress="ImporterAddress5", ImporterPhone="ImporterPhone5", ItemName="ItemName5", JetfSerial="JetfSerial5", MainNumber="MainNumber5", Memo="Memo5", OrderNo="OrderNo5", Quantity=587, QuantityText="QuantityText5", RowNo=516, TaxPayment="TaxPayment5", TrackingNo="TrackingNo5", TransName="TransName5", TransTime=2026-01-06 09:16:00, TransTimeText="TransTimeText5", UploadStatus="失敗", Volume=550.5 }
+## ApplyRow(SeaShenzhenOriginalEntity entity, SeaShenzhenOriginalUploadRow row, DateTime dataDate)
+範例資料 => entity: { BlNo="BlNo1", Cc=169, Claimant="Claimant1", CreatedTime=2026-01-02 08:58:00, CreatedUser="CreatedUser1", DataDate=2026-01-02 00:00:00, DataType=Jetf, DlvGw=1505.0, Gw=193.5, HctDelivery={ DeliveryDate=2026-01-02 09:24:00, DeliveryStatus="DeliveryStatus1", Id=176, JetfSerial="JetfSerial1", ShipDate=2026-01-02 08:40:00, UpdatedTime=2026-01-02 09:13:00 }, HctSendCount=138, Id=176, Importer="Importer1", ImporterAddress="ImporterAddress1", ImporterPhone="ImporterPhone1", IsHct=false, IsHctClosed=true, IsHctSuccess=true, ItemName="ItemName1", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", ModifiedTime=2026-01-02 09:06:00, ModifiedUser="ModifiedUser1", OrderNo="OrderNo1", Quantity=187, RowVersion=byte[2], TaxPayment="TaxPayment1", TrackingNo="TrackingNo1", TransName="TransName1", TransTime=2026-01-02 09:16:00, Volume=150.5 }; row: { BlNo="BlNo1", Cc=169, CcText="CcText1", Claimant="Claimant1", DataType=Jetf, DataTypeText="DataTypeText1", FailFieldName="FailFieldName1", FailReason="FailReason1", Gw=193.5, GwText="GwText1", Importer="Importer1", ImporterAddress="ImporterAddress1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", OrderNo="OrderNo1", Quantity=187, QuantityText="QuantityText1", RowNo=116, TaxPayment="TaxPayment1", TrackingNo="TrackingNo1", TransName="TransName1", TransTime=2026-01-02 09:16:00, TransTimeText="TransTimeText1", UploadStatus="UploadStatus1", Volume=150.5 }
+範例資料 => entity: { BlNo="BlNo2", Cc=269, Claimant="Claimant2", CreatedTime=2026-01-03 08:58:00, CreatedUser="CreatedUser2", DataDate=2026-01-03 00:00:00, DataType=Shenzhen, DlvGw=2505.0, Gw=293.5, HctDelivery={ DeliveryDate=2026-01-03 09:24:00, DeliveryStatus="DeliveryStatus2", Id=276, JetfSerial="JetfSerial2", ShipDate=2026-01-03 08:40:00, UpdatedTime=2026-01-03 09:13:00 }, HctSendCount=238, Id=276, Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", IsHct=false, IsHctClosed=false, IsHctSuccess=false, ItemName="ItemName2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", ModifiedTime=2026-01-03 09:06:00, ModifiedUser="ModifiedUser2", OrderNo="OrderNo2", Quantity=287, RowVersion=byte[2], TaxPayment="TaxPayment2", TrackingNo="TrackingNo2", TransName="TransName2", TransTime=2026-01-03 09:16:00, Volume=250.5 }; row: { BlNo="BlNo2", Cc=269, CcText="CcText2", Claimant="Claimant2", DataType=Shenzhen, DataTypeText="DataTypeText2", FailFieldName="FailFieldName2", FailReason="FailReason2", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", OrderNo="OrderNo2", Quantity=287, QuantityText="QuantityText2", RowNo=216, TaxPayment="TaxPayment2", TrackingNo="TrackingNo2", TransName="TransName2", TransTime=2026-01-03 09:16:00, TransTimeText="TransTimeText2", UploadStatus="UploadStatus2", Volume=250.5 }
+範例資料 => entity: { BlNo="BlNo3", Cc=369, Claimant="Claimant3", CreatedTime=2026-01-04 08:58:00, CreatedUser="CreatedUser3", DataDate=2026-01-04 00:00:00, DataType=Yiguang, DlvGw=3505.0, Gw=393.5, HctDelivery={ DeliveryDate=2026-01-04 09:24:00, DeliveryStatus="DeliveryStatus3", Id=376, JetfSerial="JetfSerial3", ShipDate=2026-01-04 08:40:00, UpdatedTime=2026-01-04 09:13:00 }, HctSendCount=338, Id=376, Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", IsHct=false, IsHctClosed=true, IsHctSuccess=true, ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", ModifiedTime=2026-01-04 09:06:00, ModifiedUser="ModifiedUser3", OrderNo="OrderNo3", Quantity=387, RowVersion=byte[2], TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, Volume=350.5 }; row: { BlNo="BlNo3", Cc=369, CcText="CcText3", Claimant="Claimant3", DataType=Yiguang, DataTypeText="DataTypeText3", FailFieldName="FailFieldName3", FailReason="FailReason3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", OrderNo="OrderNo3", Quantity=387, QuantityText="QuantityText3", RowNo=316, TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, TransTimeText="TransTimeText3", UploadStatus="UploadStatus3", Volume=350.5 }
+## CalculateDlvGw(Nullable<Decimal> volume)
+null => InvalidOperationException: 材積不可為空
+-1 => -10
+0 => 0
+0.4 => 4.0
+0.5 => 5.0
+1 => 5.0
+1.5 => 15.0
+2.5 => 25.0
+4 => 40
+5 => 40
+20.01 => 200.10
+99.99 => 999.90
+1234 => 12340
+100000 => 1000000
+## AddValidationError(SeaShenzhenOriginalUploadRow item, String fieldName, String reason)
+範例資料 => item: { BlNo="BlNo1", Cc=169, CcText="CcText1", Claimant="Claimant1", DataType=Jetf, DataTypeText="DataTypeText1", FailFieldName="FailFieldName1、fieldName1", FailReason="FailReason1；fieldName1：reason1", Gw=193.5, GwText="GwText1", Importer="Importer1", ImporterAddress="ImporterAddress1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", OrderNo="OrderNo1", Quantity=187, QuantityText="QuantityText1", RowNo=116, TaxPayment="TaxPayment1", TrackingNo="TrackingNo1", TransName="TransName1", TransTime=2026-01-02 09:16:00, TransTimeText="TransTimeText1", UploadStatus="失敗", Volume=150.5 }
+範例資料 => item: { BlNo="BlNo2", Cc=269, CcText="CcText2", Claimant="Claimant2", DataType=Shenzhen, DataTypeText="DataTypeText2", FailFieldName="FailFieldName2、fieldName2", FailReason="FailReason2；fieldName2：reason2", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddress="ImporterAddress2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", OrderNo="OrderNo2", Quantity=287, QuantityText="QuantityText2", RowNo=216, TaxPayment="TaxPayment2", TrackingNo="TrackingNo2", TransName="TransName2", TransTime=2026-01-03 09:16:00, TransTimeText="TransTimeText2", UploadStatus="失敗", Volume=250.5 }
+範例資料 => item: { BlNo="BlNo3", Cc=369, CcText="CcText3", Claimant="Claimant3", DataType=Yiguang, DataTypeText="DataTypeText3", FailFieldName="FailFieldName3、fieldName3", FailReason="FailReason3；fieldName3：reason3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddress="ImporterAddress3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", OrderNo="OrderNo3", Quantity=387, QuantityText="QuantityText3", RowNo=316, TaxPayment="TaxPayment3", TrackingNo="TrackingNo3", TransName="TransName3", TransTime=2026-01-04 09:16:00, TransTimeText="TransTimeText3", UploadStatus="失敗", Volume=350.5 }
+## GetCellValue(IRow row, Dictionary<String, Int32> headerMap, String headerName)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## IsEmptyRow(SeaShenzhenOriginalUploadRow item, String volumeText)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## ParseNullableDate(IRow row, Int32 cellIndex, String text)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## ParseNullableInt(String text)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => null
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## ParseNullableDecimal(String text)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12.5
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## NullIfEmpty(String text)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseDateOnly(String text)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => 2026-12-05 00:00:00
+"1,234" => 0234-01-01 00:00:00
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => 2026-01-02 00:00:00
+"2026/1/2" => 2026-01-02 00:00:00
+"20260102" => null
+"2026/01/02 13:45" => 2026-01-02 00:00:00
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## GetTaxPaymentDescription(String taxPayment)
+null => ""
+"" => ""
+" " => ""
+"0" => "包稅"
+"1" => "不包稅"
+"-1" => ""
+" 12 " => ""
+"12.5" => ""
+"1,234" => ""
+"1e3" => ""
+"abc" => ""
+"Y" => ""
+"N" => ""
+"C" => "不包稅"
+"D" => ""
+"2026-01-02" => ""
+"2026/1/2" => ""
+"20260102" => ""
+"2026/01/02 13:45" => ""
+"2026-02-30" => ""
+"中文 測試" => ""
+"全形１２" => ""
+"TACT" => ""
+"ftz" => ""
+"海運" => ""
+"空運" => ""
+"0912345678" => ""
+"a,b\r\nc a" => ""
+"A/B:C*D" => ""
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => ""

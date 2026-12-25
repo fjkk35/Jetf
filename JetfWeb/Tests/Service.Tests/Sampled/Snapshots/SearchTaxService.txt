@@ -1,0 +1,47 @@
+﻿## CreateRow(Int32 id, String dataDate, String source, String type, String custName, String mainNumber, String bagNumber, String dlvInv, String taxNumber, String transName, String recipient, String recPhone, String recAddress, Nullable<DateTime> inDateTime, Nullable<DateTime> outDateTime, String includeTax, Nullable<Int32> tax1, Nullable<Int32> tax2, Nullable<Int32> ccFee, Nullable<Int32> fee, Nullable<Int32> cod, String toDlvCod)
+111, "dataDate1", "source1", "type1", "custName1", "mainNumber1", "bagNumber1", "dlvInv1", "taxNumber1", "transName1", "recipient1", "recPhone1", "recAddress1", 2026-01-02 08:56:00, 2026-01-02 09:28:00, "includeTax1", 191, 192, 182, 113, 119, "toDlvCod1" => { BagNumber="bagNumber1", CcFee=182, Cod=119, CustName="custName1", DataDate="dataDate1", DlvInv="dlvInv1", Fee=113, Id=111, InDateTimeText="2026-01-02 08:56:00", IncludeTax="includeTax1", MainNumber="mainNumber1", OutDateText="2026-01-02", OutDateTimeText="2026-01-02 09:28:00", RecAddress="recAddress1", RecPhone="recPhone1", Recipient="recipient1", Source="source1", Tax1=191, Tax2=192, TaxNumber="taxNumber1", ToDlvCod="toDlvCod1", TotalTax=383, TransName="transName1", Type="type1" }
+211, "dataDate2", "source2", "type2", "custName2", "mainNumber2", "bagNumber2", "dlvInv2", "taxNumber2", "transName2", "recipient2", "recPhone2", "recAddress2", 2026-01-03 08:56:00, 2026-01-03 09:28:00, "includeTax2", 291, 292, 282, 213, 219, "toDlvCod2" => { BagNumber="bagNumber2", CcFee=282, Cod=219, CustName="custName2", DataDate="dataDate2", DlvInv="dlvInv2", Fee=213, Id=211, InDateTimeText="2026-01-03 08:56:00", IncludeTax="includeTax2", MainNumber="mainNumber2", OutDateText="2026-01-03", OutDateTimeText="2026-01-03 09:28:00", RecAddress="recAddress2", RecPhone="recPhone2", Recipient="recipient2", Source="source2", Tax1=291, Tax2=292, TaxNumber="taxNumber2", ToDlvCod="toDlvCod2", TotalTax=583, TransName="transName2", Type="type2" }
+311, "dataDate3", "source3", "type3", "custName3", "mainNumber3", "bagNumber3", "dlvInv3", "taxNumber3", "transName3", "recipient3", "recPhone3", "recAddress3", 2026-01-04 08:56:00, 2026-01-04 09:28:00, "includeTax3", 391, 392, 382, 313, 319, "toDlvCod3" => { BagNumber="bagNumber3", CcFee=382, Cod=319, CustName="custName3", DataDate="dataDate3", DlvInv="dlvInv3", Fee=313, Id=311, InDateTimeText="2026-01-04 08:56:00", IncludeTax="includeTax3", MainNumber="mainNumber3", OutDateText="2026-01-04", OutDateTimeText="2026-01-04 09:28:00", RecAddress="recAddress3", RecPhone="recPhone3", Recipient="recipient3", Source="source3", Tax1=391, Tax2=392, TaxNumber="taxNumber3", ToDlvCod="toDlvCod3", TotalTax=783, TransName="transName3", Type="type3" }
+## LookupValue(Dictionary<String, String> map, String key)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## BuildAirCustomerKey(String customer, String transNo)
+"customer1", "transNo1" => "customer1|transNo1"
+"customer2", "transNo2" => "customer2|transNo2"
+"customer3", "transNo3" => "customer3|transNo3"
+## PadCustomerCode(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "00000"
+"1" => "00001"
+"-1" => "000-1"
+" 12 " => "00012"
+"12.5" => "012.5"
+"1,234" => "1,234"
+"1e3" => "001e3"
+"abc" => "00abc"
+"Y" => "0000Y"
+"N" => "0000N"
+"C" => "0000C"
+"D" => "0000D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "0全形１２"
+"TACT" => "0TACT"
+"ftz" => "00ftz"
+"海運" => "000海運"
+"空運" => "000空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## FormatDateTime(Nullable<DateTime> value)
+2026-01-02 09:26:00 => "2026-01-02 09:26:00"
+2026-01-03 09:26:00 => "2026-01-03 09:26:00"
+2026-01-04 09:26:00 => "2026-01-04 09:26:00"

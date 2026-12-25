@@ -1,0 +1,4 @@
+﻿## CreateOriginalRow(SeaShenzhenOriginalEntity original, Int32 cod)
+範例資料 => { Cod=119, DlvCom="TransName1", DlvInv="JetfSerial1", Fee=0, Id=0, IncludeTax="TaxPayment1", RecPhone="ImporterPhone1", Recipient="Importer1", ToDlvCod=119, TrackingNo="TrackingNo1" }
+範例資料 => { Cod=219, DlvCom="TransName2", DlvInv="JetfSerial2", Fee=0, Id=0, IncludeTax="TaxPayment2", RecPhone="ImporterPhone2", Recipient="Importer2", ToDlvCod=219, TrackingNo="TrackingNo2" }
+範例資料 => { Cod=319, DlvCom="TransName3", DlvInv="JetfSerial3", Fee=0, Id=0, IncludeTax="TaxPayment3", RecPhone="ImporterPhone3", Recipient="Importer3", ToDlvCod=319, TrackingNo="TrackingNo3" }

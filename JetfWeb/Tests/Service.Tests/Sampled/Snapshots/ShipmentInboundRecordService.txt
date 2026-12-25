@@ -1,0 +1,83 @@
+﻿## GetSourceTypeList()
+ => 
+- { Text="新竹退件", Value="1" }
+- { Text="黑貓退件", Value="2" }
+- { Text="7-11退件", Value="3" }
+- { Text="萊爾富退件", Value="4" }
+- { Text="OK退件", Value="5" }
+- { Text="全家退件", Value="6" }
+- { Text="圓通退件", Value="7" }
+- { Text="海快現場帶回", Value="8" }
+- { Text="空快現場帶回", Value="9" }
+- { Text="大榮退件", Value="10" }
+- { Text="蝦皮現場帶回", Value="11" }
+## GetCustomerTypeCode(String dataType)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => "SEA"
+"空運" => "AIR"
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## NormalizeDataType(String dataType)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## GetCustomerDisplayText(String dataType, String custCode, String custName)
+"dataType1", "custCode1", "custName1" => "custName1 (custCode1)"
+"dataType2", "custCode2", "custName2" => "custName2 (custCode2)"
+"dataType3", "custCode3", "custName3" => "custName3 (custCode3)"
+## GetTransDisplayText(String transNo, String transName)
+"transNo1", "transName1" => "transName1 (transNo1)"
+"transNo2", "transName2" => "transName2 (transNo2)"
+"transNo3", "transName3" => "transName3 (transNo3)"

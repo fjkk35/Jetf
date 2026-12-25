@@ -1,0 +1,554 @@
+﻿[(一)短溢卸報告_M0_1]
+1:  |  | "華揚國際物流股份有限公司"
+2:  |  | "海空運別\n□空運■海運" | "承攬業者代碼" | "船機代碼" |  | "船舶航次" | "受理艙單關別代碼"
+3: "進口貨物短溢卸報告" |  |  | "24951752" | "ImoNo1" |  | "VoyageFlightNo1" | "ProcessCustCd1"
+4:  |  | "進口日期" | "船舶名稱" | "海關通關號碼" |  | "進倉日期與時間" | "卸存地點代碼"
+5:  |  | 2026-01-02 00:00:00 {yyyy/M/d} | "ShipName1" | "VslRegNo1" |  | 2026-01-17 00:00:00 {yyyy/M/d} | "TXG018DH"
+6: "主提單號碼" | "分提單號碼" | "貨物件數及單位(包裝說明)" |  | "貨櫃(物)裝貨型態\n貨櫃號碼" |  | "短溢卸註記" | "備註"
+7:  |  | "申報(CTN)" | "實到(CTN)"
+8: "M0" | "BlNo16" | 1602 | 1610 | "Manifest16" | "ItemName16" | "溢卸" | "ContainerNo16"
+9: 
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: "日期：" | 2026-01-02 00:00:00 {yyyy/M/d} | "倉儲業簽章：" |  | "運輸業/承攬業簽章：" |  | "關員簽章："
+24: 
+合併: A6:A7 B6:B7 C2:C3 C6:D6 E2:F2 E3:F3 E4:F4 E5:F5 E6:F7 G6:G7 H6:H7
+[(二)溢卸申請書_M0_1]
+1: "溢卸申請說明書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo16"
+5: "主提單號：" | "M0"
+6: "由於國外漏提供資料，造成少申報分提單資料，故申請1筆新增艙單，如蒙恩准，實感德則，謝謝!"
+7: "共計艙單數:" | 1 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo16" | "Manifest16" | 1602 | 1610
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+34: 
+35: 
+36: 
+37: 
+38: 
+39: 
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26
+[(三)裝機明細表_M0_1]
+1: "海運快遞進口貨物清單" |  |  | "文件版次：" | "BIC_2.3"
+2: "主提單號碼" | "海關通\n關號碼" | "船舶航次" | "船舶呼號" | "船公司代碼" | "卸存地\n點代碼" | "裝貨港" | "暫存地\n點代碼" | "船機代碼"
+3: "M0" | "VslRegNo1" | "VoyageFlightNo1" | "VslSign1" | "ShipCoCd1" | "TXG018DH" | "LastPorCd1" |  | "ImoNo1"
+4: "分提單號碼" | "快遞業者\n統一編號" | "毛重" | "件數" | "件數單位" | "貨物名稱" | "數量" | "單價金額" | "進口人英文名稱" | "進口人英文地址" | "貨櫃種類" | "貨櫃號碼" | "封條號碼"
+5: "BlNo16" | "JetfId16" | 1693.5 | 1601 | "PieceUnit16" | "ItemName1" | 187 | 142.5 | "Importer16" | "ImporterAddress16" | "ContainerType16" | "ContainerNo16" | "SealNo16"
+6:  |  |  |  |  | "ItemName2" | 287 | 242.5
+7: 
+8: 
+9: 
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: 
+26: 
+27: 
+28: 
+29: 
+30: 
+31: 
+32: 
+33: 
+34: 
+35: 
+36: 
+37: 
+38: 
+39: 
+40: 
+41: 
+42: 
+43: 
+44: 
+45: 
+46: 
+47: 
+48: 
+49: 
+50: 
+[(四)艙單更正申請書_M0_1]
+1: "中華民國海關艙單" |  |  |  | "船名\n NAME OF VESSEL" |  | "航次\nVOY. NO." | "船舶呼號 \nVESSEL CALL SIGN" | "船長姓名\nNAME OF MASTER" |  | "船隻掛號 \nVESSEL REG. NO."
+2: "■進口  □出口  □過境   更正單" |  |  |  | "ShipName1" |  | "VoyageFlightNo1" | "VslSign1" | "OfficerName1" |  | "VslRegNo1"
+3: 
+4: "內容別" | "艙單號碼" | "提單號碼" | "毛重(KG)" | "件數" | "件數單位" | "標記" | "貨物名稱" | "進口人英文名稱" | "進口人英文地址" | "卸存地" | "海關處理紀錄"
+5: "原\n申\n報\n內\n容"
+6: 
+7: 
+8: 
+9: 
+10: "更\n正\n內\n容" | "主艙號" | "主提單號碼"
+11:  | "CorrectionManifestNo16" | "M0"
+12:  | "分艙號" | "分提單號碼"
+13:  | "Manifest16" | "BlNo16" | 1693.5 | 1601 | "PieceUnit16" | "Marks16" | "ItemName16" | "Importer16" | "ImporterAddress16" | "TXG018DH"
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: 
+26: 
+27: 
+28: 
+29: 
+30: 
+31: 
+32: 
+33: 
+34: 
+35: 
+36: 
+37: 
+38: 
+39: "在此聲明所列更正艙單內容之項目，係依據『運輸工具進出口通關管理辦法』第二十五條規定，填具及簽發提單，如有內容不實，涉及詐欺偽造或其他違法情事，其一切法令責任一概與　貴關無涉。"
+40: 
+41: "立書人：捷豐國際物流股份有限公司" |  | "船 長 簽 章：" |  |  |  |  | "運送人或其代理人簽章："
+42: "聯絡人：02-25148667" |  |  |  |  |  |  | "CARRIER OR ITS AGENT SIGNATURE"
+合併: A10:A37 A2:D3 A39:L39 A41:B41 A42:B42 A5:A9 E1:F1 E2:F3 G2:G3 H2:H3 I1:J1 I2:J3 K1:L1 K2:L3
+[(五)BL_M0_1]
+1: 
+2: "Shipper(发货人)\nXIAMEN TIANXIANGCHI SUPPLY CHAIN MANAGEMENT CO., LTD\nUNIT 603- 2. BUILDING 1, XIAMEN CROSS-*\n厦门天翔驰供应链管理有限公司\n电话:                 联系人:" |  |  |  | "D/R  No.（编号  ）" |  |  | "厦门外代"
+3:  |  |  |  | "M0"
+4: 
+5: 
+6: "Consignee(收货人)\nJET-F WORLDWIDE EXPRESS CO., LTD.\n9F.-1,NO.268, SEC.2, FUXING S.\nRD.,DA-AN\nDISTRICT TAIPEI CITY 106, TAIWAN,\nCHINA"
+7: "Notify  Party(通知人)\nJET-F WORLDWIDE EXPRESS CO., LTD.\n9F.-1,NO.268, SEC.2, FUXING S. RD.,DA-AN\nDISTRICT TAIPEI CITY 106, TAIWAN,\nCHINA"
+8: "Pre-carriage  by(前程运输)" |  | "Place  of  Receipt(收货地点)"
+9:  |  | "XIAMEN,CHINA"
+10: "Ocean Vessel(船名Voy.No.(航次)                                        " |  | "Port  of  Loading(装货港)"
+11: "ShipName1  V. VoyageFlightNo1" |  | "XIAMEN,CHINA"
+12: "Port of Discharge(卸货港)\nKINMEN" |  | "Place of Delivery(交货地点) \nKINMEN" |  |  |  | " Final Destination(目的地)\n"
+15: "Container  No.\n集装箱号" | "Seal  No.(封志号) \nMark  &  Nos\n (标记和号码)" |  | "No.of  contai-\nners  of  p’kgs\n (箱数或件数)" | "Kind  of  Packages. Description  of  goods \n(包装种类与货名)" | "Gross  Weight\n毛重(公斤)" |  |  | "Measurement\n尺寸(立方米)"
+16: "Marks16" |  | "1636PACKAGES" | "           SHIPPER'S LOAD,COUNT & SEAL\n            1×40HC(FCL)\n            CY/CY  S.T.C\n            快件\n            EXPRESS\n            KHH0638S" |  | "1670.50KGS" |  |  | "65CBM"
+17: 
+19: "TOTAL  NUMBER  OF  CONTAINERS \nOR  PACKAGES  (IN  WORDS)\n集装箱数或件数合计(大写)"
+20: 
+21: "Container  No.(箱号)  Seal  NO.(封志号)  Containers  Type(箱型）"
+22: "ContainerNo16/SealNo16/40HC"
+23:  |  |  |  | "Received(实收)  By  Terminal  clerk(场站员签字)\nFREIGHT PREPAID"
+24: "FREIGHT\n& \nCHARGES" | "Prepaid  at(预付地点)" |  | "Payable  at(到付地点)" |  | "Place  of  Issue(签发地点)"
+25:  | "Total  Prepaid(预付总额)" |  | "No.of  Original  B(s)/L(正本提单份数)" |  | "Owner  of  Container(箱主)"
+26: "Service  Type  on  Receiving\n-CY         -CFS,       -DOOR" |  | "Service  Type  on  Delivery\n-CY       -CFS,         -DOOR" |  | "Reefer  Temperature  Required(冷藏温度)" |  |  | "°F" | "°c"
+27: "TYPE\nOF\nGOODS\n(种类)" | " Ordinary               Reefer               Dangerous                Auto " |  |  |  | "危险品" | "Class:\nProperty\nIMDG Code Page:\nUN No.:"
+28:  | "    (普通)                     (冷藏)                 (危险品)                   (裸装车)"
+29:  | "                Liquid                  Live Animal        Bulk                   "
+30:  | "                (液体)                   (活动物)              (散货)                "
+合併: A10:B10 A11:B11 A12:B12 A19:C19 A21:D21 A22:C22 A24:A25 A26:B26 A27:A30 A2:C4 A6:C6 A7:C7 A8:B8 B15:C15 B24:C24 B25:C25 B27:E27 B28:E28 B29:E29 B30:E30 C10:D10 C11:D11 C12:E12 C26:D26 C8:D8 C9:D9 D16:E16 D24:E24 D25:E25 E23:J23 E26:G26 E3:F3 F15:H15 F16:H16 F24:J24 F25:J25 F27:F30 G12:J12 G27:I30 H2:J3 I15:J15 I16:J16
+[(六)准單申請書_M0_1]
+1: "准單申請書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo16"
+5: "主提單號：" | "M0"
+6: "茲因本批貨物有部分溢卸,今已由艙單台更正好艙單,今檢附更正好的艙單,供鈞關重送准單,以利海運快遞溢卸之貨物能順利通關放行。資訊如下:"
+7: "共計艙單數:" | 1 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo16" | "Manifest16" | 1602 | 1610
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26
+[(一)短溢卸報告_M1_1]
+1:  |  | "華揚國際物流股份有限公司"
+2:  |  | "海空運別\n□空運■海運" | "承攬業者代碼" | "船機代碼" |  | "船舶航次" | "受理艙單關別代碼"
+3: "進口貨物短溢卸報告" |  |  | "24951752" | "ImoNo1" |  | "VoyageFlightNo1" | "ProcessCustCd1"
+4:  |  | "進口日期" | "船舶名稱" | "海關通關號碼" |  | "進倉日期與時間" | "卸存地點代碼"
+5:  |  | 2026-01-02 00:00:00 {yyyy/M/d} | "ShipName1" | "VslRegNo1" |  | 2026-01-02 00:00:00 {yyyy/M/d} | "TXG018DH"
+6: "主提單號碼" | "分提單號碼" | "貨物件數及單位(包裝說明)" |  | "貨櫃(物)裝貨型態\n貨櫃號碼" |  | "短溢卸註記" | "備註"
+7:  |  | "申報(CTN)" | "實到(CTN)"
+8: "M1" | "BlNo1" | 102 | 110 | "Manifest1" | "ItemName1" | "溢卸" | "ContainerNo1"
+9: "M1" | "BlNo2" | 202 | 210 | "Manifest2" | "ItemName2" | "溢卸" | "ContainerNo2"
+10: "M1" | "BlNo3" | 302 | 310 | "Manifest3" | "ItemName3" | "溢卸" | "ContainerNo3"
+11: "M1" | "BlNo4" | 402 | 410 | "Manifest4" | "ItemName4" | "溢卸" | "ContainerNo4"
+12: "M1" | "BlNo5" | 502 | 510 | "Manifest5" | "ItemName5" | "溢卸" | "ContainerNo5"
+13: "M1" | "BlNo6" | 602 | 610 | "Manifest6" | "ItemName6" | "溢卸" | "ContainerNo6"
+14: "M1" | "BlNo7" | 702 | 710 | "Manifest7" | "ItemName7" | "溢卸" | "ContainerNo7"
+15: "M1" | "BlNo8" | 802 | 810 | "Manifest8" | "ItemName8" | "溢卸" | "ContainerNo8"
+16: "M1" | "BlNo9" | 902 | 910 | "Manifest9" | "ItemName9" | "溢卸" | "ContainerNo9"
+17: "M1" | "BlNo10" | 1002 | 1010 | "Manifest10" | "ItemName10" | "溢卸" | "ContainerNo10"
+18: "M1" | "BlNo11" | 1102 | 1110 | "Manifest11" | "ItemName11" | "溢卸" | "ContainerNo11"
+19: "M1" | "BlNo12" | 1202 | 1210 | "Manifest12" | "ItemName12" | "溢卸" | "ContainerNo12"
+20: "M1" | "BlNo13" | 1302 | 1310 | "Manifest13" | "ItemName13" | "溢卸" | "ContainerNo13"
+21: "M1" | "BlNo14" | 1402 | 1410 | "Manifest14" | "ItemName14" | "溢卸" | "ContainerNo14"
+22: 
+23: "日期：" | 2026-01-02 00:00:00 {yyyy/M/d} | "倉儲業簽章：" |  | "運輸業/承攬業簽章：" |  | "關員簽章："
+24: 
+合併: A6:A7 B6:B7 C2:C3 C6:D6 E2:F2 E3:F3 E4:F4 E5:F5 E6:F7 G6:G7 H6:H7
+[(一)短溢卸報告_M1_2]
+1:  |  | "華揚國際物流股份有限公司"
+2:  |  | "海空運別\n□空運■海運" | "承攬業者代碼" | "船機代碼" |  | "船舶航次" | "受理艙單關別代碼"
+3: "進口貨物短溢卸報告" |  |  | "24951752" | "ImoNo1" |  | "VoyageFlightNo1" | "ProcessCustCd1"
+4:  |  | "進口日期" | "船舶名稱" | "海關通關號碼" |  | "進倉日期與時間" | "卸存地點代碼"
+5:  |  | 2026-01-02 00:00:00 {yyyy/M/d} | "ShipName1" | "VslRegNo1" |  | 2026-01-02 00:00:00 {yyyy/M/d} | "TXG018DH"
+6: "主提單號碼" | "分提單號碼" | "貨物件數及單位(包裝說明)" |  | "貨櫃(物)裝貨型態\n貨櫃號碼" |  | "短溢卸註記" | "備註"
+7:  |  | "申報(CTN)" | "實到(CTN)"
+8: "M1" | "BlNo15" | 1502 | 1510 | "Manifest15" | "ItemName15" | "溢卸" | "ContainerNo15"
+9: 
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: "日期：" | 2026-01-02 00:00:00 {yyyy/M/d} | "倉儲業簽章：" |  | "運輸業/承攬業簽章：" |  | "關員簽章："
+24: 
+合併: A6:A7 B6:B7 C2:C3 C6:D6 E2:F2 E3:F3 E4:F4 E5:F5 E6:F7 G6:G7 H6:H7
+[(二)溢卸申請書_M1_1]
+1: "溢卸申請說明書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo1\nContainerNo2\nContainerNo3\nContainerNo4\nContainerNo5\nContainerNo6\nContainerNo7\nContainerNo8\nContainerNo9\nContainerNo10\nContainerNo11\nContainerNo12\nContainerNo13\nContainerNo14"
+5: "主提單號：" | "M1"
+6: "由於國外漏提供資料，造成少申報分提單資料，故申請15筆新增艙單，如蒙恩准，實感德則，謝謝!"
+7: "共計艙單數:" | 15 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo1" | "Manifest1" | 102 | 110
+10: "BlNo2" | "Manifest2" | 202 | 210
+11: "BlNo3" | "Manifest3" | 302 | 310
+12: "BlNo4" | "Manifest4" | 402 | 410
+13: "BlNo5" | "Manifest5" | 502 | 510
+14: "BlNo6" | "Manifest6" | 602 | 610
+15: "BlNo7" | "Manifest7" | 702 | 710
+16: "BlNo8" | "Manifest8" | 802 | 810
+17: "BlNo9" | "Manifest9" | 902 | 910
+18: "BlNo10" | "Manifest10" | 1002 | 1010
+19: "BlNo11" | "Manifest11" | 1102 | 1110
+20: "BlNo12" | "Manifest12" | 1202 | 1210
+21: "BlNo13" | "Manifest13" | 1302 | 1310
+22: "BlNo14" | "Manifest14" | 1402 | 1410
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+34: 
+35: 
+36: 
+37: 
+38: 
+39: 
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26
+[(二)溢卸申請書_M1_2]
+1: "溢卸申請說明書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo15"
+5: "主提單號：" | "M1"
+6: "由於國外漏提供資料，造成少申報分提單資料，故申請15筆新增艙單，如蒙恩准，實感德則，謝謝!"
+7: "共計艙單數:" | 15 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo15" | "Manifest15" | 1502 | 1510
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+34: 
+35: 
+36: 
+37: 
+38: 
+39: 
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26
+[(三)裝機明細表_M1_1]
+1: "海運快遞進口貨物清單" |  |  | "文件版次：" | "BIC_2.3"
+2: "主提單號碼" | "海關通\n關號碼" | "船舶航次" | "船舶呼號" | "船公司代碼" | "卸存地\n點代碼" | "裝貨港" | "暫存地\n點代碼" | "船機代碼"
+3: "M1" | "VslRegNo1" | "VoyageFlightNo1" | "VslSign1" | "ShipCoCd1" | "TXG018DH" | "LastPorCd1" |  | "ImoNo1"
+4: "分提單號碼" | "快遞業者\n統一編號" | "毛重" | "件數" | "件數單位" | "貨物名稱" | "數量" | "單價金額" | "進口人英文名稱" | "進口人英文地址" | "貨櫃種類" | "貨櫃號碼" | "封條號碼"
+5: "BlNo1" | "JetfId1" | 193.5 | 101 | "PieceUnit1" | "ItemName1" | 187 | 142.5 | "Importer1" | "ImporterAddress1" | "ContainerType1" | "ContainerNo1" | "SealNo1"
+6:  |  |  |  |  | "ItemName2" | 287 | 242.5
+7: "BlNo2" | "JetfId2" | 293.5 | 201 | "PieceUnit2" | "ItemName1" | 187 | 142.5 | "Importer2" | "ImporterAddress2" | "ContainerType2" | "ContainerNo2" | "SealNo2"
+8:  |  |  |  |  | "ItemName2" | 287 | 242.5
+9: "BlNo3" | "JetfId3" | 393.5 | 301 | "PieceUnit3" | "ItemName1" | 187 | 142.5 | "Importer3" | "ImporterAddress3" | "ContainerType3" | "ContainerNo3" | "SealNo3"
+10:  |  |  |  |  | "ItemName2" | 287 | 242.5
+11: "BlNo4" | "JetfId4" | 493.5 | 401 | "PieceUnit4" | "ItemName1" | 187 | 142.5 | "Importer4" | "ImporterAddress4" | "ContainerType4" | "ContainerNo4" | "SealNo4"
+12:  |  |  |  |  | "ItemName2" | 287 | 242.5
+13: "BlNo5" | "JetfId5" | 593.5 | 501 | "PieceUnit5" | "ItemName1" | 187 | 142.5 | "Importer5" | "ImporterAddress5" | "ContainerType5" | "ContainerNo5" | "SealNo5"
+14:  |  |  |  |  | "ItemName2" | 287 | 242.5
+15: "BlNo6" | "JetfId6" | 693.5 | 601 | "PieceUnit6" | "ItemName1" | 187 | 142.5 | "Importer6" | "ImporterAddress6" | "ContainerType6" | "ContainerNo6" | "SealNo6"
+16:  |  |  |  |  | "ItemName2" | 287 | 242.5
+17: "BlNo7" | "JetfId7" | 793.5 | 701 | "PieceUnit7" | "ItemName1" | 187 | 142.5 | "Importer7" | "ImporterAddress7" | "ContainerType7" | "ContainerNo7" | "SealNo7"
+18:  |  |  |  |  | "ItemName2" | 287 | 242.5
+19: "BlNo8" | "JetfId8" | 893.5 | 801 | "PieceUnit8" | "ItemName1" | 187 | 142.5 | "Importer8" | "ImporterAddress8" | "ContainerType8" | "ContainerNo8" | "SealNo8"
+20:  |  |  |  |  | "ItemName2" | 287 | 242.5
+21: "BlNo9" | "JetfId9" | 993.5 | 901 | "PieceUnit9" | "ItemName1" | 187 | 142.5 | "Importer9" | "ImporterAddress9" | "ContainerType9" | "ContainerNo9" | "SealNo9"
+22:  |  |  |  |  | "ItemName2" | 287 | 242.5
+23: "BlNo10" | "JetfId10" | 1093.5 | 1001 | "PieceUnit10" | "ItemName1" | 187 | 142.5 | "Importer10" | "ImporterAddress10" | "ContainerType10" | "ContainerNo10" | "SealNo10"
+24:  |  |  |  |  | "ItemName2" | 287 | 242.5
+25: "BlNo11" | "JetfId11" | 1193.5 | 1101 | "PieceUnit11" | "ItemName1" | 187 | 142.5 | "Importer11" | "ImporterAddress11" | "ContainerType11" | "ContainerNo11" | "SealNo11"
+26:  |  |  |  |  | "ItemName2" | 287 | 242.5
+27: "BlNo12" | "JetfId12" | 1293.5 | 1201 | "PieceUnit12" | "ItemName1" | 187 | 142.5 | "Importer12" | "ImporterAddress12" | "ContainerType12" | "ContainerNo12" | "SealNo12"
+28:  |  |  |  |  | "ItemName2" | 287 | 242.5
+29: "BlNo13" | "JetfId13" | 1393.5 | 1301 | "PieceUnit13" | "ItemName1" | 187 | 142.5 | "Importer13" | "ImporterAddress13" | "ContainerType13" | "ContainerNo13" | "SealNo13"
+30:  |  |  |  |  | "ItemName2" | 287 | 242.5
+31: "BlNo14" | "JetfId14" | 1493.5 | 1401 | "PieceUnit14" | "ItemName1" | 187 | 142.5 | "Importer14" | "ImporterAddress14" | "ContainerType14" | "ContainerNo14" | "SealNo14"
+32:  |  |  |  |  | "ItemName2" | 287 | 242.5
+33: "BlNo15" | "JetfId15" | 1593.5 | 1501 | "PieceUnit15" | "ItemName1" | 187 | 142.5 | "Importer15" | "ImporterAddress15" | "ContainerType15" | "ContainerNo15" | "SealNo15"
+34:  |  |  |  |  | "ItemName2" | 287 | 242.5
+35: 
+36: 
+37: 
+38: 
+39: 
+40: 
+41: 
+42: 
+43: 
+44: 
+45: 
+46: 
+47: 
+48: 
+49: 
+50: 
+[(四)艙單更正申請書_M1_1]
+1: "中華民國海關艙單" |  |  |  | "船名\n NAME OF VESSEL" |  | "航次\nVOY. NO." | "船舶呼號 \nVESSEL CALL SIGN" | "船長姓名\nNAME OF MASTER" |  | "船隻掛號 \nVESSEL REG. NO."
+2: "■進口  □出口  □過境   更正單" |  |  |  | "ShipName1" |  | "VoyageFlightNo1" | "VslSign1" | "OfficerName1" |  | "VslRegNo1"
+3: 
+4: "內容別" | "艙單號碼" | "提單號碼" | "毛重(KG)" | "件數" | "件數單位" | "標記" | "貨物名稱" | "進口人英文名稱" | "進口人英文地址" | "卸存地" | "海關處理紀錄"
+5: "原\n申\n報\n內\n容"
+6: 
+7: 
+8: 
+9: 
+10: "更\n正\n內\n容" | "主艙號" | "主提單號碼"
+11:  | "CorrectionManifestNo1" | "M1"
+12:  | "分艙號" | "分提單號碼"
+13:  | "Manifest1" | "BlNo1" | 193.5 | 101 | "PieceUnit1" | "Marks1" | "ItemName1" | "Importer1" | "ImporterAddress1" | "TXG018DH"
+14:  | "Manifest2" | "BlNo2" | 293.5 | 201 | "PieceUnit2" | "Marks2" | "ItemName2" | "Importer2" | "ImporterAddress2" | "TXG018DH"
+15:  | "Manifest3" | "BlNo3" | 393.5 | 301 | "PieceUnit3" | "Marks3" | "ItemName3" | "Importer3" | "ImporterAddress3" | "TXG018DH"
+16:  | "Manifest4" | "BlNo4" | 493.5 | 401 | "PieceUnit4" | "Marks4" | "ItemName4" | "Importer4" | "ImporterAddress4" | "TXG018DH"
+17:  | "Manifest5" | "BlNo5" | 593.5 | 501 | "PieceUnit5" | "Marks5" | "ItemName5" | "Importer5" | "ImporterAddress5" | "TXG018DH"
+18:  | "Manifest6" | "BlNo6" | 693.5 | 601 | "PieceUnit6" | "Marks6" | "ItemName6" | "Importer6" | "ImporterAddress6" | "TXG018DH"
+19:  | "Manifest7" | "BlNo7" | 793.5 | 701 | "PieceUnit7" | "Marks7" | "ItemName7" | "Importer7" | "ImporterAddress7" | "TXG018DH"
+20:  | "Manifest8" | "BlNo8" | 893.5 | 801 | "PieceUnit8" | "Marks8" | "ItemName8" | "Importer8" | "ImporterAddress8" | "TXG018DH"
+21:  | "Manifest9" | "BlNo9" | 993.5 | 901 | "PieceUnit9" | "Marks9" | "ItemName9" | "Importer9" | "ImporterAddress9" | "TXG018DH"
+22:  | "Manifest10" | "BlNo10" | 1093.5 | 1001 | "PieceUnit10" | "Marks10" | "ItemName10" | "Importer10" | "ImporterAddress10" | "TXG018DH"
+23:  | "Manifest11" | "BlNo11" | 1193.5 | 1101 | "PieceUnit11" | "Marks11" | "ItemName11" | "Importer11" | "ImporterAddress11" | "TXG018DH"
+24:  | "Manifest12" | "BlNo12" | 1293.5 | 1201 | "PieceUnit12" | "Marks12" | "ItemName12" | "Importer12" | "ImporterAddress12" | "TXG018DH"
+25:  | "Manifest13" | "BlNo13" | 1393.5 | 1301 | "PieceUnit13" | "Marks13" | "ItemName13" | "Importer13" | "ImporterAddress13" | "TXG018DH"
+26:  | "Manifest14" | "BlNo14" | 1493.5 | 1401 | "PieceUnit14" | "Marks14" | "ItemName14" | "Importer14" | "ImporterAddress14" | "TXG018DH"
+27:  | "Manifest15" | "BlNo15" | 1593.5 | 1501 | "PieceUnit15" | "Marks15" | "ItemName15" | "Importer15" | "ImporterAddress15" | "TXG018DH"
+28: 
+29: 
+30: 
+31: 
+32: 
+33: 
+34: 
+35: 
+36: 
+37: 
+38: 
+39: "在此聲明所列更正艙單內容之項目，係依據『運輸工具進出口通關管理辦法』第二十五條規定，填具及簽發提單，如有內容不實，涉及詐欺偽造或其他違法情事，其一切法令責任一概與　貴關無涉。"
+40: 
+41: "立書人：捷豐國際物流股份有限公司" |  | "船 長 簽 章：" |  |  |  |  | "運送人或其代理人簽章："
+42: "聯絡人：02-25148667" |  |  |  |  |  |  | "CARRIER OR ITS AGENT SIGNATURE"
+合併: A10:A37 A2:D3 A39:L39 A41:B41 A42:B42 A5:A9 E1:F1 E2:F3 G2:G3 H2:H3 I1:J1 I2:J3 K1:L1 K2:L3
+[(五)BL_M1_1]
+1: 
+2: "Shipper(发货人)\nXIAMEN TIANXIANGCHI SUPPLY CHAIN MANAGEMENT CO., LTD\nUNIT 603- 2. BUILDING 1, XIAMEN CROSS-*\n厦门天翔驰供应链管理有限公司\n电话:                 联系人:" |  |  |  | "D/R  No.（编号  ）" |  |  | "厦门外代"
+3:  |  |  |  | "M1"
+4: 
+5: 
+6: "Consignee(收货人)\nJET-F WORLDWIDE EXPRESS CO., LTD.\n9F.-1,NO.268, SEC.2, FUXING S.\nRD.,DA-AN\nDISTRICT TAIPEI CITY 106, TAIWAN,\nCHINA"
+7: "Notify  Party(通知人)\nJET-F WORLDWIDE EXPRESS CO., LTD.\n9F.-1,NO.268, SEC.2, FUXING S. RD.,DA-AN\nDISTRICT TAIPEI CITY 106, TAIWAN,\nCHINA"
+8: "Pre-carriage  by(前程运输)" |  | "Place  of  Receipt(收货地点)"
+9:  |  | "XIAMEN,CHINA"
+10: "Ocean Vessel(船名Voy.No.(航次)                                        " |  | "Port  of  Loading(装货港)"
+11: "ShipName1  V. VoyageFlightNo1" |  | "XIAMEN,CHINA"
+12: "Port of Discharge(卸货港)\nKINMEN" |  | "Place of Delivery(交货地点) \nKINMEN" |  |  |  | " Final Destination(目的地)\n"
+15: "Container  No.\n集装箱号" | "Seal  No.(封志号) \nMark  &  Nos\n (标记和号码)" |  | "No.of  contai-\nners  of  p’kgs\n (箱数或件数)" | "Kind  of  Packages. Description  of  goods \n(包装种类与货名)" | "Gross  Weight\n毛重(公斤)" |  |  | "Measurement\n尺寸(立方米)"
+16: "Marks1\nMarks2\nMarks3\nMarks4\nMarks5\nMarks6\nMarks7\nMarks8\nMarks9\nMarks10\nMarks11\nMarks12\nMarks13\nMarks14\nMarks15" |  | "136PACKAGES" | "           SHIPPER'S LOAD,COUNT & SEAL\n            1×40HC(FCL)\n            CY/CY  S.T.C\n            快件\n            EXPRESS\n            KHH0638S" |  | "170.50KGS" |  |  | "65CBM"
+17: 
+19: "TOTAL  NUMBER  OF  CONTAINERS \nOR  PACKAGES  (IN  WORDS)\n集装箱数或件数合计(大写)"
+20: 
+21: "Container  No.(箱号)  Seal  NO.(封志号)  Containers  Type(箱型）"
+22: "ContainerNo1/SealNo1/40HC\nContainerNo2/SealNo2/40HC\nContainerNo3/SealNo3/40HC\nContainerNo4/SealNo4/40HC\nContainerNo5/SealNo5/40HC\nContainerNo6/SealNo6/40HC\nContainerNo7/SealNo7/40HC\nContainerNo8/SealNo8/40HC\nContainerNo9/SealNo9/40HC\nContainerNo10/SealNo10/40HC\nContainerNo11/SealNo11/40HC\nContainerNo12/SealNo12/40HC\nContainerNo13/SealNo13/40HC\nContainerNo14/SealNo14/40HC\nContainerNo15/SealNo15/40HC"
+23:  |  |  |  | "Received(实收)  By  Terminal  clerk(场站员签字)\nFREIGHT PREPAID"
+24: "FREIGHT\n& \nCHARGES" | "Prepaid  at(预付地点)" |  | "Payable  at(到付地点)" |  | "Place  of  Issue(签发地点)"
+25:  | "Total  Prepaid(预付总额)" |  | "No.of  Original  B(s)/L(正本提单份数)" |  | "Owner  of  Container(箱主)"
+26: "Service  Type  on  Receiving\n-CY         -CFS,       -DOOR" |  | "Service  Type  on  Delivery\n-CY       -CFS,         -DOOR" |  | "Reefer  Temperature  Required(冷藏温度)" |  |  | "°F" | "°c"
+27: "TYPE\nOF\nGOODS\n(种类)" | " Ordinary               Reefer               Dangerous                Auto " |  |  |  | "危险品" | "Class:\nProperty\nIMDG Code Page:\nUN No.:"
+28:  | "    (普通)                     (冷藏)                 (危险品)                   (裸装车)"
+29:  | "                Liquid                  Live Animal        Bulk                   "
+30:  | "                (液体)                   (活动物)              (散货)                "
+合併: A10:B10 A11:B11 A12:B12 A19:C19 A21:D21 A22:C22 A24:A25 A26:B26 A27:A30 A2:C4 A6:C6 A7:C7 A8:B8 B15:C15 B24:C24 B25:C25 B27:E27 B28:E28 B29:E29 B30:E30 C10:D10 C11:D11 C12:E12 C26:D26 C8:D8 C9:D9 D16:E16 D24:E24 D25:E25 E23:J23 E26:G26 E3:F3 F15:H15 F16:H16 F24:J24 F25:J25 F27:F30 G12:J12 G27:I30 H2:J3 I15:J15 I16:J16
+[(六)准單申請書_M1_1]
+1: "准單申請書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo1\nContainerNo2\nContainerNo3\nContainerNo4\nContainerNo5\nContainerNo6\nContainerNo7\nContainerNo8\nContainerNo9\nContainerNo10\nContainerNo11\nContainerNo12\nContainerNo13\nContainerNo14"
+5: "主提單號：" | "M1"
+6: "茲因本批貨物有部分溢卸,今已由艙單台更正好艙單,今檢附更正好的艙單,供鈞關重送准單,以利海運快遞溢卸之貨物能順利通關放行。資訊如下:"
+7: "共計艙單數:" | 15 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo1" | "Manifest1" | 102 | 110
+10: "BlNo2" | "Manifest2" | 202 | 210
+11: "BlNo3" | "Manifest3" | 302 | 310
+12: "BlNo4" | "Manifest4" | 402 | 410
+13: "BlNo5" | "Manifest5" | 502 | 510
+14: "BlNo6" | "Manifest6" | 602 | 610
+15: "BlNo7" | "Manifest7" | 702 | 710
+16: "BlNo8" | "Manifest8" | 802 | 810
+17: "BlNo9" | "Manifest9" | 902 | 910
+18: "BlNo10" | "Manifest10" | 1002 | 1010
+19: "BlNo11" | "Manifest11" | 1102 | 1110
+20: "BlNo12" | "Manifest12" | 1202 | 1210
+21: "BlNo13" | "Manifest13" | 1302 | 1310
+22: "BlNo14" | "Manifest14" | 1402 | 1410
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26
+[(六)准單申請書_M1_2]
+1: "准單申請書"
+2: "本公司捷豐國際物流股份有限公司承攬進口快遞貨物一批，進口資訊如下"
+3: "進口日期" | 2026-01-02 00:00:00 {yyyy/M/d} | "船名" | "ShipName1"
+4: "航次" | "VoyageFlightNo1" | "櫃　　號：" | "ContainerNo15"
+5: "主提單號：" | "M1"
+6: "茲因本批貨物有部分溢卸,今已由艙單台更正好艙單,今檢附更正好的艙單,供鈞關重送准單,以利海運快遞溢卸之貨物能順利通關放行。資訊如下:"
+7: "共計艙單數:" | 15 | "票"
+8: "分提單號碼" | "裝貨單號" | "申報件數" | "實到件數"
+9: "BlNo15" | "Manifest15" | 1502 | 1510
+10: 
+11: 
+12: 
+13: 
+14: 
+15: 
+16: 
+17: 
+18: 
+19: 
+20: 
+21: 
+22: 
+23: 
+24: 
+25: "此致"
+26:  | "財政部關務署台中關"
+27: 
+28: 
+29: 
+30:  |  | "立書人：捷豐國際物流股份有限公司"
+31:  |  | "聯絡人：02-25148667"
+32: 
+33: 2026-01-02 00:00:00 {yyyy/M/d}
+合併: A1:E1 A28:B28 A33:E33 A6:E6 B26:C26

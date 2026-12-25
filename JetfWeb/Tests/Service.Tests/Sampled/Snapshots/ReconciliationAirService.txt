@@ -1,0 +1,275 @@
+﻿## TryGetHeaderColumnIndex(ISheet sheet, out Int32 headerRowIndex, out Dictionary<String, Int32> colIndex)
+範例資料 => false; headerRowIndex: -1; colIndex: null
+範例資料 => false; headerRowIndex: -1; colIndex: null
+範例資料 => false; headerRowIndex: -1; colIndex: null
+## IsUploadHeader(Dictionary<String, Int32> colIndex)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## BuildColumnIndex(IRow headerRow)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## BuildColumnIndex(String[] headerFields)
+範例資料 => InvalidCastException
+範例資料 => InvalidCastException
+範例資料 => InvalidCastException
+## GetCellByName(IRow row, Dictionary<String, Int32> colIndex, String columnName)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## GetFieldByName(String[] fields, Dictionary<String, Int32> colIndex, String columnName)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## IsTact(String type)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => true
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## IsFtz(String type)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => true
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## IsExcelExtension(String extension)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## GetFileTypeErrorMessage(String type)
+null => "資料來源需為 FTZ 或 TACT"
+"" => "資料來源需為 FTZ 或 TACT"
+" " => "資料來源需為 FTZ 或 TACT"
+"0" => "資料來源需為 FTZ 或 TACT"
+"1" => "資料來源需為 FTZ 或 TACT"
+"-1" => "資料來源需為 FTZ 或 TACT"
+" 12 " => "資料來源需為 FTZ 或 TACT"
+"12.5" => "資料來源需為 FTZ 或 TACT"
+"1,234" => "資料來源需為 FTZ 或 TACT"
+"1e3" => "資料來源需為 FTZ 或 TACT"
+"abc" => "資料來源需為 FTZ 或 TACT"
+"Y" => "資料來源需為 FTZ 或 TACT"
+"N" => "資料來源需為 FTZ 或 TACT"
+"C" => "資料來源需為 FTZ 或 TACT"
+"D" => "資料來源需為 FTZ 或 TACT"
+"2026-01-02" => "資料來源需為 FTZ 或 TACT"
+"2026/1/2" => "資料來源需為 FTZ 或 TACT"
+"20260102" => "資料來源需為 FTZ 或 TACT"
+"2026/01/02 13:45" => "資料來源需為 FTZ 或 TACT"
+"2026-02-30" => "資料來源需為 FTZ 或 TACT"
+"中文 測試" => "資料來源需為 FTZ 或 TACT"
+"全形１２" => "資料來源需為 FTZ 或 TACT"
+"TACT" => "TACT-華儲上傳檔案副檔名需為 csv"
+"ftz" => "FTZ-遠雄上傳檔案副檔名需為 xls 或 xlsx"
+"海運" => "資料來源需為 FTZ 或 TACT"
+"空運" => "資料來源需為 FTZ 或 TACT"
+"0912345678" => "資料來源需為 FTZ 或 TACT"
+"a,b\r\nc a" => "資料來源需為 FTZ 或 TACT"
+"A/B:C*D" => "資料來源需為 FTZ 或 TACT"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "資料來源需為 FTZ 或 TACT"
+## NormalizeRow(ReconciliationAirUploadRow row)
+範例資料 => { BusinessTax=178, FailReason="FailReason1", ImportTax=163, MainNumber="MainNumber1", Recipient="Recipient1", RowNo=116, Tax=110, TaxAmount1Text="TaxAmount1Text1", TaxAmount2Text="TaxAmount2Text1", TaxAmount3Text="TaxAmount3Text1", TaxAmount4Text="TaxAmount4Text1", TaxAmount5Text="TaxAmount5Text1", TaxAmount6Text="TaxAmount6Text1", TaxBase=101, TaxBaseText="TaxBaseText1", TaxItem1="TaxItem11", TaxItem2="TaxItem21", TaxItem3="TaxItem31", TaxItem4="TaxItem41", TaxItem5="TaxItem51", TaxItem6="TaxItem61", TaxRecId="TaxRecId1", TaxText="TaxText1", TrackingNo="TrackingNo1", Type="Type1" }
+範例資料 => { BusinessTax=278, FailReason="FailReason2", ImportTax=263, MainNumber="MainNumber2", Recipient="Recipient2", RowNo=216, Tax=210, TaxAmount1Text="TaxAmount1Text2", TaxAmount2Text="TaxAmount2Text2", TaxAmount3Text="TaxAmount3Text2", TaxAmount4Text="TaxAmount4Text2", TaxAmount5Text="TaxAmount5Text2", TaxAmount6Text="TaxAmount6Text2", TaxBase=201, TaxBaseText="TaxBaseText2", TaxItem1="TaxItem12", TaxItem2="TaxItem22", TaxItem3="TaxItem32", TaxItem4="TaxItem42", TaxItem5="TaxItem52", TaxItem6="TaxItem62", TaxRecId="TaxRecId2", TaxText="TaxText2", TrackingNo="TrackingNo2", Type="Type2" }
+範例資料 => { BusinessTax=378, FailReason="FailReason3", ImportTax=363, MainNumber="MainNumber3", Recipient="Recipient3", RowNo=316, Tax=310, TaxAmount1Text="TaxAmount1Text3", TaxAmount2Text="TaxAmount2Text3", TaxAmount3Text="TaxAmount3Text3", TaxAmount4Text="TaxAmount4Text3", TaxAmount5Text="TaxAmount5Text3", TaxAmount6Text="TaxAmount6Text3", TaxBase=301, TaxBaseText="TaxBaseText3", TaxItem1="TaxItem13", TaxItem2="TaxItem23", TaxItem3="TaxItem33", TaxItem4="TaxItem43", TaxItem5="TaxItem53", TaxItem6="TaxItem63", TaxRecId="TaxRecId3", TaxText="TaxText3", TrackingNo="TrackingNo3", Type="Type3" }
+## RemoveSingleQuotes(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## IsEmptyRow(ReconciliationAirUploadRow row)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## ValidateRows(List<ReconciliationAirUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber1", Recipient="Recipient1", RowNo=116, Tax=110, TaxAmount1Text="TaxAmount1Text1", TaxAmount2Text="TaxAmount2Text1", TaxAmount3Text="TaxAmount3Text1", TaxAmount4Text="TaxAmount4Text1", TaxAmount5Text="TaxAmount5Text1", TaxAmount6Text="TaxAmount6Text1", TaxBase=101, TaxBaseText="TaxBaseText1", TaxItem1="TaxItem11", TaxItem2="TaxItem21", TaxItem3="TaxItem31", TaxItem4="TaxItem41", TaxItem5="TaxItem51", TaxItem6="TaxItem61", TaxRecId="TaxRecId1", TaxText="TaxText1", TrackingNo="TrackingNo1", Type="Type1" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber2", Recipient="Recipient2", RowNo=216, Tax=210, TaxAmount1Text="TaxAmount1Text2", TaxAmount2Text="TaxAmount2Text2", TaxAmount3Text="TaxAmount3Text2", TaxAmount4Text="TaxAmount4Text2", TaxAmount5Text="TaxAmount5Text2", TaxAmount6Text="TaxAmount6Text2", TaxBase=201, TaxBaseText="TaxBaseText2", TaxItem1="TaxItem12", TaxItem2="TaxItem22", TaxItem3="TaxItem32", TaxItem4="TaxItem42", TaxItem5="TaxItem52", TaxItem6="TaxItem62", TaxRecId="TaxRecId2", TaxText="TaxText2", TrackingNo="TrackingNo2", Type="Type2" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber3", Recipient="Recipient3", RowNo=316, Tax=310, TaxAmount1Text="TaxAmount1Text3", TaxAmount2Text="TaxAmount2Text3", TaxAmount3Text="TaxAmount3Text3", TaxAmount4Text="TaxAmount4Text3", TaxAmount5Text="TaxAmount5Text3", TaxAmount6Text="TaxAmount6Text3", TaxBase=301, TaxBaseText="TaxBaseText3", TaxItem1="TaxItem13", TaxItem2="TaxItem23", TaxItem3="TaxItem33", TaxItem4="TaxItem43", TaxItem5="TaxItem53", TaxItem6="TaxItem63", TaxRecId="TaxRecId3", TaxText="TaxText3", TrackingNo="TrackingNo3", Type="Type3" }
+範例資料 => uploadRows: 
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber2", Recipient="Recipient2", RowNo=216, Tax=210, TaxAmount1Text="TaxAmount1Text2", TaxAmount2Text="TaxAmount2Text2", TaxAmount3Text="TaxAmount3Text2", TaxAmount4Text="TaxAmount4Text2", TaxAmount5Text="TaxAmount5Text2", TaxAmount6Text="TaxAmount6Text2", TaxBase=201, TaxBaseText="TaxBaseText2", TaxItem1="TaxItem12", TaxItem2="TaxItem22", TaxItem3="TaxItem32", TaxItem4="TaxItem42", TaxItem5="TaxItem52", TaxItem6="TaxItem62", TaxRecId="TaxRecId2", TaxText="TaxText2", TrackingNo="TrackingNo2", Type="Type2" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber3", Recipient="Recipient3", RowNo=316, Tax=310, TaxAmount1Text="TaxAmount1Text3", TaxAmount2Text="TaxAmount2Text3", TaxAmount3Text="TaxAmount3Text3", TaxAmount4Text="TaxAmount4Text3", TaxAmount5Text="TaxAmount5Text3", TaxAmount6Text="TaxAmount6Text3", TaxBase=301, TaxBaseText="TaxBaseText3", TaxItem1="TaxItem13", TaxItem2="TaxItem23", TaxItem3="TaxItem33", TaxItem4="TaxItem43", TaxItem5="TaxItem53", TaxItem6="TaxItem63", TaxRecId="TaxRecId3", TaxText="TaxText3", TrackingNo="TrackingNo3", Type="Type3" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber4", Recipient="Recipient4", RowNo=416, Tax=410, TaxAmount1Text="TaxAmount1Text4", TaxAmount2Text="TaxAmount2Text4", TaxAmount3Text="TaxAmount3Text4", TaxAmount4Text="TaxAmount4Text4", TaxAmount5Text="TaxAmount5Text4", TaxAmount6Text="TaxAmount6Text4", TaxBase=401, TaxBaseText="TaxBaseText4", TaxItem1="TaxItem14", TaxItem2="TaxItem24", TaxItem3="TaxItem34", TaxItem4="TaxItem44", TaxItem5="TaxItem54", TaxItem6="TaxItem64", TaxRecId="TaxRecId4", TaxText="TaxText4", TrackingNo="TrackingNo4", Type="Type4" }
+範例資料 => uploadRows: 
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber3", Recipient="Recipient3", RowNo=316, Tax=310, TaxAmount1Text="TaxAmount1Text3", TaxAmount2Text="TaxAmount2Text3", TaxAmount3Text="TaxAmount3Text3", TaxAmount4Text="TaxAmount4Text3", TaxAmount5Text="TaxAmount5Text3", TaxAmount6Text="TaxAmount6Text3", TaxBase=301, TaxBaseText="TaxBaseText3", TaxItem1="TaxItem13", TaxItem2="TaxItem23", TaxItem3="TaxItem33", TaxItem4="TaxItem43", TaxItem5="TaxItem53", TaxItem6="TaxItem63", TaxRecId="TaxRecId3", TaxText="TaxText3", TrackingNo="TrackingNo3", Type="Type3" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber4", Recipient="Recipient4", RowNo=416, Tax=410, TaxAmount1Text="TaxAmount1Text4", TaxAmount2Text="TaxAmount2Text4", TaxAmount3Text="TaxAmount3Text4", TaxAmount4Text="TaxAmount4Text4", TaxAmount5Text="TaxAmount5Text4", TaxAmount6Text="TaxAmount6Text4", TaxBase=401, TaxBaseText="TaxBaseText4", TaxItem1="TaxItem14", TaxItem2="TaxItem24", TaxItem3="TaxItem34", TaxItem4="TaxItem44", TaxItem5="TaxItem54", TaxItem6="TaxItem64", TaxRecId="TaxRecId4", TaxText="TaxText4", TrackingNo="TrackingNo4", Type="Type4" }
+- { FailReason="營業稅基格式錯誤；稅費金額格式錯誤", MainNumber="MainNumber5", Recipient="Recipient5", RowNo=516, Tax=510, TaxAmount1Text="TaxAmount1Text5", TaxAmount2Text="TaxAmount2Text5", TaxAmount3Text="TaxAmount3Text5", TaxAmount4Text="TaxAmount4Text5", TaxAmount5Text="TaxAmount5Text5", TaxAmount6Text="TaxAmount6Text5", TaxBase=501, TaxBaseText="TaxBaseText5", TaxItem1="TaxItem15", TaxItem2="TaxItem25", TaxItem3="TaxItem35", TaxItem4="TaxItem45", TaxItem5="TaxItem55", TaxItem6="TaxItem65", TaxRecId="TaxRecId5", TaxText="TaxText5", TrackingNo="TrackingNo5", Type="Type5" }
+## SetTaxAmount(ReconciliationAirUploadRow row, String taxItem, String taxAmountText, String fieldName, ICollection<String> failReasons)
+範例資料 => row: { BusinessTax=178, FailReason="FailReason1", ImportTax=163, MainNumber="MainNumber1", Recipient="Recipient1", RowNo=116, Tax=110, TaxAmount1Text="TaxAmount1Text1", TaxAmount2Text="TaxAmount2Text1", TaxAmount3Text="TaxAmount3Text1", TaxAmount4Text="TaxAmount4Text1", TaxAmount5Text="TaxAmount5Text1", TaxAmount6Text="TaxAmount6Text1", TaxBase=101, TaxBaseText="TaxBaseText1", TaxItem1="TaxItem11", TaxItem2="TaxItem21", TaxItem3="TaxItem31", TaxItem4="TaxItem41", TaxItem5="TaxItem51", TaxItem6="TaxItem61", TaxRecId="TaxRecId1", TaxText="TaxText1", TrackingNo="TrackingNo1", Type="Type1" }; failReasons: 
+- "failReasons1"
+- "failReasons2"
+- "failReasons3"
+範例資料 => row: { BusinessTax=278, FailReason="FailReason2", ImportTax=263, MainNumber="MainNumber2", Recipient="Recipient2", RowNo=216, Tax=210, TaxAmount1Text="TaxAmount1Text2", TaxAmount2Text="TaxAmount2Text2", TaxAmount3Text="TaxAmount3Text2", TaxAmount4Text="TaxAmount4Text2", TaxAmount5Text="TaxAmount5Text2", TaxAmount6Text="TaxAmount6Text2", TaxBase=201, TaxBaseText="TaxBaseText2", TaxItem1="TaxItem12", TaxItem2="TaxItem22", TaxItem3="TaxItem32", TaxItem4="TaxItem42", TaxItem5="TaxItem52", TaxItem6="TaxItem62", TaxRecId="TaxRecId2", TaxText="TaxText2", TrackingNo="TrackingNo2", Type="Type2" }; failReasons: 
+- "failReasons2"
+- "failReasons3"
+- "failReasons4"
+範例資料 => row: { BusinessTax=378, FailReason="FailReason3", ImportTax=363, MainNumber="MainNumber3", Recipient="Recipient3", RowNo=316, Tax=310, TaxAmount1Text="TaxAmount1Text3", TaxAmount2Text="TaxAmount2Text3", TaxAmount3Text="TaxAmount3Text3", TaxAmount4Text="TaxAmount4Text3", TaxAmount5Text="TaxAmount5Text3", TaxAmount6Text="TaxAmount6Text3", TaxBase=301, TaxBaseText="TaxBaseText3", TaxItem1="TaxItem13", TaxItem2="TaxItem23", TaxItem3="TaxItem33", TaxItem4="TaxItem43", TaxItem5="TaxItem53", TaxItem6="TaxItem63", TaxRecId="TaxRecId3", TaxText="TaxText3", TrackingNo="TrackingNo3", Type="Type3" }; failReasons: 
+- "failReasons3"
+- "failReasons4"
+- "failReasons5"
+## IsImportTaxItem(String taxItem)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## IsBusinessTaxItem(String taxItem)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false

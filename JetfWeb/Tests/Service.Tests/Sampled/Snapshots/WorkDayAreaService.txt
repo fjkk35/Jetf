@@ -1,0 +1,4 @@
+﻿## GetDayOfWeekName(DayOfWeek dayOfWeek)
+Sunday => "週日"
+Monday => "週一"
+Tuesday => "週二"

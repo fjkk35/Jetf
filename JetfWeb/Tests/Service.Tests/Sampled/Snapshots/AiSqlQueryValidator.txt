@@ -1,0 +1,35 @@
+﻿## Validate(String sql, AiKnowledgeAccess access)
+範例資料 => { ContainsPersonalData=false, Error="只開放執行這些唯讀預存程序：USP_GetBatchSearchCargo、USP_GetCargoTargetBagNumber、USP_GetCargoTargetTrackingNo。其他預存程序請改用 SELECT 查詢資料表。", PersonalColumns=(空) }
+範例資料 => { ContainsPersonalData=false, Error="只開放執行這些唯讀預存程序：USP_GetBatchSearchCargo、USP_GetCargoTargetBagNumber、USP_GetCargoTargetTrackingNo。其他預存程序請改用 SELECT 查詢資料表。", PersonalColumns=(空) }
+範例資料 => { ContainsPersonalData=false, Error="只開放執行這些唯讀預存程序：USP_GetBatchSearchCargo、USP_GetCargoTargetBagNumber、USP_GetCargoTargetTrackingNo。其他預存程序請改用 SELECT 查詢資料表。", PersonalColumns=(空) }
+## Reject(String error)
+null => { ContainsPersonalData=false, PersonalColumns=(空) }
+"" => { ContainsPersonalData=false, Error="", PersonalColumns=(空) }
+" " => { ContainsPersonalData=false, Error=" ", PersonalColumns=(空) }
+"0" => { ContainsPersonalData=false, Error="0", PersonalColumns=(空) }
+"1" => { ContainsPersonalData=false, Error="1", PersonalColumns=(空) }
+"-1" => { ContainsPersonalData=false, Error="-1", PersonalColumns=(空) }
+" 12 " => { ContainsPersonalData=false, Error=" 12 ", PersonalColumns=(空) }
+"12.5" => { ContainsPersonalData=false, Error="12.5", PersonalColumns=(空) }
+"1,234" => { ContainsPersonalData=false, Error="1,234", PersonalColumns=(空) }
+"1e3" => { ContainsPersonalData=false, Error="1e3", PersonalColumns=(空) }
+"abc" => { ContainsPersonalData=false, Error="abc", PersonalColumns=(空) }
+"Y" => { ContainsPersonalData=false, Error="Y", PersonalColumns=(空) }
+"N" => { ContainsPersonalData=false, Error="N", PersonalColumns=(空) }
+"C" => { ContainsPersonalData=false, Error="C", PersonalColumns=(空) }
+"D" => { ContainsPersonalData=false, Error="D", PersonalColumns=(空) }
+"2026-01-02" => { ContainsPersonalData=false, Error="2026-01-02", PersonalColumns=(空) }
+"2026/1/2" => { ContainsPersonalData=false, Error="2026/1/2", PersonalColumns=(空) }
+"20260102" => { ContainsPersonalData=false, Error="20260102", PersonalColumns=(空) }
+"2026/01/02 13:45" => { ContainsPersonalData=false, Error="2026/01/02 13:45", PersonalColumns=(空) }
+"2026-02-30" => { ContainsPersonalData=false, Error="2026-02-30", PersonalColumns=(空) }
+"中文 測試" => { ContainsPersonalData=false, Error="中文 測試", PersonalColumns=(空) }
+"全形１２" => { ContainsPersonalData=false, Error="全形１２", PersonalColumns=(空) }
+"TACT" => { ContainsPersonalData=false, Error="TACT", PersonalColumns=(空) }
+"ftz" => { ContainsPersonalData=false, Error="ftz", PersonalColumns=(空) }
+"海運" => { ContainsPersonalData=false, Error="海運", PersonalColumns=(空) }
+"空運" => { ContainsPersonalData=false, Error="空運", PersonalColumns=(空) }
+"0912345678" => { ContainsPersonalData=false, Error="0912345678", PersonalColumns=(空) }
+"a,b\r\nc a" => { ContainsPersonalData=false, Error="a,b\r\nc a", PersonalColumns=(空) }
+"A/B:C*D" => { ContainsPersonalData=false, Error="A/B:C*D", PersonalColumns=(空) }
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => { ContainsPersonalData=false, Error="長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長", PersonalColumns=(空) }

@@ -1,0 +1,132 @@
+﻿## Search(ReceivableQueryRequest request)
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+## ExportExcel(ReceivableQueryRequest request)
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+範例資料 => ArgumentException: 開始日期格式錯誤，請使用 yyyy-MM-dd。
+## IsAirSource(String source)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => true
+"ftz" => true
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## GetAmount(Nullable<Int32> value, String fieldName)
+156, "fieldName1" => 156
+256, "fieldName2" => 256
+356, "fieldName3" => 356
+## CreateModifyLog(Int32 detailId, String fieldName, Int32 oldValue, Int32 newValue, String userId, DateTime modifiedTime)
+124, "fieldName1", 152, 163, "userId1", 2026-01-02 09:38:00 => { FeeMasterDetailId=124, FieldName="fieldName1", Id=0, ModifiedTime=2026-01-02 09:38:00, ModifiedUserId="userId1", NewValue=163, OldValue=152 }
+224, "fieldName2", 252, 263, "userId2", 2026-01-03 09:38:00 => { FeeMasterDetailId=224, FieldName="fieldName2", Id=0, ModifiedTime=2026-01-03 09:38:00, ModifiedUserId="userId2", NewValue=263, OldValue=252 }
+324, "fieldName3", 352, 363, "userId3", 2026-01-04 09:38:00 => { FeeMasterDetailId=324, FieldName="fieldName3", Id=0, ModifiedTime=2026-01-04 09:38:00, ModifiedUserId="userId3", NewValue=363, OldValue=352 }
+## AddModifyLogIfChanged(ICollection<FeeMasterDetailModifyLogEntity> modifyLogs, Int32 detailId, String fieldName, Int32 oldValue, Int32 newValue, String userId, DateTime modifiedTime)
+範例資料 => modifyLogs: 
+- { FeeMasterDetailId=111, FieldName="FieldName1", Id=176, Memo="Memo1", ModifiedTime=2026-01-02 09:06:00, ModifiedUserId="ModifiedUserId1", NewValue=131, OldValue=120 }
+- { FeeMasterDetailId=211, FieldName="FieldName2", Id=276, Memo="Memo2", ModifiedTime=2026-01-03 09:06:00, ModifiedUserId="ModifiedUserId2", NewValue=231, OldValue=220 }
+- { FeeMasterDetailId=311, FieldName="FieldName3", Id=376, Memo="Memo3", ModifiedTime=2026-01-04 09:06:00, ModifiedUserId="ModifiedUserId3", NewValue=331, OldValue=320 }
+- { FeeMasterDetailId=124, FieldName="fieldName1", Id=0, ModifiedTime=2026-01-02 09:38:00, ModifiedUserId="userId1", NewValue=163, OldValue=152 }
+範例資料 => modifyLogs: 
+- { FeeMasterDetailId=211, FieldName="FieldName2", Id=276, Memo="Memo2", ModifiedTime=2026-01-03 09:06:00, ModifiedUserId="ModifiedUserId2", NewValue=231, OldValue=220 }
+- { FeeMasterDetailId=311, FieldName="FieldName3", Id=376, Memo="Memo3", ModifiedTime=2026-01-04 09:06:00, ModifiedUserId="ModifiedUserId3", NewValue=331, OldValue=320 }
+- { FeeMasterDetailId=411, FieldName="FieldName4", Id=476, Memo="Memo4", ModifiedTime=2026-01-05 09:06:00, ModifiedUserId="ModifiedUserId4", NewValue=431, OldValue=420 }
+- { FeeMasterDetailId=224, FieldName="fieldName2", Id=0, ModifiedTime=2026-01-03 09:38:00, ModifiedUserId="userId2", NewValue=263, OldValue=252 }
+範例資料 => modifyLogs: 
+- { FeeMasterDetailId=311, FieldName="FieldName3", Id=376, Memo="Memo3", ModifiedTime=2026-01-04 09:06:00, ModifiedUserId="ModifiedUserId3", NewValue=331, OldValue=320 }
+- { FeeMasterDetailId=411, FieldName="FieldName4", Id=476, Memo="Memo4", ModifiedTime=2026-01-05 09:06:00, ModifiedUserId="ModifiedUserId4", NewValue=431, OldValue=420 }
+- { FeeMasterDetailId=511, FieldName="FieldName5", Id=576, Memo="Memo5", ModifiedTime=2026-01-06 09:06:00, ModifiedUserId="ModifiedUserId5", NewValue=531, OldValue=520 }
+- { FeeMasterDetailId=324, FieldName="fieldName3", Id=0, ModifiedTime=2026-01-04 09:38:00, ModifiedUserId="userId3", NewValue=363, OldValue=352 }
+## ParseDate(String value, String fieldName)
+"value1", "fieldName1" => ArgumentException: fieldName1格式錯誤，請使用 yyyy-MM-dd。
+"value2", "fieldName2" => ArgumentException: fieldName2格式錯誤，請使用 yyyy-MM-dd。
+"value3", "fieldName3" => ArgumentException: fieldName3格式錯誤，請使用 yyyy-MM-dd。
+## CreateExcelWorkbook(List<ReceivableListItem> data, IDictionary<String, String> customerGroupNames)
+範例資料 => [總表]
+1: "項次" | "日期" | "資料來源" | "跟廠商收" | "跟派件收" | "稅金合計"
+2: 1 | "PostingDate1" | "Source1" | 184 {#,##0} | 122 {#,##0} | 306 {#,##0}
+3: 2 | "PostingDate2" | "Source2" | 284 {#,##0} | 222 {#,##0} | 506 {#,##0}
+4: 3 | "PostingDate3" | "Source3" | 384 {#,##0} | 322 {#,##0} | 706 {#,##0}
+5: "合計" |  |  | 852 {#,##0} | 666 {#,##0} | 1518 {#,##0}
+[全部明細]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate1" | "CustomerReconciliationDate1" | "LogisticsReconciliationDate1" | "Source1" | "Type1" | "CustomerName1" | "DlvCom1" | "OutDateTime1" | "TrackingNo1" | "DlvInv1" | "TaxNumber1" | 157 {#,##0} | 177 {#,##0} | 113 {#,##0} | 184 {#,##0} | 122 {#,##0} | 148 {#,##0} | 153 {#,##0} | 160 {#,##0} | 182 {#,##0} | "RedispatchFreight1" | 184 {#,##0} | 178 {#,##0} | "UnreceivedReason1" | "OriginalTaxPayer1"
+3: 2 | "PostingDate2" | "CustomerReconciliationDate2" | "LogisticsReconciliationDate2" | "Source2" | "Type2" | "CustomerName2" | "DlvCom2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | "TaxNumber2" | 257 {#,##0} | 277 {#,##0} | 213 {#,##0} | 284 {#,##0} | 222 {#,##0} | 248 {#,##0} | 253 {#,##0} | 260 {#,##0} | 282 {#,##0} | "RedispatchFreight2" | 284 {#,##0} | 278 {#,##0} | "UnreceivedReason2" | "OriginalTaxPayer2"
+4: 3 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+[CustomerName1]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate1" | "CustomerReconciliationDate1" | "LogisticsReconciliationDate1" | "Source1" | "Type1" | "CustomerName1" | "DlvCom1" | "OutDateTime1" | "TrackingNo1" | "DlvInv1" | "TaxNumber1" | 157 {#,##0} | 177 {#,##0} | 113 {#,##0} | 184 {#,##0} | 122 {#,##0} | 148 {#,##0} | 153 {#,##0} | 160 {#,##0} | 182 {#,##0} | "RedispatchFreight1" | 184 {#,##0} | 178 {#,##0} | "UnreceivedReason1" | "OriginalTaxPayer1"
+[CustomerName2]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate2" | "CustomerReconciliationDate2" | "LogisticsReconciliationDate2" | "Source2" | "Type2" | "CustomerName2" | "DlvCom2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | "TaxNumber2" | 257 {#,##0} | 277 {#,##0} | 213 {#,##0} | 284 {#,##0} | 222 {#,##0} | 248 {#,##0} | 253 {#,##0} | 260 {#,##0} | 282 {#,##0} | "RedispatchFreight2" | 284 {#,##0} | 278 {#,##0} | "UnreceivedReason2" | "OriginalTaxPayer2"
+[CustomerName3]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+範例資料 => [總表]
+1: "項次" | "日期" | "資料來源" | "跟廠商收" | "跟派件收" | "稅金合計"
+2: 1 | "PostingDate2" | "Source2" | 284 {#,##0} | 222 {#,##0} | 506 {#,##0}
+3: 2 | "PostingDate3" | "Source3" | 384 {#,##0} | 322 {#,##0} | 706 {#,##0}
+4: 3 | "PostingDate4" | "Source4" | 484 {#,##0} | 422 {#,##0} | 906 {#,##0}
+5: "合計" |  |  | 1152 {#,##0} | 966 {#,##0} | 2118 {#,##0}
+[全部明細]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate2" | "CustomerReconciliationDate2" | "LogisticsReconciliationDate2" | "Source2" | "Type2" | "CustomerName2" | "DlvCom2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | "TaxNumber2" | 257 {#,##0} | 277 {#,##0} | 213 {#,##0} | 284 {#,##0} | 222 {#,##0} | 248 {#,##0} | 253 {#,##0} | 260 {#,##0} | 282 {#,##0} | "RedispatchFreight2" | 284 {#,##0} | 278 {#,##0} | "UnreceivedReason2" | "OriginalTaxPayer2"
+3: 2 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+4: 3 | "PostingDate4" | "CustomerReconciliationDate4" | "LogisticsReconciliationDate4" | "Source4" | "Type4" | "CustomerName4" | "DlvCom4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | "TaxNumber4" | 457 {#,##0} | 477 {#,##0} | 413 {#,##0} | 484 {#,##0} | 422 {#,##0} | 448 {#,##0} | 453 {#,##0} | 460 {#,##0} | 482 {#,##0} | "RedispatchFreight4" | 484 {#,##0} | 478 {#,##0} | "UnreceivedReason4" | "OriginalTaxPayer4"
+[CustomerName2]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate2" | "CustomerReconciliationDate2" | "LogisticsReconciliationDate2" | "Source2" | "Type2" | "CustomerName2" | "DlvCom2" | "OutDateTime2" | "TrackingNo2" | "DlvInv2" | "TaxNumber2" | 257 {#,##0} | 277 {#,##0} | 213 {#,##0} | 284 {#,##0} | 222 {#,##0} | 248 {#,##0} | 253 {#,##0} | 260 {#,##0} | 282 {#,##0} | "RedispatchFreight2" | 284 {#,##0} | 278 {#,##0} | "UnreceivedReason2" | "OriginalTaxPayer2"
+[CustomerName3]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+[CustomerName4]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate4" | "CustomerReconciliationDate4" | "LogisticsReconciliationDate4" | "Source4" | "Type4" | "CustomerName4" | "DlvCom4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | "TaxNumber4" | 457 {#,##0} | 477 {#,##0} | 413 {#,##0} | 484 {#,##0} | 422 {#,##0} | 448 {#,##0} | 453 {#,##0} | 460 {#,##0} | 482 {#,##0} | "RedispatchFreight4" | 484 {#,##0} | 478 {#,##0} | "UnreceivedReason4" | "OriginalTaxPayer4"
+範例資料 => [總表]
+1: "項次" | "日期" | "資料來源" | "跟廠商收" | "跟派件收" | "稅金合計"
+2: 1 | "PostingDate3" | "Source3" | 384 {#,##0} | 322 {#,##0} | 706 {#,##0}
+3: 2 | "PostingDate4" | "Source4" | 484 {#,##0} | 422 {#,##0} | 906 {#,##0}
+4: 3 | "PostingDate5" | "Source5" | 584 {#,##0} | 522 {#,##0} | 1106 {#,##0}
+5: "合計" |  |  | 1452 {#,##0} | 1266 {#,##0} | 2718 {#,##0}
+[全部明細]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+3: 2 | "PostingDate4" | "CustomerReconciliationDate4" | "LogisticsReconciliationDate4" | "Source4" | "Type4" | "CustomerName4" | "DlvCom4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | "TaxNumber4" | 457 {#,##0} | 477 {#,##0} | 413 {#,##0} | 484 {#,##0} | 422 {#,##0} | 448 {#,##0} | 453 {#,##0} | 460 {#,##0} | 482 {#,##0} | "RedispatchFreight4" | 484 {#,##0} | 478 {#,##0} | "UnreceivedReason4" | "OriginalTaxPayer4"
+4: 3 | "PostingDate5" | "CustomerReconciliationDate5" | "LogisticsReconciliationDate5" | "Source5" | "Type5" | "CustomerName5" | "DlvCom5" | "OutDateTime5" | "TrackingNo5" | "DlvInv5" | "TaxNumber5" | 557 {#,##0} | 577 {#,##0} | 513 {#,##0} | 584 {#,##0} | 522 {#,##0} | 548 {#,##0} | 553 {#,##0} | 560 {#,##0} | 582 {#,##0} | "RedispatchFreight5" | 584 {#,##0} | 578 {#,##0} | "UnreceivedReason5" | "OriginalTaxPayer5"
+[CustomerName3]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate3" | "CustomerReconciliationDate3" | "LogisticsReconciliationDate3" | "Source3" | "Type3" | "CustomerName3" | "DlvCom3" | "OutDateTime3" | "TrackingNo3" | "DlvInv3" | "TaxNumber3" | 357 {#,##0} | 377 {#,##0} | 313 {#,##0} | 384 {#,##0} | 322 {#,##0} | 348 {#,##0} | 353 {#,##0} | 360 {#,##0} | 382 {#,##0} | "RedispatchFreight3" | 384 {#,##0} | 378 {#,##0} | "UnreceivedReason3" | "OriginalTaxPayer3"
+[CustomerName4]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate4" | "CustomerReconciliationDate4" | "LogisticsReconciliationDate4" | "Source4" | "Type4" | "CustomerName4" | "DlvCom4" | "OutDateTime4" | "TrackingNo4" | "DlvInv4" | "TaxNumber4" | 457 {#,##0} | 477 {#,##0} | 413 {#,##0} | 484 {#,##0} | 422 {#,##0} | 448 {#,##0} | 453 {#,##0} | 460 {#,##0} | 482 {#,##0} | "RedispatchFreight4" | 484 {#,##0} | 478 {#,##0} | "UnreceivedReason4" | "OriginalTaxPayer4"
+[CustomerName5]
+1: "序號" | "掛帳日" | "客戶銷帳日" | "物流銷帳日" | "資料來源" | "報關類別" | "客戶" | "派件公司" | "出倉時間" | "分提單號" | "物流貨號" | "稅單號碼" | "代收小計" | "已收金額" | "未收金額" | "跟廠商收" | "跟派件收" | "三聯稅單" | "四聯稅單" | "捷豐支付" | "報關費" | "重派運費" | "到付款" | "手續費" | "未回收原因" | "原單納稅義務人"
+2: 1 | "PostingDate5" | "CustomerReconciliationDate5" | "LogisticsReconciliationDate5" | "Source5" | "Type5" | "CustomerName5" | "DlvCom5" | "OutDateTime5" | "TrackingNo5" | "DlvInv5" | "TaxNumber5" | 557 {#,##0} | 577 {#,##0} | 513 {#,##0} | 584 {#,##0} | 522 {#,##0} | 548 {#,##0} | 553 {#,##0} | 560 {#,##0} | 582 {#,##0} | "RedispatchFreight5" | 584 {#,##0} | 578 {#,##0} | "UnreceivedReason5" | "OriginalTaxPayer5"
+## CreateUniqueSheetName(String value, ISet<String> usedNames)
+範例資料 => "value1"
+範例資料 => "value2"
+範例資料 => "value3"

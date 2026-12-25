@@ -1,0 +1,91 @@
+﻿## CalculateStorageDays(DateTime inboundDate, DateTime asOfDate)
+2026-01-02 09:36:00, 2026-01-02 10:06:00 => 0
+2026-01-03 09:36:00, 2026-01-03 10:06:00 => 0
+2026-01-04 09:36:00, 2026-01-04 10:06:00 => 0
+## GetDailyStorageFee(String size)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## IsSpecialFeeCustomer(String custCode)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## CalculateInboundFee(String custCode, Nullable<Int32> tax, Nullable<Int32> ccFee, Nullable<Int32> freightFee)
+"custCode1", 142, 182, 147 => 30
+"custCode2", 242, 282, 247 => 30
+"custCode3", 342, 382, 347 => 30
+## CalculateProcessFee(String custCode, Nullable<ShipmentInboundProcessType> processType, Nullable<Byte> processTransNo, Nullable<Byte> freightPayerNo, Nullable<Int32> freightFee, Nullable<Int32> tax, Nullable<Int32> ccFee)
+"custCode1", NewTrackingNo, 1, 1, 147, 142, 182 => 30
+"custCode2", TransferFromOriginal, 2, 2, 247, 242, 282 => 30
+"custCode3", ReturnToSite, 3, 3, 347, 342, 382 => 30
+## NormalizeFee(String custCode, Int32 fee)
+"custCode1", 113 => 113
+"custCode2", 213 => 213
+"custCode3", 313 => 313
+## NormalizeFee(String custCode, Nullable<Int32> fee)
+"custCode1", 113 => 113
+"custCode2", 213 => 213
+"custCode3", 313 => 313
+## HasPositiveAmount(Nullable<Int32> amount)
+null => false
+-1 => false
+0 => false
+1 => true
+4 => true
+5 => true
+1234 => true
+100000 => true

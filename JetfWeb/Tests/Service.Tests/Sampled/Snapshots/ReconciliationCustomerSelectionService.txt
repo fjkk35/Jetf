@@ -1,0 +1,13 @@
+﻿## NormalizeCustomerOptions(IEnumerable<ReconciliationCustomerOption> customers)
+範例資料 => 
+- { CustCode="CustCode1", CustName="CustName1", Type="Type1" }
+- { CustCode="CustCode2", CustName="CustName2", Type="Type2" }
+- { CustCode="CustCode3", CustName="CustName3", Type="Type3" }
+範例資料 => 
+- { CustCode="CustCode2", CustName="CustName2", Type="Type2" }
+- { CustCode="CustCode3", CustName="CustName3", Type="Type3" }
+- { CustCode="CustCode4", CustName="CustName4", Type="Type4" }
+範例資料 => 
+- { CustCode="CustCode3", CustName="CustName3", Type="Type3" }
+- { CustCode="CustCode4", CustName="CustName4", Type="Type4" }
+- { CustCode="CustCode5", CustName="CustName5", Type="Type5" }

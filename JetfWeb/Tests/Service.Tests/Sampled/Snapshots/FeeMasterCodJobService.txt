@@ -1,0 +1,73 @@
+﻿## DeduplicateAirRows(IEnumerable<FeeMasterCodSourceRow> rows)
+範例資料 => 
+- { BagNumber="BagNumber1", Cc=169.5, Customer="Customer1", DataType="DataType1", DlvInv="DlvInv1", MainNumber="MainNumber1", SignOutTime=2026-01-02 09:15:00, TrackingNo="TrackingNo1" }
+- { BagNumber="BagNumber2", Cc=269.5, Customer="Customer2", DataType="DataType2", DlvInv="DlvInv2", MainNumber="MainNumber2", SignOutTime=2026-01-03 09:15:00, TrackingNo="TrackingNo2" }
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+範例資料 => 
+- { BagNumber="BagNumber2", Cc=269.5, Customer="Customer2", DataType="DataType2", DlvInv="DlvInv2", MainNumber="MainNumber2", SignOutTime=2026-01-03 09:15:00, TrackingNo="TrackingNo2" }
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+- { BagNumber="BagNumber4", Cc=469.5, Customer="Customer4", DataType="DataType4", DlvInv="DlvInv4", MainNumber="MainNumber4", SignOutTime=2026-01-05 09:15:00, TrackingNo="TrackingNo4" }
+範例資料 => 
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+- { BagNumber="BagNumber4", Cc=469.5, Customer="Customer4", DataType="DataType4", DlvInv="DlvInv4", MainNumber="MainNumber4", SignOutTime=2026-01-05 09:15:00, TrackingNo="TrackingNo4" }
+- { BagNumber="BagNumber5", Cc=569.5, Customer="Customer5", DataType="DataType5", DlvInv="DlvInv5", MainNumber="MainNumber5", SignOutTime=2026-01-06 09:15:00, TrackingNo="TrackingNo5" }
+## DeduplicateSeaRows(IEnumerable<FeeMasterCodSourceRow> rows)
+範例資料 => 
+- { BagNumber="BagNumber1", Cc=169.5, Customer="Customer1", DataType="DataType1", DlvInv="DlvInv1", MainNumber="MainNumber1", SignOutTime=2026-01-02 09:15:00, TrackingNo="TrackingNo1" }
+- { BagNumber="BagNumber2", Cc=269.5, Customer="Customer2", DataType="DataType2", DlvInv="DlvInv2", MainNumber="MainNumber2", SignOutTime=2026-01-03 09:15:00, TrackingNo="TrackingNo2" }
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+範例資料 => 
+- { BagNumber="BagNumber2", Cc=269.5, Customer="Customer2", DataType="DataType2", DlvInv="DlvInv2", MainNumber="MainNumber2", SignOutTime=2026-01-03 09:15:00, TrackingNo="TrackingNo2" }
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+- { BagNumber="BagNumber4", Cc=469.5, Customer="Customer4", DataType="DataType4", DlvInv="DlvInv4", MainNumber="MainNumber4", SignOutTime=2026-01-05 09:15:00, TrackingNo="TrackingNo4" }
+範例資料 => 
+- { BagNumber="BagNumber3", Cc=369.5, Customer="Customer3", DataType="DataType3", DlvInv="DlvInv3", MainNumber="MainNumber3", SignOutTime=2026-01-04 09:15:00, TrackingNo="TrackingNo3" }
+- { BagNumber="BagNumber4", Cc=469.5, Customer="Customer4", DataType="DataType4", DlvInv="DlvInv4", MainNumber="MainNumber4", SignOutTime=2026-01-05 09:15:00, TrackingNo="TrackingNo4" }
+- { BagNumber="BagNumber5", Cc=569.5, Customer="Customer5", DataType="DataType5", DlvInv="DlvInv5", MainNumber="MainNumber5", SignOutTime=2026-01-06 09:15:00, TrackingNo="TrackingNo5" }
+## IsPreferredRow(FeeMasterCodSourceRow candidate, FeeMasterCodSourceRow current)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## IsValidAirRow(FeeMasterCodSourceRow row)
+範例資料 => true
+範例資料 => true
+範例資料 => true
+## IsValidSeaRow(FeeMasterCodSourceRow row)
+範例資料 => true
+範例資料 => true
+範例資料 => true
+## BuildKey(String first, String second)
+"first1", "second1" => "FIRST1\u001fSECOND1"
+"first2", "second2" => "FIRST2\u001fSECOND2"
+"first3", "second3" => "FIRST3\u001fSECOND3"
+## NormalizeKeyPart(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1E3"
+"abc" => "ABC"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "FTZ"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "A,B\r\nC A"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"

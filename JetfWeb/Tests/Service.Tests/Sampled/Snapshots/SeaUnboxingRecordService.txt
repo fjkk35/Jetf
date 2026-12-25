@@ -1,0 +1,127 @@
+﻿## ReadSeaUnboxingRecordSheet(ISheet sheet)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ReadSeaUnboxingRecordSheet(ISheet sheet, List<String> errors)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ReadSeaSiteCargoSheet(ISheet sheet)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ReadSeaSiteCargoSheet(ISheet sheet, List<String> errors)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ReadSeaShortCargoSheet(ISheet sheet)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ReadSeaShortCargoSheet(ISheet sheet, List<String> errors)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetRequiredSheet(IWorkbook workbook, String sheetName)
+範例資料 => Exception: 上傳失敗：找不到頁籤【sheetName1】
+範例資料 => Exception: 上傳失敗：找不到頁籤【sheetName2】
+範例資料 => Exception: 上傳失敗：找不到頁籤【sheetName3】
+## IsRowEmpty(IRow row, Int32[] cellIndexes)
+範例資料 => true
+範例資料 => true
+範例資料 => true
+## AddRequiredField(List<String> missingFields, String fieldName, String value)
+範例資料 => missingFields: 
+- "missingFields1"
+- "missingFields2"
+- "missingFields3"
+範例資料 => missingFields: 
+- "missingFields2"
+- "missingFields3"
+- "missingFields4"
+範例資料 => missingFields: 
+- "missingFields3"
+- "missingFields4"
+- "missingFields5"
+## BuildRequiredFieldMessage(String sheetName, Int32 recordIndex, List<String> missingFields)
+範例資料 => "頁籤【sheetName1】第176筆資料缺少必填欄位：missingFields1、missingFields2、missingFields3"
+範例資料 => "頁籤【sheetName2】第276筆資料缺少必填欄位：missingFields2、missingFields3、missingFields4"
+範例資料 => "頁籤【sheetName3】第376筆資料缺少必填欄位：missingFields3、missingFields4、missingFields5"
+## AddInvalidDateError(List<String> errors, String sheetName, Int32 recordIndex, String fieldName, String value)
+範例資料 => errors: 
+- "errors1"
+- "errors2"
+- "errors3"
+- "頁籤【sheetName1】第176筆資料欄位【fieldName1】日期格式錯誤：value1"
+範例資料 => errors: 
+- "errors2"
+- "errors3"
+- "errors4"
+- "頁籤【sheetName2】第276筆資料欄位【fieldName2】日期格式錯誤：value2"
+範例資料 => errors: 
+- "errors3"
+- "errors4"
+- "errors5"
+- "頁籤【sheetName3】第376筆資料欄位【fieldName3】日期格式錯誤：value3"
+## IsValidDate(String value)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => true
+"1,234" => true
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => true
+"2026/1/2" => true
+"20260102" => false
+"2026/01/02 13:45" => true
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## TryParseDate(String value, out DateTime parsedDate)
+null => false; parsedDate: 0001-01-01 00:00:00
+"" => false; parsedDate: 0001-01-01 00:00:00
+" " => false; parsedDate: 0001-01-01 00:00:00
+"0" => false; parsedDate: 0001-01-01 00:00:00
+"1" => false; parsedDate: 0001-01-01 00:00:00
+"-1" => false; parsedDate: 0001-01-01 00:00:00
+" 12 " => false; parsedDate: 0001-01-01 00:00:00
+"12.5" => true; parsedDate: 2026-12-05 00:00:00
+"1,234" => true; parsedDate: 0234-01-01 00:00:00
+"1e3" => false; parsedDate: 0001-01-01 00:00:00
+"abc" => false; parsedDate: 0001-01-01 00:00:00
+"Y" => false; parsedDate: 0001-01-01 00:00:00
+"N" => false; parsedDate: 0001-01-01 00:00:00
+"C" => false; parsedDate: 0001-01-01 00:00:00
+"D" => false; parsedDate: 0001-01-01 00:00:00
+"2026-01-02" => true; parsedDate: 2026-01-02 00:00:00
+"2026/1/2" => true; parsedDate: 2026-01-02 00:00:00
+"20260102" => false; parsedDate: 0001-01-01 00:00:00
+"2026/01/02 13:45" => true; parsedDate: 2026-01-02 13:45:00
+"2026-02-30" => false; parsedDate: 0001-01-01 00:00:00
+"中文 測試" => false; parsedDate: 0001-01-01 00:00:00
+"全形１２" => false; parsedDate: 0001-01-01 00:00:00
+"TACT" => false; parsedDate: 0001-01-01 00:00:00
+"ftz" => false; parsedDate: 0001-01-01 00:00:00
+"海運" => false; parsedDate: 0001-01-01 00:00:00
+"空運" => false; parsedDate: 0001-01-01 00:00:00
+"0912345678" => false; parsedDate: 0001-01-01 00:00:00
+"a,b\r\nc a" => false; parsedDate: 0001-01-01 00:00:00
+"A/B:C*D" => false; parsedDate: 0001-01-01 00:00:00
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false; parsedDate: 0001-01-01 00:00:00

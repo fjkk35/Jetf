@@ -1,0 +1,57 @@
+﻿## BuildResult(BetaMessage message, List<AiToolCallRecord> calls)
+範例資料 => { ErrorMessage="沒有取得回答，請再試一次。", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=true, Name="Name1", Summary="Summary1" }
+  - { IsSuccess=false, Name="Name2", Summary="Summary2" }
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" } }
+範例資料 => { ErrorMessage="沒有取得回答，請再試一次。", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=false, Name="Name2", Summary="Summary2" }
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" }
+  - { IsSuccess=false, Name="Name4", Summary="Summary4" } }
+範例資料 => { ErrorMessage="沒有取得回答，請再試一次。", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" }
+  - { IsSuccess=false, Name="Name4", Summary="Summary4" }
+  - { IsSuccess=true, Name="Name5", Summary="Summary5" } }
+## ParseEffort(String value)
+null => Medium
+"" => Medium
+" " => Medium
+"0" => Medium
+"1" => Medium
+"-1" => Medium
+" 12 " => Medium
+"12.5" => Medium
+"1,234" => Medium
+"1e3" => Medium
+"abc" => Medium
+"Y" => Medium
+"N" => Medium
+"C" => Medium
+"D" => Medium
+"2026-01-02" => Medium
+"2026/1/2" => Medium
+"20260102" => Medium
+"2026/01/02 13:45" => Medium
+"2026-02-30" => Medium
+"中文 測試" => Medium
+"全形１２" => Medium
+"TACT" => Medium
+"ftz" => Medium
+"海運" => Medium
+"空運" => Medium
+"0912345678" => Medium
+"a,b\r\nc a" => Medium
+"A/B:C*D" => Medium
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => Medium
+## Fail(String message, List<AiToolCallRecord> calls)
+範例資料 => { ErrorMessage="message1", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=true, Name="Name1", Summary="Summary1" }
+  - { IsSuccess=false, Name="Name2", Summary="Summary2" }
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" } }
+範例資料 => { ErrorMessage="message2", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=false, Name="Name2", Summary="Summary2" }
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" }
+  - { IsSuccess=false, Name="Name4", Summary="Summary4" } }
+範例資料 => { ErrorMessage="message3", IsSuccess=false, Tables=(空), ToolCalls=
+  - { IsSuccess=true, Name="Name3", Summary="Summary3" }
+  - { IsSuccess=false, Name="Name4", Summary="Summary4" }
+  - { IsSuccess=true, Name="Name5", Summary="Summary5" } }

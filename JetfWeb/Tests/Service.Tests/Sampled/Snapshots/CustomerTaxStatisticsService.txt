@@ -1,0 +1,79 @@
+﻿## ExportExcel(String customerCode, String startDate, String endDate)
+"customerCode1", "startDate1", "endDate1" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
+"customerCode2", "startDate2", "endDate2" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
+"customerCode3", "startDate3", "endDate3" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
+## CreateTaxStatisticsExcel(String customerCode, String customerName, String startDate, String endDate, List<CustomerTaxFeeMasterDataModel> customerTaxData, List<CustomerTaxFeeMasterDataModel> feeMasterData)
+範例資料 => { System.Runtime.CompilerServices.ITuple.Length=2, Item1="customerName1_customerCode1_startDate1_endDate1_稅金結算表.xlsx", Item2=[客戶原始資料稅金]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE1" | "TYPE1" | "DESPATCH_NAME1" | "MAIN_NUMBER1" | "TRACKINGNO1" | "DLV_INV1" | "CLEARANCE_NUMBER1" | "TAX_NUMBER1" | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 133 {#,##0} | 192 {#,##0} | 193 {#,##0} | 385 {#,##0} | "RECIPIENT1" | "RECPHONE1" | "DLV_COM1"
+3: "" | "SOURCE2" | "TYPE2" | "DESPATCH_NAME2" | "MAIN_NUMBER2" | "TRACKINGNO2" | "DLV_INV2" | "CLEARANCE_NUMBER2" | "TAX_NUMBER2" | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 233 {#,##0} | 292 {#,##0} | 293 {#,##0} | 585 {#,##0} | "RECIPIENT2" | "RECPHONE2" | "DLV_COM2"
+4: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+[稅金總表]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE1" | "TYPE1" | "DESPATCH_NAME1" | "MAIN_NUMBER1" | "TRACKINGNO1" | "DLV_INV1" | "CLEARANCE_NUMBER1" | "TAX_NUMBER1" | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 133 {#,##0} | 192 {#,##0} | 193 {#,##0} | 385 {#,##0} | "RECIPIENT1" | "RECPHONE1" | "DLV_COM1"
+3: "" | "SOURCE2" | "TYPE2" | "DESPATCH_NAME2" | "MAIN_NUMBER2" | "TRACKINGNO2" | "DLV_INV2" | "CLEARANCE_NUMBER2" | "TAX_NUMBER2" | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 233 {#,##0} | 292 {#,##0} | 293 {#,##0} | 585 {#,##0} | "RECIPIENT2" | "RECPHONE2" | "DLV_COM2"
+4: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+[稅金差異]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司" | "差異金額"
+ }
+範例資料 => { System.Runtime.CompilerServices.ITuple.Length=2, Item1="customerName2_customerCode2_startDate2_endDate2_稅金結算表.xlsx", Item2=[客戶原始資料稅金]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE2" | "TYPE2" | "DESPATCH_NAME2" | "MAIN_NUMBER2" | "TRACKINGNO2" | "DLV_INV2" | "CLEARANCE_NUMBER2" | "TAX_NUMBER2" | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 233 {#,##0} | 292 {#,##0} | 293 {#,##0} | 585 {#,##0} | "RECIPIENT2" | "RECPHONE2" | "DLV_COM2"
+3: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+4: "" | "SOURCE4" | "TYPE4" | "DESPATCH_NAME4" | "MAIN_NUMBER4" | "TRACKINGNO4" | "DLV_INV4" | "CLEARANCE_NUMBER4" | "TAX_NUMBER4" | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 433 {#,##0} | 492 {#,##0} | 493 {#,##0} | 985 {#,##0} | "RECIPIENT4" | "RECPHONE4" | "DLV_COM4"
+[稅金總表]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE2" | "TYPE2" | "DESPATCH_NAME2" | "MAIN_NUMBER2" | "TRACKINGNO2" | "DLV_INV2" | "CLEARANCE_NUMBER2" | "TAX_NUMBER2" | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-03 09:29:00 {yyyy-mm-dd hh:mm:ss} | 233 {#,##0} | 292 {#,##0} | 293 {#,##0} | 585 {#,##0} | "RECIPIENT2" | "RECPHONE2" | "DLV_COM2"
+3: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+4: "" | "SOURCE4" | "TYPE4" | "DESPATCH_NAME4" | "MAIN_NUMBER4" | "TRACKINGNO4" | "DLV_INV4" | "CLEARANCE_NUMBER4" | "TAX_NUMBER4" | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 433 {#,##0} | 492 {#,##0} | 493 {#,##0} | 985 {#,##0} | "RECIPIENT4" | "RECPHONE4" | "DLV_COM4"
+[稅金差異]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司" | "差異金額"
+ }
+範例資料 => { System.Runtime.CompilerServices.ITuple.Length=2, Item1="customerName3_customerCode3_startDate3_endDate3_稅金結算表.xlsx", Item2=[客戶原始資料稅金]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+3: "" | "SOURCE4" | "TYPE4" | "DESPATCH_NAME4" | "MAIN_NUMBER4" | "TRACKINGNO4" | "DLV_INV4" | "CLEARANCE_NUMBER4" | "TAX_NUMBER4" | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 433 {#,##0} | 492 {#,##0} | 493 {#,##0} | 985 {#,##0} | "RECIPIENT4" | "RECPHONE4" | "DLV_COM4"
+4: "" | "SOURCE5" | "TYPE5" | "DESPATCH_NAME5" | "MAIN_NUMBER5" | "TRACKINGNO5" | "DLV_INV5" | "CLEARANCE_NUMBER5" | "TAX_NUMBER5" | 2026-01-06 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-06 09:29:00 {yyyy-mm-dd hh:mm:ss} | 533 {#,##0} | 592 {#,##0} | 593 {#,##0} | 1185 {#,##0} | "RECIPIENT5" | "RECPHONE5" | "DLV_COM5"
+[稅金總表]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
+2: "" | "SOURCE3" | "TYPE3" | "DESPATCH_NAME3" | "MAIN_NUMBER3" | "TRACKINGNO3" | "DLV_INV3" | "CLEARANCE_NUMBER3" | "TAX_NUMBER3" | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-04 09:29:00 {yyyy-mm-dd hh:mm:ss} | 333 {#,##0} | 392 {#,##0} | 393 {#,##0} | 785 {#,##0} | "RECIPIENT3" | "RECPHONE3" | "DLV_COM3"
+3: "" | "SOURCE4" | "TYPE4" | "DESPATCH_NAME4" | "MAIN_NUMBER4" | "TRACKINGNO4" | "DLV_INV4" | "CLEARANCE_NUMBER4" | "TAX_NUMBER4" | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-05 09:29:00 {yyyy-mm-dd hh:mm:ss} | 433 {#,##0} | 492 {#,##0} | 493 {#,##0} | 985 {#,##0} | "RECIPIENT4" | "RECPHONE4" | "DLV_COM4"
+4: "" | "SOURCE5" | "TYPE5" | "DESPATCH_NAME5" | "MAIN_NUMBER5" | "TRACKINGNO5" | "DLV_INV5" | "CLEARANCE_NUMBER5" | "TAX_NUMBER5" | 2026-01-06 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-06 09:29:00 {yyyy-mm-dd hh:mm:ss} | 533 {#,##0} | 592 {#,##0} | 593 {#,##0} | 1185 {#,##0} | "RECIPIENT5" | "RECPHONE5" | "DLV_COM5"
+[稅金差異]
+1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司" | "差異金額"
+ }
+## CalculateTaxDifference(List<CustomerTaxFeeMasterDataModel> customerTaxData, List<CustomerTaxFeeMasterDataModel> feeMasterData)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ParseDataDate(String dataDate)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 2026-01-02 00:00:00
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null

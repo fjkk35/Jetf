@@ -1,0 +1,152 @@
+﻿## IsSuccessful(String status, String message)
+"status1", "message1" => false
+"status2", "message2" => false
+"status3", "message3" => false
+## SetValues(ISheet sheet, Int32 row, Int32 column, Object[] values)
+範例資料 => sheet: [sheet]
+154:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "values1" | "values2"
+; values: 
+- "values1"
+- "values2"
+範例資料 => sheet: [sheet]
+254:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "values2" | "values3"
+; values: 
+- "values2"
+- "values3"
+範例資料 => sheet: [sheet]
+354:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "values3" | "values4"
+; values: 
+- "values3"
+- "values4"
+## Cell(ISheet sheet, Int32 row, Int32 column)
+範例資料 => 
+範例資料 => 
+範例資料 => 
+## SetDate(IWorkbook workbook, ICell cell, Nullable<DateTime> date, IDictionary<Int16, ICellStyle> styles)
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+## CreateSheetName(String title, String mainNumber, Int32 page, ISet<String> usedNames)
+範例資料 => "title1_mainNumber1_125"
+範例資料 => "title2_mainNumber2_225"
+範例資料 => "title3_mainNumber3_325"
+## CreateStyles(IWorkbook workbook)
+範例資料 => 
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+範例資料 => 
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+範例資料 => 
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+- ICellStyle
+## CreateFont(IWorkbook workbook, String name, Int32 size, Int32 family, Boolean bold)
+範例資料 => { Boldweight=700, Charset=136, Color=8, Family=0, FontHeight=3100, FontHeightInPoints=155, FontHeightRaw=155, FontName="name1", Index=1, IsBold=true, IsItalic=false, IsStrikeout=false, TypeOffset=None, Underline=None }
+範例資料 => { Boldweight=400, Charset=136, Color=8, Family=0, FontHeight=5100, FontHeightInPoints=255, FontHeightRaw=255, FontName="name2", Index=1, IsBold=false, IsItalic=false, IsStrikeout=false, TypeOffset=None, Underline=None }
+範例資料 => { Boldweight=700, Charset=136, Color=8, Family=0, FontHeight=7100, FontHeightInPoints=355, FontHeightRaw=355, FontName="name3", Index=1, IsBold=true, IsItalic=false, IsStrikeout=false, TypeOffset=None, Underline=None }
+## Style(IWorkbook workbook, IFont font, Int32 borders, HorizontalAlignment alignment, VerticalAlignment vertical, Boolean wrap, Boolean date)
+範例資料 => ICellStyle
+範例資料 => ICellStyle
+範例資料 => ICellStyle

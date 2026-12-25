@@ -1,0 +1,56 @@
+﻿## GetReportSheets(IWorkbook workbook)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## FindHeader(ISheet sheet)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## FillRows(List<CoupangReportRow> rows)
+範例資料 => rows: 
+- { Ccout="Ccout1", CcoutTime=2026-01-02 09:06:00, InvoiceId="InvoiceId1", Name="Name1", NccApprovalTime=2026-01-02 09:27:00, NeedsNccApprovalTime=true, Phone="Phone1", RowIndex=140 }
+- { Ccout="Ccout2", CcoutTime=2026-01-03 09:06:00, InvoiceId="InvoiceId2", Name="Name2", NccApprovalTime=2026-01-03 09:27:00, NeedsNccApprovalTime=false, Phone="Phone2", RowIndex=240 }
+- { Ccout="Ccout3", CcoutTime=2026-01-04 09:06:00, InvoiceId="InvoiceId3", Name="Name3", NccApprovalTime=2026-01-04 09:27:00, NeedsNccApprovalTime=true, Phone="Phone3", RowIndex=340 }
+範例資料 => rows: 
+- { Ccout="Ccout2", CcoutTime=2026-01-03 09:06:00, InvoiceId="InvoiceId2", Name="Name2", NccApprovalTime=2026-01-03 09:27:00, NeedsNccApprovalTime=false, Phone="Phone2", RowIndex=240 }
+- { Ccout="Ccout3", CcoutTime=2026-01-04 09:06:00, InvoiceId="InvoiceId3", Name="Name3", NccApprovalTime=2026-01-04 09:27:00, NeedsNccApprovalTime=true, Phone="Phone3", RowIndex=340 }
+- { Ccout="Ccout4", CcoutTime=2026-01-05 09:06:00, InvoiceId="InvoiceId4", Name="Name4", NccApprovalTime=2026-01-05 09:27:00, NeedsNccApprovalTime=false, Phone="Phone4", RowIndex=440 }
+範例資料 => rows: 
+- { Ccout="Ccout3", CcoutTime=2026-01-04 09:06:00, InvoiceId="InvoiceId3", Name="Name3", NccApprovalTime=2026-01-04 09:27:00, NeedsNccApprovalTime=true, Phone="Phone3", RowIndex=340 }
+- { Ccout="Ccout4", CcoutTime=2026-01-05 09:06:00, InvoiceId="InvoiceId4", Name="Name4", NccApprovalTime=2026-01-05 09:27:00, NeedsNccApprovalTime=false, Phone="Phone4", RowIndex=440 }
+- { Ccout="Ccout5", CcoutTime=2026-01-06 09:06:00, InvoiceId="InvoiceId5", Name="Name5", NccApprovalTime=2026-01-06 09:27:00, NeedsNccApprovalTime=true, Phone="Phone5", RowIndex=540 }
+## ApplyRows(IWorkbook workbook, List<CoupangReportSheet> sheets)
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+## NormalizeHeader(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1E3"
+"abc" => "ABC"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/0213:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "FTZ"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "A,BCA"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"

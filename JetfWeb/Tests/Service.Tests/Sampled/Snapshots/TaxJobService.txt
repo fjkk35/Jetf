@@ -1,0 +1,70 @@
+﻿## BuildSeaTaxRequest(SeaTaxModel tax)
+範例資料 => { Bigbagid="TrackingNo1", ConsigneeName="Recipient1", Date="DataDate1", DeclarationNumber="Clearance_Number1", Edelno="Dlv_Inv1", FeeMasterId=176, PayObject="捷丰国际物流股份有限公司", ProductName="Dlv_Com1", TaxAmount=154.5, TaxNumber="Tax_Number1", TaxType="不包稅", Type="海運" }
+範例資料 => { Bigbagid="TrackingNo2", ConsigneeName="Recipient2", Date="DataDate2", DeclarationNumber="Clearance_Number2", Edelno="Dlv_Inv2", FeeMasterId=276, PayObject="捷丰国际物流股份有限公司", ProductName="Dlv_Com2", TaxAmount=254.5, TaxNumber="Tax_Number2", TaxType="不包稅", Type="海運" }
+範例資料 => { Bigbagid="TrackingNo3", ConsigneeName="Recipient3", Date="DataDate3", DeclarationNumber="Clearance_Number3", Edelno="Dlv_Inv3", FeeMasterId=376, PayObject="捷丰国际物流股份有限公司", ProductName="Dlv_Com3", TaxAmount=354.5, TaxNumber="Tax_Number3", TaxType="不包稅", Type="海運" }
+## BuildEtlTaxRequest(EtlTaxModel tax)
+範例資料 => { Bigbagid="Bag_Number1", ConsigneeName="Recipient1", Date="DataDate1", DeclarationNumber="Clearance_Number1", Edelno="Dlv_Inv1", FeeMasterId=176, PayObject="捷丰国际物流股份有限公司", ProductName="Trans_Name1", TaxAmount=154.5, TaxNumber="Tax_Number1", TaxType="不包稅", Type="空運" }
+範例資料 => { Bigbagid="Bag_Number2", ConsigneeName="Recipient2", Date="DataDate2", DeclarationNumber="Clearance_Number2", Edelno="Dlv_Inv2", FeeMasterId=276, PayObject="捷丰国际物流股份有限公司", ProductName="Trans_Name2", TaxAmount=254.5, TaxNumber="Tax_Number2", TaxType="不包稅", Type="空運" }
+範例資料 => { Bigbagid="Bag_Number3", ConsigneeName="Recipient3", Date="DataDate3", DeclarationNumber="Clearance_Number3", Edelno="Dlv_Inv3", FeeMasterId=376, PayObject="捷丰国际物流股份有限公司", ProductName="Trans_Name3", TaxAmount=354.5, TaxNumber="Tax_Number3", TaxType="不包稅", Type="空運" }
+## GetTaxTypeName(String includeTax)
+null => "不包稅"
+"" => "不包稅"
+" " => "不包稅"
+"0" => "不包稅"
+"1" => "不包稅"
+"-1" => "不包稅"
+" 12 " => "不包稅"
+"12.5" => "不包稅"
+"1,234" => "不包稅"
+"1e3" => "不包稅"
+"abc" => "不包稅"
+"Y" => "包稅"
+"N" => "不包稅"
+"C" => "包稅"
+"D" => "不包稅"
+"2026-01-02" => "不包稅"
+"2026/1/2" => "不包稅"
+"20260102" => "不包稅"
+"2026/01/02 13:45" => "不包稅"
+"2026-02-30" => "不包稅"
+"中文 測試" => "不包稅"
+"全形１２" => "不包稅"
+"TACT" => "不包稅"
+"ftz" => "不包稅"
+"海運" => "不包稅"
+"空運" => "不包稅"
+"0912345678" => "不包稅"
+"a,b\r\nc a" => "不包稅"
+"A/B:C*D" => "不包稅"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "不包稅"
+## NormalizeCreatedOpe(String createdOpe)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長"

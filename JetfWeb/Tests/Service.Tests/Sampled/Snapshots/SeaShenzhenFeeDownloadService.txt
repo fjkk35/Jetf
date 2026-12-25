@@ -1,0 +1,59 @@
+﻿## CreateFeeDownloadRow(ShenzhenFeeMasterEntity fee)
+範例資料 => { Cod=184, Customer="Customer1", DlvCom="DlvCom1", DlvInv="DlvInv1", Fee=178, Id=176, IncludeTax="IncludeTax1", RecPhone="RecPhone1", Recipient="Recipient1", ToDlvCod=188, TrackingNo="TrackingNo1" }
+範例資料 => { Cod=284, Customer="Customer2", DlvCom="DlvCom2", DlvInv="DlvInv2", Fee=278, Id=276, IncludeTax="IncludeTax2", RecPhone="RecPhone2", Recipient="Recipient2", ToDlvCod=288, TrackingNo="TrackingNo2" }
+範例資料 => { Cod=384, Customer="Customer3", DlvCom="DlvCom3", DlvInv="DlvInv3", Fee=378, Id=376, IncludeTax="IncludeTax3", RecPhone="RecPhone3", Recipient="Recipient3", ToDlvCod=388, TrackingNo="TrackingNo3" }
+## CreateCollectibleWorkbook(IEnumerable<SeaShenzhenFeeDownloadRow> feeRows, Dictionary<String, String> customerNameDic)
+範例資料 => [物流代收檔]
+1: "項次" | "客戶" | "清關袋號" | "運單號" | "稅金" | "納稅義務人" | "電話" | "備註" | "派件公司" | "稅金類別"
+2: 1 | "Customer1" | "TrackingNo1" | "DlvInv1" | 188 | "Recipient1" | "RecPhone1" | "" | "DlvCom1" | ""
+3: 2 | "Customer2" | "TrackingNo2" | "DlvInv2" | 288 | "Recipient2" | "RecPhone2" | "" | "DlvCom2" | ""
+4: 3 | "Customer3" | "TrackingNo3" | "DlvInv3" | 388 | "Recipient3" | "RecPhone3" | "" | "DlvCom3" | ""
+範例資料 => [物流代收檔]
+1: "項次" | "客戶" | "清關袋號" | "運單號" | "稅金" | "納稅義務人" | "電話" | "備註" | "派件公司" | "稅金類別"
+2: 1 | "Customer2" | "TrackingNo2" | "DlvInv2" | 288 | "Recipient2" | "RecPhone2" | "" | "DlvCom2" | ""
+3: 2 | "Customer3" | "TrackingNo3" | "DlvInv3" | 388 | "Recipient3" | "RecPhone3" | "" | "DlvCom3" | ""
+4: 3 | "Customer4" | "TrackingNo4" | "DlvInv4" | 488 | "Recipient4" | "RecPhone4" | "" | "DlvCom4" | ""
+範例資料 => [物流代收檔]
+1: "項次" | "客戶" | "清關袋號" | "運單號" | "稅金" | "納稅義務人" | "電話" | "備註" | "派件公司" | "稅金類別"
+2: 1 | "Customer3" | "TrackingNo3" | "DlvInv3" | 388 | "Recipient3" | "RecPhone3" | "" | "DlvCom3" | ""
+3: 2 | "Customer4" | "TrackingNo4" | "DlvInv4" | 488 | "Recipient4" | "RecPhone4" | "" | "DlvCom4" | ""
+4: 3 | "Customer5" | "TrackingNo5" | "DlvInv5" | 588 | "Recipient5" | "RecPhone5" | "" | "DlvCom5" | ""
+## GetRequiredDataDate(SeaShenzhenFeeTransferRequest request)
+範例資料 => Exception: 資料日期格式錯誤
+範例資料 => Exception: 資料日期格式錯誤
+範例資料 => Exception: 資料日期格式錯誤
+## GetCustomerName(String customerCode, Dictionary<String, String> customerNameDic)
+範例資料 => "customerCode1"
+範例資料 => "customerCode2"
+範例資料 => "customerCode3"
+## GetTaxPaymentDescription(String includeTax)
+null => ""
+"" => ""
+" " => ""
+"0" => "包稅"
+"1" => "不包稅"
+"-1" => ""
+" 12 " => ""
+"12.5" => ""
+"1,234" => ""
+"1e3" => ""
+"abc" => ""
+"Y" => ""
+"N" => ""
+"C" => "不包稅"
+"D" => ""
+"2026-01-02" => ""
+"2026/1/2" => ""
+"20260102" => ""
+"2026/01/02 13:45" => ""
+"2026-02-30" => ""
+"中文 測試" => ""
+"全形１２" => ""
+"TACT" => ""
+"ftz" => ""
+"海運" => ""
+"空運" => ""
+"0912345678" => ""
+"a,b\r\nc a" => ""
+"A/B:C*D" => ""
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => ""

@@ -1,0 +1,4 @@
+﻿## GetCurrentFieldValue(SeaClearanceDetailQueryModel data, SeaClearanceEditField field)
+範例資料 => "CustomsBrokerName1"
+範例資料 => ""
+範例資料 => "2026/01/04"

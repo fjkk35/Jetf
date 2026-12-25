@@ -1,0 +1,92 @@
+﻿## NormalizeDataType(String dataType)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## IsEmptyRow(ShipmentInboundReturnImportModel model)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## TryParseDate(String dateString, out DateTime result)
+null => false; result: 0001-01-01 00:00:00
+"" => false; result: 0001-01-01 00:00:00
+" " => false; result: 0001-01-01 00:00:00
+"0" => false; result: 0001-01-01 00:00:00
+"1" => false; result: 0001-01-01 00:00:00
+"-1" => false; result: 0001-01-01 00:00:00
+" 12 " => false; result: 0001-01-01 00:00:00
+"12.5" => true; result: 2026-12-05 00:00:00
+"1,234" => true; result: 0234-01-01 00:00:00
+"1e3" => false; result: 0001-01-01 00:00:00
+"abc" => false; result: 0001-01-01 00:00:00
+"Y" => false; result: 0001-01-01 00:00:00
+"N" => false; result: 0001-01-01 00:00:00
+"C" => false; result: 0001-01-01 00:00:00
+"D" => false; result: 0001-01-01 00:00:00
+"2026-01-02" => true; result: 2026-01-02 00:00:00
+"2026/1/2" => true; result: 2026-01-02 00:00:00
+"20260102" => false; result: 0001-01-01 00:00:00
+"2026/01/02 13:45" => true; result: 2026-01-02 13:45:00
+"2026-02-30" => false; result: 0001-01-01 00:00:00
+"中文 測試" => false; result: 0001-01-01 00:00:00
+"全形１２" => false; result: 0001-01-01 00:00:00
+"TACT" => false; result: 0001-01-01 00:00:00
+"ftz" => false; result: 0001-01-01 00:00:00
+"海運" => false; result: 0001-01-01 00:00:00
+"空運" => false; result: 0001-01-01 00:00:00
+"0912345678" => false; result: 0001-01-01 00:00:00
+"a,b\r\nc a" => false; result: 0001-01-01 00:00:00
+"A/B:C*D" => false; result: 0001-01-01 00:00:00
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false; result: 0001-01-01 00:00:00
+## ResolveCustomerAndTransCodes(List<ShipmentInboundReturnImportModel> shipmentInboundList)
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode1", DataType="DataType1", DispatchName="DispatchName1", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-02 09:04:00, InboundDateText="InboundDateText1", IsOrderOriginal=true, LocationCode="LocationCode1", OutboundDate=2026-01-02 09:36:00, OutboundDateText="OutboundDateText1", OutboundTrackingNo="OutboundTrackingNo1", Remark="Remark1", ReturnReason="ReturnReason1", ReturnTrackingNo="ReturnTrackingNo1", SeqNo="SeqNo1", Size="Size1", SourceType="SourceType1", SourceTypeCode=1, SourceTypeDisplay="SourceTypeDisplay1", TrackingNo="TrackingNo1", TransName="DispatchName1", TransNo="TransNo1", UnknownShipmentFlag="UnknownShipmentFlag1", UploadOpe="UploadOpe1", UploadStatus="失敗", VendorName="VendorName1", WarehouseProcessType=1, WarehouseProcessTypeText="WarehouseProcessTypeText1" }
+- { CustCode="CustCode2", DataType="DataType2", DispatchName="DispatchName2", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-03 09:04:00, InboundDateText="InboundDateText2", IsOrderOriginal=false, LocationCode="LocationCode2", OutboundDate=2026-01-03 09:36:00, OutboundDateText="OutboundDateText2", OutboundTrackingNo="OutboundTrackingNo2", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", SeqNo="SeqNo2", Size="Size2", SourceType="SourceType2", SourceTypeCode=2, SourceTypeDisplay="SourceTypeDisplay2", TrackingNo="TrackingNo2", TransName="DispatchName2", TransNo="TransNo2", UnknownShipmentFlag="UnknownShipmentFlag2", UploadOpe="UploadOpe2", UploadStatus="失敗", VendorName="VendorName2", WarehouseProcessType=2, WarehouseProcessTypeText="WarehouseProcessTypeText2" }
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="DispatchName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode2", DataType="DataType2", DispatchName="DispatchName2", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-03 09:04:00, InboundDateText="InboundDateText2", IsOrderOriginal=false, LocationCode="LocationCode2", OutboundDate=2026-01-03 09:36:00, OutboundDateText="OutboundDateText2", OutboundTrackingNo="OutboundTrackingNo2", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", SeqNo="SeqNo2", Size="Size2", SourceType="SourceType2", SourceTypeCode=2, SourceTypeDisplay="SourceTypeDisplay2", TrackingNo="TrackingNo2", TransName="DispatchName2", TransNo="TransNo2", UnknownShipmentFlag="UnknownShipmentFlag2", UploadOpe="UploadOpe2", UploadStatus="失敗", VendorName="VendorName2", WarehouseProcessType=2, WarehouseProcessTypeText="WarehouseProcessTypeText2" }
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="DispatchName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+- { CustCode="CustCode4", DataType="DataType4", DispatchName="DispatchName4", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-05 09:04:00, InboundDateText="InboundDateText4", IsOrderOriginal=false, LocationCode="LocationCode4", OutboundDate=2026-01-05 09:36:00, OutboundDateText="OutboundDateText4", OutboundTrackingNo="OutboundTrackingNo4", Remark="Remark4", ReturnReason="ReturnReason4", ReturnTrackingNo="ReturnTrackingNo4", SeqNo="SeqNo4", Size="Size4", SourceType="SourceType4", SourceTypeCode=4, SourceTypeDisplay="SourceTypeDisplay4", TrackingNo="TrackingNo4", TransName="DispatchName4", TransNo="TransNo4", UnknownShipmentFlag="UnknownShipmentFlag4", UploadOpe="UploadOpe4", UploadStatus="失敗", VendorName="VendorName4", WarehouseProcessType=4, WarehouseProcessTypeText="WarehouseProcessTypeText4" }
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="DispatchName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+- { CustCode="CustCode4", DataType="DataType4", DispatchName="DispatchName4", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-05 09:04:00, InboundDateText="InboundDateText4", IsOrderOriginal=false, LocationCode="LocationCode4", OutboundDate=2026-01-05 09:36:00, OutboundDateText="OutboundDateText4", OutboundTrackingNo="OutboundTrackingNo4", Remark="Remark4", ReturnReason="ReturnReason4", ReturnTrackingNo="ReturnTrackingNo4", SeqNo="SeqNo4", Size="Size4", SourceType="SourceType4", SourceTypeCode=4, SourceTypeDisplay="SourceTypeDisplay4", TrackingNo="TrackingNo4", TransName="DispatchName4", TransNo="TransNo4", UnknownShipmentFlag="UnknownShipmentFlag4", UploadOpe="UploadOpe4", UploadStatus="失敗", VendorName="VendorName4", WarehouseProcessType=4, WarehouseProcessTypeText="WarehouseProcessTypeText4" }
+- { CustCode="CustCode5", DataType="DataType5", DispatchName="DispatchName5", FailReason="是否不明貨件只允許空白或 V", InboundDate=2026-01-06 09:04:00, InboundDateText="InboundDateText5", IsOrderOriginal=true, LocationCode="LocationCode5", OutboundDate=2026-01-06 09:36:00, OutboundDateText="OutboundDateText5", OutboundTrackingNo="OutboundTrackingNo5", Remark="Remark5", ReturnReason="ReturnReason5", ReturnTrackingNo="ReturnTrackingNo5", SeqNo="SeqNo5", Size="Size5", SourceType="SourceType5", SourceTypeCode=5, SourceTypeDisplay="SourceTypeDisplay5", TrackingNo="TrackingNo5", TransName="DispatchName5", TransNo="TransNo5", UnknownShipmentFlag="UnknownShipmentFlag5", UploadOpe="UploadOpe5", UploadStatus="失敗", VendorName="VendorName5", WarehouseProcessType=5, WarehouseProcessTypeText="WarehouseProcessTypeText5" }
+## ValidateData(List<ShipmentInboundReturnImportModel> shipmentInboundList)
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode1", DataType="DataType1", DispatchName="DispatchName1", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-02 09:04:00, InboundDateText="InboundDateText1", IsOrderOriginal=true, LocationCode="LocationCode1", OutboundDate=2026-01-02 09:36:00, OutboundDateText="OutboundDateText1", OutboundTrackingNo="OutboundTrackingNo1", Remark="Remark1", ReturnReason="ReturnReason1", ReturnTrackingNo="ReturnTrackingNo1", SeqNo="SeqNo1", Size="Size1", SourceType="SourceType1", SourceTypeCode=1, SourceTypeDisplay="SourceTypeDisplay1", TrackingNo="TrackingNo1", TransName="TransName1", TransNo="TransNo1", UnknownShipmentFlag="UnknownShipmentFlag1", UploadOpe="UploadOpe1", UploadStatus="失敗", VendorName="VendorName1", WarehouseProcessType=1, WarehouseProcessTypeText="WarehouseProcessTypeText1" }
+- { CustCode="CustCode2", DataType="DataType2", DispatchName="DispatchName2", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-03 09:04:00, InboundDateText="InboundDateText2", IsOrderOriginal=false, LocationCode="LocationCode2", OutboundDate=2026-01-03 09:36:00, OutboundDateText="OutboundDateText2", OutboundTrackingNo="OutboundTrackingNo2", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", SeqNo="SeqNo2", Size="Size2", SourceType="SourceType2", SourceTypeCode=2, SourceTypeDisplay="SourceTypeDisplay2", TrackingNo="TrackingNo2", TransName="TransName2", TransNo="TransNo2", UnknownShipmentFlag="UnknownShipmentFlag2", UploadOpe="UploadOpe2", UploadStatus="失敗", VendorName="VendorName2", WarehouseProcessType=2, WarehouseProcessTypeText="WarehouseProcessTypeText2" }
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="TransName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode2", DataType="DataType2", DispatchName="DispatchName2", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-03 09:04:00, InboundDateText="InboundDateText2", IsOrderOriginal=false, LocationCode="LocationCode2", OutboundDate=2026-01-03 09:36:00, OutboundDateText="OutboundDateText2", OutboundTrackingNo="OutboundTrackingNo2", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", SeqNo="SeqNo2", Size="Size2", SourceType="SourceType2", SourceTypeCode=2, SourceTypeDisplay="SourceTypeDisplay2", TrackingNo="TrackingNo2", TransName="TransName2", TransNo="TransNo2", UnknownShipmentFlag="UnknownShipmentFlag2", UploadOpe="UploadOpe2", UploadStatus="失敗", VendorName="VendorName2", WarehouseProcessType=2, WarehouseProcessTypeText="WarehouseProcessTypeText2" }
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="TransName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+- { CustCode="CustCode4", DataType="DataType4", DispatchName="DispatchName4", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-05 09:04:00, InboundDateText="InboundDateText4", IsOrderOriginal=false, LocationCode="LocationCode4", OutboundDate=2026-01-05 09:36:00, OutboundDateText="OutboundDateText4", OutboundTrackingNo="OutboundTrackingNo4", Remark="Remark4", ReturnReason="ReturnReason4", ReturnTrackingNo="ReturnTrackingNo4", SeqNo="SeqNo4", Size="Size4", SourceType="SourceType4", SourceTypeCode=4, SourceTypeDisplay="SourceTypeDisplay4", TrackingNo="TrackingNo4", TransName="TransName4", TransNo="TransNo4", UnknownShipmentFlag="UnknownShipmentFlag4", UploadOpe="UploadOpe4", UploadStatus="失敗", VendorName="VendorName4", WarehouseProcessType=4, WarehouseProcessTypeText="WarehouseProcessTypeText4" }
+範例資料 => shipmentInboundList: 
+- { CustCode="CustCode3", DataType="DataType3", DispatchName="DispatchName3", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-04 09:04:00, InboundDateText="InboundDateText3", IsOrderOriginal=true, LocationCode="LocationCode3", OutboundDate=2026-01-04 09:36:00, OutboundDateText="OutboundDateText3", OutboundTrackingNo="OutboundTrackingNo3", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", SeqNo="SeqNo3", Size="Size3", SourceType="SourceType3", SourceTypeCode=3, SourceTypeDisplay="SourceTypeDisplay3", TrackingNo="TrackingNo3", TransName="TransName3", TransNo="TransNo3", UnknownShipmentFlag="UnknownShipmentFlag3", UploadOpe="UploadOpe3", UploadStatus="失敗", VendorName="VendorName3", WarehouseProcessType=3, WarehouseProcessTypeText="WarehouseProcessTypeText3" }
+- { CustCode="CustCode4", DataType="DataType4", DispatchName="DispatchName4", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-05 09:04:00, InboundDateText="InboundDateText4", IsOrderOriginal=false, LocationCode="LocationCode4", OutboundDate=2026-01-05 09:36:00, OutboundDateText="OutboundDateText4", OutboundTrackingNo="OutboundTrackingNo4", Remark="Remark4", ReturnReason="ReturnReason4", ReturnTrackingNo="ReturnTrackingNo4", SeqNo="SeqNo4", Size="Size4", SourceType="SourceType4", SourceTypeCode=4, SourceTypeDisplay="SourceTypeDisplay4", TrackingNo="TrackingNo4", TransName="TransName4", TransNo="TransNo4", UnknownShipmentFlag="UnknownShipmentFlag4", UploadOpe="UploadOpe4", UploadStatus="失敗", VendorName="VendorName4", WarehouseProcessType=4, WarehouseProcessTypeText="WarehouseProcessTypeText4" }
+- { CustCode="CustCode5", DataType="DataType5", DispatchName="DispatchName5", FailReason="清點日期為空或格式錯誤", InboundDate=2026-01-06 09:04:00, InboundDateText="InboundDateText5", IsOrderOriginal=true, LocationCode="LocationCode5", OutboundDate=2026-01-06 09:36:00, OutboundDateText="OutboundDateText5", OutboundTrackingNo="OutboundTrackingNo5", Remark="Remark5", ReturnReason="ReturnReason5", ReturnTrackingNo="ReturnTrackingNo5", SeqNo="SeqNo5", Size="Size5", SourceType="SourceType5", SourceTypeCode=5, SourceTypeDisplay="SourceTypeDisplay5", TrackingNo="TrackingNo5", TransName="TransName5", TransNo="TransNo5", UnknownShipmentFlag="UnknownShipmentFlag5", UploadOpe="UploadOpe5", UploadStatus="失敗", VendorName="VendorName5", WarehouseProcessType=5, WarehouseProcessTypeText="WarehouseProcessTypeText5" }

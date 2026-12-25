@@ -1,0 +1,48 @@
+﻿## ExportExcel(BatchSearchTaxRequest request)
+範例資料 => Exception: 查詢失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)
+範例資料 => Exception: 查詢失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)
+範例資料 => Exception: 查詢失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)
+## ToDecimal(Nullable<Int32> value)
+null => null
+-1 => -1
+0 => 0
+1 => 1
+4 => 4
+5 => 5
+1234 => 1234
+100000 => 100000
+## ToDecimal(String value)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12.5
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## BuildCompositeKey(String left, String right)
+"left1", "right1" => "left1|right1"
+"left2", "right2" => "left2|right2"
+"left3", "right3" => "left3|right3"

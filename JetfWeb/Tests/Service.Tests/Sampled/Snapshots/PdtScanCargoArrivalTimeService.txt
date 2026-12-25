@@ -1,0 +1,48 @@
+﻿## NeedValidateTransArrivalTime(String transName)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## CreateStringListTable(List<String> values)
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+## ToDetails(String transName, List<PdtScanCargoArrivalTimeQueryRow> rows)
+範例資料 => 
+- { ArrivalTime=2026-01-04 09:23:00, ArrivedCount=1, TransName="transName1", UpdateArrivalTime=2026-01-04 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe3" }
+- { ArrivalTime=2026-01-03 09:23:00, ArrivedCount=1, TransName="transName1", UpdateArrivalTime=2026-01-03 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe2" }
+- { ArrivalTime=2026-01-02 09:23:00, ArrivedCount=1, TransName="transName1", UpdateArrivalTime=2026-01-02 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe1" }
+範例資料 => 
+- { ArrivalTime=2026-01-05 09:23:00, ArrivedCount=1, TransName="transName2", UpdateArrivalTime=2026-01-05 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe4" }
+- { ArrivalTime=2026-01-04 09:23:00, ArrivedCount=1, TransName="transName2", UpdateArrivalTime=2026-01-04 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe3" }
+- { ArrivalTime=2026-01-03 09:23:00, ArrivedCount=1, TransName="transName2", UpdateArrivalTime=2026-01-03 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe2" }
+範例資料 => 
+- { ArrivalTime=2026-01-06 09:23:00, ArrivedCount=1, TransName="transName3", UpdateArrivalTime=2026-01-06 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe5" }
+- { ArrivalTime=2026-01-05 09:23:00, ArrivedCount=1, TransName="transName3", UpdateArrivalTime=2026-01-05 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe4" }
+- { ArrivalTime=2026-01-04 09:23:00, ArrivedCount=1, TransName="transName3", UpdateArrivalTime=2026-01-04 09:52:00, UpdateArrivalTimeOpe="UpdateArrivalTimeOpe3" }

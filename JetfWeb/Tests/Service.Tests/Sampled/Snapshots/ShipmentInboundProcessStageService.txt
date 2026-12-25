@@ -1,0 +1,24 @@
+﻿## ValidateAndNormalizeRequest(ShipmentInboundProcessStageSaveRequest request)
+範例資料 => NewTrackingNo
+範例資料 => TransferFromOriginal
+範例資料 => ReturnToSite
+## NormalizeFieldsWithoutProcessType(ShipmentInboundProcessStageSaveRequest request)
+範例資料 => request: { CcFee=0, Cod=0, Fee=0, FreightFee=0, Id=176, ProcessType=1, Remark="Remark1", ReturnReason="ReturnReason1", Tax=0, TrackingNo="TrackingNo1" }
+範例資料 => request: { CcFee=0, Cod=0, Fee=0, FreightFee=0, Id=276, ProcessType=2, Remark="Remark2", ReturnReason="ReturnReason2", Tax=0, TrackingNo="TrackingNo2" }
+範例資料 => request: { CcFee=0, Cod=0, Fee=0, FreightFee=0, Id=376, ProcessType=3, Remark="Remark3", ReturnReason="ReturnReason3", Tax=0, TrackingNo="TrackingNo3" }
+## NormalizeFieldsByProcessType(ShipmentInboundProcessStageSaveRequest request, ShipmentInboundProcessType processType)
+範例資料 => request: { CcFee=150, Cod=184, Fee=178, FreightFee=120, FreightPayerNo=1, Id=176, ProcessImporter="ProcessImporter1", ProcessImporterAddr="ProcessImporterAddr1", ProcessImporterPhone="ProcessImporterPhone1", ProcessTransNo=1, ProcessType=1, Remark="Remark1", ReturnReason="ReturnReason1", Tax=110, TrackingNo="TrackingNo1" }
+範例資料 => request: { CcFee=0, Cod=0, Fee=278, FreightFee=0, Id=276, ProcessType=2, Remark="Remark2", ReturnReason="ReturnReason2", Tax=0, TrackingNo="TrackingNo2" }
+範例資料 => request: { CcFee=0, Cod=0, Fee=378, FreightFee=0, Id=376, ProcessType=3, Remark="Remark3", ReturnReason="ReturnReason3", Tax=0, TrackingNo="TrackingNo3" }
+## ValidateRequiredFields(ShipmentInboundProcessStageSaveRequest request, ShipmentInboundProcessType processType)
+範例資料 => request: { CarNo="CarNo1", CcFee=150, Cod=184, Fee=178, FreightFee=115, FreightPayerNo=1, Id=176, PickupTime="PickupTime1", ProcessImporter="ProcessImporter1", ProcessImporterAddr="ProcessImporterAddr1", ProcessImporterPhone="ProcessImporterPhone1", ProcessTransNo=1, ProcessType=1, Remark="Remark1", ReturnReason="ReturnReason1", StoreCode="StoreCode1", StoreName="StoreName1", Tax=110, TrackingNo="TrackingNo1" }
+範例資料 => request: { CarNo="CarNo2", CcFee=250, Cod=284, Fee=278, FreightFee=215, FreightPayerNo=2, Id=276, PickupTime="PickupTime2", ProcessImporter="ProcessImporter2", ProcessImporterAddr="ProcessImporterAddr2", ProcessImporterPhone="ProcessImporterPhone2", ProcessTransNo=2, ProcessType=2, Remark="Remark2", ReturnReason="ReturnReason2", StoreCode="StoreCode2", StoreName="StoreName2", Tax=210, TrackingNo="TrackingNo2" }
+範例資料 => request: { CarNo="CarNo3", CcFee=350, Cod=384, Fee=378, FreightFee=315, FreightPayerNo=3, Id=376, PickupTime="PickupTime3", ProcessImporter="ProcessImporter3", ProcessImporterAddr="ProcessImporterAddr3", ProcessImporterPhone="ProcessImporterPhone3", ProcessTransNo=3, ProcessType=3, Remark="Remark3", ReturnReason="ReturnReason3", StoreCode="StoreCode3", StoreName="StoreName3", Tax=310, TrackingNo="TrackingNo3" }
+## ParseSearchDate(String value, String fieldName)
+"value1", "fieldName1" => Exception: fieldName1格式錯誤，請使用 yyyy-MM-dd
+"value2", "fieldName2" => Exception: fieldName2格式錯誤，請使用 yyyy-MM-dd
+"value3", "fieldName3" => Exception: fieldName3格式錯誤，請使用 yyyy-MM-dd
+## BuildStageModel(ShipmentInboundProcessStageEntity entity)
+範例資料 => { CcFee=150, Cod=184, CollectionTotalAmount=737, CreatedOpe="CreatedOpe1", CreatedTime=2026-01-02 08:58:00, Fee=178, FreightFee=115, Id=176, MatchTimie=2026-01-02 08:57:00, ProcessType=NewTrackingNo, ProcessTypeName="開新單號重出", Remark="Remark1", ReturnReason="ReturnReason1", Tax=110, TrackingNo="TrackingNo1" }
+範例資料 => { CcFee=250, Cod=284, CollectionTotalAmount=1237, CreatedOpe="CreatedOpe2", CreatedTime=2026-01-03 08:58:00, Fee=278, FreightFee=215, Id=276, MatchTimie=2026-01-03 08:57:00, ProcessType=TransferFromOriginal, ProcessTypeName="原單轉出", Remark="Remark2", ReturnReason="ReturnReason2", Tax=210, TrackingNo="TrackingNo2" }
+範例資料 => { CcFee=350, Cod=384, CollectionTotalAmount=1737, CreatedOpe="CreatedOpe3", CreatedTime=2026-01-04 08:58:00, Fee=378, FreightFee=315, Id=376, MatchTimie=2026-01-04 08:57:00, ProcessType=ReturnToSite, ProcessTypeName="退回現場", Remark="Remark3", ReturnReason="ReturnReason3", Tax=310, TrackingNo="TrackingNo3" }

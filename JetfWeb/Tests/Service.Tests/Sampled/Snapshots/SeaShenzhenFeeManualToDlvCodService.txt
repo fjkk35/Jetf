@@ -1,0 +1,82 @@
+﻿## ExportTemplate()
+ => [金額人工調整範例]
+1: "託運單號(條碼號)" | "到付运费金额" | "税金金额" | "税金手续费"
+2: "SF123456789" | 100 | 50 | 10
+## GetHeaderMap(ISheet sheet, out Int32 headerRowIndex)
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：託運單號(條碼號)、到付运费金额、税金金额、税金手续费
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：託運單號(條碼號)、到付运费金额、税金金额、税金手续费
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：託運單號(條碼號)、到付运费金额、税金金额、税金手续费
+## GetCellValue(IRow row, Dictionary<String, Int32> headerMap, String headerName)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## AreAmountsBlank(SeaShenzhenFeeManualToDlvCodUploadRow item)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## ParseAmount(String text)
+null => 0
+"" => 0
+" " => 0
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => null
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## NullIfEmpty(String text)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## AddValidationError(SeaShenzhenFeeManualToDlvCodUploadRow item, String fieldName, String reason)
+範例資料 => item: { Cod=184, CodText="CodText1", DlvInv="DlvInv1", FailFieldName="FailFieldName1、fieldName1", FailReason="FailReason1；fieldName1：reason1", Fee=178, FeeText="FeeText1", RowNo=116, Tax=110, TaxText="TaxText1", TrackingNo="TrackingNo1", UploadStatus="失敗" }
+範例資料 => item: { Cod=284, CodText="CodText2", DlvInv="DlvInv2", FailFieldName="FailFieldName2、fieldName2", FailReason="FailReason2；fieldName2：reason2", Fee=278, FeeText="FeeText2", RowNo=216, Tax=210, TaxText="TaxText2", TrackingNo="TrackingNo2", UploadStatus="失敗" }
+範例資料 => item: { Cod=384, CodText="CodText3", DlvInv="DlvInv3", FailFieldName="FailFieldName3、fieldName3", FailReason="FailReason3；fieldName3：reason3", Fee=378, FeeText="FeeText3", RowNo=316, Tax=310, TaxText="TaxText3", TrackingNo="TrackingNo3", UploadStatus="失敗" }

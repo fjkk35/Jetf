@@ -1,0 +1,101 @@
+﻿## GetSignOutDateList(List<CustWorkLoadDetailModel> details, String transName, String mainnumber)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetSignOutTimeList(List<CustWorkLoadDetailModel> details, String transName, String mainnumber, String lineCode)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetArrivalTimeList(List<CustWorkLoadDetailModel> details, String transName, String mainnumber, String lineCode)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## CalculateCustWorkLoadDetailsData(List<CustWorkLoadDetailModel> details)
+範例資料 => 
+- { ArrivalTime="ArrivalTime1", BlNo="BlNo1", ClearanceType="", CustName="CustName1", LineCode="LineCode1", Mainnumber="Mainnumber1", Remark="Remark1", SignInTime=2026-01-02 08:43:00, SignOutTime=2026-01-02 09:15:00, TransName="TransName1" }
+- { ArrivalTime="ArrivalTime2", BlNo="BlNo2", ClearanceType="", CustName="CustName2", LineCode="LineCode2", Mainnumber="Mainnumber2", Remark="Remark2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+範例資料 => 
+- { ArrivalTime="ArrivalTime2", BlNo="BlNo2", ClearanceType="", CustName="CustName2", LineCode="LineCode2", Mainnumber="Mainnumber2", Remark="Remark2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", BlNo="BlNo4", ClearanceType="", CustName="CustName4", LineCode="LineCode4", Mainnumber="Mainnumber4", Remark="Remark4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, TransName="TransName4" }
+範例資料 => 
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", BlNo="BlNo4", ClearanceType="", CustName="CustName4", LineCode="LineCode4", Mainnumber="Mainnumber4", Remark="Remark4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, TransName="TransName4" }
+- { ArrivalTime="ArrivalTime5", BlNo="BlNo5", ClearanceType="", CustName="CustName5", LineCode="LineCode5", Mainnumber="Mainnumber5", Remark="Remark5", SignInTime=2026-01-06 08:43:00, SignOutTime=2026-01-06 09:15:00, TransName="TransName5" }
+## CreateCustWorkLoadReportSheetHeader(IWorkbook workbook, String sheetName, String sDate, String eDate)
+範例資料 => [sheetName1]
+1: "sDate1 13:00-eDate112:59sheetName1"
+3: "Fl" | "Lm" | "CC Agent" | "EC/SC" | "P/T" | "Pu date" | "Mawbs" | "Service code" | "原單袋數" | "原單件數" | "GW" | "Ctns" | "Pcs" | "GW" | "VW(RCL)" | "Chargeble Weight" | "Ori." | "Transit Airport" | "Dest." | "ETA" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch E" | "CTNS" | "ATA" | "Batch F" | "CTNS" | "ATA" | "Batch G" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "1st release date" | "1st releas" | "2nd release date" | "2nd releas" | "3rd release date" | "3rd release ctns" | "4th release date" | "4th releas" | "5th release date" | "5th relea" | "6th release date" | "6th releas" | "7th release date" | "7th release" | "8th release date" | "8th release" | "9th release date" | "9th release ctns" | "10th release date" | "10th release ctns" | "10th release date" | "10th release ctns" | "11th release date" | "11th release ctns" | "1st DLV" | "1st CTNS" | "2nd DLV" | "2nd CTNS" | "3rd DLV" | "3rd CTNS" | "4th DLV" | "4th CTNS" | "5th DLV" | "5th CTNS" | "6th DLV" | "6th CTNS" | "7th DLV" | "7th CTNS" | "8th DLV" | "8th CTNS" | "9th DLV" | "9th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "C3" | "未見" | "B6D/A03" | "B6E" | "異常" | "總件數" | "落地" | "清出" | "交倉" | "問題"
+合併: A1:K2
+範例資料 => [sheetName2]
+1: "sDate2 13:00-eDate212:59sheetName2"
+3: "Fl" | "Lm" | "CC Agent" | "EC/SC" | "P/T" | "Pu date" | "Mawbs" | "Service code" | "原單袋數" | "原單件數" | "GW" | "Ctns" | "Pcs" | "GW" | "VW(RCL)" | "Chargeble Weight" | "Ori." | "Transit Airport" | "Dest." | "ETA" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch E" | "CTNS" | "ATA" | "Batch F" | "CTNS" | "ATA" | "Batch G" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "1st release date" | "1st releas" | "2nd release date" | "2nd releas" | "3rd release date" | "3rd release ctns" | "4th release date" | "4th releas" | "5th release date" | "5th relea" | "6th release date" | "6th releas" | "7th release date" | "7th release" | "8th release date" | "8th release" | "9th release date" | "9th release ctns" | "10th release date" | "10th release ctns" | "10th release date" | "10th release ctns" | "11th release date" | "11th release ctns" | "1st DLV" | "1st CTNS" | "2nd DLV" | "2nd CTNS" | "3rd DLV" | "3rd CTNS" | "4th DLV" | "4th CTNS" | "5th DLV" | "5th CTNS" | "6th DLV" | "6th CTNS" | "7th DLV" | "7th CTNS" | "8th DLV" | "8th CTNS" | "9th DLV" | "9th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "C3" | "未見" | "B6D/A03" | "B6E" | "異常" | "總件數" | "落地" | "清出" | "交倉" | "問題"
+合併: A1:K2
+範例資料 => [sheetName3]
+1: "sDate3 13:00-eDate312:59sheetName3"
+3: "Fl" | "Lm" | "CC Agent" | "EC/SC" | "P/T" | "Pu date" | "Mawbs" | "Service code" | "原單袋數" | "原單件數" | "GW" | "Ctns" | "Pcs" | "GW" | "VW(RCL)" | "Chargeble Weight" | "Ori." | "Transit Airport" | "Dest." | "ETA" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch E" | "CTNS" | "ATA" | "Batch F" | "CTNS" | "ATA" | "Batch G" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "Batch A" | "CTNS" | "ATA" | "Batch B" | "CTNS" | "ATA" | "Batch C" | "CTNS" | "ATA" | "Batch D" | "CTNS" | "ATA" | "1st release date" | "1st releas" | "2nd release date" | "2nd releas" | "3rd release date" | "3rd release ctns" | "4th release date" | "4th releas" | "5th release date" | "5th relea" | "6th release date" | "6th releas" | "7th release date" | "7th release" | "8th release date" | "8th release" | "9th release date" | "9th release ctns" | "10th release date" | "10th release ctns" | "10th release date" | "10th release ctns" | "11th release date" | "11th release ctns" | "1st DLV" | "1st CTNS" | "2nd DLV" | "2nd CTNS" | "3rd DLV" | "3rd CTNS" | "4th DLV" | "4th CTNS" | "5th DLV" | "5th CTNS" | "6th DLV" | "6th CTNS" | "7th DLV" | "7th CTNS" | "8th DLV" | "8th CTNS" | "9th DLV" | "9th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "10th DLV" | "10th CTNS" | "C3" | "未見" | "B6D/A03" | "B6E" | "異常" | "總件數" | "落地" | "清出" | "交倉" | "問題"
+合併: A1:K2
+## CreateCustWorkLoadDetailsSheetHeader(IWorkbook workbook, String sheetName)
+範例資料 => [sheetName1]
+1: "客戶" | "主提單號" | "袋號" | "派件公司" | "通關方式" | "進倉時間" | "出倉時間" | "異常類別" | "渠道代码" | "交倉時間"
+範例資料 => [sheetName2]
+1: "客戶" | "主提單號" | "袋號" | "派件公司" | "通關方式" | "進倉時間" | "出倉時間" | "異常類別" | "渠道代码" | "交倉時間"
+範例資料 => [sheetName3]
+1: "客戶" | "主提單號" | "袋號" | "派件公司" | "通關方式" | "進倉時間" | "出倉時間" | "異常類別" | "渠道代码" | "交倉時間"
+## WriteBatchDataWithFallback(IRow row, List<SignOutTimeModel> signOutTimeList, String transName, Int32 startCol, Int32 maxBatchCount, Int32 hoursOffset)
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 106 |  | 206 |  | 306
+; signOutTimeList: 
+- { ArrivalTime="ArrivalTime1", Mainnumber="Mainnumber1", SignOutTime=2026-01-02 09:15:00, TotalBlNo=106, TransName="TransName1" }
+- { ArrivalTime="ArrivalTime2", Mainnumber="Mainnumber2", SignOutTime=2026-01-03 09:15:00, TotalBlNo=206, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", Mainnumber="Mainnumber3", SignOutTime=2026-01-04 09:15:00, TotalBlNo=306, TransName="TransName3" }
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 206 |  | 306 |  | 406
+; signOutTimeList: 
+- { ArrivalTime="ArrivalTime2", Mainnumber="Mainnumber2", SignOutTime=2026-01-03 09:15:00, TotalBlNo=206, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", Mainnumber="Mainnumber3", SignOutTime=2026-01-04 09:15:00, TotalBlNo=306, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", Mainnumber="Mainnumber4", SignOutTime=2026-01-05 09:15:00, TotalBlNo=406, TransName="TransName4" }
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 306 |  | 406 |  | 506
+; signOutTimeList: 
+- { ArrivalTime="ArrivalTime3", Mainnumber="Mainnumber3", SignOutTime=2026-01-04 09:15:00, TotalBlNo=306, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", Mainnumber="Mainnumber4", SignOutTime=2026-01-05 09:15:00, TotalBlNo=406, TransName="TransName4" }
+- { ArrivalTime="ArrivalTime5", Mainnumber="Mainnumber5", SignOutTime=2026-01-06 09:15:00, TotalBlNo=506, TransName="TransName5" }
+## GetBatchTimeText(SignOutTimeModel signOutTime, String transName, Int32 hoursOffset)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## WriteDataToCustWorkLoadDetailsSheet(ISheet sheet, List<CustWorkLoadDetailsSheetRowModel> rows, out Int32 rowCount)
+範例資料 => sheet: [sheet]
+1: "CustName1" | "Mainnumber1" | "BlNo1" | "TransName1" | "ClearanceType1" | "2026/1/2 08:43" | "2026/1/2 09:15" | "Remark1" | "LineCode1" | "ArrivalTime1"
+2: "CustName2" | "Mainnumber2" | "BlNo2" | "TransName2" | "ClearanceType2" | "2026/1/3 08:43" | "2026/1/3 09:15" | "Remark2" | "LineCode2" | "ArrivalTime2"
+3: "CustName3" | "Mainnumber3" | "BlNo3" | "TransName3" | "ClearanceType3" | "2026/1/4 08:43" | "2026/1/4 09:15" | "Remark3" | "LineCode3" | "ArrivalTime3"
+; rows: 
+- { ArrivalTime="ArrivalTime1", BlNo="BlNo1", ClearanceType="ClearanceType1", CustName="CustName1", LineCode="LineCode1", Mainnumber="Mainnumber1", Remark="Remark1", SignInTime=2026-01-02 08:43:00, SignOutTime=2026-01-02 09:15:00, TransName="TransName1" }
+- { ArrivalTime="ArrivalTime2", BlNo="BlNo2", ClearanceType="ClearanceType2", CustName="CustName2", LineCode="LineCode2", Mainnumber="Mainnumber2", Remark="Remark2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="ClearanceType3", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+範例資料 => sheet: [sheet]
+1: "CustName2" | "Mainnumber2" | "BlNo2" | "TransName2" | "ClearanceType2" | "2026/1/3 08:43" | "2026/1/3 09:15" | "Remark2" | "LineCode2" | "ArrivalTime2"
+2: "CustName3" | "Mainnumber3" | "BlNo3" | "TransName3" | "ClearanceType3" | "2026/1/4 08:43" | "2026/1/4 09:15" | "Remark3" | "LineCode3" | "ArrivalTime3"
+3: "CustName4" | "Mainnumber4" | "BlNo4" | "TransName4" | "ClearanceType4" | "2026/1/5 08:43" | "2026/1/5 09:15" | "Remark4" | "LineCode4" | "ArrivalTime4"
+; rows: 
+- { ArrivalTime="ArrivalTime2", BlNo="BlNo2", ClearanceType="ClearanceType2", CustName="CustName2", LineCode="LineCode2", Mainnumber="Mainnumber2", Remark="Remark2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, TransName="TransName2" }
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="ClearanceType3", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", BlNo="BlNo4", ClearanceType="ClearanceType4", CustName="CustName4", LineCode="LineCode4", Mainnumber="Mainnumber4", Remark="Remark4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, TransName="TransName4" }
+範例資料 => sheet: [sheet]
+1: "CustName3" | "Mainnumber3" | "BlNo3" | "TransName3" | "ClearanceType3" | "2026/1/4 08:43" | "2026/1/4 09:15" | "Remark3" | "LineCode3" | "ArrivalTime3"
+2: "CustName4" | "Mainnumber4" | "BlNo4" | "TransName4" | "ClearanceType4" | "2026/1/5 08:43" | "2026/1/5 09:15" | "Remark4" | "LineCode4" | "ArrivalTime4"
+3: "CustName5" | "Mainnumber5" | "BlNo5" | "TransName5" | "ClearanceType5" | "2026/1/6 08:43" | "2026/1/6 09:15" | "Remark5" | "LineCode5" | "ArrivalTime5"
+; rows: 
+- { ArrivalTime="ArrivalTime3", BlNo="BlNo3", ClearanceType="ClearanceType3", CustName="CustName3", LineCode="LineCode3", Mainnumber="Mainnumber3", Remark="Remark3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, TransName="TransName3" }
+- { ArrivalTime="ArrivalTime4", BlNo="BlNo4", ClearanceType="ClearanceType4", CustName="CustName4", LineCode="LineCode4", Mainnumber="Mainnumber4", Remark="Remark4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, TransName="TransName4" }
+- { ArrivalTime="ArrivalTime5", BlNo="BlNo5", ClearanceType="ClearanceType5", CustName="CustName5", LineCode="LineCode5", Mainnumber="Mainnumber5", Remark="Remark5", SignInTime=2026-01-06 08:43:00, SignOutTime=2026-01-06 09:15:00, TransName="TransName5" }
+## FormatDateTime(Nullable<DateTime> dateTime)
+2026-01-02 09:07:00 => "2026/1/2 09:07"
+2026-01-03 09:07:00 => "2026/1/3 09:07"
+2026-01-04 09:07:00 => "2026/1/4 09:07"
+## FormatWarehouseTimeLabel(String transName, DateTime dateTime)
+"transName1", 2026-01-02 09:07:00 => "transName1-01/02 AM"
+"transName2", 2026-01-03 09:07:00 => "transName2-01/03 AM"
+"transName3", 2026-01-04 09:07:00 => "transName3-01/04 AM"

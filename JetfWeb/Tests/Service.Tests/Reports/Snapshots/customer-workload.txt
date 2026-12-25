@@ -1,0 +1,9 @@
+﻿報表一
+- { CustName="客戶一", ErrorBlNo="C3：B1 未見：B2 A03：B3 B6F：B4", Mainnumber="M1", SignOutDateList=
+    - { SignOutTime=2026-01-02 14:00:00, TotalBlNo=4 }, TotalA03BlNo=1, TotalB6FBlNo=1, TotalBlNo=5, TotalC3BlNo=1, TotalGW=9, TotalInBlNo=5, TotalNoBlNo=1, TotalOutBlNo=4, TotalPiece=6, TransName="新竹", TransNo=1 }
+報表二
+- { CustName="客戶一", LineCode="L1", Mainnumber="M1", SignOutTimeList=
+    - { Mainnumber="M1", SignOutTime=2026-01-02 14:00:00, TotalBlNo=1, TransName="新竹" }, TotalBlNo=2, TransName="新竹", TransNo=1 }
+- { CustName="客戶一", LineCode="L2", Mainnumber="M1", SignOutTimeList=
+    - { Mainnumber="M1", SignOutTime=2026-01-02 14:03:00, TotalBlNo=3, TransName="新竹" }, TotalBlNo=3, TransName="新竹", TransNo=1 }
+報表二超出日期(空)

@@ -1,0 +1,47 @@
+﻿## GetDateReportSheet(IWorkbook workbook, List<TransferBagReportModel> list)
+範例資料 => [日期統計表]
+1: "日期" | "早班" | "晚班" | "合計"
+2: "01月02日" | 0 | 0 | 131
+3: "01月03日" | 0 | 0 | 231
+4: "01月04日" | 0 | 0 | 331
+範例資料 => [日期統計表]
+1: "日期" | "早班" | "晚班" | "合計"
+2: "01月03日" | 0 | 0 | 231
+3: "01月04日" | 0 | 0 | 331
+4: "01月05日" | 0 | 0 | 431
+範例資料 => [日期統計表]
+1: "日期" | "早班" | "晚班" | "合計"
+2: "01月04日" | 0 | 0 | 331
+3: "01月05日" | 0 | 0 | 431
+4: "01月06日" | 0 | 0 | 531
+## GetCustomerReportSheet(IWorkbook workbook, String sheetName, List<TransferBagReportModel> list)
+範例資料 => [sheetName1]
+1: "交接單統計表"
+2: "派件公司" | "客戶" | "件數"
+3: "TransName1" | "DespatchName1" | 131
+4: "小計" |  | 131
+5: "TransName2" | "DespatchName2" | 231
+6: "小計" |  | 231
+7: "TransName3" | "DespatchName3" | 331
+8: "小計" |  | 331
+合併: A1:C1
+範例資料 => [sheetName2]
+1: "交接單統計表"
+2: "派件公司" | "客戶" | "件數"
+3: "TransName2" | "DespatchName2" | 231
+4: "小計" |  | 231
+5: "TransName3" | "DespatchName3" | 331
+6: "小計" |  | 331
+7: "TransName4" | "DespatchName4" | 431
+8: "小計" |  | 431
+合併: A1:C1
+範例資料 => [sheetName3]
+1: "交接單統計表"
+2: "派件公司" | "客戶" | "件數"
+3: "TransName3" | "DespatchName3" | 331
+4: "小計" |  | 331
+5: "TransName4" | "DespatchName4" | 431
+6: "小計" |  | 431
+7: "TransName5" | "DespatchName5" | 531
+8: "小計" |  | 531
+合併: A1:C1

@@ -1,0 +1,20 @@
+﻿## BlShape(UInt32 id, String name, CT_ShapeProperties properties)
+111, "name1", null => { fLocksText=false, fPublished=false, nvSpPr={ cNvPr={ descr="", descrSpecified=false, hidden=false, hiddenSpecified=false, id=111, name="name1" }, cNvSpPr={ txBox=false } } }
+211, "name2", null => { fLocksText=false, fPublished=false, nvSpPr={ cNvPr={ descr="", descrSpecified=false, hidden=false, hiddenSpecified=false, id=211, name="name2" }, cNvSpPr={ txBox=false } } }
+311, "name3", null => { fLocksText=false, fPublished=false, nvSpPr={ cNvPr={ descr="", descrSpecified=false, hidden=false, hiddenSpecified=false, id=311, name="name3" }, cNvSpPr={ txBox=false } } }
+## BlProperties(ST_ShapeType type, CT_Transform2D transform, Int32 width, Boolean dashed)
+none, null, 159, true => { bwMode=none, bwModeSpecified=false, ln={ algn=NONE, algnSpecified=false, cap=NONE, capSpecified=false, cmpd=NONE, cmpdSpecified=false, prstDash={ val=dash, valSpecified=false }, solidFill={ srgbClr={ ItemsElementName=..., val=byte[3] } }, w=159, wSpecified=true }, noFill={  }, prstGeom={ avLst={  }, prst=none } }
+line, null, 259, false => { bwMode=none, bwModeSpecified=false, ln={ algn=NONE, algnSpecified=false, cap=NONE, capSpecified=false, cmpd=NONE, cmpdSpecified=false, solidFill={ srgbClr={ ItemsElementName=..., val=byte[3] } }, w=259, wSpecified=true }, noFill={  }, prstGeom={ avLst={  }, prst=line } }
+lineInv, null, 359, true => { bwMode=none, bwModeSpecified=false, ln={ algn=NONE, algnSpecified=false, cap=NONE, capSpecified=false, cmpd=NONE, cmpdSpecified=false, prstDash={ val=dash, valSpecified=false }, solidFill={ srgbClr={ ItemsElementName=..., val=byte[3] } }, w=359, wSpecified=true }, noFill={  }, prstGeom={ avLst={  }, prst=lineInv } }
+## BlMarker(Int32 column, Int64 columnOffset, Int32 row, Int64 rowOffset)
+172, 108, 153, 186 => { col=172, colOff=108, row=153, rowOff=186 }
+272, 208, 253, 286 => { col=272, colOff=208, row=253, rowOff=286 }
+372, 308, 353, 386 => { col=372, colOff=308, row=353, rowOff=386 }
+## BlTransform(Int64 x, Int64 y, Int64 width, Int64 height, Boolean flipH, Boolean flipV)
+123, 124, 159, 151, true, true => { ext={ cx=159, cy=151 }, flipH=true, flipV=true, off={ x=123, y=124 }, rot=0 }
+223, 224, 259, 251, false, false => { ext={ cx=259, cy=251 }, flipH=false, flipV=false, off={ x=223, y=224 }, rot=0 }
+323, 324, 359, 351, true, true => { ext={ cx=359, cy=351 }, flipH=true, flipV=true, off={ x=323, y=324 }, rot=0 }
+## Rich(ISheet sheet, String address, String text, Int32[] lengths, Int32[] fontIndices, ICellStyle[] styles)
+範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。
+範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。
+範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。

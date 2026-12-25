@@ -1,0 +1,156 @@
+﻿## GetData(SeaShenzhenFeeQueryRequest request)
+範例資料 => Exception: 日期格式錯誤
+範例資料 => Exception: 日期格式錯誤
+範例資料 => Exception: 日期格式錯誤
+## ExportExcel(SeaShenzhenFeeQueryRequest request)
+範例資料 => Exception: 日期格式錯誤
+範例資料 => Exception: 日期格式錯誤
+範例資料 => Exception: 日期格式錯誤
+## NullIfEmpty(String value)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## NormalizeDataDate(String value)
+null => null
+"" => null
+" " => null
+"0" => Exception: 日期格式錯誤
+"1" => Exception: 日期格式錯誤
+"-1" => Exception: 日期格式錯誤
+" 12 " => Exception: 日期格式錯誤
+"12.5" => "20261205"
+"1,234" => "02340101"
+"1e3" => Exception: 日期格式錯誤
+"abc" => Exception: 日期格式錯誤
+"Y" => Exception: 日期格式錯誤
+"N" => Exception: 日期格式錯誤
+"C" => Exception: 日期格式錯誤
+"D" => Exception: 日期格式錯誤
+"2026-01-02" => "20260102"
+"2026/1/2" => "20260102"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "20260102"
+"2026-02-30" => "20260230"
+"中文 測試" => Exception: 日期格式錯誤
+"全形１２" => Exception: 日期格式錯誤
+"TACT" => Exception: 日期格式錯誤
+"ftz" => Exception: 日期格式錯誤
+"海運" => Exception: 日期格式錯誤
+"空運" => Exception: 日期格式錯誤
+"0912345678" => Exception: 日期格式錯誤
+"a,b\r\nc a" => Exception: 日期格式錯誤
+"A/B:C*D" => Exception: 日期格式錯誤
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => Exception: 日期格式錯誤
+## FormatDataDate(String value)
+null => null
+"" => null
+" " => null
+"0" => Exception: 日期格式錯誤
+"1" => Exception: 日期格式錯誤
+"-1" => Exception: 日期格式錯誤
+" 12 " => Exception: 日期格式錯誤
+"12.5" => "2026-12-05"
+"1,234" => "0234-01-01"
+"1e3" => Exception: 日期格式錯誤
+"abc" => Exception: 日期格式錯誤
+"Y" => Exception: 日期格式錯誤
+"N" => Exception: 日期格式錯誤
+"C" => Exception: 日期格式錯誤
+"D" => Exception: 日期格式錯誤
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026-01-02"
+"20260102" => "2026-01-02"
+"2026/01/02 13:45" => "2026-01-02"
+"2026-02-30" => "20260230"
+"中文 測試" => Exception: 日期格式錯誤
+"全形１２" => Exception: 日期格式錯誤
+"TACT" => Exception: 日期格式錯誤
+"ftz" => Exception: 日期格式錯誤
+"海運" => Exception: 日期格式錯誤
+"空運" => Exception: 日期格式錯誤
+"0912345678" => Exception: 日期格式錯誤
+"a,b\r\nc a" => Exception: 日期格式錯誤
+"A/B:C*D" => Exception: 日期格式錯誤
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => Exception: 日期格式錯誤
+## GetCustomerName(String customerCode, Dictionary<String, String> customerNameLookup)
+範例資料 => "customerCode1"
+範例資料 => "customerCode2"
+範例資料 => "customerCode3"
+## GetTaxPaymentDisplay(String includeTax)
+null => ""
+"" => ""
+" " => ""
+"0" => "包稅"
+"1" => "不包稅"
+"-1" => ""
+" 12 " => ""
+"12.5" => ""
+"1,234" => ""
+"1e3" => ""
+"abc" => ""
+"Y" => ""
+"N" => ""
+"C" => "不包稅"
+"D" => ""
+"2026-01-02" => ""
+"2026/1/2" => ""
+"20260102" => ""
+"2026/01/02 13:45" => ""
+"2026-02-30" => ""
+"中文 測試" => ""
+"全形１２" => ""
+"TACT" => ""
+"ftz" => ""
+"海運" => ""
+"空運" => ""
+"0912345678" => ""
+"a,b\r\nc a" => ""
+"A/B:C*D" => ""
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => ""
+## GetDataTypeDescription(SeaShenzhenTaxDataType dataType)
+Jetf => "捷豐"
+Shenzhen => "新遞"
+Yiguang => "億光行"
+## CreateWorkbook(IEnumerable<SeaShenzhenFeeQueryRow> rows)
+範例資料 => [稅金資料查詢]
+1: "序號" | "日期" | "客戶" | "報關行" | "派件公司" | "分提單號" | "物流貨號" | "稅金支付方式" | "稅金" | "到付款" | "手續費" | "物流代收金額"
+2: 1 | "DataDateText1" | "CustomerName1" | "DataTypeDisplay1" | "DlvCom1" | "TrackingNo1" | "DlvInv1" | "IncludeTaxDisplay1" | 110 | 184 | 178 | 188
+3: 2 | "DataDateText2" | "CustomerName2" | "DataTypeDisplay2" | "DlvCom2" | "TrackingNo2" | "DlvInv2" | "IncludeTaxDisplay2" | 210 | 284 | 278 | 288
+4: 3 | "DataDateText3" | "CustomerName3" | "DataTypeDisplay3" | "DlvCom3" | "TrackingNo3" | "DlvInv3" | "IncludeTaxDisplay3" | 310 | 384 | 378 | 388
+範例資料 => [稅金資料查詢]
+1: "序號" | "日期" | "客戶" | "報關行" | "派件公司" | "分提單號" | "物流貨號" | "稅金支付方式" | "稅金" | "到付款" | "手續費" | "物流代收金額"
+2: 1 | "DataDateText2" | "CustomerName2" | "DataTypeDisplay2" | "DlvCom2" | "TrackingNo2" | "DlvInv2" | "IncludeTaxDisplay2" | 210 | 284 | 278 | 288
+3: 2 | "DataDateText3" | "CustomerName3" | "DataTypeDisplay3" | "DlvCom3" | "TrackingNo3" | "DlvInv3" | "IncludeTaxDisplay3" | 310 | 384 | 378 | 388
+4: 3 | "DataDateText4" | "CustomerName4" | "DataTypeDisplay4" | "DlvCom4" | "TrackingNo4" | "DlvInv4" | "IncludeTaxDisplay4" | 410 | 484 | 478 | 488
+範例資料 => [稅金資料查詢]
+1: "序號" | "日期" | "客戶" | "報關行" | "派件公司" | "分提單號" | "物流貨號" | "稅金支付方式" | "稅金" | "到付款" | "手續費" | "物流代收金額"
+2: 1 | "DataDateText3" | "CustomerName3" | "DataTypeDisplay3" | "DlvCom3" | "TrackingNo3" | "DlvInv3" | "IncludeTaxDisplay3" | 310 | 384 | 378 | 388
+3: 2 | "DataDateText4" | "CustomerName4" | "DataTypeDisplay4" | "DlvCom4" | "TrackingNo4" | "DlvInv4" | "IncludeTaxDisplay4" | 410 | 484 | 478 | 488
+4: 3 | "DataDateText5" | "CustomerName5" | "DataTypeDisplay5" | "DlvCom5" | "TrackingNo5" | "DlvInv5" | "IncludeTaxDisplay5" | 510 | 584 | 578 | 588

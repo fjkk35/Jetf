@@ -1,0 +1,34 @@
+﻿## ExportTemplate()
+ => [稅金物流貨號調整範例]
+1: "分提單號" | "舊物流貨號" | "新物流貨號"
+2: "T123456789" | "OLD123456" | "NEW123456"
+## GetColumnIndexes(IRow headerRow)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ValidateRows(List<ReconciliationTaxDlvInvAdjustmentUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { IsSuccess=true, NewDlvInv="NewDlvInv1", OldDlvInv="OldDlvInv1", RowNo=116, Status="", TrackingNo="TrackingNo1" }
+- { IsSuccess=false, NewDlvInv="NewDlvInv2", OldDlvInv="OldDlvInv2", RowNo=216, Status="", TrackingNo="TrackingNo2" }
+- { IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+範例資料 => uploadRows: 
+- { IsSuccess=false, NewDlvInv="NewDlvInv2", OldDlvInv="OldDlvInv2", RowNo=216, Status="", TrackingNo="TrackingNo2" }
+- { IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+- { IsSuccess=false, NewDlvInv="NewDlvInv4", OldDlvInv="OldDlvInv4", RowNo=416, Status="", TrackingNo="TrackingNo4" }
+範例資料 => uploadRows: 
+- { IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+- { IsSuccess=false, NewDlvInv="NewDlvInv4", OldDlvInv="OldDlvInv4", RowNo=416, Status="", TrackingNo="TrackingNo4" }
+- { IsSuccess=true, NewDlvInv="NewDlvInv5", OldDlvInv="OldDlvInv5", RowNo=516, Status="", TrackingNo="TrackingNo5" }
+## CreateLogEntities(IEnumerable<ReconciliationTaxDlvInvAdjustmentUploadRow> uploadRows, String currentUserId, DateTime currentTime)
+範例資料 => 
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", Id=0, IsSuccess=true, NewDlvInv="NewDlvInv1", OldDlvInv="OldDlvInv1", TrackingNo="TrackingNo1" }
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", Id=0, IsSuccess=false, NewDlvInv="NewDlvInv2", OldDlvInv="OldDlvInv2", TrackingNo="TrackingNo2" }
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", Id=0, IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", TrackingNo="TrackingNo3" }
+範例資料 => 
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", Id=0, IsSuccess=false, NewDlvInv="NewDlvInv2", OldDlvInv="OldDlvInv2", TrackingNo="TrackingNo2" }
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", Id=0, IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", TrackingNo="TrackingNo3" }
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", Id=0, IsSuccess=false, NewDlvInv="NewDlvInv4", OldDlvInv="OldDlvInv4", TrackingNo="TrackingNo4" }
+範例資料 => 
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", Id=0, IsSuccess=true, NewDlvInv="NewDlvInv3", OldDlvInv="OldDlvInv3", TrackingNo="TrackingNo3" }
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", Id=0, IsSuccess=false, NewDlvInv="NewDlvInv4", OldDlvInv="OldDlvInv4", TrackingNo="TrackingNo4" }
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", Id=0, IsSuccess=true, NewDlvInv="NewDlvInv5", OldDlvInv="OldDlvInv5", TrackingNo="TrackingNo5" }

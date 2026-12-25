@@ -1,0 +1,87 @@
+﻿## Export(String source, String startDateText, String endDateText)
+"source1", "startDateText1", "endDateText1" => { Rows=(空), msg="資料來源錯誤，請重新選擇", status="error" }
+"source2", "startDateText2", "endDateText2" => { Rows=(空), msg="資料來源錯誤，請重新選擇", status="error" }
+"source3", "startDateText3", "endDateText3" => { Rows=(空), msg="資料來源錯誤，請重新選擇", status="error" }
+## FindCustomer(IReadOnlyDictionary<String, CustomerReportRow> lookup, String customer, String transNo)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## FindOriginals(IReadOnlyDictionary<String, List<OriginalReportRow>> lookup, String trackingNo)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## MapRow(FeeMasterReportRow feeMaster, CustomerReportRow customer, OriginalReportRow original)
+範例資料 => { BagNumber="BagNumber1", Ccfee=182, Cod=184, Combine="Combine1", Customer="Customer1", DataDate="DataDate1", DeliveryNo="DeliveryNo1", Fee=178, FeeMasterId=176, InDateTime=2026-01-02 10:01:00, IncludeTax="IncludeTax1", OriginalListId=176, OutDateTime=2026-01-02 08:56:00, RecPhone="RecPhone1", Recipient="Recipient1", Source="Source1", Tax1=159, Tax2=160, ToDlvCod=0, TrackingNo="TrackingNo1", TransName="TransName1", Type="Type1" }
+範例資料 => { BagNumber="BagNumber2", Ccfee=282, Cod=284, Combine="Combine2", Customer="Customer2", DataDate="DataDate2", DeliveryNo="DeliveryNo2", Fee=278, FeeMasterId=276, InDateTime=2026-01-03 10:01:00, IncludeTax="IncludeTax2", OriginalListId=276, OutDateTime=2026-01-03 08:56:00, RecPhone="RecPhone2", Recipient="Recipient2", Source="Source2", Tax1=259, Tax2=260, ToDlvCod=0, TrackingNo="TrackingNo2", TransName="TransName2", Type="Type2" }
+範例資料 => { BagNumber="BagNumber3", Ccfee=382, Cod=384, Combine="Combine3", Customer="Customer3", DataDate="DataDate3", DeliveryNo="DeliveryNo3", Fee=378, FeeMasterId=376, InDateTime=2026-01-04 10:01:00, IncludeTax="IncludeTax3", OriginalListId=376, OutDateTime=2026-01-04 08:56:00, RecPhone="RecPhone3", Recipient="Recipient3", Source="Source3", Tax1=359, Tax2=360, ToDlvCod=0, TrackingNo="TrackingNo3", TransName="TransName3", Type="Type3" }
+## CreateWorkbookBytes(IReadOnlyList<DownloadNoIncludeTaxRow> rows)
+範例資料 => [Customer1]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate1" | "Source1" | "Type1" | "Customer1" | "IncludeTax1" | "BagNumber1" | "TrackingNo1" | 2026-01-02 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-02 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient1" | "RecPhone1" | "Combine1" | 159 | 160 | 182 | 184 | 178 | 188 | "TransName1" | "DeliveryNo1"
+[Customer2]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "Customer2" | "IncludeTax2" | "BagNumber2" | "TrackingNo2" | 2026-01-03 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-03 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient2" | "RecPhone2" | "Combine2" | 259 | 260 | 282 | 284 | 278 | 288 | "TransName2" | "DeliveryNo2"
+[Customer3]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "Customer3" | "IncludeTax3" | "BagNumber3" | "TrackingNo3" | 2026-01-04 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-04 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient3" | "RecPhone3" | "Combine3" | 359 | 360 | 382 | 384 | 378 | 388 | "TransName3" | "DeliveryNo3"
+範例資料 => [Customer2]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate2" | "Source2" | "Type2" | "Customer2" | "IncludeTax2" | "BagNumber2" | "TrackingNo2" | 2026-01-03 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-03 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient2" | "RecPhone2" | "Combine2" | 259 | 260 | 282 | 284 | 278 | 288 | "TransName2" | "DeliveryNo2"
+[Customer3]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "Customer3" | "IncludeTax3" | "BagNumber3" | "TrackingNo3" | 2026-01-04 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-04 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient3" | "RecPhone3" | "Combine3" | 359 | 360 | 382 | 384 | 378 | 388 | "TransName3" | "DeliveryNo3"
+[Customer4]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "Customer4" | "IncludeTax4" | "BagNumber4" | "TrackingNo4" | 2026-01-05 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-05 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient4" | "RecPhone4" | "Combine4" | 459 | 460 | 482 | 484 | 478 | 488 | "TransName4" | "DeliveryNo4"
+範例資料 => [Customer3]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate3" | "Source3" | "Type3" | "Customer3" | "IncludeTax3" | "BagNumber3" | "TrackingNo3" | 2026-01-04 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-04 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient3" | "RecPhone3" | "Combine3" | 359 | 360 | 382 | 384 | 378 | 388 | "TransName3" | "DeliveryNo3"
+[Customer4]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate4" | "Source4" | "Type4" | "Customer4" | "IncludeTax4" | "BagNumber4" | "TrackingNo4" | 2026-01-05 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-05 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient4" | "RecPhone4" | "Combine4" | 459 | 460 | 482 | 484 | 478 | 488 | "TransName4" | "DeliveryNo4"
+[Customer5]
+1: "項次" | "作業日" | "來源" | "報關類型" | "客戶名稱" | "是否包稅" | "清關袋號" | "分提單號" | "入倉時間" | "出倉時間" | "姓名" | "電話" | "併單" | "稅金1" | "稅金2" | "報關費" | "到付款" | "手續費" | "代收貨款金額" | "派件公司" | "物流單號"
+2: 1 | "DataDate5" | "Source5" | "Type5" | "Customer5" | "IncludeTax5" | "BagNumber5" | "TrackingNo5" | 2026-01-06 10:01:00 {yyyy/mm/dd hh:mm:ss} | 2026-01-06 08:56:00 {yyyy/mm/dd hh:mm:ss} | "Recipient5" | "RecPhone5" | "Combine5" | 559 | 560 | 582 | 584 | 578 | 588 | "TransName5" | "DeliveryNo5"
+## CreateUniqueSheetName(String value, ISet<String> usedNames)
+範例資料 => "value1"
+範例資料 => "value2"
+範例資料 => "value3"
+## PadLeft(String value, Int32 length)
+"value1", 160 => "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000value1"
+"value2", 260 => "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000value2"
+"value3", 360 => "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000value3"
+## BuildKey(String first, String second)
+"first1", "second1" => "first1\u001fsecond1"
+"first2", "second2" => "first2\u001fsecond2"
+"first3", "second3" => "first3\u001fsecond3"
+## ParseInt(String value)
+null => 0
+"" => 0
+" " => 0
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 0
+"1,234" => 0
+"1e3" => 0
+"abc" => 0
+"Y" => 0
+"N" => 0
+"C" => 0
+"D" => 0
+"2026-01-02" => 0
+"2026/1/2" => 0
+"20260102" => 20260102
+"2026/01/02 13:45" => 0
+"2026-02-30" => 0
+"中文 測試" => 0
+"全形１２" => 0
+"TACT" => 0
+"ftz" => 0
+"海運" => 0
+"空運" => 0
+"0912345678" => 912345678
+"a,b\r\nc a" => 0
+"A/B:C*D" => 0
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 0

@@ -1,0 +1,1897 @@
+﻿Service.Data.A03B6FUploadEntity -> dbo.A03_B6F_UPLOAD
+  BagCount = BAGCOUNT String
+  BlNo = BL_NO String 主鍵
+  DataType = DATATYPE String
+  MainNumber = MAINNUMBER String
+  Remark = REMARK String
+  TrackingNo = TrackingNo String
+  UploadOpe = UPLOAD_OPE String
+
+Service.Data.AbnormalStateDetailEntity -> dbo.AbnormalStateDetail
+  AbnormalStateDetailName = AbnormalStateDetailName String
+  AbnormalStateId = AbnormalStateId Int32?
+  Id = Id Int32 主鍵
+  Sort = Sort Int32?
+
+Service.Data.AbnormalStateEntity -> dbo.AbnormalState
+  AbnormalStateName = AbnormalStateName String
+  Id = Id Int32 主鍵
+
+Service.Data.AirApprovalGEntity -> dbo.AIR_APPROVAL_G
+  Amount = AMOUNT Int32?
+  BagNo = BAGNO String
+  Brand = BRAND String
+  CccCode = CCCCODE String
+  CheckType = CHECK_TYPE String
+  ClosingDate = CLOSING_DATE DateTime?
+  Company = COMPANY String
+  CreatDate = CREAT_DATE DateTime?
+  CreateTime = CREATE_TIME DateTime
+  CtnUnit = CTN_UNIT String
+  Currency = CURRENCY String
+  DeclDate = DECL_DATE DateTime?
+  DeclNo = DECL_NO String
+  DesignatedCode = DESIGNATED_CODE String
+  EnRecAddress = EN_RECADDERSS String
+  EnRecipient = EN_RECIPIENT String
+  ExciseTax = EXCISE_TAX Int32?
+  FlightNo = FLIGHT_NO String
+  FreightAmt = FREIGHTAMT Int32?
+  Gw = GW Decimal?
+  HawbNo = HAWB_NO String
+  ImportDate = IMPORT_DATE DateTime?
+  Item = ITEM String
+  ItemNo = ITEM_NO Int32?
+  JetfSerial = JETF_SERIAL String
+  LicenseNo1 = LICENSENO1 String
+  LicenseNo2 = LICENSENO2 String
+  LicenseNo3 = LICENSENO3 String
+  MadeIn = MADEIN String
+  MainNumber = MAIN_NUMBER String
+  MfrCountry = MFR_COUNTRY String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  Nw = NW Decimal?
+  Pieces = PIECES Int32?
+  Qty = QTY String
+  QtyUnit = QTY_UNIT String
+  RecAddress = RECADDERSS String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  Recipient2 = RECIPIENT2 String
+  RecipientId = RECIPIENTID String
+  RecipientId2 = RECIPIENTID2 String
+  RowId = ROW_ID Int32 主鍵
+  Specification = SPECIFICATION String
+  Status = STATUS String
+  TaxMethod = TAX_METHOD String
+  TaxSubReg = TAX_SUB_REG String
+  UPrice = UPRICE Int32?
+  Warehouse = WAREHOUSE String
+
+Service.Data.AirDetainEntity -> dbo.AIR_DETAIN
+  BagNo = BAGNO String
+  CreateTime = CREATE_TIME DateTime
+  MainNumber = MAINNUMBER String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  TrackingNo = TRACKINGNO String
+
+Service.Data.ApprovalCategoryEntity -> dbo.ApprovalCategory
+  CategoryName = CategoryName String 必填
+  Id = Id Int32 主鍵
+  Sort = Sort Int32?
+
+Service.Data.ArriveUploadEntity -> dbo.ARRIVE_UPLOAD
+  ArriveDate1 = ARRIVE_DATE1 DateTime?
+  ArriveDate2 = ARRIVE_DATE2 DateTime?
+  ArriveDate3 = ARRIVE_DATE3 DateTime?
+  ArriveDate4 = ARRIVE_DATE4 DateTime?
+  ArriveDate5 = ARRIVE_DATE5 DateTime?
+  CustId = CUST_ID String
+  Dest = DEST String
+  FlightCount = FLIGHT_COUNT Int32
+  FlightNumber = FLIGHTNUMBER String
+  LineCode = LINE_CODE String
+  MainNumber = MAINNUMBER String
+  Month = MM String
+  Ori = ORI String
+  TransCount1 = TRANS_COUNT1 Int32
+  TransCount10 = TRANS_COUNT10 Int32
+  TransCount2 = TRANS_COUNT2 Int32
+  TransCount3 = TRANS_COUNT3 Int32
+  TransCount4 = TRANS_COUNT4 Int32
+  TransCount5 = TRANS_COUNT5 Int32
+  TransCount6 = TRANS_COUNT6 Int32
+  TransCount7 = TRANS_COUNT7 Int32
+  TransCount8 = TRANS_COUNT8 Int32
+  TransCount9 = TRANS_COUNT9 Int32
+  TransDate1 = TRANS_DATE1 DateTime?
+  TransDate10 = TRANS_DATE10 DateTime?
+  TransDate2 = TRANS_DATE2 DateTime?
+  TransDate3 = TRANS_DATE3 DateTime?
+  TransDate4 = TRANS_DATE4 DateTime?
+  TransDate5 = TRANS_DATE5 DateTime?
+  TransDate6 = TRANS_DATE6 DateTime?
+  TransDate7 = TRANS_DATE7 DateTime?
+  TransDate8 = TRANS_DATE8 DateTime?
+  TransDate9 = TRANS_DATE9 DateTime?
+  TransNo = TRANS_NO String
+  TransitAirport = TRANSIT_AIRPORT String
+  UploadOpe = UPLOAD_OPE String
+
+Service.Data.AuthorityEntity -> dbo.Authority
+  Id = Id String 主鍵
+  PartnerId = PartnerId String
+  Sort = Sort Int32?
+  Text = Text String
+
+Service.Data.AuthorityGroupDetailEntity -> dbo.AuthorityGroupDetail
+  AuthorityGroupId = AuthorityGroupId Int32 順序:0 主鍵
+  AuthorityId = AuthorityId String 順序:1 主鍵
+  Id = Id Int32
+
+Service.Data.AuthorityGroupEntity -> dbo.AuthorityGroup
+  GroupName = GroupName String
+  Id = Id Int32 主鍵
+  Memo = Memo String
+
+Service.Data.AuthorizationFormEntity -> dbo.AuthorizationForm
+  FormName = FormName String 必填
+  Id = Id Int32 主鍵
+  Sort = Sort Int32?
+
+Service.Data.BatchSearchCargo2Entity -> dbo.BatchSearchCargo2
+  TrackingNo = TrackingNo String 順序:0 主鍵
+  UploadOpe = Upload_Ope String 順序:2 主鍵
+  UploadTime = Upload_Time DateTime 順序:1 主鍵
+
+Service.Data.CargoSignReceiptEntity -> dbo.Cargo_Sign_Receipt
+  CrtDateTime = CrtDateTime DateTime?
+  DataDate = DataDate String 長度:8
+  FileName = FileName String 長度:100
+  FilePath = FilePath String 長度:200
+  Id = Id Int32 主鍵
+  JetfSerial = Jetf_Serial String 長度:20
+
+Service.Data.CargoStatusDetailEntity -> dbo.CARGO_STATUS_DETAIL
+  BagNo = BAGNO String
+  CreateTime = CREATE_TIME DateTime?
+  JetfSerial = JETF_SERIAL String
+  Location = LOCATION String
+  RelateRowId = RELATE_ROW_ID Int32?
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  TransCode = TRANS_CODE String
+  TransModifyTime = TRANS_MODIFY_TIME DateTime?
+  TransName = TRANS_NAME String
+  TransNumber = TRANS_NUMBER String
+  TransStatus = TRANS_STATUS String
+  TransStatusDesc = TRANS_STATUS_DESC String
+
+Service.Data.CargoStatusEntity -> dbo.CARGO_STATUS
+  BagNo = BAGNO String
+  DataCreateTime = DATA_CREATE_TIME DateTime
+  DataStatus = DATA_STATUS String
+  ExecuteTime = EXECUTE_TIME DateTime
+  IsOrder = IS_ORDER String
+  JetfModifyTime = JETF_MODIFY_TIME DateTime?
+  JetfSerial = JETF_SERIAL String
+  JetfStatus = JETF_STATUS String
+  JetfStatusDesc = JETF_STATUS_DESC String
+  OriginCode = ORIGIN_CODE String
+  OriginModifyTime = ORIGIN_MODIFY_TIME DateTime?
+  OriginName = ORIGIN_NAME String
+  OriginSerial = ORIGIN_SERIAL String
+  OriginStatus = ORIGIN_STATUS String
+  OriginStatusDesc = ORIGIN_STATUS_DESC String
+  RowId = ROW_ID Int32 主鍵
+  TransCode = TRANS_CODE String
+  TransModifyTime = TRANS_MODIFY_TIME DateTime?
+  TransName = TRANS_NAME String
+  TransSerial = TRANS_SERIAL String
+  TransStatus = TRANS_STATUS String
+  TransStatusDesc = TRANS_STATUS_DESC String
+
+Service.Data.CesMainOrderEntity -> dbo.CES_MAIN_ORDER
+  ClearanceCp = CLEARANCE_CP String
+  CountBag = COUNT_BAG Int32?
+  CountRecord = COUNT_RECORD Int32?
+  CreateTime = CREATE_TIME DateTime
+  CustCode = CUST_CODE String
+  ExecuteTime = EXECUTE_TIME DateTime?
+  FieldA = FIELD_A String
+  FieldB = FIELD_B String
+  FieldC = FIELD_C String
+  FieldD = FIELD_D String
+  FieldDate = FIELD_DATE DateTime?
+  FieldE = FIELD_E String
+  FieldF = FIELD_F String
+  FieldG = FIELD_G String
+  IsReal = IS_REAL String
+  MainNumber = MAIN_NUMBER String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  SumWeight = SUM_WEIGHT Double?
+  Type = TYPE String
+  UploadCp = UPLOAD_CP String
+  UploadCust = UPLOAD_CUST String
+  Version = VERSION Int32?
+
+Service.Data.ClearanceInfoEntity -> dbo.CLEARANCE_INFO
+  BagNumber = BAG_NUMBER String
+  CargoPiece = CARGO_PIECE Int32?
+  CargoWeight = CARGO_WEIGHT Decimal?
+  ClearanceModel = CLEARANCE_MODEL String
+  ClearanceNumber = CLEARANCE_NUMBER String
+  ClearanceType = CLEARANCE_TYPE String
+  DataType = DATA_TYPE String
+  MainNumber = MAIN_NUMBER String
+  MergeNumber = MERGE_NUMBER String
+  ModifyFile = MODIFY_FILE String
+  ModifySeq = MODIFY_SEQ Int32?
+  ModifyTime = MODIFY_TIME DateTime
+  OutPiece = OUT_PIECE Int32?
+  RecordCode = RECORD_CODE String
+  RowId = ROW_ID Int32 主鍵
+  SignInPiece = SING_IN_PIECE Int32?
+  SignInTime = SIGN_IN_TIME DateTime?
+  SignOutTime = SIGN_OUT_TIME DateTime?
+  Status = STATUS String
+  Tax = TAX Int32?
+
+Service.Data.ClearanceTaxEntity -> dbo.CLEARANCE_TAX
+  BagNumber = BAG_NUMBER String
+  CccCode = CCC_CODE String
+  DataType = DATA_TYPE String
+  FreqSign = FREQ_SIGN String
+  MainNumber = MAIN_NUMBER String
+  MergeNumber = MERGE_NUMBER String
+  ModifyFile = MODIFY_FILE String
+  ModifySeq = MODIFY_SEQ Int32?
+  ModifyTime = MODIFY_TIME DateTime?
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  TaxAmount = TAX_AMOUNT Int32?
+  TaxBase = TAX_BASE Int32?
+  TaxNumber = TAX_NUMBER String
+
+Service.Data.CustomerMasterEntity -> dbo.customer_master
+  CodFee = COD_FEE Int32?
+  Company = COMPANY String
+  CompanyNo = COMPANY_NO String
+  CustId = CUST_ID String
+  Customer = CUSTOMER String
+  Id = ID Int32 主鍵
+  IncludeTax = INCLUDE_TAX String
+  IncludeTaxName = INCLUDE_TAX_NAME String
+  IsCainiaoP = ISCAINIAOP Boolean?
+  TranType = TRAN_TYPE String
+  TransGroup = TRANS_GROUP String
+  TransName = TRANS_NAME String
+  TransNo = TRANS_NO String
+  UpdateOpe = UPDATE_OPE String
+  UpdateTime = UPDATE_TIME DateTime?
+
+Service.Data.CustomerSpecialEntity -> dbo.customer_special
+  CustName = CUST_NAME String 順序:1 主鍵
+  CustName2 = CUST_NAME2 String
+  Email = EMAIL String
+  Phone = PHONE String 順序:2 主鍵
+  Remark = REAMRK String
+  TranType = TRAN_TYPE String 順序:0 主鍵
+
+Service.Data.CustomsBrokerageEntity -> dbo.CustomsBrokerage
+  Id = Id Int32 主鍵
+  Name = Name String
+
+Service.Data.CustomsBrokerEntity -> dbo.CustomsBroker
+  Id = Id Int32 主鍵
+  Name = Name String
+
+Service.Data.DespatchFromEntity -> dbo.DESPATCHFROM
+  DespatchAlias = DESPATCHALIAS String
+  DespatchName = DESPATCHNAME String
+  DespatchNo = DESPATCHNO String
+  DespatchTaxNo = DESPATCHTAXNO String
+  Id = ID Int32 主鍵
+
+Service.Data.ErrorOrderSendDetailEntity -> dbo.ErrorOrderSendDetail
+  Customer = Customer String
+  ErrorOrderSendId = ErrorOrderSendId Int32
+  Id = Id Int32 主鍵
+  IsSend = IsSend String
+  LineUserId = LineUserId String
+  Message = Message String
+  Phone = Phone String
+  Platform = Platform String
+  SendDateTime = SendDateTime DateTime?
+  SendResult = SendResult String
+  SendResultMessage = SendResultMessage String
+  SendType = SendType String
+  SmsCnt = SmsCnt String
+  SmsErrorCode = SmsErrorCode String
+  SmsName = SmsName String
+  SmsRowId = SmsRowId String
+  TrackingNo = TrackingNo String
+  Type = Type String
+
+Service.Data.ErrorOrderSendEntity -> dbo.ErrorOrderSend
+  CrtDateTime = CrtDateTime DateTime?
+  DeleteDateTime = DeleteDateTime DateTime?
+  DeleteOpe = DeleteOpe String
+  FileName = FileName String
+  FilePath = FilePath String
+  Id = Id Int32 主鍵
+  IsDelete = IsDelete Boolean?
+  IsSend = IsSend String
+  LineCount = LineCount Int32?
+  PhoneCount = PhoneCount Int32?
+  SendDateTime = SendDateTime DateTime?
+  SendOpe = SendOpe String
+  TotalCount = TotalCount Int32?
+  UploadOpe = UploadOpe String
+
+Service.Data.ErrorOrderSmsMessageEntity -> dbo.ErrorOrderSmsMessage
+  Content = Content String
+  CrtDateTime = CrtDateTime DateTime?
+  EditDateTime = EditDateTime DateTime?
+  EditOpe = EditOpe String
+  Id = Id Int32 主鍵
+  Name = Name String
+
+Service.Data.EtlApprovalOrderEntity -> dbo.ETL_APPROVAL_ORDER
+  ApprovalTime = APPROVAL_TIME DateTime?
+  HawbNo = HAWB_NO String
+  ReplyCode = REPLY_CODE Int32?
+  RowId = ROW_ID Int32 主鍵
+
+Service.Data.EtlCniPreDeclareOrderEntity -> dbo.ETL_CNI_PRE_DECLARE_ORDER
+  CreateTime = CREATE_TIME DateTime?
+  DataModel = DATA_MODEL String
+  DeclarantCertificateNum = DECLARANT_CERTIFICATE_NUM String
+  DeclarantCertificateType = DECLARANT_CERTIFICATE_TYPE String
+  DeclarantMobile = DECLARANT_MOBILE String
+  DeclarantName = DECLARANT_NAME String
+  FromCode = FROM_CODE String
+  GrossWeight = GROSS_WEIGHT Decimal?
+  ImportCustomsType = IMPORT_CUSTOMS_TYPE String
+  ImportDeclareRemark = IMPORT_DECLARE_REMARK String
+  IsIncludeTax = IS_INCLUDE_TAX String
+  IsJyZrFee = IS_JY_ZR_FEE String
+  IsSplit = IS_SPLIT String
+  LpCode = LP_CODE String
+  ModifyTime = MODIFY_TIME DateTime?
+  MsgId = MSG_ID String
+  MsgType = MSG_TYPE String
+  NetWeight = NET_WEIGHT Decimal?
+  OrderType = ORDER_TYPE String
+  PartnerCode = PARTNER_CODE String
+  ReceiverCertId = RECEIVER_CERT_ID String
+  ReceiverName = RECEIVER_NAME String
+  ReceiverTel = RECEIVER_TEL String
+  RowId = ROW_ID Int32 主鍵
+  SendCopName = SEND_COP_NAME String
+  SenderName = SENDER_NAME String
+  Status = STATUS String
+  SubLpCodes = SUB_LP_CODES String
+  TotalGoodsPrice = TOTAL_GOODS_PRICE Decimal?
+  TransportType = TRANSPORT_TYPE String
+
+Service.Data.EtlCnoPreDeclareCallbackEntity -> dbo.ETL_CNO_PRE_DECLARE_CALLBACK
+  CreateTime = CREATE_TIME DateTime?
+  DataModel = DATA_MODEL String
+  ErrorCode = ERROR_CODE String
+  ErrorMsg = ERROR_MSG String
+  LpCode = LP_CODE String
+  ModifyTime = MODIFY_TIME DateTime?
+  NeedPreDeclare = NEED_PRE_DECLARE String
+  OptTime = OPT_TIME String
+  ParamCheckResult = PARAM_CHECK_RESULT String
+  ParamErrorMsg = PARAM_ERROR_MSG String
+  PreDeclareMsg = PRE_DECLARE_MSG String
+  PreDeclareResult = PRE_DECLARE_RESULT String
+  PreDeclareSeqNo = PRE_DECLARE_SEQ_NO String
+  Remark = REMARK String
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  Success = SUCCESS String
+  Type = TYPE String
+
+Service.Data.EtlFtzTaxEntity -> dbo.ETL_FTZ_TAX
+  BagNumber = BAG_NUMBER String
+  CccCode = CCC_CODE String
+  ClearanceNo = CLEARANCE_NO String
+  ClearanceType = CLEARANCE_TYPE String
+  FreqSign = FREQ_SIGN String
+  ImportDate = IMPORT_DATE String
+  MainNumber = MAIN_NUMBER String
+  RowId = ROW_ID Int32 主鍵
+  SourceFile = SOURCE_FILE String
+  SourceTime = SOURCE_TIME DateTime
+  Status = STATUS String
+  Tax1Code = TAX1_CODE String
+  Tax1Fee = TAX1_FEE String
+  Tax2Code = TAX2_CODE String
+  Tax2Fee = TAX2_FEE String
+  Tax3Code = TAX3_CODE String
+  Tax3Fee = TAX3_FEE String
+  Tax4Code = TAX4_CODE String
+  Tax4Fee = TAX4_FEE String
+  Tax5Code = TAX5_CODE String
+  Tax5Fee = TAX5_FEE String
+  Tax6Code = TAX6_CODE String
+  Tax6Fee = TAX6_FEE String
+  TaxAmount = TAX_AMOUNT String
+  TaxBase = TAX_BASE String
+  TaxNumber = TAX_NUMBER String
+  Taxpayer = TAXPAYER String
+  TaxpayerId = TAXPAYER_ID String
+
+Service.Data.EtlOrderInfoEntity -> dbo.ETL_ORDER_INFO
+  AirId = AIR_ID String
+  ArriveDate = ARRIVE_DATE DateTime?
+  BagNo = BAG_NO String
+  BizType = BIZ_TYPE String
+  Cc = CC Int32?
+  ContNo = CONT_NO String
+  ContTrans = CONT_TRANS String
+  ContType = CONT_TYPE String
+  CreateTime = CREATE_TIME DateTime?
+  CustCode = CUST_CODE String
+  DeclType = DECL_TYPE String
+  DeliverNo = DELIVER_NO String
+  DeliverType = DELIVER_TYPE String
+  FromPort = FROM_PORT String
+  HawbNo = HAWB_NO String
+  Imo = IMO String
+  MawbNo = MAWB_NO String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  OrderCode = ORDER_CODE String
+  OutboundDate = OUTBOUND_DATE DateTime?
+  Piece = PIECE Int32?
+  Pol = POL String
+  Price = PRICE Decimal?
+  RowId = ROW_ID Int32 主鍵
+  SealNo = SEAL_NO String
+  ShippingCompany = SHIPPING_COMPANY String
+  Status = STATUS String
+  StoreId = STORE_ID String
+  StoreName = STORE_NAME String
+  TaxPayment = TAX_PAYMENT String
+  ToPort = TO_PORT String
+  Type = TYPE String
+  VesselCallsign = VESSEL_CALLSIGN String
+  VoyageNo = VOYAGE_NO String
+  Weight = WEIGHT Int32?
+
+Service.Data.EtlPlinkErrorCodeEntity -> dbo.ETL_PLINK_ERROR_CODE
+  Reason = REASON String 順序:1 主鍵
+  Remark = REMARK String 順序:0 主鍵
+
+Service.Data.EtlPlinkErrorEntity -> dbo.ETL_PLINK_ERROR
+  BagNo = BAG_NO String
+  ClearanceType = CLEARANCE_TYPE String
+  CreateTime = CREATE_TIME DateTime?
+  Cust = CUST String
+  DataNo = DATA_NO String
+  DeclNo = DECL_NO String
+  Dep = DEP String
+  Hawb = HAWB String
+  IssueDate = ISSUEDATE DateTime?
+  Mawb = MAWB String
+  OutTime = OUT_TIME DateTime?
+  ProDate = PRO_DATE String
+  ProType = PRO_TYPE String
+  Reason = REASON String
+  RowId = ROW_ID Int32 主鍵
+  Status = STATUS String
+  Tax = TAX Int32?
+
+Service.Data.EtlPreApprovalEntity -> dbo.ETL_PRE_APPROVAL
+  ApprovalTime = APPROVAL_TIME DateTime?
+  BrokerBoxNo = BROKER_BOX_NO String
+  CreateTime = CREATE_TIME DateTime
+  CustCode = CUST_CODE String
+  CustomsApprovalDateTime = CUSTOMS_APPROVAL_DATETIME String
+  CustomsApprovalNumber = CUSTOMS_APPROVAL_NUMBER String
+  CustomsCode = CUSTOMS_CODE String
+  DeclNo = DECL_NO String
+  DeclType = DECL_TYPE String
+  Description = DESCRIPTION String
+  HawbNo = HAWB_NO String
+  IdNo = ID String
+  ImportDate = IMPORT_DATE String
+  ItemChargeAmount = ITEM_CHARGE_AMOUNT String
+  MawbNo = MAWB_NO String
+  MessageIdentifier = MESSAGE_IDENTIFIER String
+  Model = MODEL String
+  ModifySeq = MODIFY_SEQ Int32?
+  ModifyTime = MODIFY_TIME DateTime?
+  ReplyCode = REPLY_CODE String
+  RowId = ROW_ID Int32 主鍵
+  SeqNo = SEQ_NO Int32?
+  SequenceNumeric = SEQUENCE_NUMERIC String
+  Status = STATUS String
+  Tel = TEL String
+
+Service.Data.EtlTactTaxEntity -> dbo.ETL_TACT_TAX
+  BagNumber = BAG_NUMBER String
+  CargoName = CARGO_NAME String
+  ClearanceNo = CLEARANCE_NO String
+  ClearanceType = CLEARANCE_TYPE String
+  FreqSign = FREQ_SIGN String
+  ImportDate = IMPORT_DATE String
+  MainNumber = MAIN_NUMBER String
+  RowId = ROW_ID Int32 主鍵
+  SourceFile = SOURCE_FILE String
+  SourceTime = SOURCE_TIME DateTime
+  Status = STATUS String
+  Tax1Code = TAX1_CODE String
+  Tax1Fee = TAX1_FEE Int32?
+  Tax2Code = TAX2_CODE String
+  Tax2Fee = TAX2_FEE Int32?
+  Tax3Code = TAX3_CODE String
+  Tax3Fee = TAX3_FEE Int32?
+  Tax4Code = TAX4_CODE String
+  Tax4Fee = TAX4_FEE Int32?
+  Tax5Code = TAX5_CODE String
+  Tax5Fee = TAX5_FEE Int32?
+  Tax6Code = TAX6_CODE String
+  Tax6Fee = TAX6_FEE Int32?
+  TaxAmount = TAX_AMOUNT Int32?
+  TaxBase = TAX_BASE String
+  TaxNumber = TAX_NUMBER String
+  Taxpayer = TAXPAYER String
+  TaxpayerId = TAXPAYER_ID String
+
+Service.Data.EtlTipcTaxEntity -> dbo.ETL_TIPC_TAX
+  BagNumber = BAG_NUMBER String
+  ClearanceNumber = CLEARANCE_NUMBER String
+  CreateTime = CREATE_TIME String
+  ImportDate = IMPORT_DATE String
+  MainNumber = MAIN_NUMBER String
+  RowId = ROW_ID Int32 主鍵
+  SourceFile = SOURCE_FILE String
+  SourceTime = SOURCE_TIME DateTime
+  Status = STATUS String
+  TariffNo = TARIFF_NO String
+  TaxAmount = TAX_AMOUNT String
+  TaxBase = TAX_BASE String
+  TaxCode = TAX_CODE String
+  TaxFee = TAX_FEE String
+  TaxNumber = TAX_NUMBER String
+  TaxpayerId = TAXPAYER_ID String
+
+Service.Data.FeeMasterCodEntity -> dbo.FEE_MASTER_COD
+  BagNumber = BAG_NUMBER String 長度:100
+  Cc = CC Decimal
+  CreatedTime = CREATED_TIME DateTime
+  Customer = CUSTOMER String 長度:20
+  DataType = DATA_TYPE String 必填 長度:20
+  DlvInv = DLV_INV String 長度:100
+  Fee = Fee Int32?
+  FreightFee = FreightFee Int32?
+  Id = ID Int32 主鍵 產生:Identity
+  IsShipmentInbound = IsShipmentInbound Boolean
+  MainNumber = MAINNUMBER String 必填 長度:100
+  OrderImporter = OrderImporter String 長度:200
+  OrderImporterId = OrderImporterId String 長度:100
+  OriginalImporter = OriginalImporter String 長度:200
+  OriginalImporterId = OriginalImporterId String 長度:100
+  ReceivedCc = RECEIVED_CC Int32?
+  ReceivedCcTime = RECEIVED_CC_TIME DateTime?
+  ReceivedCcUserId = RECEIVED_CC_USERID String 長度:10
+  ReconciliationLogistics =  ReconciliationLogisticsEntity
+  ReconciliationLogisticsId = ReconciliationLogisticsId Int32? 外鍵:ReconciliationLogistics
+  SignOutTime = SIGN_OUT_TIME DateTime
+  ToDlvCod = ToDlvCod Int32?
+  TrackingNo = TRACKINGNO String 長度:100
+  Type = Type String 長度:20
+
+Service.Data.FeeMasterCustomerModifyEntity -> dbo.FEE_MASTER_CUSTOMER_MODIFY
+  CreatedTime = CreatedTime DateTime
+  CreatedUserId = CreatedUserId String 必填 長度:10
+  DlvInv = DlvInv String 必填 長度:100
+  Id = Id Int32 主鍵 產生:Identity
+  IsSuccess = IsSuccess Boolean
+  NewCustomerCode = NewCustomerCode String 必填 長度:20
+  TrackingNo = TrackingNo String 必填 長度:100
+
+Service.Data.FeeMasterDetailEntity -> dbo.FEE_MASTER_DETAIL
+  BagNumber = BAG_NUMBER String
+  Ccfee = CCFEE Int32?
+  ClearanceNumber = CLEARANCE_NUMBER String
+  Cod = COD Int32?
+  CustomerCod = CUSTOMER_COD Int32?
+  CustomerTax = CUSTOMER_TAX Int32?
+  DlvInv = DLV_INV String
+  Fee = FEE Int32?
+  FeeMaster =  FeeMasterEntity
+  FeeMasterId = FEE_MASTER_ID Int32 外鍵:FeeMaster
+  FourPartTax = FOUR_PART_TAX Int32?
+  Id = ID Int32 主鍵 產生:Identity
+  JetfPayment = JETF_PAYMENT Int32?
+  MainNumber = MAIN_NUMBER String
+  OriginalDlvInv = ORIGINAL_DLV_INV String 長度:100
+  RecAddress = RECADDRESS String
+  RecPhone = RECPHONE String
+  ReceivedCustomerCod = RECEIVED_CUSTOMER_COD Int32?
+  ReceivedCustomerCodTime = RECEIVED_CUSTOMER_COD_TIME DateTime?
+  ReceivedCustomerCodUserId = RECEIVED_CUSTOMER_COD_USERID String 長度:10
+  ReceivedToDlvCod = RECEIVED_TO_DLV_COD Int32?
+  ReceivedToDlvCodTime = RECEIVED_TO_DLV_COD_TIME DateTime?
+  ReceivedToDlvCodUserId = RECEIVED_TO_DLV_COD_USERID String 長度:10
+  Recipient = RECIPIENT String
+  ReconciliationLogistics =  ReconciliationLogisticsEntity
+  ReconciliationLogisticsId = ReconciliationLogisticsId Int32? 外鍵:ReconciliationLogistics
+  Tax = TAX Int32?
+  TaxBase = TAX_BASE Int32?
+  TaxNumber = TAX_NUMBER String
+  TaxPayer = TAX_PAYER String
+  TaxRecId = TAX_RECID String
+  ThreePartTax = THREE_PART_TAX Int32?
+  ToDlvCod = TO_DLV_COD String
+  TrackingNo = TRACKINGNO String
+  TransCod = TRANS_COD Int32?
+  UnreceivedReason = UNRECEIVED_REASON String 長度:500
+
+Service.Data.FeeMasterDetailModifyLogEntity -> dbo.FEE_MASTER_DETAIL_MODIFY_LOG
+  FeeMasterDetailId = FEE_MASTER_DETAIL_ID Int32
+  FieldName = FIELD_NAME String 必填 長度:50
+  Id = ID Int32 主鍵 產生:Identity
+  Memo = MEMO String 長度:500
+  ModifiedTime = MODIFIED_TIME DateTime
+  ModifiedUserId = MODIFIED_USER_ID String 必填 長度:10
+  NewValue = NEW_VALUE Int32
+  OldValue = OLD_VALUE Int32
+
+Service.Data.FeeMasterDlvInvModifyEntity -> dbo.FEE_MASTER_DLVINV_MODIFY
+  CreatedTime = CreatedTime DateTime
+  CreatedUserId = CreatedUserId String 必填 長度:10
+  Id = Id Int32 主鍵 產生:Identity
+  IsSuccess = IsSuccess Boolean
+  NewDlvInv = NewDlvInv String 必填 長度:100
+  OldDlvInv = OldDlvInv String 必填 長度:100
+  TrackingNo = TrackingNo String 必填 長度:100
+
+Service.Data.FeeMasterEntity -> dbo.FEE_MASTER
+  Arrival = ARRIVAL String
+  BagNumber = BAG_NUMBER String
+  Ccfee = CCFEE Int32?
+  ClearanceNumber = CLEARANCE_NUMBER String
+  Cod = COD Int32?
+  Combine = COMBINE String
+  Customer = CUSTOMER String
+  CustomerCod = CUSTOMER_COD Int32?
+  CustomerTax = CUSTOMER_TAX Int32?
+  DataDate = DATADATE String
+  Details =  ICollection`1
+  DlvCod = DLV_COD String
+  DlvCodCode = DLV_COD_CODE String
+  DlvCodOpe = DLV_COD_OPE String
+  DlvCodTime = DLV_COD_TIME DateTime?
+  DlvCom = DLV_COM String
+  DlvComStn = DLV_COM_STN String
+  DlvInv = DLV_INV String
+  DlvRemitAmout = DLV_REMIT_AMOUT String
+  DlvRemitAmoutFee = DLV_REMIT_AMOUT_FEE String
+  DlvRemitCode = DLV_REMIT_CODE String
+  DlvRemitDate = DLV_REMIT_DATE String
+  DlvRemitOpe = DLV_REMIT_OPE String
+  DlvRemitTime = DLV_REMIT_TIME DateTime?
+  Download = Download String
+  Fee = FEE Int32?
+  FourPartTax = FOUR_PART_TAX Int32?
+  Id = ID Int32 主鍵 產生:Identity
+  InDate = IN_DATE String
+  InDateTime = IN_DATETIME DateTime?
+  IncludeTax = INCLUDE_TAX String
+  MainNumber = MAIN_NUMBER String
+  ModiftyDate = MODIFTYDATE DateTime?
+  OriginalDlvInv = ORIGINAL_DLV_INV String 長度:100
+  OutDateTime = OUT_DATETIME DateTime?
+  OutboundTrackingNo = OutboundTrackingNo String 長度:50
+  RecAddress = RECADDRESS String
+  RecId = RECID String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  RecordFeeMaster = RECORD_FEE_MASTER String
+  Source = SOURCE String
+  SourceType = SOURCE_TYPE String
+  Tax1 = TAX1 Int32?
+  Tax2 = TAX2 Int32?
+  TaxBase = TAX_BASE Int32?
+  TaxNumber = TAX_NUMBER String
+  TaxPayer = TAX_PAYER String
+  TaxRecId = TAX_RECID String
+  ThreePartTax = THREE_PART_TAX Int32?
+  ToDlvCod = TO_DLV_COD String
+  TrackingNo = TRACKINGNO String
+  TransCod = TRANS_COD Int32?
+  Type = TYPE String
+  UpdateDate = UPDATEDATE DateTime?
+
+Service.Data.FeeMasterLogEntity -> dbo.FEE_MASTER_LOG
+  Arrival = ARRIVAL String
+  BagNumber = BAG_NUMBER String
+  Ccfee = CCFEE Int32?
+  ClearanceNumber = CLEARANCE_NUMBER String
+  Cod = COD Int32?
+  Combine = COMBINE String
+  Customer = CUSTOMER String
+  CustomerCod = CUSTOMER_COD Int32?
+  CustomerTax = CUSTOMER_TAX Int32?
+  DataDate = DATADATE String
+  DlvCod = DLV_COD Int32?
+  DlvCodCode = DLV_COD_CODE String
+  DlvCodOpe = DLV_COD_OPE String
+  DlvCodTime = DLV_COD_TIME DateTime?
+  DlvCom = DLV_COM String
+  DlvComStn = DLV_COM_STN String
+  DlvInv = DLV_INV String
+  DlvRemitAmout = DLV_REMIT_AMOUT Decimal?
+  DlvRemitAmoutFee = DLV_REMIT_AMOUT_FEE Decimal?
+  DlvRemitCode = DLV_REMIT_CODE String
+  DlvRemitDate = DLV_REMIT_DATE String
+  DlvRemitOpe = DLV_REMIT_OPE String
+  DlvRemitTime = DLV_REMIT_TIME DateTime?
+  Download = Download String
+  Fee = FEE Int32?
+  FourPartTax = FOUR_PART_TAX Int32?
+  Id = ID Int32 順序:0 主鍵
+  InDate = IN_DATE String
+  InDateTime = IN_DATETIME DateTime?
+  IncludeTax = INCLUDE_TAX String
+  InsTime = INS_TIME DateTime 順序:1 主鍵
+  MainNumber = MAIN_NUMBER String
+  ModiftyDate = MODIFTYDATE DateTime?
+  OriginalDlvInv = ORIGINAL_DLV_INV String 長度:100
+  OutDateTime = OUT_DATETIME DateTime?
+  RecAddress = RECADDRESS String
+  RecId = RECID String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  RecordFeeMaster = RECORD_FEE_MASTER String
+  Source = SOURCE String
+  SourceType = SOURCE_TYPE String
+  Tax1 = TAX1 Int32?
+  Tax2 = TAX2 Int32?
+  TaxBase = TAX_BASE String
+  TaxNumber = TAX_NUMBER String
+  TaxPayer = TAX_PAYER String
+  ThreePartTax = THREE_PART_TAX Int32?
+  ToDlvCod = TO_DLV_COD Int32?
+  TrackingNo = TRACKINGNO String
+  TransCod = TRANS_COD Int32?
+  Type = TYPE String
+  UpdateDate = UPDATEDATE DateTime?
+
+Service.Data.FeeMasterModifyEntity -> dbo.FEE_MASTER_MODIFY
+  BagNumber = BAG_NUMBER String
+  DataType = DATA_TYPE String
+  FreqSign = FREQ_SIGN String
+  Id = ROW_ID Int32 順序:1 主鍵
+  JetfSerial = JETF_SERIAL String
+  MainNumber = MAIN_NUMBER String
+  MergeNumber = MERGE_NUMBER String
+  ModifyDataDate = MODIFY_DATADATE String 順序:0 主鍵
+  ModifyFile = MODIFY_FILE String
+  ModifySeq = MODIFY_SEQ Int32?
+  ModifyTime = MODIFY_TIME DateTime?
+  Status = STATUS String
+  TaxAmount = TAX_AMOUNT Int32?
+  TaxBase = TAX_BASE Int32?
+  TaxNumber = TAX_NUMBER String
+
+Service.Data.FeeMasterTestEntity -> dbo.FEE_MASTER_TEST
+  Arrival = ARRIVAL String
+  BagNumber = BAG_NUMBER String
+  Ccfee = CCFEE Int32?
+  ClearanceNumber = CLEARANCE_NUMBER String
+  Cod = COD Int32?
+  Combine = COMBINE String
+  Customer = CUSTOMER String
+  CustomerCod = CUSTOMER_COD Int32?
+  DataDate = DATADATE String
+  DlvCod = DLV_COD String
+  DlvCodCode = DLV_COD_CODE String
+  DlvCodOpe = DLV_COD_OPE String
+  DlvCodTime = DLV_COD_TIME DateTime?
+  DlvCom = DLV_COM String
+  DlvComStn = DLV_COM_STN String
+  DlvInv = DLV_INV String
+  DlvRemitAmout = DLV_REMIT_AMOUT String
+  DlvRemitAmoutFee = DLV_REMIT_AMOUT_FEE String
+  DlvRemitCode = DLV_REMIT_CODE String
+  DlvRemitDate = DLV_REMIT_DATE String
+  DlvRemitOpe = DLV_REMIT_OPE String
+  DlvRemitTime = DLV_REMIT_TIME DateTime?
+  Download = Download String
+  Fee = FEE Int32?
+  Id = ID Int32 主鍵 產生:Identity
+  InDate = IN_DATE String
+  InDateTime = IN_DATETIME DateTime?
+  IncludeTax = INCLUDE_TAX String
+  MainNumber = MAIN_NUMBER String
+  ModiftyDate = MODIFTYDATE DateTime?
+  OutDateTime = OUT_DATETIME DateTime?
+  RecAddress = RECADDRESS String
+  RecId = RECID String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  RecordFeeMaster = RECORD_FEE_MASTER String
+  Source = SOURCE String
+  SourceType = SOURCE_TYPE String
+  Tax1 = TAX1 Int32?
+  Tax2 = TAX2 Int32?
+  TaxBase = TAX_BASE Int32?
+  TaxNumber = TAX_NUMBER String
+  TaxPayer = TAX_PAYER String
+  TaxRecId = TAX_RECID String
+  ToDlvCod = TO_DLV_COD String
+  TrackingNo = TRACKINGNO String
+  TransCod = TRANS_COD Int32?
+  Type = TYPE String
+  UpdateDate = UPDATEDATE DateTime?
+
+Service.Data.LineGroupEntity -> dbo.LineGroup
+  CrtDateTime = CrtDateTime DateTime?
+  CrtUser = CrtUser String
+  GroupId = GroupId String 主鍵
+  GroupName = GroupName String
+  Token = Token String
+
+Service.Data.MainOrderInfoEntity -> dbo.MAINORDERINFO
+  ContainerNo = CONTAINERNO String
+  CreateTime = CREATE_TIME DateTime?
+  DeliveryDate = DELIVERYDATE DateTime?
+  DeliveryFrom = DELIVERYFROM String
+  ExecuteTime = EXECUTE_TIME DateTime?
+  FlightNumber = FLIGHTNUMBER String
+  Id = ID Int32 主鍵
+  ImportDate = IMPORT_DATE DateTime?
+  IsReal = IS_REAL String
+  MainNumber = MAINNUMBER String
+  OrderStatus = ORDERSTATUS String
+  PortCode = PORTCODE String
+  ResPerson = RESPERSON String
+  Status = STATUS String
+  TaxPayer = TAXPAYER String
+  Warehouse = WAREHOUSE Int32?
+
+Service.Data.MakeListEntity -> dbo.MAKELIST
+  BagNo = BAGNO String
+  BagWeight = BAGWEIGHT Decimal?
+  Cc = CC String
+  ClearanceStatus = CLEARANCESTATUS Int32?
+  ClearanceWarehousing = CLEARANCEWAREHOUSING Int32?
+  CreateBy = CREATEBY String
+  CreateDate = CREATEDATE DateTime
+  DataType = DATA_TYPE String
+  DeclType = DECL_TYPE String
+  DeliverDate = DELIVERDATE DateTime?
+  DeliverStatus = DELIVERSTATUS Int32?
+  DespatchNo = DESPATCHNO String
+  Dispatcher = DISPATCHER String
+  FinalPart = FINALPART String
+  GsTfd = GS_TFD String
+  Id = ID Int32 主鍵
+  InitialStatus = INITIALSTATUS Int32?
+  ItemCondition = ITEMCONDITION Int32?
+  ItemStatus = ITEMSTATUS Int32?
+  Items = ITEMS String
+  ItemsModify = ITEMSMODIFY String
+  LocId = LOCID String
+  MainNumber = MAINNUMBER String
+  NewBagNo = NEWBAGNO String
+  NewMainNum = NEWMAINNUM String
+  ObcCode = OBC_CODE String
+  Origin = ORIGIN String
+  Pieces = PIECES Int32?
+  Quantity = QUANTITY Int32?
+  QuantityModify = QUANTITYMODIFY Int32?
+  RecAddress = RECADDRESS String
+  RecEmail = RECEMAIL String
+  RecId = RECID String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  Remark = REMARK String
+  SendCompany = SENDCOMPANY String
+  Sender = SENDER String
+  SignInTime = sign_in_time DateTime?
+  SignOutTime = sign_out_time DateTime?
+  SourceFrom = SOURCEFROM String
+  Status = STATUS String
+  TaxReg = TAXREG String
+  TaxSubReg = TAXSUBREG String
+  TaxType = TAXTYPE String
+  TrackingNo = TRACKINGNO String
+  Unit = UNIT String
+  UnitPrice = UNITPRICE Decimal?
+  UpdateBy = UPDATEBY String
+  UpdateDate = UPDATEDATE DateTime?
+  Weight = WEIGHT Decimal?
+
+Service.Data.NameCertificationEntity -> dbo.NAME_CERTIFICATION
+  CheckImporter = CHECK_IMPORTER String
+  CheckImporterId = CHECK_IMPORTER_ID String
+  CheckImporterPhone = CHECK_IM_PHONENO String
+  CrtDateTime = CRTDATETIME DateTime?
+  EBlNo = E_BL_NO String
+  EImporter = E_IMPORTER String
+  EImporterId = E_IMPORTER_ID String
+  EImporterPhone = E_IM_PHONENO String
+  EModifyDate = E_MODIFTYDATE DateTime?
+  Id = ID Int32 主鍵
+  IdDate = ID_DATE DateTime?
+  IdResult1 = ID_RESULT1 String
+  IdResult2 = ID_RESULT2 String
+  IdResult3 = ID_RESULT3 String
+  IdResult4 = ID_RESULT4 String
+  OImporter = O_IMPORTER String
+  OImporterId = O_IMPORTER_ID String
+  OImporterPhone = O_IM_PHONENO String
+  OImporterPhoneFormat = O_IM_PHONENO_FORMAT String
+  OImporterPhoneFormat2 = O_IM_PHONENO_FORMAT2 String
+  TelDate = TEL_DATE DateTime?
+  TelResult1 = TEL_RESULT1 String
+  TelResult2 = TEL_RESULT2 String
+  TelResult3 = TEL_RESULT3 String
+  TelResult4 = TEL_RESULT4 String
+
+Service.Data.OrderCargoManifestEntity -> dbo.ORDER_CARGO_MANIFEST
+  BillingCode = BillingCode String
+  Broker = Broker String
+  CrtDateTime = CrtDateTime DateTime?
+  Ctn = Ctn String
+  Date = Date String
+  DeclaredTo = DeclaredTo String
+  Description = Description String
+  Fax = Fax String
+  FlightNo = FlightNo String
+  GrossWeight = GrossWeight String
+  ItemNo = ItemNo String
+  MasterBagNo = MasterBagNo String
+  MawbNo = MawbNo String
+  Remark = Remark String
+  RowId = ROW_ID Int32 主鍵
+  Tel = Tel String
+  To = To String
+  TotalCnt = TotalCnt String
+  TotalGrossWeight = TotalGrossWeight String
+
+Service.Data.OrderManifestEntity -> dbo.ORDER_MANIFEST
+  BagNo = BagNo String
+  BagWeight = BagWeight String
+  Brand = Brand String
+  BrokerCode = BrokerCode String
+  CAddr = CAddr String
+  CName = CName String
+  CTaxNo = CTaxNo String
+  CTel = CTel String
+  CategoryName = CategoryName String
+  CccCode = CCCCode String
+  CreateDate = CreateDate String
+  CrtDateTime = CrtDateTime DateTime?
+  CtnUnit = CtnUnit String
+  Ctns = Ctns String
+  Currency = Currency String
+  DeclDate = DeclDate String
+  DeclNo = DeclNo String
+  DeclType = DeclType String
+  DeliveryType = DeliveryType String
+  DesignatedCode = DesignatedCode String
+  DutyExemption = DutyExemption String
+  EditDateTime = EditDateTime DateTime?
+  FlightNo = FlightNo String
+  FreightAmt = FreightAmt String
+  GoodsDesc = GoodsDesc String
+  GrossWeight = GrossWeight String
+  HawbNo = HawbNo String
+  ImportDate = ImportDate String
+  ItemNo = ItemNo String
+  LicenseNo1 = LicenseNo1 String
+  LicenseNo2 = LicenseNo2 String
+  LicenseNo3 = LicenseNo3 String
+  MainHawbNo = MainHawbNo String
+  MawbNo = MawbNo String
+  MfrCountry = MfrCountry String
+  Model = Model String
+  NetWeight = NetWeight String
+  OrigPort = OrigPort String
+  Qty = Qty String
+  QtyUnit = QtyUnit String
+  RowId = ROW_ID Int32 主鍵
+  SAddr = SAddr String
+  SName = SName String
+  SendId = SendId String
+  Specification = Specification String
+  Status = STATUS String
+  TaxMethod = TaxMethod String
+  TermsSales = TermsSales String
+  TotalPrice = TotalPrice String
+  UPrice = Uprice String
+  VendorItemId = VendorItemId String
+
+Service.Data.OriginalListEntity -> dbo.ORIGINALLIST
+  BagNo = BAGNO String
+  BagWeight = BAGWEIGHT Decimal?
+  BizModule = BIZ_MODULE String
+  CC =  String 不對應
+  Cc = CC String
+  ClearanceWarehousing = CLEARANCEWAREHOUSING Int32?
+  CreateBy = CREATEBY String
+  CreateDate = CREATEDATE DateTime?
+  CustCode =  String 不對應
+  DeliveryNo = DELIVERYNO String
+  DespatchNo = DESPATCHNO String
+  Dispatcher = DISPATCHER String
+  Ecm = ECM String
+  ExpressNo = EXPRESS_NO String
+  FieldX = FIELD_X String
+  FinalPart = FINALPART String
+  Id = ID Int32 主鍵
+  Importer =  String 不對應
+  ImporterAddr =  String 不對應
+  ImporterPhone =  String 不對應
+  IncludeTax = INCLUDE_TAX String
+  InvoiceAmount = INVOICE_AMOUNT Decimal?
+  Items = ITEMS String
+  LineCode = LINE_CODE String
+  LpCode = LP_CODE String
+  MainNumber = MAINNUMBER String
+  OrderNo = ORDER_NO String
+  Origin = ORIGIN String
+  OriginalMain = ORIGINAL_MAIN String
+  Pieces = PIECES Int32?
+  Quantity = QUANTITY String
+  RecAddress = RECADDRESS String
+  RecId = RECID String
+  RecPhone = RECPHONE String
+  Recipient = RECIPIENT String
+  Remark = REMARK String
+  SendCompany = SENDCOMPANY String
+  Sender = SENDER String
+  SignInTime = SIGN_IN_TIME DateTime?
+  SignOutTime = SIGN_OUT_TIME DateTime?
+  Status = STATUS String
+  TaxPayment = TAX_PAYMENT String
+  TrackingNo = TRACKINGNO String
+  TrackingUb = TRACKINGUB String
+  TransNo =  Int32 不對應
+  TransTaxPayment = TRANS_TAXPAYMENT String
+  Unit = UNIT String
+  UnitPrice = UNITPRICE Decimal?
+  Weight = WEIGHT Decimal?
+
+Service.Data.PdtScanCargoUploadEntity -> dbo.PdtScanCargoUpload
+  Data = Data String
+  DataType = DataType String
+  Id = Id Int32 主鍵
+  TransNo = TransNo String
+  UploadTime = UploadTime String
+
+Service.Data.ProcessEntity -> dbo.Process
+  CreateDateTime = CRTDATETIME DateTime?
+  DataDate = DATADATE String
+  Deleted = DEL String
+  DlvInv = DLV_INV String 順序:0 主鍵
+  FileName = FILENAME String
+  FilePath = FILEPATH String
+  Finish = FINISH String
+  FinishDateTime = FINISH_DATETIME DateTime?
+  FinishUserId = FINISH_USER_ID String
+  ProcessType = PROCESS_TYPE String 順序:1 主鍵
+  Remark = REMARK String
+  UserId = USER_ID String
+
+Service.Data.ReconciliationAirEntity -> dbo.ReconciliationAir
+  BusinessTax = BusinessTax Int32?
+  CreatedOpe = CreatedOpe String
+  CreatedTime = CreatedTime DateTime
+  Id = Id Int32 主鍵 產生:Identity
+  ImportTax = ImportTax Int32?
+  MainNumber = MainNumber String
+  Recipient = Recipient String
+  Tax = Tax Int32
+  TaxBase = TaxBase Int32
+  TaxRecId = TaxRecId String
+  TrackingNo = TrackingNo String
+  Type = Type String
+  UpdatedOpe = UpdatedOpe String
+  UpdatedTime = UpdatedTime DateTime?
+
+Service.Data.ReconciliationCustomerGroupDetailEntity -> dbo.ReconciliationCustomerGroupDetail
+  CustCode = CustCode String 必填 長度:20
+  CustomerGroup =  ReconciliationCustomerGroupEntity
+  CustomerGroupId = CustomerGroupId Int32 外鍵:CustomerGroup
+  Id = Id Int32 主鍵 產生:Identity
+
+Service.Data.ReconciliationCustomerGroupEntity -> dbo.ReconciliationCustomerGroup
+  Details =  ICollection`1
+  GroupName = GroupName String 必填 長度:20
+  Id = Id Int32 主鍵 產生:None
+  Type = Type String 必填 長度:20
+
+Service.Data.ReconciliationIncludeTaxFormatColumnEntity -> dbo.ReconciliationIncludeTaxFormatColumn
+  ColumnName = ColumnName String 必填 長度:50
+  DefaultValue = DefaultValue String 長度:200
+  FieldKey = FieldKey String 長度:50
+  Format =  ReconciliationIncludeTaxFormatEntity
+  FormatId = FormatId Int32 外鍵:Format
+  Id = Id Int32 主鍵 產生:Identity
+  SortOrder = SortOrder Int32
+  SourceType = SourceType ReconciliationIncludeTaxColumnSourceType
+
+Service.Data.ReconciliationIncludeTaxFormatEntity -> dbo.ReconciliationIncludeTaxFormat
+  Columns =  ICollection`1
+  CreatedDate = CreatedDate DateTime
+  FormatName = FormatName String 必填 長度:50
+  Id = Id Int32 主鍵 產生:Identity
+  UpdatedDate = UpdatedDate DateTime
+
+Service.Data.ReconciliationInvoiceEntity -> dbo.ReconciliationInvoice
+  CreatedOpe = CreatedOpe String
+  CreatedTime = CreatedTime DateTime
+  Date = Date DateTime
+  DlvInv = DlvInv String
+  Id = Id Int32 主鍵 產生:Identity
+  Invoice = Invoice String
+  TrackingNo = TrackingNo String
+  Type = Type String
+  UpdatedOpe = UpdatedOpe String
+  UpdatedTime = UpdatedTime DateTime?
+
+Service.Data.ReconciliationLogisticsEntity -> dbo.ReconciliationLogistics
+  Company =  ReconciliationLogisticsCompany
+  CreatedTime =  DateTime
+  CreatedUserId =  String 必填 長度:10
+  CustomerCode =  String 長度:20
+  DifferenceAmount =  Int32
+  DlvInv =  String 必填 長度:50
+  Id =  Int32 主鍵 產生:Identity
+  IsFeeMaster =  Boolean
+  IsFeeMasterCod =  Boolean
+  ReceivedAmount =  Int32
+  RepaymentDate =  DateTime date
+  SourceFileName =  String 必填 長度:255
+  Status =  ReconciliationLogisticsResultStatus?
+  TrackingNo =  String 必填 長度:50
+
+Service.Data.ScanCargoArrivalTimeEntity -> dbo.ScanCargoArrivalTime
+  ArrivalTime = ArrivalTime String
+  Id = Id Int32 主鍵
+  PdtScanCargoUploadId = PdtScanCargoUploadId Int32?
+  SearchOpe = SearchOpe String
+  SearchTime = SearchTime String
+  TransName = TransName String
+  UploadTime = UploadTime String
+
+Service.Data.SeaClearanceAbnormalStateDetailEntity -> dbo.SeaClearanceAbnormalStateDetail
+  AbnormalStateDetailId = AbnormalStateDetailId Int32?
+  Id = Id Int32 主鍵
+  SeaClearanceAbnormalStateId = SeaClearanceAbnormalStateId Int32?
+
+Service.Data.SeaClearanceAbnormalStateEntity -> dbo.SeaClearanceAbnormalState
+  AbnormalStateId = AbnormalStateId Int32?
+  CreateTime = CreateTime DateTime?
+  CrtUser = CrtUser String
+  DataDate = DataDate DateTime?
+  Id = Id Int32 主鍵
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceAuthorizationFormDetailEntity -> dbo.SeaClearanceAuthorizationFormDetail
+  AuthorizationFormId = AuthorizationFormId Int32?
+  Id = Id Int32 主鍵
+  SeaClearanceAuthorizationFormId = SeaClearanceAuthorizationFormId Int32?
+
+Service.Data.SeaClearanceAuthorizationFormEntity -> dbo.SeaClearanceAuthorizationForm
+  CrtDateTime = CrtDateTime DateTime?
+  CrtUser = CrtUser String
+  DataDate = DataDate DateTime?
+  Id = Id Int32 主鍵
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+  Type = Type Byte?
+
+Service.Data.SeaClearanceCustomerEntity -> dbo.SeaClearanceCustomer
+  CustCode = Cust_Code String 主鍵
+  CustName = Cust_Name String
+
+Service.Data.SeaClearanceCustTaxPaymentEntity -> dbo.SeaClearanceCustTaxPayment
+  CustCode = CustCode String
+  Id = Id Int32 主鍵
+  TaxPayment = TaxPayment String
+
+Service.Data.SeaClearanceDetailApprovalCategoryEntity -> dbo.SeaClearanceDetailApprovalCategory
+  ApprovalCategoryId = ApprovalCategoryId Int32
+  Id = Id Int32 主鍵
+  SeaClearanceDetailId = SeaClearanceDetailId Int32
+
+Service.Data.SeaClearanceDetailEditHistoryEntity -> dbo.SeaClearanceDetailEditHistory
+  EditTime = EditTime DateTime?
+  EditUser = EditUser String
+  FieldName = FieldName String
+  Id = Id Int32 主鍵
+  Memo = Memo String
+  NewValue = NewValue String
+  OldValue = OldValue String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceDetailEntity -> dbo.SeaClearanceDetail
+  ContactChangeData = ContactChangeData String
+  ContactEmail = ContactEmail String
+  CrtDateTime = CrtDateTime DateTime?
+  CurrentAbnormalStateId = CurrentAbnormalStateId Int32?
+  CurrentStepId = CurrentStepId Int32?
+  CustomsBrokerId = CustomsBrokerId Int32?
+  CustomsBrokerageId = CustomsBrokerageId Int32?
+  CustomsHold = CustomsHold String
+  DataDate = DataDate String
+  DeclNo = DeclNo String
+  Id = Id Int32 主鍵
+  ImportDate = ImportDate String
+  IsCustomsHold = IsCustomsHold Boolean?
+  IsSeaOrderOriginal = IsSeaOrderOriginal Boolean?
+  IsSucess = IsSucess Boolean
+  MainNumber = MainNumber String
+  Memo = Memo String
+  MftNo = MftNo String
+  ProDateTime = ProDateTime DateTime?
+  SeaClearanceId = SeaClearanceId Int32?
+  SignInTime = SignInTime DateTime?
+  SignOutTime = SignOutTime DateTime?
+  Tax = Tax Int32?
+  TrackingNo = TrackingNo String
+
+Service.Data.SeaClearanceDetailGb301Entity -> dbo.SeaClearanceDetailGb301
+  CreateTime = CreateTime DateTime?
+  Id = Id Int32 主鍵
+  ProDateTime = ProDateTime DateTime?
+  ProcEventCodeStr = ProcEventCodeStr String
+  ProgDesc = ProgDesc String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceDetailGb321Entity -> dbo.SeaClearanceDetailGb321
+  CreateTime = CreateTime DateTime?
+  Id = Id Int32 主鍵
+  ProDateTime = ProDateTime DateTime?
+  ProType = ProType String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceDetailOriginalMappingEntity -> dbo.SeaClearanceDetailOriginalMapping
+  CC = CC Double?
+  CreateDate = CreateDate DateTime?
+  Cust_Code = Cust_Code String
+  Eta = Eta DateTime?
+  Gw = Gw Decimal?
+  Im_Phoneno = Im_Phoneno String
+  Importer = Importer String
+  Importer_Id = Importer_Id String
+  Item_Name = Item_Name String
+  Jetf_Serial = Jetf_Serial String
+  Merge_Over_Flag = Merge_Over_Flag String
+  Modifyby = Modifyby String
+  Piece = Piece Int32?
+  Post_Entry = Post_Entry String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32 順序:0 主鍵
+  SeaOrderOriginalId = SeaOrderOriginalId Int32 順序:1 主鍵
+  Tax_Payment = Tax_Payment String
+
+Service.Data.SeaClearanceEntity -> dbo.SeaClearance
+  CrtDateTime = CrtDateTime DateTime?
+  FileName = FileName String
+  Id = Id Int32 主鍵
+  UploadOpe = UploadOpe String
+
+Service.Data.SeaClearanceFeeEntity -> dbo.SeaClearanceFee
+  CustCode = CustCode String
+  G1Fee = G1Fee Int32
+  Id = Id Int32 主鍵
+  MoveWarehouseFee = MoveWarehouseFee Int32
+  TransferG1Fee = TransferG1Fee Int32
+  TransferWarehouseFee = TransferWarehouseFee Int32
+  X2Fee = X2Fee Int32
+
+Service.Data.SeaClearanceGb301Entity -> dbo.SeaClearanceGb301
+  CreateTime = CreateTime DateTime?
+  Id = Id Int32 主鍵
+  RelCondCd = RelCondCd String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceProcessorEntity -> dbo.SeaClearanceProcessor
+  CrtDateTime = CrtDateTime DateTime?
+  CustCode = Cust_Code String
+  G1 = G1 String
+  Id = Id Int32 主鍵
+  MoveWarehouse = MoveWarehouse String
+  StepId = StepId Int32?
+  TransferG1 = TransferG1 String
+  TransferWarehouse = TransferWarehouse String
+  X2 = X2 String
+  X3 = X3 String
+
+Service.Data.SeaClearanceRemarkEntity -> dbo.SeaClearanceRemark
+  CreateTime = CreateTime DateTime?
+  CrtUser = CrtUser String
+  Id = Id Int32 主鍵
+  Remark = Remark String
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+
+Service.Data.SeaClearanceSjlTaxPaymentEntity -> dbo.SeaClearanceSjlTaxPayment
+  Id = Id Int32 主鍵
+  Importer = Importer String
+  TaxPayment = TaxPayment String
+
+Service.Data.SeaClearanceStepDetailEntity -> dbo.SeaClearanceStepDetail
+  Id = Id Int32 主鍵
+  SeaClearanceStepId = SeaClearanceStepId Int32?
+  StepDetailId = StepDetailId Int32?
+
+Service.Data.SeaClearanceStepEntity -> dbo.SeaClearanceStep
+  CreateTime = CreateTime DateTime?
+  CrtUser = CrtUser String
+  DataDate = DataDate DateTime?
+  Id = Id Int32 主鍵
+  SeaClearanceDetailId = SeaClearanceDetailId Int32?
+  StepId = StepId Int32?
+
+Service.Data.SeaManifestUploadEntity -> dbo.SEA_MANIFEST_UPLOAD
+  BlNo = BL_NO String 順序:1 主鍵
+  MainNumber = MAINNUMBER String 順序:0 主鍵
+  Manifest = MANIFEST String
+
+Service.Data.SeaOrderEditEntity -> dbo.SEA_ORDER_EDIT
+  BlNo = BL_NO String
+  Cbm = CBM String
+  Cc = CC String
+  CccCode = CCC_CODE String
+  ContNo = CONT_NO String
+  ContTransModel = CONT_TRANSMODEL String
+  ContType = CONT_TYPE String
+  CorrectId = CORRECT_ID String
+  CorrectName = CORRECT_Name String
+  CreateBy = CREATEBY String
+  CreateDate = CREATEDATE DateTime?
+  CsStatus = CS_STATUS String
+  Currency = CURRENCY String
+  DataInfo = DATA_INFO String
+  Declaration1 = DECLARATION_1 String
+  Declaration2 = DECLARATION_2 String
+  DespatchName = DESPATCH_NAME String
+  DutyPaying = DUTY_PAYING Double?
+  DutyPayingOriginal = DUTY_PAYING_O Decimal?
+  Eta = ETA DateTime?
+  ExAddress = EX_ADD String
+  ExCountryCode = EX_COUNRTYCODE String
+  Exporter = EXPORTER String
+  Gw = GW Decimal?
+  IiSpec = II_SPEC String
+  Importer = IMPORTER String
+  ImporterAddress = IM_ADD String
+  ImporterId = IMPORTER_ID String
+  ImporterPhone = IM_PHONENO String
+  InvoiceAmount = INVOICE_AMOUNT Decimal?
+  InvoiceAmountOriginal = INVOICE_AMOUNT_O Decimal?
+  ItemName = ITEM_NAME String
+  ItemNo = ITEM_NO String
+  ItemOName = ITEM_ONAME String
+  JetfId = JETF_ID String
+  JetfInvoice = JETF_INVOICE Double?
+  JetfSerial = JETF_SERIAL String
+  LpNo = LPNO String
+  MadeIn = MADEIN String
+  MainNumber = MAINNUMBER String
+  ManifestNo = MANIFEST_NO String
+  Marks = MARKS String
+  Measurement = MEASUREMENT Double?
+  Memo = MEMO String
+  MergeOverFlag = MERGE_OVER_FLAG String
+  ModifyBy = MODIFYBY String
+  ModifyDate = MODIFTYDATE DateTime?
+  Nw = NW Decimal?
+  PartyIdentifier = PARTY_IDENTIFIER String
+  Piece = PIECE Int32?
+  PieceUnit = PIECE_UNIT String
+  PostEntry = POST_ENTRY String
+  Quantity = QUANTITY Int32?
+  QuantityUnit = QUANTITY_UNIT String
+  RealResult1 = REAL_RESULT_1 String
+  RealResult2 = REAL_RESULT_2 String
+  RealResult3 = REAL_RESULT_3 String
+  RealResult4 = REAL_RESULT_4 String
+  RowId = ROW_ID Int32 主鍵
+  SealNo = SEALNO String
+  SihNo = SIHNO String
+  Size = SIZE String
+  Status = STATUS String
+  TaxCode1 = TAX_CODE1 String
+  TaxCode2 = TAX_CODE2 String
+  TaxFee1 = TAX_FEE1 Decimal?
+  TaxFee2 = TAX_FEE2 Decimal?
+  TaxFeeDeclared = TAXFEE_DECLARED String
+  TaxGoods = TAX_GOODS String
+  TaxRate = TAX_RATE String
+  TermsOfPrice = TERMSOFPRICE String
+  TotalTax = TOTAL_TAX Decimal?
+  TradeMark = TRADEMARK String
+  TransDate = TRANS_DATE String
+  TransName = TRANS_NAME String
+  TransStatus = TRANS_STATUS String
+  UnitPrice = UNIT_PRICE Decimal?
+  UnitPriceOriginal = UNIT_PRICE_O Decimal?
+  Version = VERSION Int32?
+
+Service.Data.SeaOrderOriginalEntity -> dbo.SEA_ORDER_ORIGINAL
+  Arrival = ARRIVAL String
+  BizModule = BIZ_MODULE String
+  BlNo = BL_NO String
+  Cbm = CBM String
+  Cc = CC Double?
+  CccCode = CCC_CODE String
+  ContNo = CONT_NO String
+  ContTransModel = CONT_TRANSMODEL String
+  ContType = CONT_TYPE String
+  CreateBy = CREATEBY String
+  CreateDate = CREATEDATE DateTime?
+  Currency = CURRENCY String
+  Declaration1 = DECLARATION_1 String
+  Declaration2 = DECLARATION_2 String
+  DespatchName = DESPATCH_NAME String
+  DutyPaying = DUTY_PAYING Decimal?
+  Eta = ETA DateTime?
+  ExAddress = EX_ADD String
+  ExAddressShort = EX_ADD_S String
+  ExCountryCode = EX_COUNRTYCODE String
+  Exporter = EXPORTER String
+  Extra1 = EXTRA1 String
+  Gw = GW Decimal?
+  GwCheck = GW_CHECK String
+  IdCheck = ID_CHECK String
+  IiSpec = II_SPEC String
+  Importer = IMPORTER String
+  ImporterAddress = IM_ADD String
+  ImporterAddressShort = IM_ADD_S String
+  ImporterId = IMPORTER_ID String
+  ImporterIdShort = IMPORTER_ID_S String
+  ImporterPhone = IM_PHONENO String
+  ImporterPhoneShort = IM_PHONENO_S String
+  ImporterShort = IMPORTER_S String
+  IncludeTax = INCLUDE_TAX String
+  InvoiceAmount = INVOICE_AMOUNT Decimal?
+  IsRepeat = IS_REPEAT String
+  IsTransfer = IS_TRANSFER String
+  ItemName = ITEM_NAME String
+  ItemNameMedium = ITEM_NAME_M String
+  ItemNameShort = ITEM_NAME_S String
+  ItemNo = ITEM_NO String
+  JetfId = JETF_ID String
+  JetfInvoice = JETF_INVOICE Double?
+  JetfSerial = JETF_SERIAL String
+  LpNo = LPNO String
+  MadeIn = MADEIN String
+  MainNumber = MAINNUMBER String
+  ManifestNo = MANIFEST_NO String
+  Marks = MARKS String
+  Measurement = MEASUREMENT Double?
+  Memo = MEMO String
+  MergeOverFlag = MERGE_OVER_FLAG String
+  ModifyBy = MODIFYBY String
+  ModifyDate = MODIFTYDATE DateTime?
+  Nw = NW Decimal?
+  NwCheck = NW_CHECK String
+  PartyIdentifier = PARTY_IDENTIFIER String
+  PayingCheck = PAYING_CHECK String
+  Piece = PIECE Int32?
+  PieceCheck = PIECE_CHECK String
+  PieceUnit = PIECE_UNIT String
+  PostEntry = POST_ENTRY String
+  Quantity = QUANTITY Int32?
+  QuantityCheck = QUANTITY_CHECK String
+  QuantityUnit = QUANTITY_UNIT String
+  RealResult1 = REAL_RESULT_1 String
+  RealResult2 = REAL_RESULT_2 String
+  RealResult3 = REAL_RESULT_3 String
+  RealResult4 = REAL_RESULT_4 String
+  RowId = ROW_ID Int32 主鍵
+  SealNo = SEALNO String
+  SihNo = SIHNO String
+  Size = SIZE String
+  Status = STATUS String
+  Tax = TAX Decimal?
+  Tax1Code = TAX1_CODE String
+  Tax2Code = TAX2_CODE String
+  TaxFeeDeclared = TAXFEE_DECLARED String
+  TaxGoods = TAX_GOODS String
+  TaxPayment = TAX_PAYMENT String
+  TaxRate = TAX_RATE String
+  TermsOfPrice = TERMSOFPRICE String
+  Total = TOTAL Double?
+  Trademark = TRADEMARK String
+  TransName = TRANS_NAME String
+  TransTaxPayment = TRANS_TAXPAYMENT String
+  UnitPrice = UNIT_PRICE Decimal?
+  Version = VERSION Int32?
+
+Service.Data.SeaShenzhenClearanceDateEntity -> dbo.SeaShenzhenClearanceDate
+  ClearanceDate =  DateTime? date
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  DataDate =  DateTime date
+  DataType =  SeaShenzhenTaxDataType
+  Id =  Int32 主鍵 產生:Identity
+  MainNumber =  String 必填 長度:100
+  ModifiedTime =  DateTime?
+  ModifiedUser =  String 長度:50
+  RowVersion =  Byte[]
+
+Service.Data.SeaShenzhenCodAdjustmentLogEntity -> dbo.SeaShenzhenCodAdjustmentLog
+  AdjustmentUser =  String 必填 長度:50
+  AppliedTime =  DateTime?
+  CreatedTime =  DateTime
+  HctSendLog =  SeaShenzhenHctSendLogEntity 外鍵:SeaShenzhenHctSendLogId
+  Id =  Int64 主鍵 產生:Identity
+  JetfSerial =  String 必填 長度:50
+  OriginalCc =  Double?
+  RejectionReason =  String 長度:200
+  RequestedCc =  Int32
+  SeaShenzhenHctSendLogId =  Int64?
+
+Service.Data.SeaShenzhenHctDeliveryEntity -> dbo.SeaShenzhenHctDelivery
+  DeliveryDate =  DateTime
+  DeliveryStatus =  String 長度:500
+  Id =  Int32 產生:Identity
+  JetfSerial =  String 主鍵 必填 產生:None 長度:50
+  ShipDate =  DateTime
+  UpdatedTime =  DateTime
+
+Service.Data.SeaShenzhenHctSendLogEntity -> dbo.SeaShenzhenHctSendLog
+  CreatedTime = CreatedTime DateTime
+  ErrMsg = ErrMsg String 長度:100
+  Id = Id Int64 主鍵 產生:Identity
+  JetfSerial = JetfSerial String 長度:50
+  RequestJson = RequestJson String
+  ResponseJson = ResponseJson String
+  SeaShenzhenOriginalId = SeaShenzhenOriginalId Int32
+  Success = Success String 長度:1
+
+Service.Data.SeaShenzhenHctTrackingEntity -> dbo.SeaShenzhenHctTracking
+  CreatedTime =  DateTime
+  Id =  Int64 主鍵 產生:Identity
+  JetfSerial =  String 必填 長度:50
+  Status =  String 長度:500
+  StatusCode =  String 長度:10
+  TrackingTime =  DateTime
+
+Service.Data.SeaShenzhenOriginalEntity -> dbo.SeaShenzhenOriginal
+  BlNo = BlNo String
+  Cc = Cc Double?
+  Claimant = Claimant String
+  CreatedTime = CreatedTime DateTime
+  CreatedUser = CreatedUser String
+  DataDate = DataDate DateTime
+  DataType = DataType SeaShenzhenTaxDataType
+  DlvGw = DlvGw Decimal
+  Gw = Gw Decimal
+  HctDelivery =  SeaShenzhenHctDeliveryEntity 外鍵:JetfSerial
+  HctSendCount = HctSendCount Int32
+  Id = Id Int32 主鍵 產生:Identity
+  Importer = Importer String
+  ImporterAddress = ImporterAddress String
+  ImporterPhone = ImporterPhone String
+  IsHct = IsHct Boolean
+  IsHctClosed = IsHctClosed Boolean
+  IsHctSuccess = IsHctSuccess Boolean
+  ItemName = ItemName String
+  JetfSerial = JetfSerial String
+  MainNumber = MainNumber String
+  Memo = Memo String
+  ModifiedTime = ModifiedTime DateTime?
+  ModifiedUser = ModifiedUser String
+  OrderNo = OrderNo String
+  Quantity = Quantity Int32?
+  RowVersion =  Byte[]
+  TaxPayment = TaxPayment String
+  TrackingNo = TrackingNo String
+  TransName = TransName String
+  TransTime = TransTime DateTime?
+  Volume = Volume Decimal?
+
+Service.Data.SeaShenzhenPalletDeliveryEntity -> dbo.SeaShenzhenPalletDelivery
+  Cod = Cod Int32
+  CreatedTime = CreatedTime DateTime
+  CreatedUser = CreatedUser String
+  HctPalletFee = HctPalletFee Int32
+  Id = Id Int32 主鍵 產生:Identity
+  JetfSerial = JetfSerial String 長度:50
+  ShenzhenAgreedPalletFee = ShenzhenAgreedPalletFee Int32
+  UpdatedTime = UpdatedTime DateTime?
+  UpdatedUser = UpdatedUser String
+
+Service.Data.SeaShenzhenTrackingNoRangeEntity -> dbo.SeaShenzhenTrackingNoRange
+  CreatedTime =  DateTime datetime2
+  EndTrackingNo =  Int64
+  Id =  Int32 主鍵 產生:Identity
+  StartTrackingNo =  Int64
+
+Service.Data.SeaTaxUploadEntity -> dbo.SEA_TAX_UPLOAD
+  BlNo = BL_NO String 順序:2 主鍵
+  ClearanceNumber = CLEARANCE_NUMBER String 順序:1 主鍵
+  ClearanceType = CLEARANCE_TYPE String
+  MainNumber = MAIN_NUMBER String 順序:0 主鍵
+  Mainfest = MAINFEST String
+  PrtTime = PRT_TIME DateTime?
+  RegNo = REG_NO String
+  Tax = TAX String 順序:4 主鍵
+  TaxNumber = TAX_NUMBER String 順序:3 主鍵
+  TaxPayer = TAX_PAYER String
+  TaxRecId = TAX_RECID String
+  UploadOpe = UPLOAD_OPE String 順序:6 主鍵
+  UploadTime = UPLOAD_TIME DateTime 順序:5 主鍵
+
+Service.Data.SeaUnboxingRecordEntity -> dbo.SeaUnboxingRecord
+  CrtDateTime = CrtDateTime DateTime?
+  DataDate = DataDate String 長度:20
+  Id = Id Int32 主鍵 產生:Identity
+  MainNumber = MainNumber String 長度:50
+  UploadOpe = UploadOpe String 長度:10
+  UploadTime = UploadTime DateTime?
+
+Service.Data.ShenzhenFeeMasterEntity -> dbo.ShenzhenFeeMaster
+  Cod = Cod Int32
+  CreatedTime = CreatedTime DateTime
+  CreatedUser = CreatedUser String
+  Customer = Customer String
+  DataDate = DataDate String
+  DataType = DataType SeaShenzhenTaxDataType
+  DlvCom = DlvCom String
+  DlvInv = DlvInv String
+  Fee = Fee Int32
+  FeeMasterId = FeeMasterId Int32?
+  Id = Id Int32 主鍵 產生:Identity
+  IncludeTax = IncludeTax String
+  ModifiedTime = ModifiedTime DateTime?
+  ModifiedUser = ModifiedUser String
+  RecAddress = RecAddress String
+  RecPhone = RecPhone String
+  Recipient = Recipient String
+  Tax = Tax Int32
+  ToDlvCod = ToDlvCod Int32
+  TrackingNo = TrackingNo String
+
+Service.Data.ShenzhenFeeMasterManualToDlvCodEntity -> dbo.ShenzhenFeeMasterManualToDlvCod
+  Cod = Cod Int32
+  CreatedTime = CreatedTime DateTime
+  CreatedUser = CreatedUser String
+  DlvInv = DlvInv String
+  Fee = Fee Int32
+  Id = Id Int32 主鍵 產生:Identity
+  Tax = Tax Int32
+  TrackingNo = TrackingNo String
+
+Service.Data.ShipmentInboundEditHistoryEntity -> dbo.ShipmentInboundEditHistory
+  EditTime = EditTime DateTime
+  EditUser = EditUser String
+  FieldName = FieldName String
+  Id = Id Int32 主鍵
+  NewValue = NewValue String
+  OldValue = OldValue String
+  ShipmentInboundId = ShipmentInboundId Int32
+
+Service.Data.ShipmentInboundEntity -> dbo.ShipmentInbound
+  CarNo = CarNo String
+  Ccfee = Ccfee Int32?
+  Cod = Cod Int32?
+  CreatedTime = CreatedTime DateTime
+  CustCode = CustCode String
+  DataType = DataType String
+  Fee = Fee Int32?
+  FreightFee = FreightFee Int32?
+  FreightPayerNo = FreightPayerNo Byte?
+  Id = Id Int32 主鍵
+  Importer = Importer String
+  ImporterAddr = ImporterAddr String
+  ImporterPhone = ImporterPhone String
+  InboundDate = InboundDate DateTime
+  IsOrderOriginal = IsOrderOriginal Boolean
+  LocationCode = LocationCode String
+  MainNumber = MainNumber String
+  OrderImporter = OrderImporter String
+  OrderImporterId = OrderImporterId String
+  OriginalImporter = OriginalImporter String
+  OriginalImporterId = OriginalImporterId String
+  OriginalJetfSerial = OriginalJetfSerial String
+  OriginalTrackingNo = OriginalTrackingNo String
+  OutboundDate = OutboundDate DateTime?
+  OutboundOpe = OutboundOpe String
+  OutboundTime = OutboundTime DateTime?
+  OutboundTrackingNo = OutboundTrackingNo String
+  PickupTime = PickupTime DateTime?
+  ProcessImporter = ProcessImporter String
+  ProcessImporterAddr = ProcessImporterAddr String
+  ProcessImporterPhone = ProcessImporterPhone String
+  ProcessOpe = ProcessOpe String
+  ProcessStartOpe = ProcessStartOpe String
+  ProcessStartTime = ProcessStartTime DateTime?
+  ProcessTime = ProcessTime DateTime?
+  ProcessTransNo = ProcessTransNo Byte?
+  ProcessType = ProcessType ShipmentInboundProcessType?
+  Remark = Remark String
+  ReturnReason = ReturnReason String
+  ReturnTrackingNo = ReturnTrackingNo String
+  SeqNo = SeqNo String
+  Size = Size String
+  SourceType = SourceType Byte?
+  StoreCode = StoreCode String
+  StoreName = StoreName String
+  Tax = Tax Int32?
+  TrackingNo = TrackingNo String
+  TransName = TransName String
+  TransNo = TransNo String
+  UploadOpe = UploadOpe String
+  WarehouseProcessOpe = WarehouseProcessOpe String
+  WarehouseProcessTime = WarehouseProcessTime DateTime?
+  WarehouseProcessType = WarehouseProcessType Byte?
+
+Service.Data.ShipmentInboundExceptionEntity -> dbo.ShipmentInboundException
+  CreatedTime = CreatedTime DateTime?
+  ExceptionReason =  ShipmentInboundExceptionReasonEntity 外鍵:ExceptionReasonId
+  ExceptionReasonId = ExceptionReasonId Int32?
+  FilePath = FilePath String
+  Id = Id Int32 主鍵
+  SeqNo = SeqNo String
+  ShipmentInboundId = ShipmentInboundId Int32
+  UploadOpe = UploadOpe String
+
+Service.Data.ShipmentInboundExceptionReasonEntity -> dbo.ShipmentInboundExceptionReason
+  Id = Id Int32 主鍵
+  Reason = Reason String
+
+Service.Data.ShipmentInboundLocationHistoryEntity -> dbo.ShipmentInboundLocationHistory
+  CreatedOpe = CreatedOpe String
+  CreatedTime = CreatedTime DateTime
+  Id = Id Int32 主鍵
+  NewLocationCode = NewLocationCode String
+  OldLocationCode = OldLocationCode String
+  ShipmentInboundId = ShipmentInboundId Int32
+
+Service.Data.ShipmentInboundProcessStageEntity -> dbo.ShipmentInboundProcessStage
+  CarNo = CarNo String
+  CcFee = CcFee Int32?
+  Cod = Cod Int32?
+  CreatedOpe = CreatedOpe String
+  CreatedTime = CreatedTime DateTime
+  Fee = Fee Int32?
+  FreightFee = FreightFee Int32?
+  FreightPayerNo = FreightPayerNo Byte?
+  Id = Id Int32 主鍵
+  IsMatch = IsMatch Boolean
+  MatchTimie = MatchTimie DateTime?
+  PickupTime = PickupTime DateTime?
+  ProcessImporter = ProcessImporter String
+  ProcessImporterAddr = ProcessImporterAddr String
+  ProcessImporterPhone = ProcessImporterPhone String
+  ProcessOpe = ProcessOpe String
+  ProcessTime = ProcessTime DateTime?
+  ProcessTransNo = ProcessTransNo Byte?
+  ProcessType = ProcessType ShipmentInboundProcessType?
+  Remark = Remark String
+  ReturnReason = ReturnReason String
+  StoreCode = StoreCode String
+  StoreName = StoreName String
+  Tax = Tax Int32?
+  TrackingNo = TrackingNo String
+  UpdatedOpe = UpdatedOpe String
+  UpdatedTime = UpdatedTime DateTime?
+
+Service.Data.SjlShippingDataEntity -> dbo.SjlShippingData
+  Cod = Cod Int32?
+  Gw = Gw Decimal?
+  Id = Id Int32 主鍵
+  Importer = Importer String
+  ImporterAddr = ImporterAddr String
+  ImporterPhone = ImporterPhone String
+  JetfSerial = JetfSerial String
+
+Service.Data.StepConditionEntity -> dbo.StepCondition
+  Id = Id Int32 主鍵
+  RequiredStepDetailId = RequiredStepDetailId Int32?
+  StepId = StepId Int32?
+
+Service.Data.StepDetailEntity -> dbo.StepDetail
+  Id = Id Int32 主鍵
+  Sort = Sort Int32?
+  StepDetailName = StepDetailName String
+  StepId = StepId Int32?
+
+Service.Data.StepEntity -> dbo.Step
+  ConditionType = ConditionType Byte?
+  Id = Id Int32 主鍵
+  IsMultiple = IsMultiple Boolean?
+  NextStepId = NextStepId Int32?
+  Sort = Sort Int32?
+  StepName = StepName String
+
+Service.Data.SysAirBagEntity -> dbo.SYS_AIR_BAG
+  BagCode = BAG_CODE String
+  BagNumber = BAG_NUMBER String
+  Code1 = CODE_1 String
+  Code1Flag = CODE_1_FLAG String
+  Code2 = CODE_2 String
+  Code2Flag = CODE_2_FLAG String
+  Code3 = CODE_3 String
+  Code3Flag = CODE_3_FLAG String
+  Code4 = CODE_4 String
+  Code4Flag = CODE_4_FLAG String
+  Code5 = CODE_5 String
+  Code5Flag = CODE_5_FLAG String
+  CustCode = CUST_CODE String
+  MatchBatch = MATCH_BATCH Int32?
+  MatchTime = MATCH_TIME DateTime?
+  MatchYear = MATCH_YEAR String
+  RowId = ROW_ID Int32 主鍵
+  UseStatus = USE_STATUS String
+  UsedFlag = USED_FLAG String
+
+Service.Data.SysCustEntity -> dbo.SYS_CUST
+  CloseType = CLOSE_TYPE String
+  ConsolCode = CONSOL_CODE String
+  ConsolName = CONSOL_NAME String
+  ConsolType = CONSOL_TYPE String
+  ConsolUrl = CONSOL_URL String
+  CreateTime = CREATE_TIME DateTime
+  CustAlias = CUST_ALIAS String
+  CustCode = CUST_CODE String
+  CustContact = CUST_CONTACT String
+  CustId = CUST_ID String
+  CustName = CUST_NAME String
+  CustType = CUST_TYPE String
+  Memo = MEMO String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  OldCode = OLD_CODE String
+  RowId = ROW_ID Int32 主鍵
+  Sequence = SEQUENCE Int32?
+  Status = STATUS String
+
+Service.Data.SysParamEntity -> dbo.SYS_PARAM
+  Code = CODE String
+  CreateTime = CREATE_TIME DateTime
+  Description = DESC String
+  Memo = MEMO String
+  Model = MODEL String
+  ModifyTime = MODIFY_TIME DateTime?
+  Name = NAME String
+  Note = NOTE String
+  RowId = ROW_ID Int32 主鍵
+  Sequence = SEQUENCE Int32?
+  Status = STATUS String
+  Type = TYPE String
+  Value = VALUE Int32?
+
+Service.Data.TelegramGroupEntity -> dbo.TelegramGroup
+  ChatId = ChatId String
+  CrtDateTime = CrtDateTime DateTime?
+  CrtUser = CrtUser String
+  GroupId = GroupId String 主鍵
+  GroupName = GroupName String
+
+Service.Data.UserAuthorityGroupEntity -> dbo.UserAuthorityGroup
+  AuthorityGroupId = AuthorityGroupId Int32
+  CreatedTime = CreatedTime DateTime
+  Id = Id Int32 主鍵
+  UserId = UserId String 必填
+
+Service.Data.UserMasterEntity -> dbo.USER_MASTER
+  AuthorityGroupId = AuthorityGroupId Int32?
+  UpdateOperator = UPD_OPE String
+  UpdateTime = UPD_TIME DateTime?
+  UserId = USER_ID String 主鍵
+  UserName = USER_NAME String
+  UserPassword = USER_PASSWORD String
+  UserStatus = USER_STATUS String

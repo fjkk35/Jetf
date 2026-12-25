@@ -1,0 +1,20 @@
+﻿## IsTokenSuccess(JhfTaxResponseModel tokenResponse)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## BuildTokenFailureResult(JhfTaxResponseModel tokenResponse)
+範例資料 => { Code="Code1", IsSuccess=false, Message="Message1" }
+範例資料 => { Code="Code2", IsSuccess=false, Message="Message2" }
+範例資料 => { Code="Code3", IsSuccess=false, Message="Message3" }
+## BuildTaxExecutionResult(JhfTaxResponseModel taxResponse)
+範例資料 => { Code="Code1", IsSuccess=false, Message="Message1" }
+範例資料 => { Code="Code2", IsSuccess=false, Message="Message2" }
+範例資料 => { Code="Code3", IsSuccess=false, Message="Message3" }
+## EncodeBase64Json(Object value)
+"value1" => "InZhbHVlMSI="
+"value2" => "InZhbHVlMiI="
+"value3" => "InZhbHVlMyI="
+## FormatRequestDateTime(DateTime dateTime)
+2026-01-02 09:07:00 => "2026-01-02 09:07:00"
+2026-01-03 09:07:00 => "2026-01-03 09:07:00"
+2026-01-04 09:07:00 => "2026-01-04 09:07:00"

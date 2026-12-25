@@ -1,0 +1,874 @@
+﻿## GetWorkbook(SjlBillingQueryRequest request)
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+## ValidateRequest(SjlBillingQueryRequest request)
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+## BuildExportRows(List<SjlBillingQueryRowModel> queryRows, String transName)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetEffectiveTransName(SjlBillingQueryRowModel row)
+範例資料 => "TransName1"
+範例資料 => "TransName2"
+範例資料 => "TransName3"
+## ShouldIncludeTransName(String effectiveTransName, String requestTransName)
+"effectiveTransName1", "requestTransName1" => false
+"effectiveTransName2", "requestTransName2" => false
+"effectiveTransName3", "requestTransName3" => false
+## IsJtFamilyTransName(String transName)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## ApplyMinimumCharge(List<SjlBillingExportRowModel> rows, Boolean useWeightChargeComparison)
+範例資料 => rows: 
+- { BaseFee=169.5, BlNo="BlNo1", ChargeAmount=300, Cod=184.5, CreatedTime=2026-01-02 08:58:00, ExtraVolumeFee=162.5, Gw=193.5, Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", OtherFee=110.5, OverweightFee=171.5, Qty=127, ScanCargoTime="ScanCargoTime1", SignOutTime=2026-01-02 09:15:00, SubtotalAmount=119.5, TotalAmount=300, Volume=150.5, WeightChargeAmount=184.5 }
+- { BaseFee=269.5, BlNo="BlNo2", ChargeAmount=300, Cod=284.5, CreatedTime=2026-01-03 08:58:00, ExtraVolumeFee=262.5, Gw=293.5, Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OverweightFee=271.5, Qty=227, ScanCargoTime="ScanCargoTime2", SignOutTime=2026-01-03 09:15:00, SubtotalAmount=219.5, TotalAmount=300, Volume=250.5, WeightChargeAmount=284.5 }
+- { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=384.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=319.5, Volume=350.5, WeightChargeAmount=384.5 }
+範例資料 => rows: 
+- { BaseFee=269.5, BlNo="BlNo2", ChargeAmount=300, Cod=284.5, CreatedTime=2026-01-03 08:58:00, ExtraVolumeFee=262.5, Gw=293.5, Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OverweightFee=271.5, Qty=227, ScanCargoTime="ScanCargoTime2", SignOutTime=2026-01-03 09:15:00, SubtotalAmount=219.5, TotalAmount=300, Volume=250.5, WeightChargeAmount=284.5 }
+- { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=319.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=319.5, Volume=350.5, WeightChargeAmount=384.5 }
+- { BaseFee=469.5, BlNo="BlNo4", ChargeAmount=419.5, Cod=484.5, CreatedTime=2026-01-05 08:58:00, ExtraVolumeFee=462.5, Gw=493.5, Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OverweightFee=471.5, Qty=427, ScanCargoTime="ScanCargoTime4", SignOutTime=2026-01-05 09:15:00, SubtotalAmount=419.5, TotalAmount=419.5, Volume=450.5, WeightChargeAmount=484.5 }
+範例資料 => rows: 
+- { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=384.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=319.5, Volume=350.5, WeightChargeAmount=384.5 }
+- { BaseFee=469.5, BlNo="BlNo4", ChargeAmount=484.5, Cod=484.5, CreatedTime=2026-01-05 08:58:00, ExtraVolumeFee=462.5, Gw=493.5, Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OverweightFee=471.5, Qty=427, ScanCargoTime="ScanCargoTime4", SignOutTime=2026-01-05 09:15:00, SubtotalAmount=419.5, TotalAmount=419.5, Volume=450.5, WeightChargeAmount=484.5 }
+- { BaseFee=569.5, BlNo="BlNo5", ChargeAmount=584.5, Cod=584.5, CreatedTime=2026-01-06 08:58:00, ExtraVolumeFee=562.5, Gw=593.5, Importer="Importer5", ImporterAddr="ImporterAddr5", ImporterPhone="ImporterPhone5", ItemName="ItemName5", JetfSerial="JetfSerial5", OtherFee=510.5, OverweightFee=571.5, Qty=527, ScanCargoTime="ScanCargoTime5", SignOutTime=2026-01-06 09:15:00, SubtotalAmount=519.5, TotalAmount=519.5, Volume=550.5, WeightChargeAmount=584.5 }
+## GroupRowsByAddressCharge(List<SjlBillingExportRowModel> rows)
+範例資料 => 
+- 
+  - { BaseFee=169.5, BlNo="BlNo1", ChargeAmount=150.5, Cod=184.5, CreatedTime=2026-01-02 08:58:00, ExtraVolumeFee=162.5, Gw=193.5, Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", OtherFee=110.5, OverweightFee=171.5, Qty=127, ScanCargoTime="ScanCargoTime1", SignOutTime=2026-01-02 09:15:00, SubtotalAmount=119.5, TotalAmount=177.5, Volume=150.5, WeightChargeAmount=184.5 }
+- 
+  - { BaseFee=269.5, BlNo="BlNo2", ChargeAmount=250.5, Cod=284.5, CreatedTime=2026-01-03 08:58:00, ExtraVolumeFee=262.5, Gw=293.5, Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OverweightFee=271.5, Qty=227, ScanCargoTime="ScanCargoTime2", SignOutTime=2026-01-03 09:15:00, SubtotalAmount=219.5, TotalAmount=277.5, Volume=250.5, WeightChargeAmount=284.5 }
+- 
+  - { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=350.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=377.5, Volume=350.5, WeightChargeAmount=384.5 }
+範例資料 => 
+- 
+  - { BaseFee=269.5, BlNo="BlNo2", ChargeAmount=250.5, Cod=284.5, CreatedTime=2026-01-03 08:58:00, ExtraVolumeFee=262.5, Gw=293.5, Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OverweightFee=271.5, Qty=227, ScanCargoTime="ScanCargoTime2", SignOutTime=2026-01-03 09:15:00, SubtotalAmount=219.5, TotalAmount=277.5, Volume=250.5, WeightChargeAmount=284.5 }
+- 
+  - { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=350.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=377.5, Volume=350.5, WeightChargeAmount=384.5 }
+- 
+  - { BaseFee=469.5, BlNo="BlNo4", ChargeAmount=450.5, Cod=484.5, CreatedTime=2026-01-05 08:58:00, ExtraVolumeFee=462.5, Gw=493.5, Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OverweightFee=471.5, Qty=427, ScanCargoTime="ScanCargoTime4", SignOutTime=2026-01-05 09:15:00, SubtotalAmount=419.5, TotalAmount=477.5, Volume=450.5, WeightChargeAmount=484.5 }
+範例資料 => 
+- 
+  - { BaseFee=369.5, BlNo="BlNo3", ChargeAmount=350.5, Cod=384.5, CreatedTime=2026-01-04 08:58:00, ExtraVolumeFee=362.5, Gw=393.5, Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OverweightFee=371.5, Qty=327, ScanCargoTime="ScanCargoTime3", SignOutTime=2026-01-04 09:15:00, SubtotalAmount=319.5, TotalAmount=377.5, Volume=350.5, WeightChargeAmount=384.5 }
+- 
+  - { BaseFee=469.5, BlNo="BlNo4", ChargeAmount=450.5, Cod=484.5, CreatedTime=2026-01-05 08:58:00, ExtraVolumeFee=462.5, Gw=493.5, Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OverweightFee=471.5, Qty=427, ScanCargoTime="ScanCargoTime4", SignOutTime=2026-01-05 09:15:00, SubtotalAmount=419.5, TotalAmount=477.5, Volume=450.5, WeightChargeAmount=484.5 }
+- 
+  - { BaseFee=569.5, BlNo="BlNo5", ChargeAmount=550.5, Cod=584.5, CreatedTime=2026-01-06 08:58:00, ExtraVolumeFee=562.5, Gw=593.5, Importer="Importer5", ImporterAddr="ImporterAddr5", ImporterPhone="ImporterPhone5", ItemName="ItemName5", JetfSerial="JetfSerial5", OtherFee=510.5, OverweightFee=571.5, Qty=527, ScanCargoTime="ScanCargoTime5", SignOutTime=2026-01-06 09:15:00, SubtotalAmount=519.5, TotalAmount=577.5, Volume=550.5, WeightChargeAmount=584.5 }
+## CalculateExtraVolumeFee(Decimal volume)
+-1 => 0
+0 => 0
+0.4 => 0
+0.5 => 0
+1 => 0
+1.5 => 0
+2.5 => 0
+4 => 0
+5 => 20
+20.01 => 340
+99.99 => 1920
+1234 => 24600
+100000 => 1999920
+## CalculateOverweightFee(Decimal gw)
+-1 => 0
+0 => 0
+0.4 => 0
+0.5 => 0
+1 => 0
+1.5 => 0
+2.5 => 0
+4 => 0
+5 => 0
+20.01 => 5
+99.99 => 400
+1234 => 6070
+100000 => 499900
+## CreateWorkbook(List<SjlBillingExportRowModel> rows, String transName)
+範例資料 => [明細]
+1: "資料日期" | "清關日期" | "運送編號" | "單據編號0H4" | "派送日" | "收件人" | "稅金" | "代收" | "電話" | "地址" | "品名" | "件數" | "材積" | "重量（kg）" | "基本運費" | "超才費" | "總額" | "基本運費" | "超重費" | "重量計費" | "應計價(擇大值)"
+2: "2026/01/02" | "2026-01-02" | "JetfSerial1" | "BlNo1" | "ScanCargoTime1" | "Importer1" | 110.5 | 184.5 | "ImporterPhone1" | "ImporterAddr1" | "ItemName1" | 127 | 150.5 | 193.5 | 169.5 | 162.5 | 177.5 | 169.5 | 171.5 | 184.5 | 150.5
+3: "2026/01/03" | "2026-01-03" | "JetfSerial2" | "BlNo2" | "ScanCargoTime2" | "Importer2" | 210.5 | 284.5 | "ImporterPhone2" | "ImporterAddr2" | "ItemName2" | 227 | 250.5 | 293.5 | 269.5 | 262.5 | 277.5 | 269.5 | 271.5 | 284.5 | 250.5
+4: "2026/01/04" | "2026-01-04" | "JetfSerial3" | "BlNo3" | "ScanCargoTime3" | "Importer3" | 310.5 | 384.5 | "ImporterPhone3" | "ImporterAddr3" | "ItemName3" | 327 | 350.5 | 393.5 | 369.5 | 362.5 | 377.5 | 369.5 | 371.5 | 384.5 | 350.5
+[稅金]
+1: "運單號" | "稅金" | "日期"
+2: "JetfSerial1" | 110.5 | "2026/01/02"
+3: "JetfSerial2" | 210.5 | "2026/01/03"
+4: "JetfSerial3" | 310.5 | "2026/01/04"
+[彙總]
+1: "日期" | "運費"
+2: "2026/01/02" | 150.5
+3: "2026/01/03" | 250.5
+4: "2026/01/04" | 350.5
+5: "合計" | 751.5
+範例資料 => [明細]
+1: "資料日期" | "清關日期" | "運送編號" | "單據編號0H4" | "派送日" | "收件人" | "稅金" | "代收" | "電話" | "地址" | "品名" | "件數" | "材積" | "重量（kg）" | "基本運費" | "超才費" | "總額" | "基本運費" | "超重費" | "重量計費" | "應計價(擇大值)"
+2: "2026/01/03" | "2026-01-03" | "JetfSerial2" | "BlNo2" | "ScanCargoTime2" | "Importer2" | 210.5 | 284.5 | "ImporterPhone2" | "ImporterAddr2" | "ItemName2" | 227 | 250.5 | 293.5 | 269.5 | 262.5 | 277.5 | 269.5 | 271.5 | 284.5 | 250.5
+3: "2026/01/04" | "2026-01-04" | "JetfSerial3" | "BlNo3" | "ScanCargoTime3" | "Importer3" | 310.5 | 384.5 | "ImporterPhone3" | "ImporterAddr3" | "ItemName3" | 327 | 350.5 | 393.5 | 369.5 | 362.5 | 377.5 | 369.5 | 371.5 | 384.5 | 350.5
+4: "2026/01/05" | "2026-01-05" | "JetfSerial4" | "BlNo4" | "ScanCargoTime4" | "Importer4" | 410.5 | 484.5 | "ImporterPhone4" | "ImporterAddr4" | "ItemName4" | 427 | 450.5 | 493.5 | 469.5 | 462.5 | 477.5 | 469.5 | 471.5 | 484.5 | 450.5
+[稅金]
+1: "運單號" | "稅金" | "日期"
+2: "JetfSerial2" | 210.5 | "2026/01/03"
+3: "JetfSerial3" | 310.5 | "2026/01/04"
+4: "JetfSerial4" | 410.5 | "2026/01/05"
+[彙總]
+1: "日期" | "運費"
+2: "2026/01/03" | 250.5
+3: "2026/01/04" | 350.5
+4: "2026/01/05" | 450.5
+5: "合計" | 1051.5
+範例資料 => [明細]
+1: "資料日期" | "清關日期" | "運送編號" | "單據編號0H4" | "派送日" | "收件人" | "稅金" | "代收" | "電話" | "地址" | "品名" | "件數" | "材積" | "重量（kg）" | "基本運費" | "超才費" | "總額" | "基本運費" | "超重費" | "重量計費" | "應計價(擇大值)"
+2: "2026/01/04" | "2026-01-04" | "JetfSerial3" | "BlNo3" | "ScanCargoTime3" | "Importer3" | 310.5 | 384.5 | "ImporterPhone3" | "ImporterAddr3" | "ItemName3" | 327 | 350.5 | 393.5 | 369.5 | 362.5 | 377.5 | 369.5 | 371.5 | 384.5 | 350.5
+3: "2026/01/05" | "2026-01-05" | "JetfSerial4" | "BlNo4" | "ScanCargoTime4" | "Importer4" | 410.5 | 484.5 | "ImporterPhone4" | "ImporterAddr4" | "ItemName4" | 427 | 450.5 | 493.5 | 469.5 | 462.5 | 477.5 | 469.5 | 471.5 | 484.5 | 450.5
+4: "2026/01/06" | "2026-01-06" | "JetfSerial5" | "BlNo5" | "ScanCargoTime5" | "Importer5" | 510.5 | 584.5 | "ImporterPhone5" | "ImporterAddr5" | "ItemName5" | 527 | 550.5 | 593.5 | 569.5 | 562.5 | 577.5 | 569.5 | 571.5 | 584.5 | 550.5
+[稅金]
+1: "運單號" | "稅金" | "日期"
+2: "JetfSerial3" | 310.5 | "2026/01/04"
+3: "JetfSerial4" | 410.5 | "2026/01/05"
+4: "JetfSerial5" | 510.5 | "2026/01/06"
+[彙總]
+1: "日期" | "運費"
+2: "2026/01/04" | 350.5
+3: "2026/01/05" | 450.5
+4: "2026/01/06" | 550.5
+5: "合計" | 1351.5
+## GetHeaders(String transName)
+null => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+" " => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"0" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"1" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"-1" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+" 12 " => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"12.5" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"1,234" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"1e3" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"abc" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"Y" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"N" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"C" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"D" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"2026-01-02" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"2026/1/2" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"20260102" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"2026/01/02 13:45" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"2026-02-30" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"中文 測試" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"全形１２" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"TACT" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"ftz" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"海運" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"空運" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"0912345678" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"a,b\r\nc a" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"A/B:C*D" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "資料日期"
+- "清關日期"
+- "運送編號"
+- "單據編號0H4"
+- "派送日"
+- "收件人"
+- "稅金"
+- "代收"
+- "電話"
+- "地址"
+- "品名"
+- "件數"
+- "材積"
+- "重量（kg）"
+- "基本運費"
+- "超才費"
+- "總額"
+- "基本運費"
+- "超重費"
+- "重量計費"
+- "應計價(擇大值)"
+## FormatDate(Nullable<DateTime> value, String format)
+2026-01-02 09:26:00, "format1" => "0or26a上1"
+2026-01-03 09:26:00, "format2" => "0or26a上2"
+2026-01-04 09:26:00, "format3" => "0or26a上3"
+## FormatDateString(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "2026/12/05"
+"1,234" => "0234/01/01"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026/01/02"
+"2026/1/2" => "2026/01/02"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ConvertNullableDecimal(Nullable<Decimal> value)
+null => null
+-1 => -1
+0 => 0
+0.4 => 0.4
+0.5 => 0.5
+1 => 1
+1.5 => 1.5
+2.5 => 2.5
+4 => 4
+5 => 5
+20.01 => 20.01
+99.99 => 99.99
+1234 => 1234
+100000 => 100000

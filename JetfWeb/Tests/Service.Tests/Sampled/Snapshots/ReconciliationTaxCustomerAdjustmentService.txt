@@ -1,0 +1,71 @@
+﻿## ExportTemplate()
+ => [稅金客戶調整範例]
+1: "分提單號" | "物流貨號" | "新客戶代號"
+2: "T123456789" | "DLV123456" | "00001"
+## GetColumnIndexes(IRow headerRow)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## ValidateRows(List<ReconciliationTaxCustomerAdjustmentUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv1", IsSuccess=true, NewCustomerCode="NewCustomerCode1", RowNo=116, Status="", TrackingNo="TrackingNo1" }
+- { DlvInv="DlvInv2", IsSuccess=false, NewCustomerCode="NewCustomerCode2", RowNo=216, Status="", TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", IsSuccess=true, NewCustomerCode="NewCustomerCode3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv2", IsSuccess=false, NewCustomerCode="NewCustomerCode2", RowNo=216, Status="", TrackingNo="TrackingNo2" }
+- { DlvInv="DlvInv3", IsSuccess=true, NewCustomerCode="NewCustomerCode3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", IsSuccess=false, NewCustomerCode="NewCustomerCode4", RowNo=416, Status="", TrackingNo="TrackingNo4" }
+範例資料 => uploadRows: 
+- { DlvInv="DlvInv3", IsSuccess=true, NewCustomerCode="NewCustomerCode3", RowNo=316, Status="", TrackingNo="TrackingNo3" }
+- { DlvInv="DlvInv4", IsSuccess=false, NewCustomerCode="NewCustomerCode4", RowNo=416, Status="", TrackingNo="TrackingNo4" }
+- { DlvInv="DlvInv5", IsSuccess=true, NewCustomerCode="NewCustomerCode5", RowNo=516, Status="", TrackingNo="TrackingNo5" }
+## IsCustomerCodeValid(String source, String customerCode, ISet<String> airCustomerCodes, ISet<String> seaCustomerCodes)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## IsAirSource(String source)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => true
+"ftz" => true
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## GetCurrentUserId()
+ => "tester"
+## CreateLogEntities(IEnumerable<ReconciliationTaxCustomerAdjustmentUploadRow> uploadRows, String currentUserId, DateTime currentTime)
+範例資料 => 
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", DlvInv="DlvInv1", Id=0, IsSuccess=true, NewCustomerCode="NewCustomerCode1", TrackingNo="TrackingNo1" }
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", DlvInv="DlvInv2", Id=0, IsSuccess=false, NewCustomerCode="NewCustomerCode2", TrackingNo="TrackingNo2" }
+- { CreatedTime=2026-01-02 08:36:00, CreatedUserId="currentUserId1", DlvInv="DlvInv3", Id=0, IsSuccess=true, NewCustomerCode="NewCustomerCode3", TrackingNo="TrackingNo3" }
+範例資料 => 
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", DlvInv="DlvInv2", Id=0, IsSuccess=false, NewCustomerCode="NewCustomerCode2", TrackingNo="TrackingNo2" }
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", DlvInv="DlvInv3", Id=0, IsSuccess=true, NewCustomerCode="NewCustomerCode3", TrackingNo="TrackingNo3" }
+- { CreatedTime=2026-01-03 08:36:00, CreatedUserId="currentUserId2", DlvInv="DlvInv4", Id=0, IsSuccess=false, NewCustomerCode="NewCustomerCode4", TrackingNo="TrackingNo4" }
+範例資料 => 
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", DlvInv="DlvInv3", Id=0, IsSuccess=true, NewCustomerCode="NewCustomerCode3", TrackingNo="TrackingNo3" }
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", DlvInv="DlvInv4", Id=0, IsSuccess=false, NewCustomerCode="NewCustomerCode4", TrackingNo="TrackingNo4" }
+- { CreatedTime=2026-01-04 08:36:00, CreatedUserId="currentUserId3", DlvInv="DlvInv5", Id=0, IsSuccess=true, NewCustomerCode="NewCustomerCode5", TrackingNo="TrackingNo5" }

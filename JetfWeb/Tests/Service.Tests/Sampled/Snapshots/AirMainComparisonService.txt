@@ -1,0 +1,337 @@
+﻿## ReadUploadData(Stream uploadStream)
+null => { DetailRows=(空), SummaryRows=(空) }
+null => { DetailRows=(空), SummaryRows=(空) }
+null => { DetailRows=(空), SummaryRows=(空) }
+## CreateHighlightStyle(IWorkbook workbook, ICellStyle baseStyle)
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+範例資料 => ArgumentException
+## ReadUploadDetailRows(IWorkbook workbook)
+範例資料 => Exception: 找不到 Excel 頁籤：明細
+範例資料 => Exception: 找不到 Excel 頁籤：明細
+範例資料 => Exception: 找不到 Excel 頁籤：明細
+## ReadUploadSummaryRows(IWorkbook workbook)
+範例資料 => Exception: 找不到 Excel 頁籤：主號2
+範例資料 => Exception: 找不到 Excel 頁籤：主號2
+範例資料 => Exception: 找不到 Excel 頁籤：主號2
+## FindUploadHeader(ISheet sheet, String[] requiredHeaders)
+範例資料 => { Item1=-1, Item2=(空), System.Runtime.CompilerServices.ITuple.Length=2 }
+範例資料 => { Item1=-1, Item2=(空), System.Runtime.CompilerServices.ITuple.Length=2 }
+範例資料 => { Item1=-1, Item2=(空), System.Runtime.CompilerServices.ITuple.Length=2 }
+## GetTransNameByTransNo(Dictionary<String, String> lookup, String transNo)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## AddKnownValue(HashSet<String> values, String value)
+範例資料 => values: 
+- "values1"
+- "values2"
+- "values3"
+- "value1"
+範例資料 => values: 
+- "values2"
+- "values3"
+- "values4"
+- "value2"
+範例資料 => values: 
+- "values3"
+- "values4"
+- "values5"
+- "value3"
+## FilterInvalidMultiPieceRows(List<AirMainUploadExcelRow> uploadRows)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## SplitMultiPieceHwbs(String value)
+null => (空)
+"" => (空)
+" " => (空)
+"0" => 
+- "0"
+"1" => 
+- "1"
+"-1" => 
+- "-1"
+" 12 " => 
+- "12"
+"12.5" => 
+- "12.5"
+"1,234" => 
+- "1"
+- "234"
+"1e3" => 
+- "1e3"
+"abc" => 
+- "abc"
+"Y" => 
+- "Y"
+"N" => 
+- "N"
+"C" => 
+- "C"
+"D" => 
+- "D"
+"2026-01-02" => 
+- "2026-01-02"
+"2026/1/2" => 
+- "2026/1/2"
+"20260102" => 
+- "20260102"
+"2026/01/02 13:45" => 
+- "2026/01/02 13:45"
+"2026-02-30" => 
+- "2026-02-30"
+"中文 測試" => 
+- "中文 測試"
+"全形１２" => 
+- "全形１２"
+"TACT" => 
+- "TACT"
+"ftz" => 
+- "ftz"
+"海運" => 
+- "海運"
+"空運" => 
+- "空運"
+"0912345678" => 
+- "0912345678"
+"a,b\r\nc a" => 
+- "a"
+- "b\r\nc a"
+"A/B:C*D" => 
+- "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## GetZzzaReceivedRows(IAirMainComparisonItem item, Dictionary<String, List<AirMainUploadExcelRow>> uploadRowsByMwb)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetZzzaGciRows(IAirMainComparisonItem item, Dictionary<String, List<AirMainUploadExcelRow>> uploadRowsByMwb)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## GetZzzaRemark(IAirMainDetailRow detail, IEnumerable<AirMainUploadExcelRow> zzzaReceivedRows)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## IsZzzaRemark(String remark)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## IsZzzaUploadRow(AirMainUploadExcelRow row)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## GetAirDetainStatus(Dictionary<String, String> lookup, String hwb)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## FormatAirDetainModel(String model)
+null => ""
+"" => ""
+" " => " "
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => " 12 "
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ContainsB6FReason(String reason)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## GetUploadTransNameCount(IEnumerable<AirMainUploadExcelRow> uploadRows, String transName, Boolean useUploadBagCountForNoTransName)
+範例資料 => 1
+範例資料 => 1
+範例資料 => 1
+## GetNotGciTransNameCount(IAirMainComparisonItem item, String transName, Boolean useUploadBagCountForNoTransName)
+null, "transName1", true => 0
+null, "transName2", false => 0
+null, "transName3", true => 0
+## ParseCountOrOne(String value)
+null => 1
+"" => 1
+" " => 1
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12
+"1,234" => 1234
+"1e3" => 1
+"abc" => 1
+"Y" => 1
+"N" => 1
+"C" => 1
+"D" => 1
+"2026-01-02" => 1
+"2026/1/2" => 1
+"20260102" => 20260102
+"2026/01/02 13:45" => 1
+"2026-02-30" => 1
+"中文 測試" => 1
+"全形１２" => 1
+"TACT" => 1
+"ftz" => 1
+"海運" => 1
+"空運" => 1
+"0912345678" => 912345678
+"a,b\r\nc a" => 1
+"A/B:C*D" => 1
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 1
+## BuildTransNameSummary(Dictionary<String, Int32> transNameCounts)
+範例資料 => "transNameCounts1共132件transNameCounts2共232件"
+範例資料 => "transNameCounts2共232件transNameCounts3共332件"
+範例資料 => "transNameCounts3共332件transNameCounts4共432件"
+## IsSameTransName(String source, String target)
+"source1", "target1" => false
+"source2", "target2" => false
+"source3", "target3" => false
+## NormalizeTransName(String transName)
+null => "無派件公司"
+"" => "無派件公司"
+" " => "無派件公司"
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseUploadTransmissionTime(String value)
+null => 0001-01-01 00:00:00
+"" => 0001-01-01 00:00:00
+" " => 0001-01-01 00:00:00
+"0" => 0001-01-01 00:00:00
+"1" => 0001-01-01 00:00:00
+"-1" => 0001-01-01 00:00:00
+" 12 " => 0001-01-01 00:00:00
+"12.5" => 2026-12-05 00:00:00
+"1,234" => 0234-01-01 00:00:00
+"1e3" => 0001-01-01 00:00:00
+"abc" => 0001-01-01 00:00:00
+"Y" => 0001-01-01 00:00:00
+"N" => 0001-01-01 00:00:00
+"C" => 0001-01-01 00:00:00
+"D" => 0001-01-01 00:00:00
+"2026-01-02" => 2026-01-02 00:00:00
+"2026/1/2" => 2026-01-02 00:00:00
+"20260102" => 2026-01-02 00:00:00
+"2026/01/02 13:45" => 2026-01-02 13:45:00
+"2026-02-30" => 0001-01-01 00:00:00
+"中文 測試" => 0001-01-01 00:00:00
+"全形１２" => 0001-01-01 00:00:00
+"TACT" => 0001-01-01 00:00:00
+"ftz" => 0001-01-01 00:00:00
+"海運" => 0001-01-01 00:00:00
+"空運" => 0001-01-01 00:00:00
+"0912345678" => 0001-01-01 00:00:00
+"a,b\r\nc a" => 0001-01-01 00:00:00
+"A/B:C*D" => 0001-01-01 00:00:00
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 0001-01-01 00:00:00
+## GetPlinkErrorReasons(IEnumerable<AirMainPlinkErrorRow> errors)
+範例資料 => "Reason1,Reason2,Reason3"
+範例資料 => "Reason2,Reason3,Reason4"
+範例資料 => "Reason3,Reason4,Reason5"
+## CreateBlankCells(IRow row, Int32 firstColumn, Int32 lastColumn, ICellStyle style)
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | ""
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | ""
+範例資料 => row: [row]
+1:  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | "" | ""

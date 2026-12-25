@@ -1,0 +1,52 @@
+﻿## TryFindHeaderRow(ISheet sheet, IEnumerable<String> requiredHeaders, out Int32 headerRowIndex, out Dictionary<String, Int32> columnIndexes)
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+範例資料 => false; headerRowIndex: -1; columnIndexes: null
+## IsEmptyRow(SeaTaxGUploadRow row)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## NormalizeSource(String source)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ValidateRows(List<SeaTaxGUploadRow> uploadRows)
+範例資料 => uploadRows: 
+- { ClearanceFee=102, Cod=184, CustomerCod=161, CustomerCode="CustomerCode1", CustomerName="CustomerName1", CustomerTax=184, DlvInv="DlvInv1", Fee=178, FourPartTax=153, IncludeTax="IncludeTax1", OriginalDlvInv="OriginalDlvInv1", Phone="Phone1", Recipient="Recipient1", RowNumber=156, Source="Source1", Tax=110, TaxPayer="TaxPayer1", ThreePartTax=148, ToDlvCod=188, TrackingNo="TrackingNo1", TransCod=122 }
+- { ClearanceFee=202, Cod=284, CustomerCod=261, CustomerCode="CustomerCode2", CustomerName="CustomerName2", CustomerTax=284, DlvInv="DlvInv2", Fee=278, FourPartTax=253, IncludeTax="IncludeTax2", OriginalDlvInv="OriginalDlvInv2", Phone="Phone2", Recipient="Recipient2", RowNumber=256, Source="Source2", Tax=210, TaxPayer="TaxPayer2", ThreePartTax=248, ToDlvCod=288, TrackingNo="TrackingNo2", TransCod=222 }
+- { ClearanceFee=302, Cod=384, CustomerCod=361, CustomerCode="CustomerCode3", CustomerName="CustomerName3", CustomerTax=384, DlvInv="DlvInv3", Fee=378, FourPartTax=353, IncludeTax="IncludeTax3", OriginalDlvInv="OriginalDlvInv3", Phone="Phone3", Recipient="Recipient3", RowNumber=356, Source="Source3", Tax=310, TaxPayer="TaxPayer3", ThreePartTax=348, ToDlvCod=388, TrackingNo="TrackingNo3", TransCod=322 }
+範例資料 => uploadRows: 
+- { ClearanceFee=202, Cod=284, CustomerCod=261, CustomerCode="CustomerCode2", CustomerName="CustomerName2", CustomerTax=284, DlvInv="DlvInv2", Fee=278, FourPartTax=253, IncludeTax="IncludeTax2", OriginalDlvInv="OriginalDlvInv2", Phone="Phone2", Recipient="Recipient2", RowNumber=256, Source="Source2", Tax=210, TaxPayer="TaxPayer2", ThreePartTax=248, ToDlvCod=288, TrackingNo="TrackingNo2", TransCod=222 }
+- { ClearanceFee=302, Cod=384, CustomerCod=361, CustomerCode="CustomerCode3", CustomerName="CustomerName3", CustomerTax=384, DlvInv="DlvInv3", Fee=378, FourPartTax=353, IncludeTax="IncludeTax3", OriginalDlvInv="OriginalDlvInv3", Phone="Phone3", Recipient="Recipient3", RowNumber=356, Source="Source3", Tax=310, TaxPayer="TaxPayer3", ThreePartTax=348, ToDlvCod=388, TrackingNo="TrackingNo3", TransCod=322 }
+- { ClearanceFee=402, Cod=484, CustomerCod=461, CustomerCode="CustomerCode4", CustomerName="CustomerName4", CustomerTax=484, DlvInv="DlvInv4", Fee=478, FourPartTax=453, IncludeTax="IncludeTax4", OriginalDlvInv="OriginalDlvInv4", Phone="Phone4", Recipient="Recipient4", RowNumber=456, Source="Source4", Tax=410, TaxPayer="TaxPayer4", ThreePartTax=448, ToDlvCod=488, TrackingNo="TrackingNo4", TransCod=422 }
+範例資料 => uploadRows: 
+- { ClearanceFee=302, Cod=384, CustomerCod=361, CustomerCode="CustomerCode3", CustomerName="CustomerName3", CustomerTax=384, DlvInv="DlvInv3", Fee=378, FourPartTax=353, IncludeTax="IncludeTax3", OriginalDlvInv="OriginalDlvInv3", Phone="Phone3", Recipient="Recipient3", RowNumber=356, Source="Source3", Tax=310, TaxPayer="TaxPayer3", ThreePartTax=348, ToDlvCod=388, TrackingNo="TrackingNo3", TransCod=322 }
+- { ClearanceFee=402, Cod=484, CustomerCod=461, CustomerCode="CustomerCode4", CustomerName="CustomerName4", CustomerTax=484, DlvInv="DlvInv4", Fee=478, FourPartTax=453, IncludeTax="IncludeTax4", OriginalDlvInv="OriginalDlvInv4", Phone="Phone4", Recipient="Recipient4", RowNumber=456, Source="Source4", Tax=410, TaxPayer="TaxPayer4", ThreePartTax=448, ToDlvCod=488, TrackingNo="TrackingNo4", TransCod=422 }
+- { ClearanceFee=502, Cod=584, CustomerCod=561, CustomerCode="CustomerCode5", CustomerName="CustomerName5", CustomerTax=584, DlvInv="DlvInv5", Fee=578, FourPartTax=553, IncludeTax="IncludeTax5", OriginalDlvInv="OriginalDlvInv5", Phone="Phone5", Recipient="Recipient5", RowNumber=556, Source="Source5", Tax=510, TaxPayer="TaxPayer5", ThreePartTax=548, ToDlvCod=588, TrackingNo="TrackingNo5", TransCod=522 }

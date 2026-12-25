@@ -1,0 +1,4 @@
+﻿## ValidateDateRange(SeaShenzhenClearanceDateQueryRequest request)
+範例資料 => null
+範例資料 => null
+範例資料 => null

@@ -1,0 +1,189 @@
+﻿## GetHeaderMap(ISheet sheet, out Int32 headerRowIndex)
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：運送編號、單據編號、編號、收件人、派送日、其他費用、代收、地址、品名、件數、材積、重量、收件人電話
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：運送編號、單據編號、編號、收件人、派送日、其他費用、代收、地址、品名、件數、材積、重量、收件人電話
+範例資料 => Exception: Excel 欄位格式不正確，需包含欄位：運送編號、單據編號、編號、收件人、派送日、其他費用、代收、地址、品名、件數、材積、重量、收件人電話
+## ValidateUploadRows(List<SjlShippingDataUploadModel> uploadRows)
+範例資料 => uploadRows: 
+- { BagNumber="BagNumber1", Cod=184.5, CodText="CodText1", DeliveryDate=2026-01-02 09:24:00, DeliveryDateText="DeliveryDateText1", FailFieldName="FailFieldName1", FailReason="FailReason1", FileName="FileName1", Gw=193.5, GwText="GwText1", Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", OtherFee=110.5, OtherFeeText="OtherFeeText1", Qty=127, QtyText="QtyText1", RowNo=116, Seq="Seq1", UploadStatus="成功", Volume=150.5, VolumeText="VolumeText1" }
+- { BagNumber="BagNumber2", Cod=284.5, CodText="CodText2", DeliveryDate=2026-01-03 09:24:00, DeliveryDateText="DeliveryDateText2", FailFieldName="FailFieldName2", FailReason="FailReason2", FileName="FileName2", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OtherFeeText="OtherFeeText2", Qty=227, QtyText="QtyText2", RowNo=216, Seq="Seq2", UploadStatus="成功", Volume=250.5, VolumeText="VolumeText2" }
+- { BagNumber="BagNumber3", Cod=384.5, CodText="CodText3", DeliveryDate=2026-01-04 09:24:00, DeliveryDateText="DeliveryDateText3", FailFieldName="FailFieldName3", FailReason="FailReason3", FileName="FileName3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OtherFeeText="OtherFeeText3", Qty=327, QtyText="QtyText3", RowNo=316, Seq="Seq3", UploadStatus="成功", Volume=350.5, VolumeText="VolumeText3" }
+範例資料 => uploadRows: 
+- { BagNumber="BagNumber2", Cod=284.5, CodText="CodText2", DeliveryDate=2026-01-03 09:24:00, DeliveryDateText="DeliveryDateText2", FailFieldName="FailFieldName2", FailReason="FailReason2", FileName="FileName2", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OtherFeeText="OtherFeeText2", Qty=227, QtyText="QtyText2", RowNo=216, Seq="Seq2", UploadStatus="成功", Volume=250.5, VolumeText="VolumeText2" }
+- { BagNumber="BagNumber3", Cod=384.5, CodText="CodText3", DeliveryDate=2026-01-04 09:24:00, DeliveryDateText="DeliveryDateText3", FailFieldName="FailFieldName3", FailReason="FailReason3", FileName="FileName3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OtherFeeText="OtherFeeText3", Qty=327, QtyText="QtyText3", RowNo=316, Seq="Seq3", UploadStatus="成功", Volume=350.5, VolumeText="VolumeText3" }
+- { BagNumber="BagNumber4", Cod=484.5, CodText="CodText4", DeliveryDate=2026-01-05 09:24:00, DeliveryDateText="DeliveryDateText4", FailFieldName="FailFieldName4", FailReason="FailReason4", FileName="FileName4", Gw=493.5, GwText="GwText4", Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OtherFeeText="OtherFeeText4", Qty=427, QtyText="QtyText4", RowNo=416, Seq="Seq4", UploadStatus="成功", Volume=450.5, VolumeText="VolumeText4" }
+範例資料 => uploadRows: 
+- { BagNumber="BagNumber3", Cod=384.5, CodText="CodText3", DeliveryDate=2026-01-04 09:24:00, DeliveryDateText="DeliveryDateText3", FailFieldName="FailFieldName3", FailReason="FailReason3", FileName="FileName3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OtherFeeText="OtherFeeText3", Qty=327, QtyText="QtyText3", RowNo=316, Seq="Seq3", UploadStatus="成功", Volume=350.5, VolumeText="VolumeText3" }
+- { BagNumber="BagNumber4", Cod=484.5, CodText="CodText4", DeliveryDate=2026-01-05 09:24:00, DeliveryDateText="DeliveryDateText4", FailFieldName="FailFieldName4", FailReason="FailReason4", FileName="FileName4", Gw=493.5, GwText="GwText4", Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterPhone="ImporterPhone4", ItemName="ItemName4", JetfSerial="JetfSerial4", OtherFee=410.5, OtherFeeText="OtherFeeText4", Qty=427, QtyText="QtyText4", RowNo=416, Seq="Seq4", UploadStatus="成功", Volume=450.5, VolumeText="VolumeText4" }
+- { BagNumber="BagNumber5", Cod=584.5, CodText="CodText5", DeliveryDate=2026-01-06 09:24:00, DeliveryDateText="DeliveryDateText5", FailFieldName="FailFieldName5", FailReason="FailReason5", FileName="FileName5", Gw=593.5, GwText="GwText5", Importer="Importer5", ImporterAddr="ImporterAddr5", ImporterPhone="ImporterPhone5", ItemName="ItemName5", JetfSerial="JetfSerial5", OtherFee=510.5, OtherFeeText="OtherFeeText5", Qty=527, QtyText="QtyText5", RowNo=516, Seq="Seq5", UploadStatus="成功", Volume=550.5, VolumeText="VolumeText5" }
+## AddValidationError(SjlShippingDataUploadModel item, String fieldName, String reason)
+範例資料 => item: { BagNumber="BagNumber1", Cod=184.5, CodText="CodText1", DeliveryDate=2026-01-02 09:24:00, DeliveryDateText="DeliveryDateText1", FailFieldName="FailFieldName1、fieldName1", FailReason="FailReason1；fieldName1：reason1", FileName="FileName1", Gw=193.5, GwText="GwText1", Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterPhone="ImporterPhone1", ItemName="ItemName1", JetfSerial="JetfSerial1", OtherFee=110.5, OtherFeeText="OtherFeeText1", Qty=127, QtyText="QtyText1", RowNo=116, Seq="Seq1", UploadStatus="失敗", Volume=150.5, VolumeText="VolumeText1" }
+範例資料 => item: { BagNumber="BagNumber2", Cod=284.5, CodText="CodText2", DeliveryDate=2026-01-03 09:24:00, DeliveryDateText="DeliveryDateText2", FailFieldName="FailFieldName2、fieldName2", FailReason="FailReason2；fieldName2：reason2", FileName="FileName2", Gw=293.5, GwText="GwText2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterPhone="ImporterPhone2", ItemName="ItemName2", JetfSerial="JetfSerial2", OtherFee=210.5, OtherFeeText="OtherFeeText2", Qty=227, QtyText="QtyText2", RowNo=216, Seq="Seq2", UploadStatus="失敗", Volume=250.5, VolumeText="VolumeText2" }
+範例資料 => item: { BagNumber="BagNumber3", Cod=384.5, CodText="CodText3", DeliveryDate=2026-01-04 09:24:00, DeliveryDateText="DeliveryDateText3", FailFieldName="FailFieldName3、fieldName3", FailReason="FailReason3；fieldName3：reason3", FileName="FileName3", Gw=393.5, GwText="GwText3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterPhone="ImporterPhone3", ItemName="ItemName3", JetfSerial="JetfSerial3", OtherFee=310.5, OtherFeeText="OtherFeeText3", Qty=327, QtyText="QtyText3", RowNo=316, Seq="Seq3", UploadStatus="失敗", Volume=350.5, VolumeText="VolumeText3" }
+## GetCellValue(IRow row, Dictionary<String, Int32> headerMap, String headerName)
+範例資料 => ""
+範例資料 => ""
+範例資料 => ""
+## IsEmptyRow(SjlShippingDataUploadModel item)
+範例資料 => false
+範例資料 => false
+範例資料 => false
+## ParseNullableDate(IRow row, Int32 cellIndex, String text)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## ParseNullableInt(String text)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => null
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## ParseNullableDecimal(String text)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12.5
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## NullIfEmpty(String text)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## BuildSearchParameters(SjlBatchImportSearchRequest request)
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+範例資料 => Exception: 日期起格式不正確
+## ParseJetfSerialList(String jetfSerial)
+null => (空)
+"" => (空)
+" " => (空)
+"0" => 
+- "0"
+"1" => 
+- "1"
+"-1" => 
+- "-1"
+" 12 " => 
+- "12"
+"12.5" => 
+- "12.5"
+"1,234" => 
+- "1,234"
+"1e3" => 
+- "1e3"
+"abc" => 
+- "abc"
+"Y" => 
+- "Y"
+"N" => 
+- "N"
+"C" => 
+- "C"
+"D" => 
+- "D"
+"2026-01-02" => 
+- "2026-01-02"
+"2026/1/2" => 
+- "2026/1/2"
+"20260102" => 
+- "20260102"
+"2026/01/02 13:45" => 
+- "2026/01/02 13:45"
+"2026-02-30" => 
+- "2026-02-30"
+"中文 測試" => 
+- "中文 測試"
+"全形１２" => 
+- "全形１２"
+"TACT" => 
+- "TACT"
+"ftz" => 
+- "ftz"
+"海運" => 
+- "海運"
+"空運" => 
+- "空運"
+"0912345678" => 
+- "0912345678"
+"a,b\r\nc a" => 
+- "a,b"
+- "c a"
+"A/B:C*D" => 
+- "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"

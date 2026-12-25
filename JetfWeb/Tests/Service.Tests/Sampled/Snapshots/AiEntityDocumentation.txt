@@ -1,0 +1,39 @@
+﻿## Find(String databaseName, String tableName)
+"databaseName1", "tableName1" => null
+"databaseName2", "tableName2" => null
+"databaseName3", "tableName3" => null
+## FindColumnSummary(String columnName)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## GetSummary(IReadOnlyDictionary<String, String> summaries, String memberName)
+範例資料 => null
+範例資料 => null
+範例資料 => null

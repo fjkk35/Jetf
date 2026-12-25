@@ -1,0 +1,16 @@
+﻿## GetClearanceInfoScanCargoDetailsSheet(IWorkbook workbook, List<ScanCargoCustomerDiffModel> diffData, List<CustomerNameModel> customerData)
+範例資料 => [刷槍作業差異表]
+1: "主號" | "客戶" | "入倉袋數" | "現場實際刷貨" | "查驗袋數" | "查驗的袋號" | "差異" | "差異的袋號" | "差異的分號" | "備註" | "倉儲漏刷"
+2: "MAIN_NUMBER1" | "DESPATCHNAME1" | 1 | 1 | 0 | "" | 0
+3: "MAIN_NUMBER2" | "DESPATCHNAME2" | 1 | 1 | 0 | "" | 0
+4: "MAIN_NUMBER3" | "DESPATCHNAME3" | 1 | 1 | 0 | "" | 0
+範例資料 => [刷槍作業差異表]
+1: "主號" | "客戶" | "入倉袋數" | "現場實際刷貨" | "查驗袋數" | "查驗的袋號" | "差異" | "差異的袋號" | "差異的分號" | "備註" | "倉儲漏刷"
+2: "MAIN_NUMBER2" | "DESPATCHNAME2" | 1 | 1 | 0 | "" | 0
+3: "MAIN_NUMBER3" | "DESPATCHNAME3" | 1 | 1 | 0 | "" | 0
+4: "MAIN_NUMBER4" | "DESPATCHNAME4" | 1 | 1 | 0 | "" | 0
+範例資料 => [刷槍作業差異表]
+1: "主號" | "客戶" | "入倉袋數" | "現場實際刷貨" | "查驗袋數" | "查驗的袋號" | "差異" | "差異的袋號" | "差異的分號" | "備註" | "倉儲漏刷"
+2: "MAIN_NUMBER3" | "DESPATCHNAME3" | 1 | 1 | 0 | "" | 0
+3: "MAIN_NUMBER4" | "DESPATCHNAME4" | 1 | 1 | 0 | "" | 0
+4: "MAIN_NUMBER5" | "DESPATCHNAME5" | 1 | 1 | 0 | "" | 0

@@ -1,0 +1,390 @@
+﻿## CreateErrorResponse(String message)
+null => { IsSuccess=true, status="error" }
+"" => { IsSuccess=true, msg="", status="error" }
+" " => { IsSuccess=true, msg=" ", status="error" }
+"0" => { IsSuccess=true, msg="0", status="error" }
+"1" => { IsSuccess=true, msg="1", status="error" }
+"-1" => { IsSuccess=true, msg="-1", status="error" }
+" 12 " => { IsSuccess=true, msg=" 12 ", status="error" }
+"12.5" => { IsSuccess=true, msg="12.5", status="error" }
+"1,234" => { IsSuccess=true, msg="1,234", status="error" }
+"1e3" => { IsSuccess=true, msg="1e3", status="error" }
+"abc" => { IsSuccess=true, msg="abc", status="error" }
+"Y" => { IsSuccess=true, msg="Y", status="error" }
+"N" => { IsSuccess=true, msg="N", status="error" }
+"C" => { IsSuccess=true, msg="C", status="error" }
+"D" => { IsSuccess=true, msg="D", status="error" }
+"2026-01-02" => { IsSuccess=true, msg="2026-01-02", status="error" }
+"2026/1/2" => { IsSuccess=true, msg="2026/1/2", status="error" }
+"20260102" => { IsSuccess=true, msg="20260102", status="error" }
+"2026/01/02 13:45" => { IsSuccess=true, msg="2026/01/02 13:45", status="error" }
+"2026-02-30" => { IsSuccess=true, msg="2026-02-30", status="error" }
+"中文 測試" => { IsSuccess=true, msg="中文 測試", status="error" }
+"全形１２" => { IsSuccess=true, msg="全形１２", status="error" }
+"TACT" => { IsSuccess=true, msg="TACT", status="error" }
+"ftz" => { IsSuccess=true, msg="ftz", status="error" }
+"海運" => { IsSuccess=true, msg="海運", status="error" }
+"空運" => { IsSuccess=true, msg="空運", status="error" }
+"0912345678" => { IsSuccess=true, msg="0912345678", status="error" }
+"a,b\r\nc a" => { IsSuccess=true, msg="a,b\r\nc a", status="error" }
+"A/B:C*D" => { IsSuccess=true, msg="A/B:C*D", status="error" }
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => { IsSuccess=true, msg="長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長", status="error" }
+## NormalizeUploadBatchTime(DateTime value)
+2026-01-02 09:26:00 => 2026-01-02 09:26:00
+2026-01-03 09:26:00 => 2026-01-03 09:26:00
+2026-01-04 09:26:00 => 2026-01-04 09:26:00
+## ApplyCustomerMasterValues(IEnumerable<SeaTaxUploadJoinedRow> joinedRows, IEnumerable<CustomerMasterEntity> customerMasters)
+範例資料 => joinedRows: 
+- { Arrival="Arrival1", BlNo="BlNo1", ClearanceNumber="ClearanceNumber1", ClearanceType="ClearanceType1", Cod=184.5, CodFee=165, Company="Company1", DespatchName="DespatchName1", Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterId="ImporterId1", ImporterPhone="ImporterPhone1", IncludeTax="IncludeTax1", IsCainiaoP=true, JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", SignInTime=2026-01-02 08:43:00, SignOutTime=2026-01-02 09:15:00, Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", TransTaxPayment="TransTaxPayment1" }
+- { Arrival="Arrival2", BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", Cod=284.5, CodFee=265, Company="Company2", DespatchName="DespatchName2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterId="ImporterId2", ImporterPhone="ImporterPhone2", IncludeTax="IncludeTax2", IsCainiaoP=false, JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TransTaxPayment="TransTaxPayment2" }
+- { Arrival="Arrival3", BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", Cod=384.5, CodFee=365, Company="Company3", DespatchName="DespatchName3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterId="ImporterId3", ImporterPhone="ImporterPhone3", IncludeTax="IncludeTax3", IsCainiaoP=true, JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TransTaxPayment="TransTaxPayment3" }; customerMasters: 
+- { CodFee=165, Company="Company1", CompanyNo="CompanyNo1", CustId="CustId1", Customer="Customer1", Id=176, IncludeTax="IncludeTax1", IncludeTaxName="IncludeTaxName1", IsCainiaoP=true, TranType="TranType1", TransGroup="TransGroup1", TransName="TransName1", TransNo="TransNo1", UpdateOpe="UpdateOpe1", UpdateTime=2026-01-02 09:10:00 }
+- { CodFee=265, Company="Company2", CompanyNo="CompanyNo2", CustId="CustId2", Customer="Customer2", Id=276, IncludeTax="IncludeTax2", IncludeTaxName="IncludeTaxName2", IsCainiaoP=false, TranType="TranType2", TransGroup="TransGroup2", TransName="TransName2", TransNo="TransNo2", UpdateOpe="UpdateOpe2", UpdateTime=2026-01-03 09:10:00 }
+- { CodFee=365, Company="Company3", CompanyNo="CompanyNo3", CustId="CustId3", Customer="Customer3", Id=376, IncludeTax="IncludeTax3", IncludeTaxName="IncludeTaxName3", IsCainiaoP=true, TranType="TranType3", TransGroup="TransGroup3", TransName="TransName3", TransNo="TransNo3", UpdateOpe="UpdateOpe3", UpdateTime=2026-01-04 09:10:00 }
+範例資料 => joinedRows: 
+- { Arrival="Arrival2", BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", Cod=284.5, CodFee=265, Company="Company2", DespatchName="DespatchName2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterId="ImporterId2", ImporterPhone="ImporterPhone2", IncludeTax="IncludeTax2", IsCainiaoP=false, JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TransTaxPayment="TransTaxPayment2" }
+- { Arrival="Arrival3", BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", Cod=384.5, CodFee=365, Company="Company3", DespatchName="DespatchName3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterId="ImporterId3", ImporterPhone="ImporterPhone3", IncludeTax="IncludeTax3", IsCainiaoP=true, JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TransTaxPayment="TransTaxPayment3" }
+- { Arrival="Arrival4", BlNo="BlNo4", ClearanceNumber="ClearanceNumber4", ClearanceType="ClearanceType4", Cod=484.5, CodFee=465, Company="Company4", DespatchName="DespatchName4", Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterId="ImporterId4", ImporterPhone="ImporterPhone4", IncludeTax="IncludeTax4", IsCainiaoP=false, JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", TransTaxPayment="TransTaxPayment4" }; customerMasters: 
+- { CodFee=265, Company="Company2", CompanyNo="CompanyNo2", CustId="CustId2", Customer="Customer2", Id=276, IncludeTax="IncludeTax2", IncludeTaxName="IncludeTaxName2", IsCainiaoP=false, TranType="TranType2", TransGroup="TransGroup2", TransName="TransName2", TransNo="TransNo2", UpdateOpe="UpdateOpe2", UpdateTime=2026-01-03 09:10:00 }
+- { CodFee=365, Company="Company3", CompanyNo="CompanyNo3", CustId="CustId3", Customer="Customer3", Id=376, IncludeTax="IncludeTax3", IncludeTaxName="IncludeTaxName3", IsCainiaoP=true, TranType="TranType3", TransGroup="TransGroup3", TransName="TransName3", TransNo="TransNo3", UpdateOpe="UpdateOpe3", UpdateTime=2026-01-04 09:10:00 }
+- { CodFee=465, Company="Company4", CompanyNo="CompanyNo4", CustId="CustId4", Customer="Customer4", Id=476, IncludeTax="IncludeTax4", IncludeTaxName="IncludeTaxName4", IsCainiaoP=false, TranType="TranType4", TransGroup="TransGroup4", TransName="TransName4", TransNo="TransNo4", UpdateOpe="UpdateOpe4", UpdateTime=2026-01-05 09:10:00 }
+範例資料 => joinedRows: 
+- { Arrival="Arrival3", BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", Cod=384.5, CodFee=365, Company="Company3", DespatchName="DespatchName3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterId="ImporterId3", ImporterPhone="ImporterPhone3", IncludeTax="IncludeTax3", IsCainiaoP=true, JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TransTaxPayment="TransTaxPayment3" }
+- { Arrival="Arrival4", BlNo="BlNo4", ClearanceNumber="ClearanceNumber4", ClearanceType="ClearanceType4", Cod=484.5, CodFee=465, Company="Company4", DespatchName="DespatchName4", Importer="Importer4", ImporterAddr="ImporterAddr4", ImporterId="ImporterId4", ImporterPhone="ImporterPhone4", IncludeTax="IncludeTax4", IsCainiaoP=false, JetfSerial="JetfSerial4", MainNumber="MainNumber4", Memo="Memo4", SignInTime=2026-01-05 08:43:00, SignOutTime=2026-01-05 09:15:00, Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", TransTaxPayment="TransTaxPayment4" }
+- { Arrival="Arrival5", BlNo="BlNo5", ClearanceNumber="ClearanceNumber5", ClearanceType="ClearanceType5", Cod=584.5, CodFee=565, Company="Company5", DespatchName="DespatchName5", Importer="Importer5", ImporterAddr="ImporterAddr5", ImporterId="ImporterId5", ImporterPhone="ImporterPhone5", IncludeTax="IncludeTax5", IsCainiaoP=true, JetfSerial="JetfSerial5", MainNumber="MainNumber5", Memo="Memo5", SignInTime=2026-01-06 08:43:00, SignOutTime=2026-01-06 09:15:00, Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", TransTaxPayment="TransTaxPayment5" }; customerMasters: 
+- { CodFee=365, Company="Company3", CompanyNo="CompanyNo3", CustId="CustId3", Customer="Customer3", Id=376, IncludeTax="IncludeTax3", IncludeTaxName="IncludeTaxName3", IsCainiaoP=true, TranType="TranType3", TransGroup="TransGroup3", TransName="TransName3", TransNo="TransNo3", UpdateOpe="UpdateOpe3", UpdateTime=2026-01-04 09:10:00 }
+- { CodFee=465, Company="Company4", CompanyNo="CompanyNo4", CustId="CustId4", Customer="Customer4", Id=476, IncludeTax="IncludeTax4", IncludeTaxName="IncludeTaxName4", IsCainiaoP=false, TranType="TranType4", TransGroup="TransGroup4", TransName="TransName4", TransNo="TransNo4", UpdateOpe="UpdateOpe4", UpdateTime=2026-01-05 09:10:00 }
+- { CodFee=565, Company="Company5", CompanyNo="CompanyNo5", CustId="CustId5", Customer="Customer5", Id=576, IncludeTax="IncludeTax5", IncludeTaxName="IncludeTaxName5", IsCainiaoP=true, TranType="TranType5", TransGroup="TransGroup5", TransName="TransName5", TransNo="TransNo5", UpdateOpe="UpdateOpe5", UpdateTime=2026-01-06 09:10:00 }
+## NormalizeSeaTaxUpload(SeaTaxUploadEntity row)
+範例資料 => { BlNo="BlNo1", ClearanceNumber="ClearanceNumber1", ClearanceType="ClearanceType1", MainNumber="MainNumber1", Tax="Tax1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1" }
+範例資料 => { BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", MainNumber="MainNumber2", Tax="Tax2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2" }
+範例資料 => { BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", MainNumber="MainNumber3", Tax="Tax3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3" }
+## CreateJoinedRow(SeaTaxUploadJoinedRow uploadRow, ClearanceInfoEntity clearance, SeaOrderOriginalEntity order, EtlTipcTaxEntity tax)
+範例資料 => { Arrival="Arrival1", BlNo="BlNo1", ClearanceNumber="ClearanceNumber1", ClearanceType="ClearanceType1", Cod=169.5, Company="", DespatchName="DespatchName1", Importer="Importer1", ImporterAddr="ImporterAddress1", ImporterId="ImporterId1", ImporterPhone="ImporterPhone1", IncludeTax="", JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", SignInTime=2026-01-02 08:43:00, SignOutTime=2026-01-02 09:15:00, Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", TransTaxPayment="TransTaxPayment1" }
+範例資料 => { Arrival="Arrival2", BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", Cod=269.5, Company="", DespatchName="DespatchName2", Importer="Importer2", ImporterAddr="ImporterAddress2", ImporterId="ImporterId2", ImporterPhone="ImporterPhone2", IncludeTax="", JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TransTaxPayment="TransTaxPayment2" }
+範例資料 => { Arrival="Arrival3", BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", Cod=369.5, Company="", DespatchName="DespatchName3", Importer="Importer3", ImporterAddr="ImporterAddress3", ImporterId="ImporterId3", ImporterPhone="ImporterPhone3", IncludeTax="", JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TransTaxPayment="TransTaxPayment3" }
+## NormalizeUploadKeys(IEnumerable<UploadKey> uploadKeys)
+範例資料 => 
+- { BlNo="blNo1", MainNumber="mainNumber1" }
+- { BlNo="blNo2", MainNumber="mainNumber2" }
+- { BlNo="blNo3", MainNumber="mainNumber3" }
+範例資料 => 
+- { BlNo="blNo2", MainNumber="mainNumber2" }
+- { BlNo="blNo3", MainNumber="mainNumber3" }
+- { BlNo="blNo4", MainNumber="mainNumber4" }
+範例資料 => 
+- { BlNo="blNo3", MainNumber="mainNumber3" }
+- { BlNo="blNo4", MainNumber="mainNumber4" }
+- { BlNo="blNo5", MainNumber="mainNumber5" }
+## BuildLookupKey(String mainNumber, String blNo)
+"mainNumber1", "blNo1" => "mainNumber1	blNo1"
+"mainNumber2", "blNo2" => "mainNumber2	blNo2"
+"mainNumber3", "blNo3" => "mainNumber3	blNo3"
+## ApplyTaxRule(SeaTaxFeeMasterRow feeMasterRow, SeaTaxUploadJoinedRow latestRow, IEnumerable<String> customerSpecialPhones)
+範例資料 => feeMasterRow: { Arrival="Arrival1", ClearanceNumber="ClearanceNumber1", Cod="Cod1", Combine="Combine1", Customer="Customer1", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BagNumber1", Ccfee="Ccfee1", ClearanceNumber="ClearanceNumber1", Cod="Cod1", CustomerCod="CustomerCod1", CustomerTax="CustomerTax1", DlvInv="DlvInv1", Fee="Fee1", MainNumber="MainNumber1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="ToDlvCod1", TrackingNo="TrackingNo1", TransCod="TransCod1" }
+  - { BagNumber="BagNumber2", Ccfee="Ccfee2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", CustomerCod="CustomerCod2", CustomerTax="CustomerTax2", DlvInv="DlvInv2", Fee="Fee2", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="ToDlvCod2", TrackingNo="TrackingNo2", TransCod="TransCod2" }
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }, DlvCom="DlvCom1", DlvInv="DlvInv1", Fee="0", InDate="InDate1", InDateTime="InDateTime1", IncludeTax="IncludeTax1", MainNumber="MainNumber1", Memo="Memo1", OutDateTime="OutDateTime1", RecAddress="RecAddress1", RecId="RecId1", RecPhone="RecPhone1", Recipient="Recipient1", Source="Source1", Tax1="Tax11", Tax2="Tax21", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="0", TrackingNo="TrackingNo1", TransCod="0", Type="Type1" }; latestRow: { Arrival="Arrival1", BlNo="BlNo1", ClearanceNumber="ClearanceNumber1", ClearanceType="ClearanceType1", Cod=184.5, CodFee=165, Company="Company1", DespatchName="DespatchName1", Importer="Importer1", ImporterAddr="ImporterAddr1", ImporterId="ImporterId1", ImporterPhone="ImporterPhone1", IncludeTax="IncludeTax1", IsCainiaoP=true, JetfSerial="JetfSerial1", MainNumber="MainNumber1", Memo="Memo1", SignInTime=2026-01-02 08:43:00, SignOutTime=2026-01-02 09:15:00, Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", TransTaxPayment="TransTaxPayment1" }; customerSpecialPhones: 
+- "customerSpecialPhones1"
+- "customerSpecialPhones2"
+- "customerSpecialPhones3"
+範例資料 => feeMasterRow: { Arrival="Arrival2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", Combine="Combine2", Customer="Customer2", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BagNumber2", Ccfee="Ccfee2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", CustomerCod="CustomerCod2", CustomerTax="CustomerTax2", DlvInv="DlvInv2", Fee="Fee2", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="ToDlvCod2", TrackingNo="TrackingNo2", TransCod="TransCod2" }
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }
+  - { BagNumber="BagNumber4", Ccfee="Ccfee4", ClearanceNumber="ClearanceNumber4", Cod="Cod4", CustomerCod="CustomerCod4", CustomerTax="CustomerTax4", DlvInv="DlvInv4", Fee="Fee4", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="ToDlvCod4", TrackingNo="TrackingNo4", TransCod="TransCod4" }, DlvCom="DlvCom2", DlvInv="DlvInv2", Fee="Fee2", InDate="InDate2", InDateTime="InDateTime2", IncludeTax="IncludeTax2", MainNumber="MainNumber2", Memo="Memo2", OutDateTime="OutDateTime2", RecAddress="RecAddress2", RecId="RecId2", RecPhone="RecPhone2", Recipient="Recipient2", Source="Source2", Tax1="Tax12", Tax2="Tax22", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="TrackingNo2", TransCod="0", Type="Type2" }; latestRow: { Arrival="Arrival2", BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", Cod=284.5, CodFee=265, Company="Company2", DespatchName="DespatchName2", Importer="Importer2", ImporterAddr="ImporterAddr2", ImporterId="ImporterId2", ImporterPhone="ImporterPhone2", IncludeTax="IncludeTax2", IsCainiaoP=false, JetfSerial="JetfSerial2", MainNumber="MainNumber2", Memo="Memo2", SignInTime=2026-01-03 08:43:00, SignOutTime=2026-01-03 09:15:00, Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TransTaxPayment="TransTaxPayment2" }; customerSpecialPhones: 
+- "customerSpecialPhones2"
+- "customerSpecialPhones3"
+- "customerSpecialPhones4"
+範例資料 => feeMasterRow: { Arrival="Arrival3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", Combine="Combine3", Customer="Customer3", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }
+  - { BagNumber="BagNumber4", Ccfee="Ccfee4", ClearanceNumber="ClearanceNumber4", Cod="Cod4", CustomerCod="CustomerCod4", CustomerTax="CustomerTax4", DlvInv="DlvInv4", Fee="Fee4", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="ToDlvCod4", TrackingNo="TrackingNo4", TransCod="TransCod4" }
+  - { BagNumber="BagNumber5", Ccfee="Ccfee5", ClearanceNumber="ClearanceNumber5", Cod="Cod5", CustomerCod="CustomerCod5", CustomerTax="CustomerTax5", DlvInv="DlvInv5", Fee="Fee5", MainNumber="MainNumber5", RecAddress="RecAddress5", RecPhone="RecPhone5", Recipient="Recipient5", Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", ToDlvCod="ToDlvCod5", TrackingNo="TrackingNo5", TransCod="TransCod5" }, DlvCom="DlvCom3", DlvInv="DlvInv3", Fee="0", InDate="InDate3", InDateTime="InDateTime3", IncludeTax="IncludeTax3", MainNumber="MainNumber3", Memo="Memo3", OutDateTime="OutDateTime3", RecAddress="RecAddress3", RecId="RecId3", RecPhone="RecPhone3", Recipient="Recipient3", Source="Source3", Tax1="Tax13", Tax2="Tax23", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="TrackingNo3", TransCod="0", Type="Type3" }; latestRow: { Arrival="Arrival3", BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", Cod=384.5, CodFee=365, Company="Company3", DespatchName="DespatchName3", Importer="Importer3", ImporterAddr="ImporterAddr3", ImporterId="ImporterId3", ImporterPhone="ImporterPhone3", IncludeTax="IncludeTax3", IsCainiaoP=true, JetfSerial="JetfSerial3", MainNumber="MainNumber3", Memo="Memo3", SignInTime=2026-01-04 08:43:00, SignOutTime=2026-01-04 09:15:00, Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TransTaxPayment="TransTaxPayment3" }; customerSpecialPhones: 
+- "customerSpecialPhones3"
+- "customerSpecialPhones4"
+- "customerSpecialPhones5"
+## BuildMainFeeMasterRow(SeaTaxUploadJoinedRow latestRow, List<SeaTaxUploadJoinedRow> detailRows, Int32 groupCount, String taxType, IEnumerable<String> customerSpecialPhones)
+範例資料 => { Arrival="Arrival1", ClearanceNumber="ClearanceNumber1", Cod="184", Combine="Y", Customer="DespatchName1", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BlNo1", Ccfee="", ClearanceNumber="ClearanceNumber1", Cod="184", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial1", Fee="0", MainNumber="MainNumber1", RecAddress="ImporterAddr1", RecPhone="ImporterPhone1", Recipient="Importer1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="184", TrackingNo="BlNo1", TransCod="0" }
+  - { BagNumber="BlNo2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial2", Fee="0", MainNumber="MainNumber2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="BlNo2", TransCod="0" }
+  - { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="BlNo3", TransCod="0" }, DlvCom="TransTaxPayment1", DlvInv="JetfSerial1", Fee="0", InDate="20260102", InDateTime="2026-01-02 08:43:00", IncludeTax="IncludeTax1", MainNumber="MainNumber1", Memo="Memo1", OutDateTime="2026-01-02 09:15:00", RecAddress="ImporterAddr1", RecId="ImporterId1", RecPhone="ImporterPhone1", Recipient="Importer1", Source="taxType1", Tax1="Tax1", Tax2="0", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="184", TrackingNo="BlNo1", TransCod="0", Type="ClearanceType1" }
+範例資料 => { Arrival="Arrival2", ClearanceNumber="ClearanceNumber2", Cod="284", Combine="Y", Customer="DespatchName2", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BlNo2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="284", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial2", Fee="265", MainNumber="MainNumber2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="549", TrackingNo="BlNo2", TransCod="0" }
+  - { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="BlNo3", TransCod="0" }
+  - { BagNumber="BlNo4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial4", Fee="0", MainNumber="MainNumber4", RecAddress="ImporterAddr4", RecPhone="ImporterPhone4", Recipient="Importer4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="BlNo4", TransCod="0" }, DlvCom="TransTaxPayment2", DlvInv="JetfSerial2", Fee="265", InDate="20260103", InDateTime="2026-01-03 08:43:00", IncludeTax="IncludeTax2", MainNumber="MainNumber2", Memo="Memo2", OutDateTime="2026-01-03 09:15:00", RecAddress="ImporterAddr2", RecId="ImporterId2", RecPhone="ImporterPhone2", Recipient="Importer2", Source="taxType2", Tax1="Tax2", Tax2="0", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="549", TrackingNo="BlNo2", TransCod="0", Type="ClearanceType2" }
+範例資料 => { Arrival="Arrival3", ClearanceNumber="ClearanceNumber3", Cod="384", Combine="Y", Customer="DespatchName3", CustomerCod="0", CustomerTax="0", DetailRows=
+  - { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="384", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="384", TrackingNo="BlNo3", TransCod="0" }
+  - { BagNumber="BlNo4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial4", Fee="0", MainNumber="MainNumber4", RecAddress="ImporterAddr4", RecPhone="ImporterPhone4", Recipient="Importer4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="BlNo4", TransCod="0" }
+  - { BagNumber="BlNo5", Ccfee="", ClearanceNumber="ClearanceNumber5", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial5", Fee="0", MainNumber="MainNumber5", RecAddress="ImporterAddr5", RecPhone="ImporterPhone5", Recipient="Importer5", Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", ToDlvCod="0", TrackingNo="BlNo5", TransCod="0" }, DlvCom="TransTaxPayment3", DlvInv="JetfSerial3", Fee="0", InDate="20260104", InDateTime="2026-01-04 08:43:00", IncludeTax="IncludeTax3", MainNumber="MainNumber3", Memo="Memo3", OutDateTime="2026-01-04 09:15:00", RecAddress="ImporterAddr3", RecId="ImporterId3", RecPhone="ImporterPhone3", Recipient="Importer3", Source="taxType3", Tax1="Tax3", Tax2="0", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="384", TrackingNo="BlNo3", TransCod="0", Type="ClearanceType3" }
+## CreateTaxCalculationInput(Int32 tax1, Int32 tax2, Int32 cod, Int32 fee)
+191, 192, 119, 113 => { Cod=119, Fee=113, Tax1=191, Tax2=192 }
+291, 292, 219, 213 => { Cod=219, Fee=213, Tax1=291, Tax2=292 }
+391, 392, 319, 313 => { Cod=319, Fee=313, Tax1=391, Tax2=392 }
+## CreateTaxCalculationInput(SeaTaxFeeMasterRow feeMasterRow)
+範例資料 => { Cod=0, Fee=0, Tax1=0, Tax2=0 }
+範例資料 => { Cod=0, Fee=0, Tax1=0, Tax2=0 }
+範例資料 => { Cod=0, Fee=0, Tax1=0, Tax2=0 }
+## CreateFeeMasterDetailRows(IEnumerable<SeaTaxUploadJoinedRow> detailRows, IEnumerable<String> customerSpecialPhones)
+範例資料 => 
+- { BagNumber="BlNo1", Ccfee="", ClearanceNumber="ClearanceNumber1", Cod="184", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial1", Fee="0", MainNumber="MainNumber1", RecAddress="ImporterAddr1", RecPhone="ImporterPhone1", Recipient="Importer1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="184", TrackingNo="BlNo1", TransCod="0" }
+- { BagNumber="BlNo2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial2", Fee="0", MainNumber="MainNumber2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="BlNo2", TransCod="0" }
+- { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="BlNo3", TransCod="0" }
+範例資料 => 
+- { BagNumber="BlNo2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="284", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial2", Fee="265", MainNumber="MainNumber2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="549", TrackingNo="BlNo2", TransCod="0" }
+- { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="BlNo3", TransCod="0" }
+- { BagNumber="BlNo4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial4", Fee="0", MainNumber="MainNumber4", RecAddress="ImporterAddr4", RecPhone="ImporterPhone4", Recipient="Importer4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="BlNo4", TransCod="0" }
+範例資料 => 
+- { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="384", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="0", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="384", TrackingNo="BlNo3", TransCod="0" }
+- { BagNumber="BlNo4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial4", Fee="0", MainNumber="MainNumber4", RecAddress="ImporterAddr4", RecPhone="ImporterPhone4", Recipient="Importer4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="BlNo4", TransCod="0" }
+- { BagNumber="BlNo5", Ccfee="", ClearanceNumber="ClearanceNumber5", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial5", Fee="0", MainNumber="MainNumber5", RecAddress="ImporterAddr5", RecPhone="ImporterPhone5", Recipient="Importer5", Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", ToDlvCod="0", TrackingNo="BlNo5", TransCod="0" }
+## CreateRegularDetailRow(SeaTaxUploadJoinedRow row, IEnumerable<String> customerSpecialPhones, Boolean includeCod, Boolean includeFee)
+範例資料 => { BagNumber="BlNo1", Ccfee="", ClearanceNumber="ClearanceNumber1", Cod="184", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial1", Fee="165", MainNumber="MainNumber1", RecAddress="ImporterAddr1", RecPhone="ImporterPhone1", Recipient="Importer1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="349", TrackingNo="BlNo1", TransCod="0" }
+範例資料 => { BagNumber="BlNo2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial2", Fee="0", MainNumber="MainNumber2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="BlNo2", TransCod="0" }
+範例資料 => { BagNumber="BlNo3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="384", CustomerCod="0", CustomerTax="0", DlvInv="JetfSerial3", Fee="365", MainNumber="MainNumber3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="749", TrackingNo="BlNo3", TransCod="0" }
+## CreateCainiaoPDetailRows(IEnumerable<FeeMasterDetailSourceRow> detailRows)
+範例資料 => 
+- { BagNumber="BagNumber1", Ccfee="", ClearanceNumber="ClearanceNumber1", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv1", Fee="0", MainNumber="MainNumber1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="0", TrackingNo="TrackingNo1", TransCod="0" }
+- { BagNumber="BagNumber2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv2", Fee="0", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="TrackingNo2", TransCod="0" }
+- { BagNumber="BagNumber3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv3", Fee="0", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="TrackingNo3", TransCod="0" }
+範例資料 => 
+- { BagNumber="BagNumber2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv2", Fee="0", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="0", TrackingNo="TrackingNo2", TransCod="0" }
+- { BagNumber="BagNumber3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv3", Fee="0", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="TrackingNo3", TransCod="0" }
+- { BagNumber="BagNumber4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv4", Fee="0", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="TrackingNo4", TransCod="0" }
+範例資料 => 
+- { BagNumber="BagNumber3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv3", Fee="0", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="0", TrackingNo="TrackingNo3", TransCod="0" }
+- { BagNumber="BagNumber4", Ccfee="", ClearanceNumber="ClearanceNumber4", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv4", Fee="0", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="0", TrackingNo="TrackingNo4", TransCod="0" }
+- { BagNumber="BagNumber5", Ccfee="", ClearanceNumber="ClearanceNumber5", Cod="0", CustomerCod="0", CustomerTax="0", DlvInv="DlvInv5", Fee="0", MainNumber="MainNumber5", RecAddress="RecAddress5", RecPhone="RecPhone5", Recipient="Recipient5", Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", ToDlvCod="0", TrackingNo="TrackingNo5", TransCod="0" }
+## CreateFeeMasterDetailRow(FeeMasterDetailSourceRow row, Int32 codAmount, Int32 feeAmount, Int32 toDlvCod, Int32 transCod, Int32 customerCod, Int32 customerTax)
+範例資料 => { BagNumber="BagNumber1", Ccfee="", ClearanceNumber="ClearanceNumber1", Cod="165", CustomerCod="193", CustomerTax="119", DlvInv="DlvInv1", Fee="159", MainNumber="MainNumber1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="123", TrackingNo="TrackingNo1", TransCod="154" }
+範例資料 => { BagNumber="BagNumber2", Ccfee="", ClearanceNumber="ClearanceNumber2", Cod="265", CustomerCod="293", CustomerTax="219", DlvInv="DlvInv2", Fee="259", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="223", TrackingNo="TrackingNo2", TransCod="254" }
+範例資料 => { BagNumber="BagNumber3", Ccfee="", ClearanceNumber="ClearanceNumber3", Cod="365", CustomerCod="393", CustomerTax="319", DlvInv="DlvInv3", Fee="359", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="323", TrackingNo="TrackingNo3", TransCod="354" }
+## CreateFeeMasterDetailSourceRow(SeaTaxUploadJoinedRow row)
+範例資料 => { BagNumber="BlNo1", ClearanceNumber="ClearanceNumber1", Cod="184", Company="Company1", DlvInv="JetfSerial1", Fee="165", IncludeTax="IncludeTax1", IsCainiaoP=true, MainNumber="MainNumber1", Memo="Memo1", RecAddress="ImporterAddr1", RecPhone="ImporterPhone1", Recipient="Importer1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", TrackingNo="BlNo1" }
+範例資料 => { BagNumber="BlNo2", ClearanceNumber="ClearanceNumber2", Cod="284", Company="Company2", DlvInv="JetfSerial2", Fee="265", IncludeTax="IncludeTax2", IsCainiaoP=false, MainNumber="MainNumber2", Memo="Memo2", RecAddress="ImporterAddr2", RecPhone="ImporterPhone2", Recipient="Importer2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", TrackingNo="BlNo2" }
+範例資料 => { BagNumber="BlNo3", ClearanceNumber="ClearanceNumber3", Cod="384", Company="Company3", DlvInv="JetfSerial3", Fee="365", IncludeTax="IncludeTax3", IsCainiaoP=true, MainNumber="MainNumber3", Memo="Memo3", RecAddress="ImporterAddr3", RecPhone="ImporterPhone3", Recipient="Importer3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", TrackingNo="BlNo3" }
+## ApplyCainiaoPTaxRule(SeaTaxFeeMasterRow feeMasterRow, TaxData taxData)
+範例資料 => feeMasterRow: { Arrival="Arrival1", ClearanceNumber="ClearanceNumber1", Cod="Cod1", Combine="Combine1", Customer="Customer1", CustomerCod="161", CustomerTax="184", DetailRows=
+  - { BagNumber="BagNumber1", Ccfee="Ccfee1", ClearanceNumber="ClearanceNumber1", Cod="Cod1", CustomerCod="CustomerCod1", CustomerTax="CustomerTax1", DlvInv="DlvInv1", Fee="Fee1", MainNumber="MainNumber1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", Tax="Tax1", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="ToDlvCod1", TrackingNo="TrackingNo1", TransCod="TransCod1" }
+  - { BagNumber="BagNumber2", Ccfee="Ccfee2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", CustomerCod="CustomerCod2", CustomerTax="CustomerTax2", DlvInv="DlvInv2", Fee="Fee2", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="ToDlvCod2", TrackingNo="TrackingNo2", TransCod="TransCod2" }
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }, DlvCom="DlvCom1", DlvInv="DlvInv1", Fee="Fee1", InDate="InDate1", InDateTime="InDateTime1", IncludeTax="N", MainNumber="MainNumber1", Memo="Memo1", OutDateTime="OutDateTime1", RecAddress="RecAddress1", RecId="RecId1", RecPhone="RecPhone1", Recipient="Recipient1", Source="Source1", Tax1="Tax11", Tax2="Tax21", TaxBase="TaxBase1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="188", TrackingNo="TrackingNo1", TransCod="122", Type="Type1" }; taxData: { CustomerCod=161, CustomerTax=184, ToDlvCod=188, TransCod=122 }
+範例資料 => feeMasterRow: { Arrival="Arrival2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", Combine="Combine2", Customer="Customer2", CustomerCod="261", CustomerTax="284", DetailRows=
+  - { BagNumber="BagNumber2", Ccfee="Ccfee2", ClearanceNumber="ClearanceNumber2", Cod="Cod2", CustomerCod="CustomerCod2", CustomerTax="CustomerTax2", DlvInv="DlvInv2", Fee="Fee2", MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", Tax="Tax2", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="ToDlvCod2", TrackingNo="TrackingNo2", TransCod="TransCod2" }
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }
+  - { BagNumber="BagNumber4", Ccfee="Ccfee4", ClearanceNumber="ClearanceNumber4", Cod="Cod4", CustomerCod="CustomerCod4", CustomerTax="CustomerTax4", DlvInv="DlvInv4", Fee="Fee4", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="ToDlvCod4", TrackingNo="TrackingNo4", TransCod="TransCod4" }, DlvCom="DlvCom2", DlvInv="DlvInv2", Fee="Fee2", InDate="InDate2", InDateTime="InDateTime2", IncludeTax="N", MainNumber="MainNumber2", Memo="Memo2", OutDateTime="OutDateTime2", RecAddress="RecAddress2", RecId="RecId2", RecPhone="RecPhone2", Recipient="Recipient2", Source="Source2", Tax1="Tax12", Tax2="Tax22", TaxBase="TaxBase2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="288", TrackingNo="TrackingNo2", TransCod="222", Type="Type2" }; taxData: { CustomerCod=261, CustomerTax=284, ToDlvCod=288, TransCod=222 }
+範例資料 => feeMasterRow: { Arrival="Arrival3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", Combine="Combine3", Customer="Customer3", CustomerCod="361", CustomerTax="384", DetailRows=
+  - { BagNumber="BagNumber3", Ccfee="Ccfee3", ClearanceNumber="ClearanceNumber3", Cod="Cod3", CustomerCod="CustomerCod3", CustomerTax="CustomerTax3", DlvInv="DlvInv3", Fee="Fee3", MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", Tax="Tax3", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3", TransCod="TransCod3" }
+  - { BagNumber="BagNumber4", Ccfee="Ccfee4", ClearanceNumber="ClearanceNumber4", Cod="Cod4", CustomerCod="CustomerCod4", CustomerTax="CustomerTax4", DlvInv="DlvInv4", Fee="Fee4", MainNumber="MainNumber4", RecAddress="RecAddress4", RecPhone="RecPhone4", Recipient="Recipient4", Tax="Tax4", TaxBase="TaxBase4", TaxNumber="TaxNumber4", TaxPayer="TaxPayer4", TaxRecId="TaxRecId4", ToDlvCod="ToDlvCod4", TrackingNo="TrackingNo4", TransCod="TransCod4" }
+  - { BagNumber="BagNumber5", Ccfee="Ccfee5", ClearanceNumber="ClearanceNumber5", Cod="Cod5", CustomerCod="CustomerCod5", CustomerTax="CustomerTax5", DlvInv="DlvInv5", Fee="Fee5", MainNumber="MainNumber5", RecAddress="RecAddress5", RecPhone="RecPhone5", Recipient="Recipient5", Tax="Tax5", TaxBase="TaxBase5", TaxNumber="TaxNumber5", TaxPayer="TaxPayer5", TaxRecId="TaxRecId5", ToDlvCod="ToDlvCod5", TrackingNo="TrackingNo5", TransCod="TransCod5" }, DlvCom="DlvCom3", DlvInv="DlvInv3", Fee="Fee3", InDate="InDate3", InDateTime="InDateTime3", IncludeTax="N", MainNumber="MainNumber3", Memo="Memo3", OutDateTime="OutDateTime3", RecAddress="RecAddress3", RecId="RecId3", RecPhone="RecPhone3", Recipient="Recipient3", Source="Source3", Tax1="Tax13", Tax2="Tax23", TaxBase="TaxBase3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="388", TrackingNo="TrackingNo3", TransCod="322", Type="Type3" }; taxData: { CustomerCod=361, CustomerTax=384, ToDlvCod=388, TransCod=322 }
+## CreateFeeMasterModifyEntity(SeaTaxModifyRow row, SeaOrderOriginalEntity seaOrder, String dataDate)
+範例資料 => { BagNumber="BagNumber1", DataType="DataType1", FreqSign="FreqSign1", Id=176, JetfSerial="JetfSerial1", MainNumber="MainNumber1", MergeNumber="MergeNumber1", ModifyDataDate="dataDate1", ModifyFile="ModifyFile1", ModifySeq=140, ModifyTime=2026-01-02 09:15:00, Status="Status1", TaxAmount=156, TaxBase=101, TaxNumber="TaxNumber1" }
+範例資料 => { BagNumber="BagNumber2", DataType="DataType2", FreqSign="FreqSign2", Id=276, JetfSerial="JetfSerial2", MainNumber="MainNumber2", MergeNumber="MergeNumber2", ModifyDataDate="dataDate2", ModifyFile="ModifyFile2", ModifySeq=240, ModifyTime=2026-01-03 09:15:00, Status="Status2", TaxAmount=256, TaxBase=201, TaxNumber="TaxNumber2" }
+範例資料 => { BagNumber="BagNumber3", DataType="DataType3", FreqSign="FreqSign3", Id=376, JetfSerial="JetfSerial3", MainNumber="MainNumber3", MergeNumber="MergeNumber3", ModifyDataDate="dataDate3", ModifyFile="ModifyFile3", ModifySeq=340, ModifyTime=2026-01-04 09:15:00, Status="Status3", TaxAmount=356, TaxBase=301, TaxNumber="TaxNumber3" }
+## CreateFeeMasterDstailEntity(FeeMasterDetailRow row, Int32 feeMasterId)
+範例資料 => { BagNumber="BagNumber1", ClearanceNumber="ClearanceNumber1", DlvInv="DlvInv1", FeeMasterId=130, Id=0, MainNumber="MainNumber1", RecAddress="RecAddress1", RecPhone="RecPhone1", Recipient="Recipient1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", ToDlvCod="ToDlvCod1", TrackingNo="TrackingNo1" }
+範例資料 => { BagNumber="BagNumber2", ClearanceNumber="ClearanceNumber2", DlvInv="DlvInv2", FeeMasterId=230, Id=0, MainNumber="MainNumber2", RecAddress="RecAddress2", RecPhone="RecPhone2", Recipient="Recipient2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", ToDlvCod="ToDlvCod2", TrackingNo="TrackingNo2" }
+範例資料 => { BagNumber="BagNumber3", ClearanceNumber="ClearanceNumber3", DlvInv="DlvInv3", FeeMasterId=330, Id=0, MainNumber="MainNumber3", RecAddress="RecAddress3", RecPhone="RecPhone3", Recipient="Recipient3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", ToDlvCod="ToDlvCod3", TrackingNo="TrackingNo3" }
+## CreateSeaTaxUploadEntity(SeaTaxUploadExcelRow row, DateTime uploadTime, String userId)
+範例資料 => { BlNo="BlNo1", ClearanceNumber="ClearanceNumber1", ClearanceType="ClearanceType1", MainNumber="MainNumber1", Mainfest="Mainfest1", PrtTime=2026-01-02 09:00:00, RegNo="RegNo1", Tax="Tax1", TaxNumber="TaxNumber1", TaxPayer="TaxPayer1", TaxRecId="TaxRecId1", UploadOpe="userId1", UploadTime=2026-01-02 09:44:00 }
+範例資料 => { BlNo="BlNo2", ClearanceNumber="ClearanceNumber2", ClearanceType="ClearanceType2", MainNumber="MainNumber2", Mainfest="Mainfest2", PrtTime=2026-01-03 09:00:00, RegNo="RegNo2", Tax="Tax2", TaxNumber="TaxNumber2", TaxPayer="TaxPayer2", TaxRecId="TaxRecId2", UploadOpe="userId2", UploadTime=2026-01-03 09:44:00 }
+範例資料 => { BlNo="BlNo3", ClearanceNumber="ClearanceNumber3", ClearanceType="ClearanceType3", MainNumber="MainNumber3", Mainfest="Mainfest3", PrtTime=2026-01-04 09:00:00, RegNo="RegNo3", Tax="Tax3", TaxNumber="TaxNumber3", TaxPayer="TaxPayer3", TaxRecId="TaxRecId3", UploadOpe="userId3", UploadTime=2026-01-04 09:44:00 }
+## NormalizeText(String value)
+null => ""
+"" => ""
+" " => ""
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseNullableInt(Nullable<Decimal> value)
+null => null
+-1 => -1
+0 => 0
+0.4 => 0
+0.5 => 0
+1 => 1
+1.5 => 1
+2.5 => 2
+4 => 4
+5 => 5
+20.01 => 20
+99.99 => 99
+1234 => 1234
+100000 => 100000
+## ParseNullableInt(String value)
+null => null
+"" => null
+" " => null
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12
+"1,234" => 1234
+"1e3" => 1000
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => 20260102
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => 912345678
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## ParseAmountOrZero(String value)
+null => 0
+"" => 0
+" " => 0
+"0" => 0
+"1" => 1
+"-1" => -1
+" 12 " => 12
+"12.5" => 12
+"1,234" => 1234
+"1e3" => 1000
+"abc" => 0
+"Y" => 0
+"N" => 0
+"C" => 0
+"D" => 0
+"2026-01-02" => 0
+"2026/1/2" => 0
+"20260102" => 20260102
+"2026/01/02 13:45" => 0
+"2026-02-30" => 0
+"中文 測試" => 0
+"全形１２" => 0
+"TACT" => 0
+"ftz" => 0
+"海運" => 0
+"空運" => 0
+"0912345678" => 912345678
+"a,b\r\nc a" => 0
+"A/B:C*D" => 0
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 0
+## NormalizeAmountTextOrZero(String value)
+null => "0"
+"" => "0"
+" " => "0"
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ParseDateTime(String value)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => 2026-12-05 00:00:00
+"1,234" => 0234-01-01 00:00:00
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => 2026-01-02 00:00:00
+"2026/1/2" => 2026-01-02 00:00:00
+"20260102" => null
+"2026/01/02 13:45" => 2026-01-02 13:45:00
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## ToNullableIntText(Nullable<Decimal> value)
+null => ""
+-1 => "-1"
+0 => "0"
+0.4 => "0"
+0.5 => "0"
+1 => "1"
+1.5 => "1"
+2.5 => "2"
+4 => "4"
+5 => "5"
+20.01 => "20"
+99.99 => "99"
+1234 => "1234"
+100000 => "100000"
+## ToNullableIntText(Nullable<Int32> value)
+null => ""
+-1 => "-1"
+0 => "0"
+1 => "1"
+4 => "4"
+5 => "5"
+1234 => "1234"
+100000 => "100000"
+## Truncate(String value, Int32 maxLength)
+"value1", 163 => "value1"
+"value2", 263 => "value2"
+"value3", 363 => "value3"
+## ConvertLanguage(String sourceString, String language)
+"sourceString1", "language1" => "sourceString1"
+"sourceString2", "language2" => "sourceString2"
+"sourceString3", "language3" => "sourceString3"

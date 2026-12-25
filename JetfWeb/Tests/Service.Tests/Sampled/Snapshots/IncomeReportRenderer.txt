@@ -1,0 +1,4 @@
+﻿## GetMergedCells(ISheet sheet)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)

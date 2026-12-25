@@ -1,0 +1,122 @@
+﻿## GetAccess(AiUserPermissions permissions)
+範例資料 => { DeniedFunctions=(空), Documents=(空), ObjectCount=0 }
+範例資料 => { DeniedFunctions=(空), Documents=(空), ObjectCount=0 }
+範例資料 => { DeniedFunctions=(空), Documents=(空), ObjectCount=0 }
+## ListFiles()
+ => (空)
+## ReadFunctions(String documentName, String[] lines)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)
+## FilterContent(String documentName, String[] lines, AiUserPermissions permissions)
+範例資料 => 
+- "lines1"
+- "lines2"
+範例資料 => 
+- "lines2"
+- "lines3"
+範例資料 => 
+- "lines3"
+- "lines4"
+## ParseCodes(String documentName, String text)
+"documentName1", "text1" => 
+- "text1"
+"documentName2", "text2" => 
+- "text2"
+"documentName3", "text3" => 
+- "text3"
+## IsKnownCode(String code)
+null => NullReferenceException: 並未將物件參考設定為物件的執行個體。
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => false
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## SplitList(String text)
+null => NullReferenceException: 並未將物件參考設定為物件的執行個體。
+"" => (空)
+" " => (空)
+"0" => 
+- "0"
+"1" => 
+- "1"
+"-1" => 
+- "-1"
+" 12 " => 
+- "12"
+"12.5" => 
+- "12.5"
+"1,234" => 
+- "1"
+- "234"
+"1e3" => 
+- "1e3"
+"abc" => 
+- "abc"
+"Y" => 
+- "Y"
+"N" => 
+- "N"
+"C" => 
+- "C"
+"D" => 
+- "D"
+"2026-01-02" => 
+- "2026-01-02"
+"2026/1/2" => 
+- "2026/1/2"
+"20260102" => 
+- "20260102"
+"2026/01/02 13:45" => 
+- "2026/01/02 13:45"
+"2026-02-30" => 
+- "2026-02-30"
+"中文 測試" => 
+- "中文 測試"
+"全形１２" => 
+- "全形１２"
+"TACT" => 
+- "TACT"
+"ftz" => 
+- "ftz"
+"海運" => 
+- "海運"
+"空運" => 
+- "空運"
+"0912345678" => 
+- "0912345678"
+"a,b\r\nc a" => 
+- "a"
+- "b\r\nc a"
+"A/B:C*D" => 
+- "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => 
+- "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
+## ReadSummary(IEnumerable<String> content)
+範例資料 => "content1"
+範例資料 => "content2"
+範例資料 => "content3"

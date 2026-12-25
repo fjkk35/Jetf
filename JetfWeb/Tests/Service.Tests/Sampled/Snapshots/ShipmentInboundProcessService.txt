@@ -1,0 +1,53 @@
+﻿## NormalizeUpdateRequest(ShipmentInboundProcessUpdateRequest request)
+範例資料 => request: { CarNo="CarNo1", Ccfee=182, Cod=184, Fee=178, FreightFee=115, FreightPayerNo=1, Id=176, PickupTime="PickupTime1", ProcessImporter="ProcessImporter1", ProcessImporterAddr="ProcessImporterAddr1", ProcessImporterPhone="ProcessImporterPhone1", ProcessTransNo=1, ProcessType=1, Remark="Remark1", StoreCode="StoreCode1", StoreName="StoreName1", Tax=110 }
+範例資料 => request: { CarNo="CarNo2", Ccfee=282, Cod=284, Fee=278, FreightFee=215, FreightPayerNo=2, Id=276, PickupTime="PickupTime2", ProcessImporter="ProcessImporter2", ProcessImporterAddr="ProcessImporterAddr2", ProcessImporterPhone="ProcessImporterPhone2", ProcessTransNo=2, ProcessType=2, Remark="Remark2", StoreCode="StoreCode2", StoreName="StoreName2", Tax=210 }
+範例資料 => request: { CarNo="CarNo3", Ccfee=382, Cod=384, Fee=378, FreightFee=315, FreightPayerNo=3, Id=376, PickupTime="PickupTime3", ProcessImporter="ProcessImporter3", ProcessImporterAddr="ProcessImporterAddr3", ProcessImporterPhone="ProcessImporterPhone3", ProcessTransNo=3, ProcessType=3, Remark="Remark3", StoreCode="StoreCode3", StoreName="StoreName3", Tax=310 }
+## ValidateUpdateRequest(ShipmentInboundProcessUpdateRequest request, ShipmentInboundProcessType newProcessType)
+範例資料 => request: { CarNo="CarNo1", Ccfee=182, Cod=184, Fee=178, FreightFee=115, FreightPayerNo=1, Id=176, PickupTime="PickupTime1", ProcessImporter="ProcessImporter1", ProcessImporterAddr="ProcessImporterAddr1", ProcessImporterPhone="ProcessImporterPhone1", ProcessTransNo=1, ProcessType=1, Remark="Remark1", StoreCode="StoreCode1", StoreName="StoreName1", Tax=110 }
+範例資料 => request: { CarNo="CarNo2", Ccfee=282, Cod=284, Fee=278, FreightFee=215, FreightPayerNo=2, Id=276, PickupTime="PickupTime2", ProcessImporter="ProcessImporter2", ProcessImporterAddr="ProcessImporterAddr2", ProcessImporterPhone="ProcessImporterPhone2", ProcessTransNo=2, ProcessType=2, Remark="Remark2", StoreCode="StoreCode2", StoreName="StoreName2", Tax=210 }
+範例資料 => request: { CarNo="CarNo3", Ccfee=382, Cod=384, Fee=378, FreightFee=315, FreightPayerNo=3, Id=376, PickupTime="PickupTime3", ProcessImporter="ProcessImporter3", ProcessImporterAddr="ProcessImporterAddr3", ProcessImporterPhone="ProcessImporterPhone3", ProcessTransNo=3, ProcessType=3, Remark="Remark3", StoreCode="StoreCode3", StoreName="StoreName3", Tax=310 }
+## GetSourceTypeList()
+ => 
+- { Text="新竹退件", Value="1" }
+- { Text="黑貓退件", Value="2" }
+- { Text="7-11退件", Value="3" }
+- { Text="萊爾富退件", Value="4" }
+- { Text="OK退件", Value="5" }
+- { Text="全家退件", Value="6" }
+- { Text="圓通退件", Value="7" }
+- { Text="海快現場帶回", Value="8" }
+- { Text="空快現場帶回", Value="9" }
+- { Text="大榮退件", Value="10" }
+- { Text="蝦皮現場帶回", Value="11" }
+## ApplyFeePolicy(ShipmentInboundProcessModel item, DateTime today)
+範例資料 => item: { Ccfee=182.5, Cod=184.5, CustCode="CustCode1", CustName="CustName1", DataType="DataType1", ExceptionReason="ExceptionReason1", Id=176, InboundDate=2026-01-02 09:04:00, IsSpecialFeeCustomer=false, ProcessStartOpe="ProcessStartOpe1", ProcessStartTime=2026-01-02 08:41:00, ProcessType=NewTrackingNo, ProcessTypeName="開新單號重出", Remark="Remark1", ReturnReason="ReturnReason1", ReturnTrackingNo="ReturnTrackingNo1", Size="Size1", SourceType=Hct, SourceTypeName="新竹退件", StorageChargeDays=0, Tax=110.5, TotalStorageFee=0, TrackingNo="TrackingNo1", TrackingNoCount=174, TransName="TransName1", TransNo="TransNo1" }
+範例資料 => item: { Ccfee=282.5, Cod=284.5, CustCode="CustCode2", CustName="CustName2", DataType="DataType2", ExceptionReason="ExceptionReason2", Id=276, InboundDate=2026-01-03 09:04:00, IsSpecialFeeCustomer=false, ProcessStartOpe="ProcessStartOpe2", ProcessStartTime=2026-01-03 08:41:00, ProcessType=TransferFromOriginal, ProcessTypeName="原單轉出", Remark="Remark2", ReturnReason="ReturnReason2", ReturnTrackingNo="ReturnTrackingNo2", Size="Size2", SourceType=TCat, SourceTypeName="黑貓退件", StorageChargeDays=0, Tax=210.5, TotalStorageFee=0, TrackingNo="TrackingNo2", TrackingNoCount=274, TransName="TransName2", TransNo="TransNo2" }
+範例資料 => item: { Ccfee=382.5, Cod=384.5, CustCode="CustCode3", CustName="CustName3", DataType="DataType3", ExceptionReason="ExceptionReason3", Id=376, InboundDate=2026-01-04 09:04:00, IsSpecialFeeCustomer=false, ProcessStartOpe="ProcessStartOpe3", ProcessStartTime=2026-01-04 08:41:00, ProcessType=ReturnToSite, ProcessTypeName="退回現場", Remark="Remark3", ReturnReason="ReturnReason3", ReturnTrackingNo="ReturnTrackingNo3", Size="Size3", SourceType=SevenEleven, SourceTypeName="7-11退件", StorageChargeDays=0, Tax=310.5, TotalStorageFee=0, TrackingNo="TrackingNo3", TrackingNoCount=374, TransName="TransName3", TransNo="TransNo3" }
+## CreateExcelWorkbook(List<ShipmentInboundProcessModel> data)
+範例資料 => [貨件退件處理]
+1: "序號" | "入庫日期" | "進口方式" | "客戶" | "派件公司" | "單號" | "貨件來源" | "異常原因" | "退件原因" | "處理方式" | "備註"
+2: "1" | 2026-01-02 09:04:00 {yyyy-mm-dd} | "DataType1" | "CustName1" | "TransName1" | "TrackingNo1" | "新竹退件" | "ExceptionReason1" | "ReturnReason1" | "開新單號重出" | "Remark1"
+3: "2" | 2026-01-03 09:04:00 {yyyy-mm-dd} | "DataType2" | "CustName2" | "TransName2" | "TrackingNo2" | "黑貓退件" | "ExceptionReason2" | "ReturnReason2" | "原單轉出" | "Remark2"
+4: "3" | 2026-01-04 09:04:00 {yyyy-mm-dd} | "DataType3" | "CustName3" | "TransName3" | "TrackingNo3" | "7-11退件" | "ExceptionReason3" | "ReturnReason3" | "退回現場" | "Remark3"
+範例資料 => [貨件退件處理]
+1: "序號" | "入庫日期" | "進口方式" | "客戶" | "派件公司" | "單號" | "貨件來源" | "異常原因" | "退件原因" | "處理方式" | "備註"
+2: "1" | 2026-01-03 09:04:00 {yyyy-mm-dd} | "DataType2" | "CustName2" | "TransName2" | "TrackingNo2" | "黑貓退件" | "ExceptionReason2" | "ReturnReason2" | "原單轉出" | "Remark2"
+3: "2" | 2026-01-04 09:04:00 {yyyy-mm-dd} | "DataType3" | "CustName3" | "TransName3" | "TrackingNo3" | "7-11退件" | "ExceptionReason3" | "ReturnReason3" | "退回現場" | "Remark3"
+4: "3" | 2026-01-05 09:04:00 {yyyy-mm-dd} | "DataType4" | "CustName4" | "TransName4" | "TrackingNo4" | "萊爾富退件" | "ExceptionReason4" | "ReturnReason4" | "自提" | "Remark4"
+範例資料 => [貨件退件處理]
+1: "序號" | "入庫日期" | "進口方式" | "客戶" | "派件公司" | "單號" | "貨件來源" | "異常原因" | "退件原因" | "處理方式" | "備註"
+2: "1" | 2026-01-04 09:04:00 {yyyy-mm-dd} | "DataType3" | "CustName3" | "TransName3" | "TrackingNo3" | "7-11退件" | "ExceptionReason3" | "ReturnReason3" | "退回現場" | "Remark3"
+3: "2" | 2026-01-05 09:04:00 {yyyy-mm-dd} | "DataType4" | "CustName4" | "TransName4" | "TrackingNo4" | "萊爾富退件" | "ExceptionReason4" | "ReturnReason4" | "自提" | "Remark4"
+4: "3" | 2026-01-06 09:04:00 {yyyy-mm-dd} | "DataType5" | "CustName5" | "TransName5" | "TrackingNo5" | "OK退件" | "ExceptionReason5" | "ReturnReason5" | "銷毀" | "Remark5"
+## IsAllowedBatchProcessType(Int32 processType)
+-1 => false
+0 => false
+1 => false
+4 => false
+5 => true
+1234 => false
+100000 => false
+## GetExcelHeaderIndexes(IRow row)
+範例資料 => (空)
+範例資料 => (空)
+範例資料 => (空)

@@ -1,0 +1,8 @@
+﻿## GetDateType(DateTime date, DateTime[] workDays, DateTime[] holidays)
+範例資料 => WorkDay
+範例資料 => Holiday
+範例資料 => Holiday
+## AddWorkDays(DateTime[] workDays, DateTime[] holidays, DateTime startDate, Int32 days)
+範例資料 => 2026-07-24 09:37:00
+範例資料 => 2026-12-11 09:37:00
+範例資料 => 2027-04-30 09:37:00

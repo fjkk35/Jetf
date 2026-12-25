@@ -1,0 +1,46 @@
+﻿## GetEtlTaxTypeList()
+ => 
+- { Text="TACT-華儲", Value="tact" }
+- { Text="FTZ-遠雄", Value="ftz" }
+## GetSeaTaxTypeList()
+ => 
+- { Text="TPCT-台北貨櫃", Value="TPCT" }
+- { Text="TIPC-台灣港務", Value="TIPC" }
+- { Text="IPOST-高雄郵聯(億興)", Value="IPOST" }
+- { Text="CHWN-高雄郵聯(全旺)", Value="CHWN" }
+- { Text="JFKH-高雄郵聯(捷豐)", Value="JFKH" }
+- { Text="WAHA-萬海", Value="WAHA" }
+- { Text="UNIJ-連捷", Value="UNIJ" }
+- { Text="JFKL-基隆港務(捷豐)", Value="JFKL" }
+- { Text="DTKL-TPCT(鼎泰)", Value="DTKL" }
+- { Text="JSTC-台中港", Value="JSTC" }
+## GetSeaWarehouseTypeList()
+ => 
+- { Text="TPCT(捷豐)", Value="TPCT" }
+- { Text="高雄郵聯(億興)", Value="IPOST" }
+- { Text="高雄郵聯(全旺)", Value="CHWN" }
+- { Text="高雄郵聯(捷豐)", Value="JFKH" }
+## GetPostEntryTypeList()
+ => 
+- { Text="X2", Value="X2" }
+- { Text="X3", Value="X3" }
+- { Text="移倉", Value="移倉" }
+- { Text="轉移倉", Value="轉移倉" }
+- { Text="G1", Value="G1" }
+- { Text="轉G1", Value="轉G1" }
+## GetTaxPaymentTypeList()
+ => 
+- { Text="客戶", Value="P" }
+- { Text="代收", Value="Y" }
+- { Text="匯款", Value="D" }
+## GetCptTradeVanEnumList()
+ => 
+- { Text="海運-收單查詢", Value="ReceiveOrder" }
+- { Text="海運-錯單查詢", Value="ErrorOrder" }
+- { Text="海運-銷艙率查詢", Value="CargoManifest" }
+- { Text="海運-主號查詢(海快作業)", Value="SeaMainNumber" }
+- { Text="海運-收單查詢(海快作業)", Value="SeaReceiveOrderWork" }
+- { Text="海運-錯單查詢(海快作業)", Value="ErrorOrderWork" }
+- { Text="海運-主號刪除(海快作業)", Value="DeleteSeaMainNumber" }
+- { Text="空運-錯單查詢", Value="EtlErrorOrder" }
+- { Text="空運-正式報單查詢", Value="EtlClearanceOrder" }

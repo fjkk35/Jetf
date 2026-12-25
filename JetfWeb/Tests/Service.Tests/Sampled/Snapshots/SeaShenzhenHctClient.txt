@@ -1,0 +1,105 @@
+﻿## IsSuccess(String code)
+null => false
+"" => false
+" " => false
+"0" => false
+"1" => false
+"-1" => false
+" 12 " => false
+"12.5" => false
+"1,234" => false
+"1e3" => false
+"abc" => false
+"Y" => true
+"N" => false
+"C" => false
+"D" => false
+"2026-01-02" => false
+"2026/1/2" => false
+"20260102" => false
+"2026/01/02 13:45" => false
+"2026-02-30" => false
+"中文 測試" => false
+"全形１２" => false
+"TACT" => false
+"ftz" => false
+"海運" => false
+"空運" => false
+"0912345678" => false
+"a,b\r\nc a" => false
+"A/B:C*D" => false
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
+## BuildRequestItem(SeaShenzhenOriginalEntity original, Nullable<Double> cc)
+範例資料 => { Edelno="JetfSerial1", Ejamt="1", Epino="TrackingNo1", Eqamt="196.5", Eqmny="104.5", Eraddr="ImporterAddress1", Ercsig="Importer1", Ertel1="ImporterPhone1", Escsno="04742171291" }
+範例資料 => { Edelno="JetfSerial2", Ejamt="1", Epino="TrackingNo2", Eqamt="296.5", Eqmny="204.5", Eraddr="ImporterAddress2", Ercsig="Importer2", Ertel1="ImporterPhone2", Escsno="04742171291" }
+範例資料 => { Edelno="JetfSerial3", Ejamt="1", Epino="TrackingNo3", Eqamt="396.5", Eqmny="304.5", Eraddr="ImporterAddress3", Ercsig="Importer3", Ertel1="ImporterPhone3", Escsno="04742171291" }
+## ValidateRequestItem(SeaShenzhenHctRequestItem item)
+範例資料 => null
+範例資料 => null
+範例資料 => null
+## ExtractResponseJson(String rawResponse)
+null => null
+"" => null
+" " => null
+"0" => null
+"1" => null
+"-1" => null
+" 12 " => null
+"12.5" => null
+"1,234" => null
+"1e3" => null
+"abc" => null
+"Y" => null
+"N" => null
+"C" => null
+"D" => null
+"2026-01-02" => null
+"2026/1/2" => null
+"20260102" => null
+"2026/01/02 13:45" => null
+"2026-02-30" => null
+"中文 測試" => null
+"全形１２" => null
+"TACT" => null
+"ftz" => null
+"海運" => null
+"空運" => null
+"0912345678" => null
+"a,b\r\nc a" => null
+"A/B:C*D" => null
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => null
+## BuildSoapEnvelope(String company, String password, String requestJson)
+"company1", "password1", "requestJson1" => "<?xml version="1.0" encoding="utf-8"?>\r\n<Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/soap/envelope/"><Body><TransData_Json xmlns="http://tempuri.org/"><company>company1</company><password>password1</password><json>requestJson1</json></TransData_Json></Body></Envelope>"
+"company2", "password2", "requestJson2" => "<?xml version="1.0" encoding="utf-8"?>\r\n<Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/soap/envelope/"><Body><TransData_Json xmlns="http://tempuri.org/"><company>company2</company><password>password2</password><json>requestJson2</json></TransData_Json></Body></Envelope>"
+"company3", "password3", "requestJson3" => "<?xml version="1.0" encoding="utf-8"?>\r\n<Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.xmlsoap.org/soap/envelope/"><Body><TransData_Json xmlns="http://tempuri.org/"><company>company3</company><password>password3</password><json>requestJson3</json></TransData_Json></Body></Envelope>"
+## NormalizeText(String value)
+null => null
+"" => null
+" " => null
+"0" => "0"
+"1" => "1"
+"-1" => "-1"
+" 12 " => "12"
+"12.5" => "12.5"
+"1,234" => "1,234"
+"1e3" => "1e3"
+"abc" => "abc"
+"Y" => "Y"
+"N" => "N"
+"C" => "C"
+"D" => "D"
+"2026-01-02" => "2026-01-02"
+"2026/1/2" => "2026/1/2"
+"20260102" => "20260102"
+"2026/01/02 13:45" => "2026/01/02 13:45"
+"2026-02-30" => "2026-02-30"
+"中文 測試" => "中文 測試"
+"全形１２" => "全形１２"
+"TACT" => "TACT"
+"ftz" => "ftz"
+"海運" => "海運"
+"空運" => "空運"
+"0912345678" => "0912345678"
+"a,b\r\nc a" => "a,b\r\nc a"
+"A/B:C*D" => "A/B:C*D"
+"長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長"
