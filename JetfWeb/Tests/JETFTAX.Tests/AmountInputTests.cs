@@ -1,6 +1,9 @@
 ﻿using JETFTAX.Controllers;
+using JETFTAX.Models.SeaClearanceFee;
 using JETFTAX.Tests.Support;
 using Service.Models;
+using System.Collections.Specialized;
+using System.Globalization;
 using System.Reflection;
 using System.Web.Mvc;
 using Xunit;
@@ -21,6 +24,30 @@ namespace JETFTAX.Tests
         [InlineData("\"1,000\"")]
         public void 報關費用格式錯誤時提示(string fee)
             => Assert.Equal("費用格式不正確，請輸入整數", Submit(new SeaClearanceFeeController(null, null), CreateFee, $"{{\"CustCode\":\"C1\",\"X2Fee\":{fee},\"G1Fee\":\"\"}}"));
+
+        /// <summary>報關費用畫面以表單格式送出，不是 JSON。</summary>
+        [Theory]
+        [InlineData("3.7", false)]
+        [InlineData("3000000000", false)]
+        [InlineData("500", true)]
+        [InlineData("", true)]
+        public void 報關費用以表單送出時的檢查結果相同(string fee, bool valid)
+        {
+            var context = EmptyController.CreateContext(new FakeHttpContext(method: "POST", contentType: "application/x-www-form-urlencoded; charset=UTF-8"));
+            var binding = new ModelBindingContext
+            {
+                ModelMetadata = ModelMetadataProviders.Current.GetMetadataForType(null, typeof(SeaClearanceFeeViewModel)),
+                ValueProvider = new NameValueCollectionValueProvider(new NameValueCollection
+                {
+                    ["CustCode"] = "C1", ["X2Fee"] = fee, ["G1Fee"] = "", ["MoveWarehouseFee"] = "", ["TransferG1Fee"] = "", ["TransferWarehouseFee"] = ""
+                }, CultureInfo.CurrentCulture)
+            };
+
+            var model = (SeaClearanceFeeViewModel)new DefaultModelBinder().BindModel(context, binding);
+
+            Assert.Equal(valid, binding.ModelState.IsValid);
+            Assert.Equal(valid && fee != "" ? 500 : (int?)null, model.X2Fee);
+        }
 
         [Theory]
         [InlineData("3000000000")]
