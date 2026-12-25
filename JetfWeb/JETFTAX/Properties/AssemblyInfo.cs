@@ -33,3 +33,6 @@ using System.Runtime.InteropServices;
 // 指定為預設值:
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
+
+// 供獨立的測試專案驗證依賴注入與網站設定。
+[assembly: InternalsVisibleTo("JETFTAX.Tests")]

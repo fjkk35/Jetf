@@ -34,3 +34,6 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
+
+// 供獨立的測試專案驗證內部計算與解析規則。
+[assembly: InternalsVisibleTo("Service.Tests")]

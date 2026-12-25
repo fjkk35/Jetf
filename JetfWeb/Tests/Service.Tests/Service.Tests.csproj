@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Service.Tests</RootNamespace>
+  </PropertyGroup>
+  <!-- 版本需與 Service/packages.config 相同。 -->
+  <ItemGroup>
+    <PackageReference Include="EntityFramework" Version="6.5.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Service\Service.csproj" />
+  </ItemGroup>
+</Project>
