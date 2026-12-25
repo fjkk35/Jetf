@@ -21,10 +21,6 @@ namespace JETFTAX.Tests
     /// <summary>路由、依賴注入，以及全部 Action 的網址、HTTP 方法與權限。</summary>
     public class HostTests
     {
-        private static readonly Type[] Controllers = typeof(AccountController).Assembly.GetTypes()
-            .Where(type => typeof(IController).IsAssignableFrom(type) && type.IsPublic && !type.IsAbstract)
-            .OrderBy(type => type.Name, StringComparer.Ordinal).ToArray();
-
         [Theory]
         [InlineData("~/", "Account", "Login", null)]
         [InlineData("~/login/sso", "Account", "SsoLogin", null)]
@@ -49,7 +45,7 @@ namespace JETFTAX.Tests
         }
 
         [Fact]
-        public void 全部Controller都能由容器建立() => ResolveAll(MatchingScopeLifetimeTags.RequestLifetimeScopeTag, Controllers);
+        public void 全部Controller都能由容器建立() => ResolveAll(MatchingScopeLifetimeTags.RequestLifetimeScopeTag, SiteActions.Controllers);
 
         [Fact]
         public void 全部排程服務都能在背景作用域建立()
@@ -65,9 +61,7 @@ namespace JETFTAX.Tests
         [Fact]
         public void 全部Action的方法與權限不變()
         {
-            var lines = Controllers.SelectMany(controller => controller.GetMethods(BindingFlags.Instance | BindingFlags.Public)
-                .Where(method => !method.IsSpecialName && typeof(Controller).IsAssignableFrom(method.DeclaringType) &&
-                                 method.DeclaringType != typeof(Controller) && !method.IsDefined(typeof(NonActionAttribute)))
+            var lines = SiteActions.Controllers.SelectMany(controller => SiteActions.Of(controller)
                 .Select(method => Describe(controller, method)))
                 .OrderBy(line => line, StringComparer.Ordinal);
 
@@ -76,7 +70,7 @@ namespace JETFTAX.Tests
 
         [Fact]
         public void 全部Controller都使用共用基底()
-            => Assert.Empty(Controllers.Where(type => !typeof(BaseController).IsAssignableFrom(type)).Select(type => type.Name));
+            => Assert.Empty(SiteActions.Controllers.Where(type => !typeof(BaseController).IsAssignableFrom(type)).Select(type => type.Name));
 
         [Fact]
         public void 選項與下載結果()

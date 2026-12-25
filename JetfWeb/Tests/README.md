@@ -25,6 +25,7 @@
 | --- | --- |
 | 計算、判斷、驗證規則 | 直接寫出輸入與預期值，放在對應的資料夾（`Fees`、`Clearance`、`Shipments`、`Reconciliation`、`Uploads`、`Integrations`、`Jobs`、`AiAssistant`、`Extensions`） |
 | 匯出報表 | 用固定資料產生檔案，與 `Reports/Snapshots` 的基準檔比對 |
+| 新增接收 JSON 的 Action | 不用另外寫，`JsonBindingTests` 會自動送出範例 JSON 檢查每個欄位；出現「需要補上範例」時，在 `JsonSample` 加入該型別 |
 | 轉換、對應、組文字等方法 | 將方法名稱加入 `Sampled/SampledMethods.cs`，以範例資料執行並與 `Sampled/Snapshots` 比對 |
 
 `Support` 內的共用工具：

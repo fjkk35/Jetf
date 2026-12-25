@@ -667,6 +667,19 @@ mainApp.controller('ShipmentInboundProcessStageController', function ($scope, $h
             }
         }
 
+        // 後端金額為整數，小數會被直接進位。
+        var decimalAmount = [
+            { name: '稅金', value: $scope.processForm.tax },
+            { name: '報關費', value: $scope.processForm.ccFee },
+            { name: '到付款', value: $scope.processForm.cod }
+        ].find(function (amount) {
+            return amount.value && Math.floor(amount.value) !== Number(amount.value);
+        });
+        if (decimalAmount) {
+            swal({ title: '提醒', text: decimalAmount.name + '必須為整數', icon: 'warning' });
+            return;
+        }
+
         $scope.saving = true;
 
         var request = {

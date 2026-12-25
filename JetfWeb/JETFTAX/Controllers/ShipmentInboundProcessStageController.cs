@@ -141,6 +141,11 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.ShipmentInboundProcess)]
         public JsonResult SaveProcess(ShipmentInboundProcessStageSaveRequest request)
         {
+            if (!ModelState.IsValid)
+            {
+                return Json(new ResponseModel("資料格式不正確，請確認金額為整數"));
+            }
+
             try
             {
                 var row = _service.SaveProcess(request);

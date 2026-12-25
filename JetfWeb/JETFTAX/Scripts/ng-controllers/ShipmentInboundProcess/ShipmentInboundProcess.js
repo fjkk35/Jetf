@@ -675,6 +675,19 @@
             }
         }
 
+        // 後端金額為整數，小數會被直接進位。
+        var decimalAmount = [
+            { name: '稅金', value: $scope.processForm.tax },
+            { name: '報關費', value: $scope.processForm.ccfee },
+            { name: '到付款', value: $scope.processForm.cod }
+        ].find(function (amount) {
+            return amount.value && Math.floor(amount.value) !== Number(amount.value);
+        });
+        if (decimalAmount) {
+            swal({ title: '提醒', text: decimalAmount.name + '必須為整數', icon: 'warning' });
+            return;
+        }
+
         $scope.saving = true;
 
         // 格式化預計自取時間
@@ -697,9 +710,9 @@
             ProcessImporterAddr: normalizeText($scope.processForm.processImporterAddr),
             StoreCode: normalizeText($scope.processForm.storeCode),
             StoreName: normalizeText($scope.processForm.storeName),
-            Tax: $scope.processForm.tax,
-            Ccfee: $scope.processForm.ccfee,
-            Cod: $scope.processForm.cod,
+            Tax: $scope.processForm.tax || 0,
+            Ccfee: $scope.processForm.ccfee || 0,
+            Cod: $scope.processForm.cod || 0,
             FreightPayerNo: $scope.processForm.freightPayerNo,
             FreightFee: $scope.processForm.freightFee,
             Fee: $scope.processForm.fee,

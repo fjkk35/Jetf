@@ -42,6 +42,12 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaClearanceFee)]
         public ActionResult Create(SeaClearanceFeeViewModel vm)
         {
+            // 小數或超出範圍的金額會繫結成空值，不可當成沒有填寫而存成 0。
+            if (!ModelState.IsValid)
+            {
+                return Json(new ResponseModel("費用格式不正確，請輸入整數"));
+            }
+
             var result = _seaClearanceFeeService.Create(new SeaClearanceFeeModel
             {
                 CustCode = vm.CustCode,
