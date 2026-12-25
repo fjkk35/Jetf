@@ -1,8 +1,4 @@
-﻿## ProcessReport(String custId, String sdate, String edate, String processType, String finish)
-"custId1", "sdate1", "edate1", "processType1", "finish1" => { Rows=(空), msg="The underlying provider failed on Open.", status="error" }
-"custId2", "sdate2", "edate2", "processType2", "finish2" => { Rows=(空), msg="The underlying provider failed on Open.", status="error" }
-"custId3", "sdate3", "edate3", "processType3", "finish3" => { Rows=(空), msg="The underlying provider failed on Open.", status="error" }
-## GetProcessClearanceDic(IEnumerable<ProcessReportCargoModel> cargos)
+﻿## GetProcessClearanceDic(IEnumerable<ProcessReportCargoModel> cargos)
 範例資料 => (空)
 範例資料 => (空)
 範例資料 => (空)

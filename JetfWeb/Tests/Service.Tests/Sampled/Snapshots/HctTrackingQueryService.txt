@@ -41,11 +41,3 @@ null => null
 "url1", "encryptedContent1" => "url1?no=encryptedContent1&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
 "url2", "encryptedContent2" => "url2?no=encryptedContent2&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
 "url3", "encryptedContent3" => "url3?no=encryptedContent3&v=6EFA0898993F4CF9CC1E0CE73D7A241B"
-## Encrypt(String content, String key, String iv)
-"content1", "key1", "iv1" => CryptographicException
-"content2", "key2", "iv2" => CryptographicException
-"content3", "key3", "iv3" => CryptographicException
-## Decrypt(String content, String key, String iv)
-"content1", "key1", "iv1" => CryptographicException
-"content2", "key2", "iv2" => CryptographicException
-"content3", "key3", "iv3" => CryptographicException

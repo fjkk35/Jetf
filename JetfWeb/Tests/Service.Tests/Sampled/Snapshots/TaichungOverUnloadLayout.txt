@@ -15,6 +15,6 @@ lineInv, null, 359, true => { bwMode=none, bwModeSpecified=false, ln={ algn=NONE
 223, 224, 259, 251, false, false => { ext={ cx=259, cy=251 }, flipH=false, flipV=false, off={ x=223, y=224 }, rot=0 }
 323, 324, 359, 351, true, true => { ext={ cx=359, cy=351 }, flipH=true, flipV=true, off={ x=323, y=324 }, rot=0 }
 ## Rich(ISheet sheet, String address, String text, Int32[] lengths, Int32[] fontIndices, ICellStyle[] styles)
-範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。
-範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。
-範例資料 => IndexOutOfRangeException: 索引在陣列的界限之外。
+範例資料 => IndexOutOfRangeException
+範例資料 => IndexOutOfRangeException
+範例資料 => IndexOutOfRangeException

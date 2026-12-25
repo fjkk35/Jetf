@@ -19,6 +19,9 @@ namespace Service.Tests.Support
 
         private static readonly decimal?[] Numbers = { null, -1m, 0m, 0.4m, 0.5m, 1m, 1.5m, 2.5m, 4m, 5m, 20.01m, 99.99m, 1234m, 100000m };
 
+        /// <summary>服務內部攔截連線錯誤後放進結果的訊息，用來找出不應列入的方法。</summary>
+        private static readonly string[] ConnectionErrors = { "SQL Server", "underlying provider failed", "transient failure" };
+
         /// <summary>執行型別內指定名稱的全部多載。</summary>
         public static string Describe(Type type, IEnumerable<string> names)
         {
@@ -89,12 +92,17 @@ namespace Service.Tests.Support
             catch (Exception exception)
             {
                 // .NET 內建的例外訊息會隨語系與版本改變，只比對由 Service 拋出的訊息。
-                output = exception.TargetSite?.DeclaringType?.Assembly == typeof(Data.JetfDbContext).Assembly
+                output = !IsRuntimeError(exception) && exception.TargetSite?.DeclaringType?.Assembly == typeof(Data.JetfDbContext).Assembly
                     ? Dump.Text(exception)
                     : exception.GetType().Name;
             }
+            if (ConnectionErrors.Any(output.Contains)) throw new InvalidOperationException($"{type.Name}.{method.Name} 會連線資料庫，不可列入範例測試。");
             return $"{input} => {output.TrimEnd('\n')}";
         }
+
+        /// <summary>由執行環境引發的錯誤，訊息同樣會隨語系改變。</summary>
+        private static bool IsRuntimeError(Exception exception) =>
+            exception is NullReferenceException || exception is IndexOutOfRangeException || exception is InvalidCastException || exception is ArithmeticException;
 
         private static bool IsSimple(object value) => value == null || value is string || value is Enum || value.GetType().IsPrimitive || value is decimal || value is DateTime;
     }

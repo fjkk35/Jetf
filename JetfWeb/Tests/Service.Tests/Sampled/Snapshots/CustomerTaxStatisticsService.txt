@@ -1,8 +1,4 @@
-﻿## ExportExcel(String customerCode, String startDate, String endDate)
-"customerCode1", "startDate1", "endDate1" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
-"customerCode2", "startDate2", "endDate2" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
-"customerCode3", "startDate3", "endDate3" => { Message="匯出失敗：建立連接至 SQL Server 時，發生網路相關或執行個體特定的錯誤。找不到或無法存取伺服器。確認執行個名稱是否正確，以及 SQL Server 是否設定為允許遠端連線。 (provider: Named Pipes Provider, error: 40 - 無法開啟至 SQL Server 的連接)", RecordCount=0, Success=false }
-## CreateTaxStatisticsExcel(String customerCode, String customerName, String startDate, String endDate, List<CustomerTaxFeeMasterDataModel> customerTaxData, List<CustomerTaxFeeMasterDataModel> feeMasterData)
+﻿## CreateTaxStatisticsExcel(String customerCode, String customerName, String startDate, String endDate, List<CustomerTaxFeeMasterDataModel> customerTaxData, List<CustomerTaxFeeMasterDataModel> feeMasterData)
 範例資料 => { System.Runtime.CompilerServices.ITuple.Length=2, Item1="customerName1_customerCode1_startDate1_endDate1_稅金結算表.xlsx", Item2=[客戶原始資料稅金]
 1: "作業日" | "資料來源" | "報關類別" | "客戶" | "主號" | "清關袋號" | "分提單號" | "報單號碼" | "稅單號碼" | "進倉時間" | "出倉時間" | "稅基" | "稅金1" | "稅金2" | "稅金合計" | "納稅義務人" | "電話" | "派件公司"
 2: "" | "SOURCE1" | "TYPE1" | "DESPATCH_NAME1" | "MAIN_NUMBER1" | "TRACKINGNO1" | "DLV_INV1" | "CLEARANCE_NUMBER1" | "TAX_NUMBER1" | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 2026-01-02 09:29:00 {yyyy-mm-dd hh:mm:ss} | 133 {#,##0} | 192 {#,##0} | 193 {#,##0} | 385 {#,##0} | "RECIPIENT1" | "RECPHONE1" | "DLV_COM1"

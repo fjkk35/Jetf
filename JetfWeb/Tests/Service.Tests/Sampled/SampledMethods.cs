@@ -41,14 +41,10 @@ namespace Service.Tests.Sampled
                 "GetPartnerOptions"),
             ["Service.Services.BatchSearchCargo2.BatchSearchCargo2Service"] = Names(
                 "ParseTrackingNos CreateDateCell GetSignOutStatus"),
-            ["Service.Services.BatchSearchShenzhenCargo.BatchSearchShenzhenCargoService"] = Names(
-                "ExportExcel"),
             ["Service.Services.BatchSearchTax.BatchSearchTaxService"] = Names(
-                "ExportExcel ToDecimal BuildCompositeKey"),
-            ["Service.Services.BatchUploadProcess.BusinessRegistryService"] = Names(
-                "GetExecl"),
+                "ToDecimal BuildCompositeKey"),
             ["Service.Services.CargoService"] = Names(
-                "ProcessReport GetProcessClearanceDic"),
+                "GetProcessClearanceDic"),
             ["Service.Services.CoupangReportForm.CoupangReportFormService"] = Names(
                 "GetReportSheets FindHeader FillRows ApplyRows NormalizeHeader"),
             ["Service.Services.CustomerService"] = Names(
@@ -56,7 +52,7 @@ namespace Service.Tests.Sampled
             ["Service.Services.CustomerTaxCalculate.CustomerTaxCalculateService"] = Names(
                 "CreateSingleExcel CreateTaxDifferenceExcel CalculateTaxDifference CalculateDifferenceAmounts"),
             ["Service.Services.CustomerTaxStatistics.CustomerTaxStatisticsService"] = Names(
-                "ExportExcel CreateTaxStatisticsExcel CalculateTaxDifference ParseDataDate"),
+                "CreateTaxStatisticsExcel CalculateTaxDifference ParseDataDate"),
             ["Service.Services.DeliveryAssistant.DeliveryAssistantService"] = Names(
                 "ParseDecimal ParseDateTime BuildExcel"),
             ["Service.Services.DownloadEtlNew.DownloadEtlNewService"] = Names(
@@ -88,7 +84,7 @@ namespace Service.Tests.Sampled
             ["Service.Services.ExportClearanceService"] = Names(
                 "FormatDateCellValue FormatTimeCellValue FormatDateTimeCellValue"),
             ["Service.Services.FlightArrivalUpload.FlightArrivalUploadNameComparer"] = Names(
-                "Equals GetHashCode"),
+                "Equals"),
             ["Service.Services.FlightArrivalUpload.FlightArrivalUploadService"] = Names(
                 "ArrivalNullableValue ReadA03 ReadB6F ReadArrivals ValidateArrivalDates"),
             ["Service.Services.GlobalService"] = Names(
@@ -106,8 +102,6 @@ namespace Service.Tests.Sampled
                 "GetDateText BuildLogMessage"),
             ["Service.Services.Job.SjlJob.SjlJobService"] = Names(
                 "IsTokenSuccess BuildTokenFailureResult BuildTaxExecutionResult EncodeBase64Json FormatRequestDateTime"),
-            ["Service.Services.MainTaxSearch.MainTaxSearchService"] = Names(
-                "ExportExcel"),
             ["Service.Services.PdtScanCargoArrivalTime.PdtScanCargoArrivalTimeService"] = Names(
                 "NeedValidateTransArrivalTime CreateStringListTable ToDetails"),
             ["Service.Services.Receivable.ReceivableService"] = Names(
@@ -217,7 +211,7 @@ namespace Service.Tests.Sampled
                 "ValidateAndNormalizeRequest NormalizeFieldsWithoutProcessType NormalizeFieldsByProcessType ValidateRequiredFields",
                 "ParseSearchDate BuildStageModel"),
             ["Service.Services.ShipmentInboundRecord.HctTrackingQueryService"] = Names(
-                "BuildRequestXml ParseResponseXml ParseWorkTime BuildUrl Encrypt Decrypt"),
+                "BuildRequestXml ParseResponseXml ParseWorkTime BuildUrl"),
             ["Service.Services.ShipmentInboundRecord.ShipmentInboundRecordService"] = Names(
                 "GetSourceTypeList GetCustomerTypeCode NormalizeDataType GetCustomerDisplayText GetTransDisplayText"),
             ["Service.Services.ShipmentInboundReturnImport.ShipmentInboundReturnImportService"] = Names(
@@ -244,7 +238,7 @@ namespace Service.Tests.Sampled
             ["Service.Services.TaxJobService"] = Names(
                 "BuildSeaTaxRequest BuildEtlTaxRequest GetTaxTypeName NormalizeCreatedOpe"),
             ["Service.Services.TaxPortalCustomerService.TaxPortalCustomerService"] = Names(
-                "GetCustomerGroups ValidateCreateRequest ValidateUpdateRequest NormalizeCustCodes BuildCustomerSummary",
+                "ValidateCreateRequest ValidateUpdateRequest NormalizeCustCodes BuildCustomerSummary",
                 "FormatCustomerDisplay"),
             ["Service.Services.TransferBagReport.TransferBagReportService"] = Names(
                 "GetDateReportSheet GetCustomerReportSheet"),

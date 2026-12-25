@@ -26,7 +26,7 @@
 "documentName3", "text3" => 
 - "text3"
 ## IsKnownCode(String code)
-null => NullReferenceException: 並未將物件參考設定為物件的執行個體。
+null => NullReferenceException
 "" => false
 " " => false
 "0" => false
@@ -57,7 +57,7 @@ null => NullReferenceException: 並未將物件參考設定為物件的執行個
 "A/B:C*D" => false
 "長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長長" => false
 ## SplitList(String text)
-null => NullReferenceException: 並未將物件參考設定為物件的執行個體。
+null => NullReferenceException
 "" => (空)
 " " => (空)
 "0" => 

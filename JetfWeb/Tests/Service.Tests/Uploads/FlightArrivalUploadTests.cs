@@ -39,6 +39,18 @@ namespace Service.Tests.Uploads
             }, data.Processes.Select(row => (row.DlvInv, row.ProcessType, row.Remark)));
         }
 
+        [Theory]
+        [InlineData("ABC公司", "ａｂｃ公司  ")]
+        [InlineData("カナ", "かな\u3000")]
+        [InlineData("", null)]
+        public void 名稱比對忽略大小寫全半形與尾端空白(string left, string right)
+        {
+            var comparer = new FlightArrivalUploadNameComparer();
+            Assert.True(comparer.Equals(left, right));
+            Assert.Equal(comparer.GetHashCode(left), comparer.GetHashCode(right));
+            Assert.False(comparer.Equals(left, "其他公司"));
+        }
+
         [Fact]
         public void 解析班機派件工作表的日期()
         {

@@ -7,7 +7,7 @@
 "original2", "status2", "trackingNo2" => "status2"
 "original3", "status3", "trackingNo3" => "status3"
 ## BuildPhoneCandidates(String phone)
-null => NullReferenceException: 並未將物件參考設定為物件的執行個體。
+null => NullReferenceException
 "" => ArgumentOutOfRangeException
 " " => 
 - "886 "
