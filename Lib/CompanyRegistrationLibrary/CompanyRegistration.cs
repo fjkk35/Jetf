@@ -22,7 +22,9 @@ namespace CompanyRegistrationLibrary
         {
             //https://data.gcis.nat.gov.tw/od/detail?oid=8776818F-EB3C-445F-BE95-AE22577CBEBC
 
+#if NETFRAMEWORK
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+#endif
 
             using (HttpClient client = new HttpClient())
             {
@@ -49,7 +51,9 @@ namespace CompanyRegistrationLibrary
         {
             //https://data.gcis.nat.gov.tw/od/detail?oid=06BCF9F6-A6D0-4F82-A1F2-EA08144D7057
 
+#if NETFRAMEWORK
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+#endif
 
             using (HttpClient client = new HttpClient())
             {

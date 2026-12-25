@@ -33,8 +33,10 @@ namespace TelegramLibrary
 
         static TelegramBot()
         {
+#if NETFRAMEWORK
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             ServicePointManager.DefaultConnectionLimit = Math.Max(ServicePointManager.DefaultConnectionLimit, 20);
+#endif
         }
 
         /// <summary>使用主機提供的連線工廠查詢 Telegram 群組及 Bot Token。</summary>
