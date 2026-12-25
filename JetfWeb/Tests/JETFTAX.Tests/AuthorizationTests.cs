@@ -1,7 +1,9 @@
-﻿using JETFTAX.Extensions;
+﻿using JETFTAX.Controllers;
+using JETFTAX.Extensions;
 using JETFTAX.Infrastructure;
 using JETFTAX.Tests.Support;
 using Service.EnumTax;
+using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
 using Xunit;
@@ -17,7 +19,7 @@ namespace JETFTAX.Tests
         [Fact]
         public void 未登入的頁面要求導向登入頁()
         {
-            var result = Assert.IsType<RedirectResult>(Authorize(new SessionAuthorizeFilter(), new FakeHttpContext()).Result);
+            var result = Assert.IsType<RedirectResult>(Run(new SessionAuthorizeFilter(), new FakeHttpContext()).Result);
             Assert.Equal("/Account/Login", result.Url);
         }
 
@@ -25,7 +27,7 @@ namespace JETFTAX.Tests
         public void 未登入的AJAX要求回傳401與登入網址()
         {
             var http = new FakeHttpContext().AsAjax();
-            var context = Authorize(new SessionAuthorizeFilter(), http);
+            var context = Run(new SessionAuthorizeFilter(), http);
             context.Result.ExecuteResult(context);
 
             Assert.Equal(401, http.Response.StatusCode);
@@ -48,11 +50,37 @@ namespace JETFTAX.Tests
         public void 沒有權限導向拒絕頁而非登入頁()
         {
             var filter = new UserAuthorizeAttribute(Required);
-            var denied = Unauthorized(filter, new FakeHttpContext().SignIn());
+            var denied = Run(filter, new FakeHttpContext().SignIn());
 
             var route = Assert.IsType<RedirectToRouteResult>(denied.Result).RouteValues;
             Assert.Equal(("AccessDenied", "Index"), ((string)route["controller"], (string)route["action"]));
-            Assert.IsType<RedirectResult>(Unauthorized(filter, new FakeHttpContext()).Result);
+            Assert.IsType<RedirectResult>(Run(filter, new FakeHttpContext()).Result);
+        }
+
+        [Fact]
+        public void 具有其中一項權限即可使用()
+        {
+            var other = System.Enum.GetValues(typeof(Authority)).Cast<Authority>().Last();
+            Assert.True(Allowed(new UserAuthorizeAttribute(Required, other), new FakeHttpContext().SignIn(other.ToString())));
+        }
+
+        [Fact]
+        public void 允許匿名的Action不檢查登入與權限()
+        {
+            Assert.Null(Run(new SessionAuthorizeFilter(), new FakeHttpContext(), nameof(AccountController.LogOff)).Result);
+            Assert.Null(Run(new UserAuthorizeAttribute(Required), new FakeHttpContext(), nameof(AccountController.LogOff)).Result);
+        }
+
+        [Fact]
+        public void Session只存文字且權限可還原()
+        {
+            var http = new FakeHttpContext().SignIn("A", "B");
+
+            Assert.Equal("[\"A\",\"B\"]", http.Session["user_auth"]);
+            Assert.Equal(new[] { "A", "B" }, new MvcCurrentUser(http).Authorities);
+
+            new MvcCurrentUser(http).SignIn("tester", "測試人員", null, null);
+            Assert.Empty(new MvcCurrentUser(http).Authorities);
         }
 
         [Fact]
@@ -80,6 +108,30 @@ namespace JETFTAX.Tests
             Assert.Equal("value", new MvcExternalSessionStore(http).Get<string>("key"));
             Assert.Null(new MvcExternalSessionStore(new FakeHttpContext()).Get<string>("key"));
             Assert.Null(new MvcExternalSessionStore(null).Get<string>("key"));
+
+            new MvcExternalSessionStore(http).Set("key", null);
+            Assert.Null(new MvcExternalSessionStore(http).Get<string>("key"));
+        }
+
+        [Fact]
+        public void 外部系統的物件取回後是同一個執行個體且登出仍保留()
+        {
+            var http = new FakeHttpContext().SignIn();
+            var cookies = new System.Net.CookieContainer();
+            new MvcExternalSessionStore(http).Set("cookies", cookies);
+
+            new MvcCurrentUser(http).SignOut();
+
+            Assert.Same(cookies, new MvcExternalSessionStore(http).Get<System.Net.CookieContainer>("cookies"));
+            Assert.Null(new MvcExternalSessionStore(http).Get<List<string>>("cookies"));
+        }
+
+        [Fact]
+        public void 沒有Session時寫入不保留()
+        {
+            var store = new MvcExternalSessionStore(null);
+            store.Set("key", "value");
+            Assert.Null(store.Get<string>("key"));
         }
 
         [Fact]
@@ -93,19 +145,16 @@ namespace JETFTAX.Tests
             Assert.Equal("192.0.2.1", request.GetClientIpAddress());
         }
 
-        private static AuthorizationContext Authorize(SessionAuthorizeFilter filter, FakeHttpContext http) => Unauthorized(filter, http);
+        private static bool Allowed(IAuthorizationFilter filter, FakeHttpContext http) => Run(filter, http).Result == null;
 
-        private static bool Allowed(AuthorizeAttribute attribute, FakeHttpContext http)
-            => (bool)attribute.GetType().GetMethod("AuthorizeCore", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .Invoke(attribute, new object[] { http });
-
-        /// <summary>權限不符時執行篩選器的拒絕處理。</summary>
-        private static AuthorizationContext Unauthorized(AuthorizeAttribute attribute, FakeHttpContext http)
+        /// <summary>執行篩選器。預設使用需登入的 Action，指定名稱時使用 AccountController 的 Action。</summary>
+        private static AuthorizationContext Run(IAuthorizationFilter filter, FakeHttpContext http, string action = null)
         {
-            Assert.False(Allowed(attribute, http));
-            var context = new AuthorizationContext { HttpContext = http, RequestContext = EmptyController.CreateContext(http).RequestContext };
-            attribute.GetType().GetMethod("HandleUnauthorizedRequest", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .Invoke(attribute, new object[] { context });
+            var controller = action == null ? typeof(SearchCargoController) : typeof(AccountController);
+            var method = controller.GetMethod(action ?? nameof(SearchCargoController.Index));
+            var descriptor = new ReflectedActionDescriptor(method, method.Name, new ReflectedControllerDescriptor(controller));
+            var context = new AuthorizationContext(EmptyController.CreateContext(http), descriptor);
+            filter.OnAuthorization(context);
             return context;
         }
     }

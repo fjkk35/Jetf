@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CoupangReportFormController : Controller
+    public class CoupangReportFormController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -67,7 +67,7 @@ namespace JETFTAX.Controllers
                 fileName = string.Empty;
             }
 
-            return Json(new { fileGuid = handle, fileName = fileName, msg = msg }, JsonRequestBehavior.AllowGet);
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

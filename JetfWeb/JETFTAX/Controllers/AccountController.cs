@@ -17,7 +17,7 @@ using static JETFTAX.Models.AccountViewModel;
 
 namespace JETFTAX.Controllers
 {
-    public class AccountController : Controller
+    public class AccountController : BaseController
     {
         // SSO 連結允許的最大時間差，超過 30 秒視為過期。
         private const int SsoTimestampToleranceSeconds = 30;
@@ -52,21 +52,21 @@ namespace JETFTAX.Controllers
             resopnseModel.status = Status.success;
             resopnseModel.msg = "";
             SignInUser("admin", "admin");
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
 #endif
 
             if (TempData["codeLogin"] == null || vm.code != TempData["codeLogin"].ToString())
             {
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = "驗證碼錯誤";
-                return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+                return Json(resopnseModel);
             }
 
             if (vm.account == null || vm.password == null)
             {
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = "帳號或密碼未輸入";
-                return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+                return Json(resopnseModel);
             }
 
             UserMasterModel model = _accountService.GetUserMaster(vm.account, vm.password);
@@ -77,7 +77,7 @@ namespace JETFTAX.Controllers
                 SignInUser(model.Id, model.Name);
             }
             //記錄LOG
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         /// <summary>
@@ -158,7 +158,7 @@ namespace JETFTAX.Controllers
             {
                 code,
                 message
-            }, JsonRequestBehavior.AllowGet);
+            });
         }
 
         /// <summary>
@@ -218,7 +218,8 @@ namespace JETFTAX.Controllers
 
         //參考
         //https://sdwh.dev/posts/2020/06/ASPNET-MVC-Auth-POC/
-        public class UserAuthorizeAttribute : AuthorizeAttribute
+        [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
+        public class UserAuthorizeAttribute : FilterAttribute, IAuthorizationFilter
         {
             private readonly Authority[] allowedroles;
             private const string UnauthorizedController = "AccessDenied";
@@ -228,15 +229,15 @@ namespace JETFTAX.Controllers
                 this.allowedroles = roles;
             }
 
-            protected override bool AuthorizeCore(HttpContextBase httpContext)
+            public void OnAuthorization(AuthorizationContext filterContext)
             {
-                var currentUser = httpContext.GetCurrentUser();
-                return allowedroles.Any(currentUser.HasAuthority);
-            }
+                var currentUser = filterContext.HttpContext.GetCurrentUser();
+                if (AuthorizationRules.AllowsAnonymous(filterContext) || allowedroles.Any(currentUser.HasAuthority))
+                {
+                    return;
+                }
 
-            protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
-            {
-                if (!filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
+                if (!currentUser.IsAuthenticated)
                 {
                     filterContext.Result = SessionAuthorizeFilter.CreateLoginRequiredResult(filterContext);
                     return;

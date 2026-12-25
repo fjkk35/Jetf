@@ -24,7 +24,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CCLWorkController : Controller
+    public class CCLWorkController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -103,10 +103,7 @@ namespace JETFTAX.Controllers
             {
                 msg = ex.Message;
             }
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -328,7 +325,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         /// <summary>
@@ -375,10 +372,7 @@ namespace JETFTAX.Controllers
             {
                 msg = ex.Message;
             }
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -572,10 +566,7 @@ namespace JETFTAX.Controllers
             {
                 msg = ex.Message;
             }
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -681,8 +672,7 @@ namespace JETFTAX.Controllers
             {
                 string dataDate = Convert.ToDateTime(vm.eDate).ToString("yyyy/MM/dd");
                 byte[] content = GetPdf(dt, dataDate);
-                Response.AppendHeader("Content-Disposition", "inline; filename=掃貨上車.pdf;");
-                return File(content, "application/pdf");
+                return InlinePdf(content, "掃貨上車.pdf");
             }
             else
             {
@@ -726,10 +716,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
            
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>

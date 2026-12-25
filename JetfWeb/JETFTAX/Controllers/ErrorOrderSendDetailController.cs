@@ -8,7 +8,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class ErrorOrderSendDetailController : Controller
+    public class ErrorOrderSendDetailController : BaseController
     {
         private readonly ErrorOrderSendDetailService _errorOrderSendDetailService;
 
@@ -31,7 +31,7 @@ namespace JETFTAX.Controllers
         {
             var resopnse = _errorOrderSendDetailService.GetErrorOrderSendDetail(vm.StartDate, vm.EndDate, vm.TrackingNo);
 
-            return Json(resopnse, JsonRequestBehavior.AllowGet);
+            return Json(resopnse);
         }
     }
 }

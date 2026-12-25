@@ -19,7 +19,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ScanCargoCustomerController : Controller
+    public class ScanCargoCustomerController : BaseController
     {
         private readonly CCLWorkService _cclWorkService;
 
@@ -80,8 +80,7 @@ namespace JETFTAX.Controllers
                 //pdt 派件公司
                 string pdfTrans = vm.trans;
                 byte[] content = _scanCargoCustomerService.GetCustomerPdf(dt, dataDate, pdfTrans, vm.dataType);
-                Response.AppendHeader("Content-Disposition", "inline; filename=掃貨上車.pdf;");
-                return File(content, "application/pdf");
+                return InlinePdf(content, "掃貨上車.pdf");
             }
             else
             {

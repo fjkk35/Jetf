@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaCustomerShippingDetailsController : Controller
+    public class SeaCustomerShippingDetailsController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
@@ -38,14 +38,14 @@ namespace JETFTAX.Controllers
         [UserAuthorize(Authority.SeaCustomerShippingDetails)]
         public JsonResult GetWarehouseList()
         {
-            return Json(_dropDownListService.GetSeaTaxTypeList().ToSelectListItems(), JsonRequestBehavior.AllowGet);
+            return Json(_dropDownListService.GetSeaTaxTypeList().ToSelectListItems());
         }
 
         [HttpGet]
         [UserAuthorize(Authority.SeaCustomerShippingDetails)]
         public JsonResult GetCustomerList()
         {
-            return Json(_dropDownListService.GetSeaCustomerList().ToSelectListItems(), JsonRequestBehavior.AllowGet);
+            return Json(_dropDownListService.GetSeaCustomerList().ToSelectListItems());
         }
 
         [HttpPost]

@@ -13,7 +13,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞稅金資料查詢控制器。
     /// </summary>
-    public class SeaShenzhenFeeQueryController : Controller
+    public class SeaShenzhenFeeQueryController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeQueryService _seaShenzhenFeeQueryService;
@@ -41,14 +41,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -68,7 +68,7 @@ namespace JETFTAX.Controllers
                     fileGuid,
                     fileName,
                     msg = string.Empty
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -77,7 +77,7 @@ namespace JETFTAX.Controllers
                     fileGuid = string.Empty,
                     fileName = string.Empty,
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -97,7 +97,7 @@ namespace JETFTAX.Controllers
                 }))
                 .ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpGet]
@@ -116,7 +116,7 @@ namespace JETFTAX.Controllers
                 }))
                 .ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         private static string BuildFileName(SeaShenzhenFeeQueryRequest request)

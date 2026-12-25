@@ -13,7 +13,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class StepController : Controller
+    public class StepController : BaseController
     {
         private readonly StepService _stepService;
 
@@ -39,11 +39,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _stepService.GetAllStepsWithDetails();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -59,11 +59,11 @@ namespace JETFTAX.Controllers
                 var policy = new CacheItemPolicy() { AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(30) };
                 var result = CacheHelper.GetOrAdd(CacheName.GetAllSteps.ToString(),
                     () => _stepService.GetAllSteps(), policy, false);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -78,11 +78,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _stepService.GetById(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -177,11 +177,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _stepService.GetStepDetails(stepId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

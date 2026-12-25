@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class BatchSearchCargo2Controller : Controller
+    public class BatchSearchCargo2Controller : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;

@@ -14,7 +14,7 @@ namespace JETFTAX.Controllers
     /// 新遞代收金額調整。
     /// </summary>
     [UserAuthorize(Authority.SeaShenzhenCodAdjustment)]
-    public class SeaShenzhenCodAdjustmentController : Controller
+    public class SeaShenzhenCodAdjustmentController : BaseController
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly SeaShenzhenCodAdjustmentService _service;

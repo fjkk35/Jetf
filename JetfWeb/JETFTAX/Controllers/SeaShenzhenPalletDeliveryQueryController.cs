@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞貨件轉棧板配送查詢控制器。
     /// </summary>
-    public class SeaShenzhenPalletDeliveryQueryController : Controller
+    public class SeaShenzhenPalletDeliveryQueryController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenPalletDeliveryService _seaShenzhenPalletDeliveryService;
@@ -45,14 +45,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -75,7 +75,7 @@ namespace JETFTAX.Controllers
                     fileGuid,
                     fileName,
                     msg = string.Empty
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -84,7 +84,7 @@ namespace JETFTAX.Controllers
                     fileGuid = string.Empty,
                     fileName = string.Empty,
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
     }

@@ -75,6 +75,10 @@ namespace JETFTAX.Tests
         }
 
         [Fact]
+        public void 全部Controller都使用共用基底()
+            => Assert.Empty(Controllers.Where(type => !typeof(BaseController).IsAssignableFrom(type)).Select(type => type.Name));
+
+        [Fact]
         public void 選項與下載結果()
         {
             var item = Assert.Single(new[] { new OptionModel { Text = "文字", Value = "值" } }.ToSelectListItems());

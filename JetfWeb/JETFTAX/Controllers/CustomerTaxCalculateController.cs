@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CustomerTaxCalculateController : Controller
+    public class CustomerTaxCalculateController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly CustomerTaxCalculateService _customerTaxCalculateService;
@@ -39,11 +39,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customerTaxCalculateService.GetTaxTimes();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

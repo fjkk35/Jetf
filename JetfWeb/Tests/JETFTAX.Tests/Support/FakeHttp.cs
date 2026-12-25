@@ -1,4 +1,5 @@
-﻿using JETFTAX.Infrastructure;
+﻿using JETFTAX.Controllers;
+using JETFTAX.Infrastructure;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -103,6 +104,8 @@ namespace JETFTAX.Tests.Support
 
             public override void AddHeader(string name, string value) => Headers[name] = value;
 
+            public override void AppendHeader(string name, string value) => Headers[name] = value;
+
             public override void Write(string text) => Output.Write(text);
 
             public override string ApplyAppPathModifier(string virtualPath) => virtualPath;
@@ -125,8 +128,17 @@ namespace JETFTAX.Tests.Support
     }
 
     /// <summary>測試用的 Controller，讓篩選器與結果可取得 ControllerContext。</summary>
-    internal sealed class EmptyController : Controller
+    internal sealed class EmptyController : BaseController
     {
+        /// <summary>以全站共用的設定輸出 JSON。</summary>
+        public JsonResult WriteJson(object data) => Json(data);
+
+        /// <summary>以全站共用的設定輸出 PDF。</summary>
+        public ActionResult WritePdf(byte[] content, string fileName) => InlinePdf(content, fileName);
+
+        /// <summary>以全站共用的設定輸出錯誤訊息。</summary>
+        public ActionResult WriteError(int statusCode, string message) => ErrorContent(statusCode, message);
+
         public static ControllerContext CreateContext(HttpContextBase context)
         {
             var controller = new EmptyController();

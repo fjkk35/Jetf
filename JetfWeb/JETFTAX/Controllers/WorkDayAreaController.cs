@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class WorkDayAreaController : Controller
+    public class WorkDayAreaController : BaseController
     {
         private readonly WorkDayAreaService _workDayAreaService;
 

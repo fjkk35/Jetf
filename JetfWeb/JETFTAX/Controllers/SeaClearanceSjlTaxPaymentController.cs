@@ -18,7 +18,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaClearanceSjlTaxPaymentController : Controller
+    public class SeaClearanceSjlTaxPaymentController : BaseController
     {
         private readonly DropDownListService _dropDownListService;
         private readonly SeaClearanceSjlTaxPaymentService _seaClearanceSjlTaxPaymentService;
@@ -45,7 +45,7 @@ namespace JETFTAX.Controllers
         public ActionResult Create(SeaClearanceSjlTaxPaymentViewModel vm)
         {
             if(string.IsNullOrEmpty(vm.Importer))
-                return Json(new ResponseModel("請輸入申報人"), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel("請輸入申報人"));
 
             var result = _seaClearanceSjlTaxPaymentService.Create(new SeaClearanceSjlTaxPaymentModel
             {
@@ -53,7 +53,7 @@ namespace JETFTAX.Controllers
                 TaxPayment = vm.TaxPaymentType
             });
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         [UserAuthorize(Authority.SeaClearanceSjlTaxPayment)]
@@ -61,7 +61,7 @@ namespace JETFTAX.Controllers
         {
             var result = _seaClearanceSjlTaxPaymentService.Delete(id);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
     }
 }

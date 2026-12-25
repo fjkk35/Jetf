@@ -13,7 +13,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ApprovalCategoryController : Controller
+    public class ApprovalCategoryController : BaseController
     {
         private readonly ApprovalCategoryService _approvalCategoryService;
 
@@ -41,11 +41,11 @@ namespace JETFTAX.Controllers
                 var policy = new CacheItemPolicy() { AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(30) };
                 var result = CacheHelper.GetOrAdd(CacheName.GetApprovalCategory.ToString(),
                     () => _approvalCategoryService.GetAll(), policy);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -60,11 +60,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _approvalCategoryService.GetById(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

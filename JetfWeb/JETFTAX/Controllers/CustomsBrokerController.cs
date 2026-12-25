@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CustomsBrokerController : Controller
+    public class CustomsBrokerController : BaseController
     {
         private readonly ICurrentUser _currentUser;
         private readonly CustomsBrokerService _customsBrokerService;
@@ -43,14 +43,14 @@ namespace JETFTAX.Controllers
             {
                 var result = _customsBrokerService.GetData(request);
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -168,11 +168,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customsBrokerService.GetAllForDropdown();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -190,11 +190,11 @@ namespace JETFTAX.Controllers
                     new { Value = "台北港", Text = "台北港" },
                     new { Value = "高雄港", Text = "高雄港" }
                 };
-                return Json(portAreas, JsonRequestBehavior.AllowGet);
+                return Json(portAreas);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 

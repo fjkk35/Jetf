@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class MainTaxSearchController : Controller
+    public class MainTaxSearchController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly MainTaxSearchService _mainTaxSearchService;
@@ -43,10 +43,7 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(workbook);
 
-                return new JsonResult()
-                {
-                    Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-                };
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {

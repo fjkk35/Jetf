@@ -19,12 +19,11 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 物流銷帳控制器。
     /// </summary>
-    public sealed class ReconciliationLogisticsController : Controller
+    public sealed class ReconciliationLogisticsController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
-        private const int UploadJsonMaxLength = 10 * 1024 * 1024;
         private readonly ReconciliationLogisticsService _service;
         private static readonly SemaphoreSlim UploadSemaphore =
             new SemaphoreSlim(1, 1);
@@ -79,11 +78,11 @@ namespace JETFTAX.Controllers
                     })
                     .ToList();
 
-                return Json(new ResponseModel(options), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(options));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -107,11 +106,11 @@ namespace JETFTAX.Controllers
                     })
                     .ToList();
 
-                return Json(new ResponseModel(options), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(options));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -231,10 +230,7 @@ namespace JETFTAX.Controllers
                     }
                 }
 
-                // 上傳結果包含整批明細，資料量可能超過 MVC JsonResult 預設的 2 MB 限制。
-                var jsonResult = Json(response);
-                jsonResult.MaxJsonLength = UploadJsonMaxLength;
-                return jsonResult;
+                return Json(response);
             }
             catch (Exception ex)
             {

@@ -13,7 +13,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class AbnormalStateController : Controller
+    public class AbnormalStateController : BaseController
     {
         private readonly AbnormalStateService _abnormalStateService;
 
@@ -39,11 +39,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _abnormalStateService.GetAllAbnormalStatesWithDetails();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -59,11 +59,11 @@ namespace JETFTAX.Controllers
                 var policy = new CacheItemPolicy() { AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(30) };
                 var result = CacheHelper.GetOrAdd(CacheName.GetAllAbnormalStates.ToString(),
                     () => _abnormalStateService.GetAllAbnormalStates(), policy);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -78,11 +78,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _abnormalStateService.GetById(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -189,11 +189,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _abnormalStateService.GetAbnormalStateDetails(abnormalStateId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

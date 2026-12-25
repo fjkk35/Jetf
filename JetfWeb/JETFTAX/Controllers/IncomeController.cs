@@ -19,7 +19,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class IncomeController : Controller
+    public class IncomeController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly GlobalService _globalService;
@@ -108,10 +108,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
            
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -1226,10 +1223,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
         }
 
         /// <summary>
@@ -2058,10 +2052,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
         }
 
         /// <summary>

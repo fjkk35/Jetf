@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 稅金總表及明細表頁面控制器。
     /// </summary>
-    public sealed class DownloadIncludeTaxController : Controller
+    public sealed class DownloadIncludeTaxController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly DownloadIncludeTaxService _service;

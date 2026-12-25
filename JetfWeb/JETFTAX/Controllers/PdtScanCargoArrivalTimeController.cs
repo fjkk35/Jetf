@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class PdtScanCargoArrivalTimeController : Controller
+    public class PdtScanCargoArrivalTimeController : BaseController
     {
         private readonly PdtScanCargoArrivalTimeService _service;
 
@@ -31,11 +31,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _service.GetDataTypeList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -45,11 +45,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _service.GetTransList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -66,11 +66,11 @@ namespace JETFTAX.Controllers
                     DataType = vm.DataType
                 });
 
-                return Json(new { Data = result }, JsonRequestBehavior.AllowGet);
+                return Json(new { Data = result });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -81,19 +81,16 @@ namespace JETFTAX.Controllers
             {
                 if (vm == null || !vm.ArrivalTime.HasValue)
                 {
-                    return Json(new { status = Status.error, msg = "請輸入交倉時間" }, JsonRequestBehavior.AllowGet);
+                    return Json(new { status = Status.error, msg = "請輸入交倉時間" });
                 }
 
                 var res = _service.UpdateArrivalTime(vm.ArrivalTime.Value, vm.TransName, vm.Ids ?? new List<string>());
 
-                return new JsonResult
-                {
-                    Data = new { status = res.status, msg = res.msg, result = res.ReturnObject },
-                };
+                return Json(new { status = res.status, msg = res.msg, result = res.ReturnObject });
             }
             catch (Exception ex)
             {
-                return Json(new { status = Status.error, msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { status = Status.error, msg = ex.Message });
             }
         }
     }

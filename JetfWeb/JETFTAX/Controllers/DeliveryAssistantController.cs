@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class DeliveryAssistantController : Controller
+    public class DeliveryAssistantController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly DeliveryAssistantService _deliveryAssistantService;
@@ -38,11 +38,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _deliveryAssistantService.GetDataTypeList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -55,11 +55,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _deliveryAssistantService.GetTransList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -81,7 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = false, message = ex.Message });
             }
         }
 

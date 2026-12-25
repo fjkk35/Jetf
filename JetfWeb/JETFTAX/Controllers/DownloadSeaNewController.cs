@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class DownloadSeaNewController : Controller
+    public class DownloadSeaNewController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly DownloadSeaNewService _downloadSeaNewService;
@@ -45,7 +45,7 @@ namespace JETFTAX.Controllers
         public ActionResult SeaExcel(DownloadSeaViewModel vm)
         {
             var exportResult = _downloadSeaNewService.GetNormalExport(vm.date, vm.taxType);
-            return Json(CreateDownloadResponse(exportResult), JsonRequestBehavior.AllowGet);
+            return Json(CreateDownloadResponse(exportResult));
         }
 
         /// <summary>
@@ -57,7 +57,7 @@ namespace JETFTAX.Controllers
         public ActionResult SeaErrorExcel(DownloadSeaViewModel vm)
         {
             var exportResult = _downloadSeaNewService.GetErrorExport(vm.date, vm.taxType);
-            return Json(CreateDownloadResponse(exportResult), JsonRequestBehavior.AllowGet);
+            return Json(CreateDownloadResponse(exportResult));
         }
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace JETFTAX.Controllers
         public ActionResult SeaSpecialDExcel(DownloadSeaViewModel vm)
         {
             var exportResult = _downloadSeaNewService.GetSpecialDExport(vm.date, vm.taxType);
-            return Json(CreateDownloadResponse(exportResult), JsonRequestBehavior.AllowGet);
+            return Json(CreateDownloadResponse(exportResult));
         }
 
         /// <summary>
@@ -81,7 +81,7 @@ namespace JETFTAX.Controllers
         public ActionResult SeaSpecialCExcel(DownloadSeaViewModel vm)
         {
             var exportResult = _downloadSeaNewService.GetSpecialCExport(vm.date, vm.taxType);
-            return Json(CreateDownloadResponse(exportResult), JsonRequestBehavior.AllowGet);
+            return Json(CreateDownloadResponse(exportResult));
         }
 
         /// <summary>

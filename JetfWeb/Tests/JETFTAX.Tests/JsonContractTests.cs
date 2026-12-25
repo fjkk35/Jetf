@@ -85,10 +85,18 @@ namespace JETFTAX.Tests
             Assert.Equal(text, Bind(typeof(string), "text", $"{{\"text\":\"{text}\"}}"));
         }
 
+        [Fact]
+        public void 輸出不限制長度且允許GET要求()
+        {
+            var text = new string('字', 5_000_000);
+            Assert.Equal($"{{\"Text\":\"{text}\"}}", Write(new { Text = text }));
+        }
+
         private static string Write(object data)
         {
             var http = new FakeHttpContext();
-            new JsonResult { Data = data, JsonRequestBehavior = JsonRequestBehavior.AllowGet }.ExecuteResult(EmptyController.CreateContext(http));
+            var context = EmptyController.CreateContext(http);
+            ((EmptyController)context.Controller).WriteJson(data).ExecuteResult(context);
             Assert.Equal("application/json", http.Response.ContentType);
             return http.Output;
         }

@@ -18,7 +18,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// Ezway 電子商務通關平台頁面與 AJAX API 控制器。
     /// </summary>
-    public class EzwayController : Controller
+    public class EzwayController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -62,13 +62,13 @@ namespace JETFTAX.Controllers
                     LoginCaptchaRequired = pageState?.LoginCaptchaState?.CaptchaRequired,
                     QueryCaptchaRequired = pageState?.QueryCaptchaState?.CaptchaRequired
                 });
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, "Ezway 控制器初始化失敗");
                 LogActionResponse("初始化", new { Success = false, Message = ex.Message });
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -89,13 +89,13 @@ namespace JETFTAX.Controllers
                     result.msg,
                     CaptchaRequired = captchaState?.CaptchaRequired
                 });
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, "Ezway 控制器刷新登入驗證碼失敗");
                 LogActionResponse("刷新登入驗證碼", new { Success = false, Message = ex.Message });
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -214,13 +214,13 @@ namespace JETFTAX.Controllers
                     result.msg,
                     CaptchaRequired = captchaState?.CaptchaRequired
                 });
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
                 Logger.Error(ex, "Ezway 控制器取得查詢驗證碼設定失敗");
                 LogActionResponse("取得查詢驗證碼設定", new { Success = false, Message = ex.Message });
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

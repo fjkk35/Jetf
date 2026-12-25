@@ -1,0 +1,17 @@
+﻿清理下載暫存檔 | 0 3 * * * | Taipei Standard Time | Strict | DownloadFileStore.CleanPreviousDays
+捷利海運稅金 | 0 22 * * * | Taipei Standard Time | Strict | TaxJobService.RunSeaTaxJobAsync
+海快稅金檢核 | 50 19 * * 1-5 | Taipei Standard Time | Strict | SeaTaxCheckJobService.SendDailyReportAsync
+捷利空運稅金 | 5 22 * * * | Taipei Standard Time | Strict | TaxJobService.RunEtlTaxJobAsync
+菜鳥資料檢查 | */10 8-18 * * * | Taipei Standard Time | Strict | CainiaoCheckJobService.RunCainiaoCheckJobAsync
+菜鳥需預委任發送訊息 | 50 8,11,14,16 * * * | Taipei Standard Time | Strict | CainiaoNeedJobService.RunCainiaoNeedJob
+酷彭發送訊息 | */10 * * * * | Taipei Standard Time | Strict | ComponentJobService.RunComponentJobAsync
+稅金到付款資料 | 0 1 * * * | Taipei Standard Time | Strict | FeeMasterCodJobService.RunFeeMasterCodJobAsync
+海運營收轉檔 | 0 8 * * * | Taipei Standard Time | Strict | IncomeJobService.InsertIncomeReportSea
+空快營收轉檔 | 30 8 * * * | Taipei Standard Time | Strict | IncomeJobService.InsertIncomeReportAir
+營收報表 | */10 09-22 * * * | Taipei Standard Time | Strict | IncomeJobService.RunIncomeJobAsync
+華儲查詢 | */20 * * * * | Taipei Standard Time | Strict | TactWebClientJobService.RunTactWebClientJobAsync
+遠雄查詢 | */20 * * * * | Taipei Standard Time | Strict | FtzWebClientJobService.RunFtzWebClientJobAsync
+金祥富稅金資料傳送 | 10 22 * * * | Taipei Standard Time | Strict | SjlJobService.RunJhfTaxJobAsync
+新遞HCT託運資料傳送 | */10 * * * * | Taipei Standard Time | Strict | SeaShenzhenHctJobService.RunSeaShenzhenHctJobAsync
+新遞HCT貨況查詢 | 0 6-22/2 * * * | Taipei Standard Time | Strict | SeaShenzhenHctTrackingJobService.RunSeaShenzhenHctTrackingJobAsync
+預先登記處理轉檔 | */10 8-19 * * * | Taipei Standard Time | Strict | ShipmentInboundProcessStageTransferJobService.RunShipmentInboundProcessStageTransferJobAsync

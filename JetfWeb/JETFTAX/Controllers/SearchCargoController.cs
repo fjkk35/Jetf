@@ -15,7 +15,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SearchCargoController : Controller
+    public class SearchCargoController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -79,7 +79,7 @@ namespace JETFTAX.Controllers
                     return Json(new { success = false, error = "查無資料" });
                 }
 
-                return Json(new { success = true, data = detail }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true, data = detail });
             }
             catch (Exception ex)
             {

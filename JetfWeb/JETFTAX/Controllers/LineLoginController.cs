@@ -16,7 +16,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class LineLoginController : Controller
+    public class LineLoginController : BaseController
     {
         private readonly LineLoginService _lineLoginService;
 
@@ -65,11 +65,11 @@ namespace JETFTAX.Controllers
             {
                 var resopnse = _lineLoginService.UpdatePhone(vm.UserId, vm.Phone);
 
-                return Json(resopnse, JsonRequestBehavior.AllowGet);
+                return Json(resopnse);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel("綁定手機失敗，請聯絡客服"), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel("綁定手機失敗，請聯絡客服"));
             }
         }
 

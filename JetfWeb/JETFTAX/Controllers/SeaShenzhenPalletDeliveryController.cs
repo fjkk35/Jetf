@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新增新遞轉棧板配送控制器：新增、修改轉棧板配送與查詢輸入紀錄。
     /// </summary>
-    public class SeaShenzhenPalletDeliveryController : Controller
+    public class SeaShenzhenPalletDeliveryController : BaseController
     {
         private readonly SeaShenzhenPalletDeliveryService _seaShenzhenPalletDeliveryService;
 
@@ -41,14 +41,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 

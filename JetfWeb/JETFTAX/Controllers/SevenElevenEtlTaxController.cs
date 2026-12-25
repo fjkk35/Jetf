@@ -23,7 +23,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SevenElevenEtlTaxController : Controller
+    public class SevenElevenEtlTaxController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -92,10 +92,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         [HttpPost]
@@ -133,7 +130,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
 

@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 應收未收明細功能。
     /// </summary>
-    public sealed class ReceivableController : Controller
+    public sealed class ReceivableController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ReceivableService _service;
@@ -87,12 +87,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.GetCustomerSelectionOptions()),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.GetCustomerSelectionOptions()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -116,7 +115,7 @@ namespace JETFTAX.Controllers
                     fileGuid = handle,
                     fileName,
                     msg = string.Empty
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -125,7 +124,7 @@ namespace JETFTAX.Controllers
                     fileGuid = string.Empty,
                     fileName = string.Empty,
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
     }

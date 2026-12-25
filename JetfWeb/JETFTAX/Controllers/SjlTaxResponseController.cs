@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 捷利稅金回傳控制器。
     /// </summary>
-    public class SjlTaxResponseController : Controller
+    public class SjlTaxResponseController : BaseController
     {
         private readonly SjlTaxResponseService _sjlTaxResponseService;
 

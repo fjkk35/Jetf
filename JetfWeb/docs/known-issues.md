@@ -21,7 +21,7 @@
 | 9 | 中 | 萊爾富接收稅金明細表的接收日期欄寫錯 | `CainiaoHiLifeTaxDetailsService.cs:75` | 稅金報表與調整 |
 | 10 | 中 | 海運一般檔的 G 類資料可能重複；特殊客戶（C）檔畫面沒有下載 | `DownloadSeaNewService.cs:135` | 海運物流代收檔 |
 | 11 | 中 | G類資料上傳重傳同一天時，舊資料不會刪除 | `SeaTaxGUploadService.cs` | G類資料上傳 |
-| 12 | 中 | 處置說明分類 6「待退運」各畫面不一致 | `BatchUploadProcessService.cs:254`、`CargoController.cs:380` | 處置說明 |
+| 12 | 中 | 處置說明分類 6「待退運」各畫面不一致 | `BatchUploadProcessService.cs:254`、`CargoController.cs:376` | 處置說明 |
 | 17 | 中 | 班機派件送達上傳刪除「同月份」資料時不分年份 | `FlightArrivalUploadService.Persistence.cs:120` | 空快作業量與錯單上傳 |
 | 18 | 中 | A03/B6F 上傳每次清空整張上傳表 | `FlightArrivalUploadService.Persistence.cs:63` | 空快作業量與錯單上傳 |
 | 19 | 中 | 速派新遞物流貨號上傳不檢查重複 | `ShenzhenService.cs:65` | 速派新遞物流貨號與TPCT貨櫃動態、貨況查詢 |
@@ -55,7 +55,7 @@
 | 14 | 低 | 一次輸入太多筆時，因 SQL Server 限制而失敗 | 營業登記、批量查詢速派新遞、處置說明批次結案 | 營業登記與申報人查詢、貨況查詢、處置說明 |
 | 15 | 低 | 空快錯單% 的分母只算有錯單的主號 | `EtlErrorWorkService.cs:81` | 空快錯單統計 |
 | 16 | 低 | 批量查詢與錯單袋號的暫存資料不會清除 | `BatchSearchCargo2Service.cs`、`CargoService.cs`、`WorkLoadService.cs` | 貨況查詢、空快作業量與錯單上傳 |
-| 22 | 低 | 空快通關狀態彙總表的查驗比率用袋數除以件數 | `JETFTAX/Controllers/WorkLoadController.cs:548` | 海空快通關狀態彙總表 |
+| 22 | 低 | 空快通關狀態彙總表的查驗比率用袋數除以件數 | `JETFTAX/Controllers/WorkLoadController.cs:545` | 海空快通關狀態彙總表 |
 | 23 | 低 | TPCT貨櫃動態每查一個貨櫃固定等 4 秒 | `TpctContainerService.cs:123` | 速派新遞物流貨號與TPCT貨櫃動態 |
 | 24 | 低 | CPT收單錯單狀況表選空運一律「查無資料」 | `CptStatusReportService.cs:41` | CPT單一入口網站查詢 |
 | 25 | 低 | 空快客戶作業量報表殘留除錯程式 | `EtlCustomerWorkLoadReportService.cs:148` | 空快作業量與錯單上傳 |
@@ -72,7 +72,7 @@
 | 54 | 低 | 貨件回倉處理修改收件人、電話、地址、門市沒有編輯紀錄 | `ShipmentInboundProcessService.cs:155` | 貨件回倉入庫與處理、貨件紀錄與異常查詢 |
 | 58 | 低 | 派送助理上傳只用第一列建立車次，駕駛固定 | `DeliveryAssistantService.cs:264` | 派送助理 |
 | 62 | 低 | 錯單簡訊上傳略過空白列沒有提示，發送失敗不能單筆重發 | `ErrorOrderSendService.cs:351` | 錯單發送簡訊 |
-| 66 | 低 | 通關主號數是「客戶 + 主號」的組數，一個主號有多個客戶時重複計算 | `IncomeController.cs`、`WorkLoadController.cs:208` 等 | 營收報表、海空快通關狀態彙總表 |
+| 66 | 低 | 通關主號數是「客戶 + 主號」的組數，一個主號有多個客戶時重複計算 | `IncomeController.cs`、`WorkLoadController.cs:205` 等 | 營收報表、海空快通關狀態彙總表 |
 | 67 | 低 | 營收報表重新轉檔超過 119 天的日期時沒有重算，也沒有提示 | `SP_Insert_Income_Report_Sea.sql:20` | 營收報表 |
 | 68 | 低 | 營收報表、營收總表及明細表以客戶名稱當頁籤名稱，特殊字元或重複會讓下載失敗 | `IncomeController.cs` | 營收報表 |
 | 69 | 低 | 營收總表發送 Telegram 時只檢查第一張圖的結果 | `IncomeJobService.cs:272` | 營收報表 |
@@ -107,7 +107,7 @@
 | 7-11 FTPS | `Service/Services/SevenElevenEtlTaxTax/SevenElevenEtlTaxTaxService.cs:377` |
 | 捷利稅金 API 簽章密鑰 | `Service/Services/Job/TaxJob/TaxJobService.cs:25` |
 | 稅單 PDF 內部 FTP | `JETFTAX/Controllers/CargoController.cs:89` |
-| 簽收單內部 FTP | `JETFTAX/Controllers/CargoController.cs:129` |
+| 簽收單內部 FTP | `JETFTAX/Controllers/CargoController.cs:128` |
 | FTZ 倉儲網站預設登入 | `Service/Services/Ftz/FtzService.cs:97` |
 | TACT 倉儲網站預設登入 | `Service/Services/Tact/TactService.cs:96` |
 | Ezway 簽章與查詢結果解密金鑰 | `Service/Services/Ezway/EzwayApiService.cs:44` |
@@ -130,7 +130,7 @@
 - `JETFTAX/Controllers/ShenzhenController.cs`（上傳速派及新遞物流貨號，會寫入資料）、`TpctContainerController.cs`：完全沒有 `UserAuthorize`，選單也沒有設 `auth`。
 - `JETFTAX/Controllers/PdtScanCargoArrivalTimeController.cs`（輸入外車交倉時間，`:78` 會更新資料）、`TransferBagReportController.cs`：完全沒有 `UserAuthorize`，選單也沒有設 `auth`。
 - `JETFTAX/Controllers/ScanCargoCustomerDiffController.cs`：選單設定 `ScanCargoCustomerDetails`，但 Controller 完全沒有 `UserAuthorize`。
-- `JETFTAX/Controllers/SeaClearanceController.cs:427`、`:468`：儲存異常狀態、新增備註會寫入資料，沒有檢查。
+- `JETFTAX/Controllers/SeaClearanceController.cs:424`、`:465`：儲存異常狀態、新增備註會寫入資料，沒有檢查。
 - `JETFTAX/Controllers/SeaClearanceCustomerController.cs:73`、`:92`、`:111`：客戶新增、刪除、批次處理沒有檢查。
 - `JETFTAX/Controllers/AbnormalStateController.cs:206`、`:228`：異常狀態詳細的新增、修改沒有檢查。
 - `JETFTAX/Controllers/ShipmentOutboundBatchImportRevokeController.cs:33`：選單設定 `ShipmentOutboundBatchImport`，但 Controller 完全沒有 `UserAuthorize`，任何登入者都能取消出庫。
@@ -198,7 +198,7 @@
 
 - 貨況查詢V2 明細可選 1～6（`JETFTAX/Views/SearchCargo/Detail.cshtml:427`）。
 - 處置說明批次上傳只接受 1～5，填 6 會整批顯示「分類錯誤」（`Service/Services/BatchUploadProcess/BatchUploadProcessService.cs:254`）。
-- 處置說明下載的分類選單沒有 6（`JETFTAX/Controllers/CargoController.cs:380`），只能用「全部」看到。
+- 處置說明下載的分類選單沒有 6（`JETFTAX/Controllers/CargoController.cs:376`），只能用「全部」看到。
 
 ## 17. 班機派件送達上傳刪除同月份資料時不分年份（中）
 
@@ -392,7 +392,7 @@
 
 ## 22. 空快通關狀態彙總表的查驗比率單位不同（低）
 
-`JETFTAX/Controllers/WorkLoadController.cs:548`：空運的「查驗比率 E/A」= 查驗**袋數** ÷ 入倉**件數**，分子分母單位不同，一袋多件時比率偏低。海運是件數 ÷ 件數。需和使用單位確認公式。
+`JETFTAX/Controllers/WorkLoadController.cs:545`：空運的「查驗比率 E/A」= 查驗**袋數** ÷ 入倉**件數**，分子分母單位不同，一袋多件時比率偏低。海運是件數 ÷ 件數。需和使用單位確認公式。
 
 ## 23. TPCT貨櫃動態每查一個貨櫃固定等 4 秒（低）
 
@@ -467,7 +467,7 @@
 
 ## 66. 通關主號數重複計算（低）
 
-海快、空快通關狀態彙總表的「通關主號數」用 `g.Count()` 計算預存程序 `SP_Select_Income_Details_Report` 的列數，但該預存程序依入倉日、倉儲、**客戶**、主號分組。一個主號有兩個客戶時會算成 2。2026-12-22 查最近 14 天到港的 302 個主號都只有一個客戶，目前影響很小。位置：`JETFTAX/Controllers/IncomeController.cs`（營收總表及明細表）、`JETFTAX/Controllers/WorkLoadController.cs:208`、`:231`、`:458`、`:482`（海空快通關狀態彙總表）、`Service/Services/Job/IncomeJob/IncomeJobService.cs`（Telegram 圖片）。
+海快、空快通關狀態彙總表的「通關主號數」用 `g.Count()` 計算預存程序 `SP_Select_Income_Details_Report` 的列數，但該預存程序依入倉日、倉儲、**客戶**、主號分組。一個主號有兩個客戶時會算成 2。2026-12-22 查最近 14 天到港的 302 個主號都只有一個客戶，目前影響很小。位置：`JETFTAX/Controllers/IncomeController.cs`（營收總表及明細表）、`JETFTAX/Controllers/WorkLoadController.cs:205`、`:228`、`:455`、`:479`（海空快通關狀態彙總表）、`Service/Services/Job/IncomeJob/IncomeJobService.cs`（Telegram 圖片）。
 
 **建議**：改為計算不重複的 `MAINNUMBER`。需先確認使用者要的是主號數還是「客戶 + 主號」數。
 

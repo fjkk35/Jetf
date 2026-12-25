@@ -14,7 +14,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ShipmentInboundWarehouseProcessController : Controller
+    public class ShipmentInboundWarehouseProcessController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseProcessService _service;
@@ -44,14 +44,14 @@ namespace JETFTAX.Controllers
                 return Json(new
                 {
                     Data = result
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -73,7 +73,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>

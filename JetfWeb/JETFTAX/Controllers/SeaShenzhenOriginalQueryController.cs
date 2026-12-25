@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞託運資料查詢控制器。
     /// </summary>
-    public class SeaShenzhenOriginalQueryController : Controller
+    public class SeaShenzhenOriginalQueryController : BaseController
     {
         private readonly SeaShenzhenOriginalService _seaShenzhenOriginalService;
 
@@ -39,14 +39,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -62,14 +62,14 @@ namespace JETFTAX.Controllers
                 return Json(new
                 {
                     Data = _seaShenzhenOriginalService.GetHctSendLogs(id)
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -88,7 +88,7 @@ namespace JETFTAX.Controllers
                 {
                     Value = item.ToString(),
                     Text = item + "-" + item.ToDescription()
-                })), JsonRequestBehavior.AllowGet);
+                })));
         }
 
         [HttpGet]
@@ -106,7 +106,7 @@ namespace JETFTAX.Controllers
                 {
                     Value = item.ToString(),
                     Text = item.ToDescription()
-                })), JsonRequestBehavior.AllowGet);
+                })));
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace JETFTAX.Controllers
                 {
                     Value = item.ToString(),
                     Text = item.ToDescription()
-                })), JsonRequestBehavior.AllowGet);
+                })));
         }
     }
 }

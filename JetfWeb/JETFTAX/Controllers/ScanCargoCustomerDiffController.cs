@@ -6,7 +6,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class ScanCargoCustomerDiffController : Controller
+    public class ScanCargoCustomerDiffController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ScanCargoCustomerDiffService _service;
@@ -36,11 +36,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _service.GetDataTypeList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -69,10 +69,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

@@ -22,7 +22,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CargoController : Controller
+    public class CargoController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -101,8 +101,7 @@ namespace JETFTAX.Controllers
                     MemoryStream stream = new MemoryStream(content);
                     stream.Position = 0;
                     ftp.Dispose();
-                    Response.AppendHeader("Content-Disposition", "inline; filename=稅單.pdf;");
-                    return File(content, "application/pdf");
+                    return InlinePdf(content, "稅單.pdf");
                 }
             }
             catch (Exception ex)
@@ -209,7 +208,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         /// <summary>
@@ -236,10 +235,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -402,7 +398,7 @@ namespace JETFTAX.Controllers
             var eDate = Convert.ToDateTime(vm.eDate).ToString("yyyyMMdd");
             var report = _cargoService.ProcessReport(vm.custId, sDate, eDate, vm.ProcessType, vm.Finish);
             if (report.status == Status.error)
-                return new JsonResult() { Data = new { msg = report.msg } };
+                return Json(new { msg = report.msg });
 
             IWorkbook workbook = GetProcessWorkbook(report.Rows);
 
@@ -412,10 +408,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = report.msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = report.msg });
         }
 
         /// <summary>

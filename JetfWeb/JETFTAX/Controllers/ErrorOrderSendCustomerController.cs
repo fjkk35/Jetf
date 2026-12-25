@@ -10,7 +10,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class ErrorOrderSendCustomerController : Controller
+    public class ErrorOrderSendCustomerController : BaseController
     {
         private readonly ErrorOrderSendCustomerService _errorOrderSendCustomerService;
 
@@ -40,7 +40,7 @@ namespace JETFTAX.Controllers
         public ActionResult Create(ErrorOrderSendCustomer data) 
         {
             if (string.IsNullOrEmpty(data.Customer) || string.IsNullOrEmpty(data.Platform))
-                return Json(new ResponseModel("請輸入客戶、平台資料"), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel("請輸入客戶、平台資料"));
 
             var result = _errorOrderSendCustomerService.Create(new CustomerPlatformMapping
             {
@@ -48,14 +48,14 @@ namespace JETFTAX.Controllers
                 Platform = data.Platform
             });
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         public ActionResult Delete(int id)
         {
             var result = _errorOrderSendCustomerService.Delete(id);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
 

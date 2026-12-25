@@ -16,7 +16,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 倉庫代收上傳控制器。
     /// </summary>
-    public sealed class ShipmentInboundWarehouseCodImportController : Controller
+    public sealed class ShipmentInboundWarehouseCodImportController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseCodImportService _service;

@@ -10,7 +10,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 稅金查詢控制器。
     /// </summary>
-    public sealed class SearchTaxController : Controller
+    public sealed class SearchTaxController : BaseController
     {
         private readonly SearchTaxService _searchTaxService;
 

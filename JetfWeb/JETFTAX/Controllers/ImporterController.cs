@@ -16,7 +16,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ImporterController : Controller
+    public class ImporterController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ImporterService _importerService;

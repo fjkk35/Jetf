@@ -1,5 +1,14 @@
 - Model class 需加 XML 註解，並獨立檔案，不放在 service。
 
+## 網站端
+
+目標是升級到 .NET 10，新程式避免使用只有 MVC 5 才有的寫法。
+
+- Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。
+- Session 只存文字，不存物件。外部系統的登入狀態使用 `IExternalSessionStore`。
+- 新增或調整排程只改 `App_Start/HangfireJobs.cs`。
+- 前端網址用 `Router.action('Controller', 'Action')` 組成，不要寫死 `/Controller/Action`，網站放在子目錄時才不會失效。
+
 ## 測試
 
 測試專案在 `Tests/`，和正式程式分開：`Tests/Service.Tests` 測商業邏輯，`Tests/JETFTAX.Tests` 測網站端（JSON、登入、權限、路由、依賴注入）。涵蓋範圍與工具說明見 `Tests/README.md`。

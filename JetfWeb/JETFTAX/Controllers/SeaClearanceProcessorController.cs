@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaClearanceProcessorController : Controller
+    public class SeaClearanceProcessorController : BaseController
     {
         private readonly SeaClearanceProcessorService _seaClearanceProcessorService;
 
@@ -57,11 +57,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceProcessorService.GetById(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

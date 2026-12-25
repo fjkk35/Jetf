@@ -16,7 +16,7 @@ namespace JETFTAX.Controllers
     /// A03、B6F 與班機派件送達檔案上傳控制器。
     /// </summary>
     [UserAuthorize(Authority.UploadFlightArrival)]
-    public sealed class FlightArrivalUploadController : Controller
+    public sealed class FlightArrivalUploadController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;

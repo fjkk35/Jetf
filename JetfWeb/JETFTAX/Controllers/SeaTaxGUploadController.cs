@@ -15,7 +15,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// G 類海運稅金資料上傳。
     /// </summary>
-    public class SeaTaxGUploadController : Controller
+    public class SeaTaxGUploadController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly SeaTaxGUploadService _seaTaxGUploadService;

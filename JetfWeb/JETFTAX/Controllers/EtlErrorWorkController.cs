@@ -17,7 +17,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class EtlErrorWorkController : Controller
+    public class EtlErrorWorkController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly EtlErrorWorkService _etlErrorWorkService;
@@ -51,11 +51,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var groupList = _etlErrorWorkService.GetCustomerGroupList();
-                return Json(groupList, JsonRequestBehavior.AllowGet);
+                return Json(groupList);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -71,11 +71,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var custCodes = _etlErrorWorkService.GetCustomerGroupDetail(groupId);
-                return Json(custCodes, JsonRequestBehavior.AllowGet);
+                return Json(custCodes);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -90,11 +90,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var allDetails = _etlErrorWorkService.GetAllCustomerGroupDetails();
-                return Json(allDetails, JsonRequestBehavior.AllowGet);
+                return Json(allDetails);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -116,11 +116,11 @@ namespace JETFTAX.Controllers
                     Text = "無客戶"
                 });
 
-                return Json(customerList, JsonRequestBehavior.AllowGet);
+                return Json(customerList);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -156,10 +156,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

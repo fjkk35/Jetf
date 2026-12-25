@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 包稅客戶 Excel 匯出格式管理控制器。
     /// </summary>
-    public sealed class ReconciliationIncludeTaxFormatController : Controller
+    public sealed class ReconciliationIncludeTaxFormatController : BaseController
     {
         private readonly ReconciliationIncludeTaxFormatService _service;
 
@@ -46,12 +46,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.Search()),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.Search()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -66,12 +65,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.GetFieldOptions()),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.GetFieldOptions()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -87,12 +85,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.GetDetail(id)),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.GetDetail(id)));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

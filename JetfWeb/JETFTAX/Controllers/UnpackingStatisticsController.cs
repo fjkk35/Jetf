@@ -9,7 +9,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class UnpackingStatisticsController : Controller
+    public class UnpackingStatisticsController : BaseController
     {
         private readonly UnpackingStatisticsService _service;
 
@@ -34,11 +34,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var data = _service.GetPivotData(startDate, endDate);
-                return Json(data, JsonRequestBehavior.AllowGet);
+                return Json(data);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

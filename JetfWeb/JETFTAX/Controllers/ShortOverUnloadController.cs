@@ -14,7 +14,7 @@ using static JETFTAX.Controllers.AccountController;
 namespace JETFTAX.Controllers
 {
     [UserAuthorize(Authority.ShortOverUnload)]
-    public class ShortOverUnloadController : Controller
+    public class ShortOverUnloadController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ShortOverUnloadService _service;
@@ -50,7 +50,7 @@ namespace JETFTAX.Controllers
                 .Cast<ShortOverUnloadDataSource>()
                 .Select(source => new { Value = ((int)source).ToString(), Text = source.ToDescription() })
                 .ToList();
-            return Json(options, JsonRequestBehavior.AllowGet);
+            return Json(options);
         }
 
         /// <summary>
@@ -96,9 +96,7 @@ namespace JETFTAX.Controllers
                 var fileGuid = _downloads.Save(result.Content);
                 var fileName = $"{format.Value.ToDescription()}_{importedAt:yyyyMMddHHmmss}.xlsx";
                 // 服務已依主號、分號合併缺少欄位，直接回傳給畫面。
-                var response = Json(new { status = "success", fileGuid, fileName, missingData = result.MissingData });
-                response.MaxJsonLength = int.MaxValue;
-                return response;
+                return Json(new { status = "success", fileGuid, fileName, missingData = result.MissingData });
             }
             catch (Exception ex)
             {

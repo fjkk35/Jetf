@@ -16,7 +16,7 @@ using Service.EnumTax;
 
 namespace JETFTAX.Controllers
 {
-    public class UploadController : Controller
+    public class UploadController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -96,7 +96,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         /// <summary>
@@ -171,7 +171,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         /// <summary>
@@ -198,10 +198,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
 
         /// <summary>
@@ -397,7 +394,7 @@ namespace JETFTAX.Controllers
         //        resopnseModel.msg = ex.Message;
         //    }
 
-        //    return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+        //    return Json(resopnseModel);
         //}
 
 

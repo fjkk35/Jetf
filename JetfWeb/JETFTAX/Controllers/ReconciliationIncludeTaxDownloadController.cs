@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 包稅客戶明細下載控制器。
     /// </summary>
-    public sealed class ReconciliationIncludeTaxDownloadController : Controller
+    public sealed class ReconciliationIncludeTaxDownloadController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ReconciliationIncludeTaxDownloadService _service;
@@ -50,11 +50,11 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(new ResponseModel(_service.GetFormats()), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(_service.GetFormats()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -69,12 +69,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.GetCustomerSelectionOptions()),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.GetCustomerSelectionOptions()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

@@ -13,7 +13,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class BusinessRegistryNewController : Controller
+    public class BusinessRegistryNewController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly BusinessRegistryNewService _businessRegistryNewService;
@@ -44,19 +44,13 @@ namespace JETFTAX.Controllers
 
             if (result.status == Status.error)
             {
-                return new JsonResult()
-                {
-                    Data = new { msg = result.msg }
-                };
+                return Json(new { msg = result.msg });
             }
 
             var workbook = result.ReturnObject as IWorkbook;
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
 
         }
     }

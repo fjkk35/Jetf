@@ -16,11 +16,11 @@ MVC 5 主機由 `JETFTAX/Infrastructure/JetfSettings.cs` 讀取下列設定。�
 
 ## 新增服務或排程
 
-`JETFTAX/App_Start/DependencyConfig.cs` 建立 Autofac 容器，MVC 和 Hangfire 共用。網站結束時由 `Global.asax.cs` 釋放容器。
+`JETFTAX/App_Start/DependencyConfig.cs` 建立 Autofac 容器，MVC 和 Hangfire 共用。和網站要求有關的註冊（Controller、登入者、Session）放在這裡；資料庫、檔案、外部連線與服務的註冊放在 `ServiceRegistration.cs`。網站結束時由 `Global.asax.cs` 釋放容器。
 
 - MVC Controller 經由 `RegisterControllers` 註冊。每次解析都會建立新實例。
-- Service 組件的 `Service.Services` 命名空間及其子命名空間內，以 `Service` 或 `Api` 結尾的具體類別會自動註冊為自身型別。需要介面對應或不同生命週期時，在 `DependencyConfig` 明確註冊。
-- 新增 `JobService` 時，將執行時間與方法加入 `App_Start/Startup.cs`。排程執行時不沿用 MVC 登入者及外部系統 Session。
+- Service 組件的 `Service.Services` 命名空間及其子命名空間內，以 `Service` 或 `Api` 結尾的具體類別會自動註冊為自身型別。需要介面對應或不同生命週期時，在 `ServiceRegistration` 明確註冊。
+- 新增 `JobService` 時，將執行時間與方法加入 `App_Start/HangfireJobs.cs`，並更新測試基準檔 `jobs.txt`。排程執行時不沿用 MVC 登入者及外部系統 Session。
 - HTTP 用戶端透過 `RegisterHttpClients` 加入 `IHttpClientFactory`。Microsoft 的服務註冊會匯入同一個 Autofac 容器。
 
 ## 連線生命週期
@@ -30,3 +30,7 @@ MVC 5 主機由 `JETFTAX/Infrastructure/JetfSettings.cs` 讀取下列設定。�
 `_BaseService` 的 `conn` 在第一次使用時建立，僅供該服務使用。並行操作或獨立交易請透過 `CreateConnection()` 建立另一條連線，並用 `using` 在操作完成後釋放。不要將連線或 DbContext 存入靜態欄位。
 
 `TelegramBot` 由主機提供連線工廠。JetfWeb 的 MVC 和 Hangfire 都使用 `JetfConnectionFactory.CreateConnection`，套用相同的 `JETF_DefaultConnection` 覆寫規則。PDTWebAPI 和 TelegramPortalApi 各自沿用其 `Web.config` 的 `DefaultConnection`。每次查詢群組或 Bot Token 都會建立獨立連線，查詢結束後立即釋放。
+
+## Session
+
+Session 只存文字。登入者的權限清單存成 JSON；EZWay、華儲與遠雄的登入狀態含 Cookie 等物件，由 `MvcExternalSessionStore` 放在伺服器記憶體，Session 只存識別碼。網站回收後兩者都會清除，需要重新登入。

@@ -14,7 +14,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaTaxUploadController : Controller
+    public class SeaTaxUploadController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -78,7 +78,7 @@ namespace JETFTAX.Controllers
         public JsonResult GetSeaTaxTypeList()
         {
             var list = _dropDownListService.GetSeaTaxTypeList().ToSelectListItems();
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>
@@ -95,14 +95,14 @@ namespace JETFTAX.Controllers
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "請選擇日期";
-                    return Json(responseModel, JsonRequestBehavior.AllowGet);
+                    return Json(responseModel);
                 }
 
                 if (!taxType.HasValue)
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "請選擇稅金類型";
-                    return Json(responseModel, JsonRequestBehavior.AllowGet);
+                    return Json(responseModel);
                 }
 
                 var uploadDate = Convert.ToDateTime(date).ToString("yyyyMMdd");
@@ -110,14 +110,14 @@ namespace JETFTAX.Controllers
                 {
                     responseModel.status = Status.error;
                     responseModel.msg = "未選擇檔案";
-                    return Json(responseModel, JsonRequestBehavior.AllowGet);
+                    return Json(responseModel);
                 }
 
                 var fileType = Path.GetExtension(file.FileName);
                 responseModel = ValidateSeaTaxFile(file.FileName, fileType, taxType.Value, uploadDate);
                 if (responseModel.status == Status.error)
                 {
-                    return Json(responseModel, JsonRequestBehavior.AllowGet);
+                    return Json(responseModel);
                 }
 
                 var filePath = _storage.SaveUpload(file);
@@ -130,7 +130,7 @@ namespace JETFTAX.Controllers
                 responseModel.msg = ex.Message;
             }
 
-            return Json(responseModel, JsonRequestBehavior.AllowGet);
+            return Json(responseModel);
         }
 
         /// <summary>

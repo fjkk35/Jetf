@@ -19,7 +19,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaUnreceivedOrderController : Controller
+    public class SeaUnreceivedOrderController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaUnreceivedOrderService _seaUnreceivedOrderService;
@@ -48,19 +48,13 @@ namespace JETFTAX.Controllers
 
             if (result.status == Status.error)
             {
-                return new JsonResult()
-                {
-                    Data = new { msg = result.msg }
-                };
+                return Json(new { msg = result.msg });
             }
 
             var workbook = result.ReturnObject as IWorkbook;
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
 
         }
     }

@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ShipmentInboundReturnImportController : Controller
+    public class ShipmentInboundReturnImportController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundReturnImportService _shipmentInboundReturnImportService;

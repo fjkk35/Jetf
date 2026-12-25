@@ -16,7 +16,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class EtlCustomerWorkLoadReportController : Controller
+    public class EtlCustomerWorkLoadReportController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly EtlCustomerWorkLoadReportService _etlCustomerWorkLoadReportService;
@@ -53,11 +53,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var groupList = _etlCustomerWorkLoadReportService.GetCustomerGroupList();
-                return Json(groupList, JsonRequestBehavior.AllowGet);
+                return Json(groupList);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -72,11 +72,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var allDetails = _etlCustomerWorkLoadReportService.GetAllCustomerGroupDetails();
-                return Json(allDetails, JsonRequestBehavior.AllowGet);
+                return Json(allDetails);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -91,11 +91,11 @@ namespace JETFTAX.Controllers
             {
                 var customerList = _dropDownListService.GetAirCustomerList().ToSelectListItems();
 
-                return Json(customerList, JsonRequestBehavior.AllowGet);
+                return Json(customerList);
             }
             catch (Exception ex)
             {
-                return Json(new { msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { msg = ex.Message });
             }
         }
 

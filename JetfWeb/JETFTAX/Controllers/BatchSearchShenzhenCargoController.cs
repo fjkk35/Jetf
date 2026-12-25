@@ -13,7 +13,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class BatchSearchShenzhenCargoController : Controller
+    public class BatchSearchShenzhenCargoController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly BatchSearchShenzhenCargoService _batchSearchShenzhenCargoService;
@@ -66,10 +66,7 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(workbook);
 
-                return new JsonResult()
-                {
-                    Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-                };
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {

@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 代收銷帳客戶群組控制器。
     /// </summary>
-    public sealed class ReconciliationCustomerGroupController : Controller
+    public sealed class ReconciliationCustomerGroupController : BaseController
     {
         private readonly ReconciliationCustomerGroupService _service;
 
@@ -64,11 +64,11 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(new ResponseModel(_service.GetGroupOptions(type)), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(_service.GetGroupOptions(type)));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -84,11 +84,11 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(new ResponseModel(_service.GetCustomerOptions(type, id)), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(_service.GetCustomerOptions(type, id)));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -103,11 +103,11 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(new ResponseModel(_service.GetDetail(id)), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(_service.GetDetail(id)));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

@@ -6,6 +6,7 @@ using NLog.Config;
 using NLog.Targets;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Web.Mvc;
 using System.Web.Routing;
@@ -13,7 +14,7 @@ using Xunit;
 
 namespace JETFTAX.Tests
 {
-    /// <summary>驗證碼與要求紀錄。</summary>
+    /// <summary>驗證碼、要求紀錄、共用回應格式與 Log 清理。</summary>
     public sealed class WebInfrastructureTests
     {
         [Fact]
@@ -29,6 +30,48 @@ namespace JETFTAX.Tests
             Assert.Equal(new byte[] { 0xFF, 0xD8 }, file.FileContents.Take(2));
             Assert.Matches("^[0-9]{5}$", (string)controller.TempData["codeLogin"]);
             Assert.Matches("^[0-9]{5}$", (string)controller.TempData["codeOther"]);
+        }
+
+        [Fact]
+        public void PDF在瀏覽器內開啟()
+        {
+            var http = new FakeHttpContext();
+            var controller = (EmptyController)EmptyController.CreateContext(http).Controller;
+
+            var file = Assert.IsType<FileContentResult>(controller.WritePdf(new byte[] { 1 }, "稅單.pdf"));
+
+            Assert.Equal("application/pdf", file.ContentType);
+            Assert.Equal("inline; filename=稅單.pdf;", http.Response.Headers["Content-Disposition"]);
+        }
+
+        [Fact]
+        public void 錯誤訊息帶狀態碼且不使用IIS錯誤頁()
+        {
+            var http = new FakeHttpContext();
+            var controller = (EmptyController)EmptyController.CreateContext(http).Controller;
+
+            Assert.Equal("查無貨號", Assert.IsType<ContentResult>(controller.WriteError(400, "查無貨號")).Content);
+            Assert.Equal((400, true), (http.Response.StatusCode, http.Response.TrySkipIisCustomErrors));
+        }
+
+        [Fact]
+        public void 只清除超過七天的日期資料夾()
+        {
+            var root = Path.Combine(Path.GetTempPath(), $"jetf-log-{Guid.NewGuid():N}");
+            LogFolderCleaner.Clean(root, new DateTime(2026, 1, 10));
+            try
+            {
+                foreach (var name in new[] { "2026-01-02", "2026-01-03", "2026-01-10", "其他" })
+                    Directory.CreateDirectory(Path.Combine(root, name));
+
+                LogFolderCleaner.Clean(root, new DateTime(2026, 1, 10));
+
+                Assert.Equal(new[] { "2026-01-03", "2026-01-10", "其他" }, Directory.GetDirectories(root).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal));
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
         }
 
         [Fact]

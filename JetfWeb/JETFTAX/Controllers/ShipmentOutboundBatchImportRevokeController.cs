@@ -9,7 +9,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class ShipmentOutboundBatchImportRevokeController : Controller
+    public class ShipmentOutboundBatchImportRevokeController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ShipmentOutboundBatchImportRevokeService _service;

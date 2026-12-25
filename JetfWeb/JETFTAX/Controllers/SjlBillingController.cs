@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SjlBillingController : Controller
+    public class SjlBillingController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SjlBillingService _sjlBillingService;

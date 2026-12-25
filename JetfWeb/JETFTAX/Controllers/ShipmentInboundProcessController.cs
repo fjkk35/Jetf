@@ -18,7 +18,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 貨件回倉處理頁面的查詢、編輯與批次作業控制器。
     /// </summary>
-    public class ShipmentInboundProcessController : Controller
+    public class ShipmentInboundProcessController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -66,14 +66,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -96,11 +96,11 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(fileBytes);
 
-                return Json(new { fileGuid = handle, fileName = fileName, msg = "" }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {
-                return Json(new { fileGuid = "", fileName = "", msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
 
@@ -120,7 +120,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>
@@ -139,7 +139,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>
@@ -158,7 +158,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>
@@ -259,14 +259,14 @@ namespace JETFTAX.Controllers
             try
             {
                 var detail = _shipmentInboundProcessService.GetDetailById(id);
-                return Json(detail, JsonRequestBehavior.AllowGet);
+                return Json(detail);
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -281,11 +281,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _shipmentInboundProcessService.GetSourceTypeList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 

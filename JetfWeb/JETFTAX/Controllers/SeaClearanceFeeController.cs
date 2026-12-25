@@ -16,7 +16,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaClearanceFeeController : Controller
+    public class SeaClearanceFeeController : BaseController
     {
         private readonly DropDownListService _dropDownListService;
         private readonly SeaClearanceFeeService _seaClearanceFeeService;
@@ -52,7 +52,7 @@ namespace JETFTAX.Controllers
                 TransferWarehouseFee = vm.TransferWarehouseFee ?? 0
             });
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         [UserAuthorize(Authority.SeaClearanceFee)]
@@ -60,7 +60,7 @@ namespace JETFTAX.Controllers
         {
             var result = _seaClearanceFeeService.Delete(id);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
     }
 }

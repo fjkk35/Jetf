@@ -16,7 +16,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class DownloadEtlNewController : Controller
+    public class DownloadEtlNewController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
@@ -52,7 +52,7 @@ namespace JETFTAX.Controllers
             {
                 responseModel.status = Status.error;
                 responseModel.msg = $"[{UploadEtlExecutingUserId}]正在執行轉檔，請等待執行完成後再試";
-                return Json(responseModel, JsonRequestBehavior.AllowGet);
+                return Json(responseModel);
             }
 
             try
@@ -72,7 +72,7 @@ namespace JETFTAX.Controllers
                 UploadEtlSemaphore.Release();
             }
 
-            return Json(responseModel, JsonRequestBehavior.AllowGet);
+            return Json(responseModel);
         }
 
         [UserAuthorize(Authority.DownloadEtlTax)]
@@ -146,7 +146,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return Json(new { fileGuid = handle, fileName, msg = msg }, JsonRequestBehavior.AllowGet);
+            return Json(new { fileGuid = handle, fileName, msg = msg });
         }
 
         [UserAuthorize(Authority.DownloadEtlTax)]
@@ -159,7 +159,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return Json(new { fileGuid = handle, fileName, msg = reportResult.msg }, JsonRequestBehavior.AllowGet);
+            return Json(new { fileGuid = handle, fileName, msg = reportResult.msg });
         }
 
         [UserAuthorize(Authority.DownloadEtlTax)]
@@ -202,7 +202,7 @@ namespace JETFTAX.Controllers
                 reportResult.msg = ex.Message;
             }
 
-            return Json(new { fileGuid = handle, fileName, msg = reportResult.msg }, JsonRequestBehavior.AllowGet);
+            return Json(new { fileGuid = handle, fileName, msg = reportResult.msg });
         }
 
         /// <summary>

@@ -18,7 +18,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class EtlClearanceDetailsController : Controller
+    public class EtlClearanceDetailsController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
@@ -82,10 +82,7 @@ namespace JETFTAX.Controllers
             {
                 msg = ex.Message;
             }
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

@@ -7,17 +7,17 @@ namespace JETFTAX.Infrastructure
     /// <summary>
     /// Ensures MVC actions have a logged-in user session.
     /// </summary>
-    public sealed class SessionAuthorizeFilter : AuthorizeAttribute
+    public sealed class SessionAuthorizeFilter : FilterAttribute, IAuthorizationFilter
     {
         private const string LoginUrl = "~/Account/Login";
 
-        protected override bool AuthorizeCore(System.Web.HttpContextBase httpContext)
+        public void OnAuthorization(AuthorizationContext filterContext)
         {
-            return httpContext.GetCurrentUser().IsAuthenticated;
-        }
+            if (AuthorizationRules.AllowsAnonymous(filterContext) || filterContext.HttpContext.GetCurrentUser().IsAuthenticated)
+            {
+                return;
+            }
 
-        protected override void HandleUnauthorizedRequest(AuthorizationContext filterContext)
-        {
             filterContext.Result = CreateLoginRequiredResult(filterContext);
         }
 

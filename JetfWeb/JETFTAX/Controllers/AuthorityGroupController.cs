@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class AuthorityGroupController : Controller
+    public class AuthorityGroupController : BaseController
     {
         private readonly AuthorityGroupService _authorityGroupService;
 
@@ -38,11 +38,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var authorities = _authorityGroupService.GetAuthorities();
-                return Json(authorities, JsonRequestBehavior.AllowGet);
+                return Json(authorities);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -57,11 +57,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var groups = _authorityGroupService.GetGroups();
-                return Json(groups, JsonRequestBehavior.AllowGet);
+                return Json(groups);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -77,11 +77,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var group = _authorityGroupService.GetGroup(id);
-                return Json(group, JsonRequestBehavior.AllowGet);
+                return Json(group);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -98,7 +98,7 @@ namespace JETFTAX.Controllers
             {
                 if (req == null)
                 {
-                    return Json(new ResponseModel("請求資料不能為空"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不能為空"));
                 }
 
                 // 使用 ModelState 驗證
@@ -108,7 +108,7 @@ namespace JETFTAX.Controllers
                         .Where(x => x.Value.Errors.Count > 0)
                         .Select(x => x.Value.Errors.First().ErrorMessage)
                         .FirstOrDefault();
-                    return Json(new ResponseModel(errors ?? "資料驗證失敗"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel(errors ?? "資料驗證失敗"));
                 }
 
                 var result = _authorityGroupService.Create(
@@ -116,11 +116,11 @@ namespace JETFTAX.Controllers
                     req.Memo, 
                     req.AuthorityIds ?? new List<string>());
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -137,7 +137,7 @@ namespace JETFTAX.Controllers
             {
                 if (req == null || !req.Id.HasValue)
                 {
-                    return Json(new ResponseModel("請求資料不完整，缺少群組ID"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不完整，缺少群組ID"));
                 }
 
                 // 使用 ModelState 驗證
@@ -147,7 +147,7 @@ namespace JETFTAX.Controllers
                         .Where(x => x.Value.Errors.Count > 0)
                         .Select(x => x.Value.Errors.First().ErrorMessage)
                         .FirstOrDefault();
-                    return Json(new ResponseModel(errors ?? "資料驗證失敗"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel(errors ?? "資料驗證失敗"));
                 }
 
                 var result = _authorityGroupService.Update(
@@ -156,11 +156,11 @@ namespace JETFTAX.Controllers
                     req.Memo, 
                     req.AuthorityIds ?? new List<string>());
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -176,11 +176,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _authorityGroupService.Delete(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
     }

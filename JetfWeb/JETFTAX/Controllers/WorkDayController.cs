@@ -13,7 +13,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class WorkDayController : Controller
+    public class WorkDayController : BaseController
     {
         private readonly ICurrentUser _currentUser;
         private readonly WorkDayService _workDayService;
@@ -57,7 +57,7 @@ namespace JETFTAX.Controllers
         {
             var resopnseModel = _workDayService.UpdateType(date, type, _currentUser.UserId);
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
     }
 }

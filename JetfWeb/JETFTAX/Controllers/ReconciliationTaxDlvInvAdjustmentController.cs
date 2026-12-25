@@ -14,7 +14,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 稅金物流貨號調整控制器。
     /// </summary>
-    public sealed class ReconciliationTaxDlvInvAdjustmentController : Controller
+    public sealed class ReconciliationTaxDlvInvAdjustmentController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ReconciliationTaxDlvInvAdjustmentService

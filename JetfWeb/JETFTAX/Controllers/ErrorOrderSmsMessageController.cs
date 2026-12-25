@@ -14,7 +14,7 @@ using Service.Models.ErrorOrderSmsMessage;
 
 namespace JETFTAX.Controllers
 {
-    public class ErrorOrderSmsMessageController : Controller
+    public class ErrorOrderSmsMessageController : BaseController
     {
         private readonly ICurrentUser _currentUser;
         private readonly ErrorOrderSmsMessageService _errorOrderSmsMessageService;
@@ -55,7 +55,7 @@ namespace JETFTAX.Controllers
 
             var result = _errorOrderSmsMessageService.Create(model, userId);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         public ActionResult Update(ErrorOrderSmsMessageModel model)
@@ -77,7 +77,7 @@ namespace JETFTAX.Controllers
 
             var result = _errorOrderSmsMessageService.Update(model, userId);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         public ActionResult Detail(int id)
@@ -95,7 +95,7 @@ namespace JETFTAX.Controllers
         {
             var result = _errorOrderSmsMessageService.Delete(id);
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
     }
 }

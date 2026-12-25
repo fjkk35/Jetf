@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 右下角 AI 助手對話框的後端。
     /// </summary>
-    public class AiAssistantController : Controller
+    public class AiAssistantController : BaseController
     {
         private readonly AiAssistantService _aiAssistantService;
         private readonly ICurrentUser _currentUser;
@@ -32,7 +32,7 @@ namespace JETFTAX.Controllers
         {
             // 權限以登入時載入 Session 的資料為準，與左側選單相同。
             var permissions = new AiUserPermissions(_currentUser.Authorities, _currentUser.Partners);
-            var result = await _aiAssistantService.ChatAsync(messages, _currentUser.UserId, permissions, Response.ClientDisconnectedToken);
+            var result = await _aiAssistantService.ChatAsync(messages, _currentUser.UserId, permissions, RequestAborted);
             return Json(result);
         }
     }

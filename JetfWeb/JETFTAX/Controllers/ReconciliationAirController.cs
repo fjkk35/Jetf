@@ -14,7 +14,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 空快代收銷帳控制器。
     /// </summary>
-    public class ReconciliationAirController : Controller
+    public class ReconciliationAirController : BaseController
     {
         private readonly FileStorageService _storage;
 

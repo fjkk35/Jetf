@@ -2,7 +2,6 @@
 using JETFTAX.Infrastructure;
 using NLog;
 using System;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Web;
@@ -20,7 +19,7 @@ namespace JETFTAX
 
         protected void Application_Start()
         {
-            CleanupExpiredLogFolders();
+            LogFolderCleaner.Clean(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Log"), DateTime.Today);
 
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
@@ -79,32 +78,6 @@ namespace JETFTAX
             var hasSessionState = Context?.Handler is IRequiresSessionState || Context?.Handler is IReadOnlySessionState;
             var context = hasSessionState ? new HttpContextWrapper(Context) : null;
             MappedDiagnosticsLogicalContext.Set("userId", context.GetLogUserId());
-        }
-
-        private static void CleanupExpiredLogFolders()
-        {
-            var logRootPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Log");
-            if (!Directory.Exists(logRootPath))
-            {
-                return;
-            }
-
-            var expiredDate = DateTime.Today.AddDays(-7);
-            foreach (var directory in Directory.GetDirectories(logRootPath))
-            {
-                var directoryName = Path.GetFileName(directory);
-                if (!DateTime.TryParseExact(directoryName, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var logDate))
-                {
-                    continue;
-                }
-
-                if (logDate >= expiredDate)
-                {
-                    continue;
-                }
-
-                Directory.Delete(directory, true);
-            }
         }
     }
 }

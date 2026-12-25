@@ -9,7 +9,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class TaxPortalCustomerController : Controller
+    public class TaxPortalCustomerController : BaseController
     {
         private readonly ICurrentUser _currentUser;
         private readonly TaxPortalCustomerService _taxPortalCustomerService;
@@ -33,11 +33,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _taxPortalCustomerService.GetCustomerGroups();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -48,11 +48,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _taxPortalCustomerService.QueryUsers(request);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -63,11 +63,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _taxPortalCustomerService.GetUserDetail(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

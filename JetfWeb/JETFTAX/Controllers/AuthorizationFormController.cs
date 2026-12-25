@@ -14,7 +14,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class AuthorizationFormController : Controller
+    public class AuthorizationFormController : BaseController
     {
         private readonly AuthorizationFormService _authorizationFormService;
 
@@ -42,11 +42,11 @@ namespace JETFTAX.Controllers
                 var policy = new CacheItemPolicy() { AbsoluteExpiration = DateTimeOffset.Now.AddMinutes(30) };
                 var result = CacheHelper.GetOrAdd(CacheName.GetAuthorizationForm.ToString(),
                     () => _authorizationFormService.GetAll(), policy);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -61,11 +61,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _authorizationFormService.GetById(id);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

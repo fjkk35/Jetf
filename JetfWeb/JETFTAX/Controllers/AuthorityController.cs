@@ -11,7 +11,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class AuthorityController : Controller
+    public class AuthorityController : BaseController
     {
         private readonly AuthorityService _authorityService;
 
@@ -36,11 +36,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var authorities = _authorityService.GetAuthorities();
-                return Json(authorities, JsonRequestBehavior.AllowGet);
+                return Json(authorities);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -58,13 +58,13 @@ namespace JETFTAX.Controllers
                 var authority = _authorityService.GetAuthority(id);
                 if (authority == null)
                 {
-                    return Json(new ResponseModel("權限不存在"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("權限不存在"));
                 }
-                return Json(authority, JsonRequestBehavior.AllowGet);
+                return Json(authority);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -79,11 +79,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var options = _authorityService.GetPartnerOptions();
-                return Json(options, JsonRequestBehavior.AllowGet);
+                return Json(options);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -100,7 +100,7 @@ namespace JETFTAX.Controllers
             {
                 if (req == null)
                 {
-                    return Json(new ResponseModel("請求資料不能為空"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不能為空"));
                 }
 
                 // 使用 ModelState 驗證
@@ -110,15 +110,15 @@ namespace JETFTAX.Controllers
                         .Where(x => x.Value.Errors.Count > 0)
                         .Select(x => x.Value.Errors.First().ErrorMessage)
                         .FirstOrDefault();
-                    return Json(new ResponseModel(errors ?? "資料驗證失敗"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel(errors ?? "資料驗證失敗"));
                 }
 
                 var result = _authorityService.Create(req.Id, req.Text, req.PartnerId, req.Sort);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -135,7 +135,7 @@ namespace JETFTAX.Controllers
             {
                 if (req == null || string.IsNullOrWhiteSpace(req.Id))
                 {
-                    return Json(new ResponseModel("請求資料不完整，缺少權限ID"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不完整，缺少權限ID"));
                 }
 
                 // 使用 ModelState 驗證
@@ -145,15 +145,15 @@ namespace JETFTAX.Controllers
                         .Where(x => x.Value.Errors.Count > 0)
                         .Select(x => x.Value.Errors.First().ErrorMessage)
                         .FirstOrDefault();
-                    return Json(new ResponseModel(errors ?? "資料驗證失敗"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel(errors ?? "資料驗證失敗"));
                 }
 
                 var result = _authorityService.Update(req.Id, req.Text, req.PartnerId, req.Sort);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
     }

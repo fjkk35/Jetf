@@ -263,9 +263,13 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\DependencyConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\HangfireJobs.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\ServiceRegistration.cs" />
     <Compile Include="App_Start\Startup.cs" />
+    <Compile Include="Infrastructure\AuthorizationRules.cs" />
     <Compile Include="Infrastructure\JetfSettings.cs" />
+    <Compile Include="Infrastructure\LogFolderCleaner.cs" />
     <Compile Include="Infrastructure\MvcCurrentUser.cs" />
     <Compile Include="Infrastructure\MvcExternalSessionStore.cs" />
     <Compile Include="Infrastructure\RequestTraceFilter.cs" />
@@ -280,6 +284,7 @@
     <Compile Include="Controllers\AuthorityController.cs" />
     <Compile Include="Controllers\AuthorityGroupController.cs" />
     <Compile Include="Controllers\AuthorizationFormController.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\BatchEditOrderController.cs" />
     <Compile Include="Controllers\BatchSearchCargo2Controller.cs" />
     <Compile Include="Controllers\BatchSearchShenzhenCargoController.cs" />

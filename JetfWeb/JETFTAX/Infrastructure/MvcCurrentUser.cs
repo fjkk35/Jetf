@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using Newtonsoft.Json;
+using Service.EnumTax;
 using Service.Services;
 using System;
 using System.Collections.Generic;
@@ -38,14 +39,14 @@ namespace JETFTAX.Infrastructure
             return IsAuthenticated && Authorities.Contains(authority.ToString());
         }
 
-        /// <summary>一般登入及 SSO 共用既有的 Session 欄位與資料型別。</summary>
+        /// <summary>一般登入及 SSO 共用既有的 Session 欄位。Session 只存文字，清單存成 JSON。</summary>
         public void SignIn(string userId, string userName, List<string> partners, List<string> authorities)
         {
             var session = _context.Session;
             session[UserIdKey] = userId;
             session[UserNameKey] = userName;
-            session[PartnersKey] = partners;
-            session[AuthoritiesKey] = authorities;
+            session[PartnersKey] = JsonConvert.SerializeObject(partners);
+            session[AuthoritiesKey] = JsonConvert.SerializeObject(authorities);
         }
 
         /// <summary>只移除 Jetf 登入資訊，保留其他功能的 Session。</summary>
@@ -60,8 +61,10 @@ namespace JETFTAX.Infrastructure
 
         private IReadOnlyList<string> ReadList(string key)
         {
-            var values = _context?.Session?[key] as List<string>;
-            return values?.AsReadOnly() ?? (IReadOnlyList<string>)Array.Empty<string>();
+            var json = _context?.Session?[key] as string;
+            return string.IsNullOrEmpty(json)
+                ? Array.Empty<string>()
+                : JsonConvert.DeserializeObject<string[]>(json) ?? Array.Empty<string>();
         }
     }
 }

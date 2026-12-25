@@ -9,7 +9,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class DownloadNoIncludeTaxController : Controller
+    public class DownloadNoIncludeTaxController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly DownloadNoIncludeTaxService _downloadNoIncludeTaxService;

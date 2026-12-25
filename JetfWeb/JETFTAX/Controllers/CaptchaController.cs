@@ -4,7 +4,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class CaptchaController : Controller
+    public class CaptchaController : BaseController
     {
         /// <summary>產生圖形驗證碼並保存本次登入要比對的數字。</summary>
         /// <param name="key">區分不同畫面使用的驗證碼。</param>

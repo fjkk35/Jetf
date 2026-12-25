@@ -15,7 +15,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class InvoiceNewController : Controller
+    public class InvoiceNewController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -67,7 +67,7 @@ namespace JETFTAX.Controllers
                     {
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = "副檔名需為xlsx";
-                        return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+                        return Json(resopnseModel);
                     }
 
                     filePath = _storage.SaveUpload(file);
@@ -108,7 +108,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
     }
 }

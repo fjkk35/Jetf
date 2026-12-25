@@ -19,7 +19,7 @@ using static JETFTAX.Controllers.AccountController;
 namespace JETFTAX.Controllers
 {
     [UserAuthorize(Authority.CptTradeVan)]
-    public class CptTradeVanController : Controller
+    public class CptTradeVanController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -71,19 +71,13 @@ namespace JETFTAX.Controllers
                 {
                     if (file == null)
                     {
-                        return new JsonResult()
-                        {
-                            Data = new { fileGuid = handle, fileName = fileName, msg = "未選擇檔案" }
-                        };
+                        return Json(new { fileGuid = handle, fileName = fileName, msg = "未選擇檔案" });
                     }
 
                     fileType = Path.GetExtension(file.FileName);
                     if (fileType != ".xlsx")
                     {
-                        return new JsonResult()
-                        {
-                            Data = new { fileGuid = handle, fileName = fileName, msg = "副檔名需為xlsx" }
-                        };
+                        return Json(new { fileGuid = handle, fileName = fileName, msg = "副檔名需為xlsx" });
                     }
 
                     filePath = _storage.SaveUpload(file);
@@ -94,10 +88,7 @@ namespace JETFTAX.Controllers
                 {
                     if (string.IsNullOrEmpty(vm.Data))
                     {
-                        return new JsonResult()
-                        {
-                            Data = new { status = Status.error, fileGuid = handle, fileName = fileName, msg = "請輸入查詢資料" }
-                        };
+                        return Json(new { status = Status.error, fileGuid = handle, fileName = fileName, msg = "請輸入查詢資料" });
                     }
                 }
 
@@ -112,23 +103,17 @@ namespace JETFTAX.Controllers
                     handle = _downloads.Save(workbook);
                 }
 
-                return new JsonResult()
-                {
-                    Data = new 
+                return Json(new 
                     { 
                         status = resopnseModel.status, 
                         fileGuid = handle, 
                         fileName = fileName, 
                         msg = msg 
-                    }
-                };
+                    });
             }
             catch (Exception ex)
             {
-                return new JsonResult()
-                {
-                    Data = new { status = Status.error, msg = ex.Message }
-                };
+                return Json(new { status = Status.error, msg = ex.Message });
             }
         }
     }

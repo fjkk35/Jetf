@@ -17,7 +17,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 預先登記處理頁面的查詢與編輯控制器。
     /// </summary>
-    public class ShipmentInboundProcessStageController : Controller
+    public class ShipmentInboundProcessStageController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundProcessStageService _service;
@@ -44,14 +44,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -68,7 +68,7 @@ namespace JETFTAX.Controllers
                 })
                 .ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpGet]
@@ -84,7 +84,7 @@ namespace JETFTAX.Controllers
                 })
                 .ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpGet]
@@ -100,7 +100,7 @@ namespace JETFTAX.Controllers
                 })
                 .ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpGet]
@@ -109,14 +109,14 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(_service.GetDetailById(id), JsonRequestBehavior.AllowGet);
+                return Json(_service.GetDetailById(id));
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -126,14 +126,14 @@ namespace JETFTAX.Controllers
         {
             try
             {
-                return Json(_service.GetAmountDetailByTrackingNo(trackingNo), JsonRequestBehavior.AllowGet);
+                return Json(_service.GetAmountDetailByTrackingNo(trackingNo));
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 

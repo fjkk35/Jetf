@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SjlBatchImportController : Controller
+    public class SjlBatchImportController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly SjlBatchImportService _sjlBatchImportService;
@@ -146,14 +146,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 

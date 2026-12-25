@@ -9,7 +9,7 @@ using System.Web.Mvc;
 namespace JETFTAX.Controllers
 {
 
-    public class DropDownListController : Controller
+    public class DropDownListController : BaseController
     {
         private readonly DropDownListService _dropDownListService;
 
@@ -26,7 +26,7 @@ namespace JETFTAX.Controllers
         {
            var result = _dropDownListService.GetSeaCustomerList().ToSelectListItems();
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         /// <summary>
@@ -37,7 +37,7 @@ namespace JETFTAX.Controllers
         {
             var result = _dropDownListService.GetSeaWarehouseTypeList().ToSelectListItems();
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         /// <summary>
@@ -48,7 +48,7 @@ namespace JETFTAX.Controllers
         {
             var result = _dropDownListService.GetPostEntryTypeList().ToSelectListItems();
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         

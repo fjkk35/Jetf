@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ShipmentInboundRecordController : Controller
+    public class ShipmentInboundRecordController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundRecordService _shipmentInboundRecordService;
@@ -59,7 +59,7 @@ namespace JETFTAX.Controllers
                 var data = _shipmentInboundRecordService.GetDetailById(id);
                 if (data == null)
                 {
-                    return Json(new { error = "查無資料" }, JsonRequestBehavior.AllowGet);
+                    return Json(new { error = "查無資料" });
                 }
 
                 data.ExceptionImages = data.ExceptionImages
@@ -72,16 +72,11 @@ namespace JETFTAX.Controllers
                     .ToList();
                 data.ExceptionFilePaths = data.ExceptionImages.Select(x => x.ImageUrl).ToList();
 
-                return new JsonResult
-                {
-                    Data = new { Data = data },
-                    JsonRequestBehavior = JsonRequestBehavior.AllowGet,
-                    MaxJsonLength = int.MaxValue
-                };
+                return Json(new { Data = data });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -101,9 +96,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                Response.StatusCode = 400;
-                Response.TrySkipIisCustomErrors = true;
-                return Content(ex.Message);
+                return ErrorContent(400, ex.Message);
             }
         }
 
@@ -152,14 +145,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -175,7 +168,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpGet]
@@ -190,7 +183,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         /// <summary>
@@ -203,11 +196,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _shipmentInboundRecordService.GetCustList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -223,11 +216,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _shipmentInboundRecordService.GetUnknownShipmentCustList(dataType);
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -243,11 +236,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _shipmentInboundRecordService.GetUnknownShipmentTransList(dataType);
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -261,11 +254,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _shipmentInboundRecordService.GetSourceTypeList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -282,11 +275,11 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(result.FileBytes);
 
-                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" });
             }
             catch (Exception ex)
             {
-                return Json(new { fileGuid = "", fileName = "", msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
 
@@ -305,11 +298,11 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(result.FileBytes);
 
-                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" });
             }
             catch (Exception ex)
             {
-                return Json(new { fileGuid = "", fileName = "", msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
 
@@ -323,11 +316,11 @@ namespace JETFTAX.Controllers
             try
             {
                 _shipmentInboundRecordService.UpdateAmount(request);
-                return Json(new { success = true }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -341,11 +334,11 @@ namespace JETFTAX.Controllers
             try
             {
                 _shipmentInboundRecordService.UpdateTrackingNo(request);
-                return Json(new { success = true }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -361,11 +354,11 @@ namespace JETFTAX.Controllers
             try
             {
                 _shipmentInboundRecordService.UpdateSourceType(request);
-                return Json(new { success = true }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -381,11 +374,11 @@ namespace JETFTAX.Controllers
             try
             {
                 _shipmentInboundRecordService.UpdateUnknownShipmentBasicInfo(request);
-                return Json(new { success = true }, JsonRequestBehavior.AllowGet);
+                return Json(new { success = true });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -399,11 +392,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var data = _shipmentInboundRecordService.GetEditHistory(shipmentInboundId);
-                return Json(new { Data = data }, JsonRequestBehavior.AllowGet);
+                return Json(new { Data = data });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
     }

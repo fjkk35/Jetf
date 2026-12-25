@@ -5,7 +5,7 @@
 | 專案 | 內容 |
 | --- | --- |
 | `Service.Tests` | 商業邏輯：稅金與手續費、清關與回倉、銷帳、上傳檔解析、匯出報表、排程判斷、外部資料格式、AI 助手、資料表對應 |
-| `JETFTAX.Tests` | 網站端：JSON 輸出與參數繫結、登入與權限、SSO、驗證碼、要求紀錄、路由、依賴注入、全部 Action 清單 |
+| `JETFTAX.Tests` | 網站端：JSON 輸出與參數繫結、登入與權限、SSO、驗證碼、要求紀錄、路由、依賴注入、全部 Action 清單、全部排程時間、頁面呼叫的網址是否存在 |
 
 ## 執行
 
@@ -43,6 +43,7 @@
 - `Service.Tests/Reports/Snapshots`、`Integrations/Snapshots`：匯出檔的工作表、儲存格內容與格式。
 - `Service.Tests/Sampled/Snapshots`：範例資料的執行結果，每個服務一個檔案。
 - `JETFTAX.Tests/Snapshots/actions.txt`：全部 Action 的參數、HTTP 方法與權限。
+- `JETFTAX.Tests/Snapshots/jobs.txt`：全部排程的名稱、執行時間、時區與執行的方法。
 
 調整上述內容後，設定環境變數 `JETF_UPDATE_SNAPSHOTS=1` 執行一次測試，並用 git 差異確認只有預期的變更，再清除該變數。
 

@@ -15,7 +15,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class TransferBagReportController : Controller
+    public class TransferBagReportController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly TransferBagReportService _transferBagReportService;
@@ -56,10 +56,7 @@ namespace JETFTAX.Controllers
             }
            
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

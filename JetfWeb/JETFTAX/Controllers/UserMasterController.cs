@@ -14,7 +14,7 @@ using Service.Extensions;
 
 namespace JETFTAX.Controllers
 {
-    public class UserMasterController : Controller
+    public class UserMasterController : BaseController
     {
         private readonly UserMasterService _userMasterService;
 
@@ -40,11 +40,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var users = _userMasterService.GetUsers(userId, userName, userStatus, authorityGroupId);
-                return Json(users, JsonRequestBehavior.AllowGet);
+                return Json(users);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -62,13 +62,13 @@ namespace JETFTAX.Controllers
                 var user = _userMasterService.GetUser(userId);
                 if (user == null)
                 {
-                    return Json(new ResponseModel("會員不存在"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("會員不存在"));
                 }
-                return Json(user, JsonRequestBehavior.AllowGet);
+                return Json(user);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -83,11 +83,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var options = _userMasterService.GetAuthorityGroupOptions();
-                return Json(options, JsonRequestBehavior.AllowGet);
+                return Json(options);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -104,13 +104,13 @@ namespace JETFTAX.Controllers
             {
                 if (req == null)
                 {
-                    return Json(new ResponseModel("請求資料不能為空"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不能為空"));
                 }
 
                 // 新增時密碼為必填
                 if (string.IsNullOrWhiteSpace(req.Password))
                 {
-                    return Json(new ResponseModel("請輸入密碼"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請輸入密碼"));
                 }
 
                 // 使用 ModelState 驗證
@@ -120,7 +120,7 @@ namespace JETFTAX.Controllers
                         .Where(x => x.Value.Errors.Count > 0)
                         .Select(x => x.Value.Errors.First().ErrorMessage)
                         .FirstOrDefault();
-                    return Json(new ResponseModel(errors ?? "資料驗證失敗"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel(errors ?? "資料驗證失敗"));
                 }
 
                 var result = _userMasterService.Create(
@@ -131,11 +131,11 @@ namespace JETFTAX.Controllers
                     req.AuthorityGroupIds,
                     req.PdtDataType);
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -152,7 +152,7 @@ namespace JETFTAX.Controllers
             {
                 if (req == null || string.IsNullOrWhiteSpace(req.UserId))
                 {
-                    return Json(new ResponseModel("請求資料不完整，缺少會員ID"), JsonRequestBehavior.AllowGet);
+                    return Json(new ResponseModel("請求資料不完整，缺少會員ID"));
                 }
 
                 // 使用 ModelState 驗證（密碼在修改時為選填）
@@ -171,7 +171,7 @@ namespace JETFTAX.Controllers
                     
                     if (!string.IsNullOrEmpty(errors))
                     {
-                        return Json(new ResponseModel(errors), JsonRequestBehavior.AllowGet);
+                        return Json(new ResponseModel(errors));
                     }
                 }
 
@@ -185,11 +185,11 @@ namespace JETFTAX.Controllers
                     req.Password,
                     req.PdtDataType);
 
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
     }

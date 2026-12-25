@@ -19,7 +19,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaClearanceController : Controller
+    public class SeaClearanceController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
@@ -66,7 +66,7 @@ namespace JETFTAX.Controllers
         {
             var result = _seaClearanceService.GetSeaCustomerList().ToSelectListItems();
 
-            return Json(result, JsonRequestBehavior.AllowGet);
+            return Json(result);
         }
 
         /// <summary>
@@ -86,14 +86,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -123,11 +123,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetCustomsBrokerageOptions();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -147,14 +147,14 @@ namespace JETFTAX.Controllers
                 return Json(new ResponseModel
                 {
                     ReturnObject = result
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new ResponseModel
                 {
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -214,10 +214,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
         }
 
         /// <summary>
@@ -230,7 +227,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetDetailApprovalCategories(seaClearanceDetailId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
@@ -272,7 +269,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetDetailAuthorizationForms(seaClearanceDetailId, type);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
@@ -314,7 +311,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetAuthorizationFormHistory(seaClearanceDetailId, type);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
@@ -333,11 +330,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _stepService.GetAllSteps();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -351,11 +348,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _stepService.GetStepDetails(stepId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -392,11 +389,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetSeaClearanceStepHistory(seaClearanceDetailId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -412,11 +409,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _abnormalStateService.GetAbnormalStateDetails(abnormalStateId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -446,11 +443,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetSeaClearanceAbnormalStateHistory(seaClearanceDetailId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -488,11 +485,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetSeaClearanceRemarks(seaClearanceDetailId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -510,11 +507,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetAvailableSteps(stepId);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -532,11 +529,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _seaClearanceService.GetProcessor(seaClearanceDetailId);
-                return Json(new ResponseModel { ReturnObject = result }, JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel { ReturnObject = result });
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

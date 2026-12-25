@@ -15,7 +15,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞金額人工調整控制器。
     /// </summary>
-    public class SeaShenzhenFeeManualToDlvCodController : Controller
+    public class SeaShenzhenFeeManualToDlvCodController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly SeaShenzhenFeeManualToDlvCodService _seaShenzhenFeeManualToDlvCodService;
@@ -49,14 +49,14 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 

@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaMainNumberShippingDetailsController : Controller
+    public class SeaMainNumberShippingDetailsController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaMainNumberShippingDetailsService _seaMainNumberShippingDetailsService;

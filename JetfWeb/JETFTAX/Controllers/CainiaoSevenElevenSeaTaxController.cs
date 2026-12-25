@@ -12,7 +12,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CainiaoSevenElevenSeaTaxController : Controller
+    public class CainiaoSevenElevenSeaTaxController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly CainiaoSevenElevenSeaTaxService _cainiaoSevenElevenSeaTaxService;
@@ -51,10 +51,7 @@ namespace JETFTAX.Controllers
                 msg = ex.Message;
             }
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
     }
 }

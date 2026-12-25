@@ -17,7 +17,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaWorkErrorOrderController : Controller
+    public class SeaWorkErrorOrderController : BaseController
     {
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -82,7 +82,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
     }
 }

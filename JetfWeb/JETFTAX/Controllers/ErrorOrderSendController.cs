@@ -21,7 +21,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ErrorOrderSendController : Controller
+    public class ErrorOrderSendController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -93,7 +93,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
 
         [UserAuthorize(Authority.ErrorOrderSend)]
@@ -108,12 +108,12 @@ namespace JETFTAX.Controllers
                     {
                         status = Status.error,
                         msg = "已發送過訊息"
-                    }, JsonRequestBehavior.AllowGet);
+                    });
                 }
 
                 var response = _errorOrderSendService.Send(id, _currentUser.UserId);
 
-                return Json(response, JsonRequestBehavior.AllowGet);
+                return Json(response);
             }
         }
 
@@ -127,10 +127,7 @@ namespace JETFTAX.Controllers
 
             var handle = _downloads.Save(workbook);
 
-            return new JsonResult()
-            {
-                Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-            };
+            return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
         }
 
         [UserAuthorize(Authority.ErrorOrderSend)]
@@ -145,12 +142,12 @@ namespace JETFTAX.Controllers
                     {
                         status = Status.error,
                         msg = "已發送過訊息，無法刪除"
-                    }, JsonRequestBehavior.AllowGet);
+                    });
                 }
 
                 var response = _errorOrderSendService.Delete(id, _currentUser.UserId);
 
-                return Json(response, JsonRequestBehavior.AllowGet);
+                return Json(response);
             }
         }
     }

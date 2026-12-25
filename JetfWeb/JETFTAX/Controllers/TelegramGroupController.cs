@@ -9,7 +9,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class TelegramGroupController : Controller
+    public class TelegramGroupController : BaseController
     {
         private readonly TelegramGroupService _telegramGroupService;
 
@@ -31,7 +31,7 @@ namespace JETFTAX.Controllers
         public async Task<ActionResult> SendTextMessageAsync(string chatId)
         {
             var telegramResponse = await _telegramGroupService.SendTextMessageAsync(chatId, "測試");
-            return Json(telegramResponse, JsonRequestBehavior.AllowGet);
+            return Json(telegramResponse);
         }
     }
 }

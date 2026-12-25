@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class CustomerTaxSettingController : Controller
+    public class CustomerTaxSettingController : BaseController
     {
         private readonly CustomerTaxSettingService _customerTaxSettingService;
 
@@ -36,11 +36,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customerTaxSettingService.GetSeaCustomers();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -55,11 +55,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customerTaxSettingService.GetTaxTimes();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -74,11 +74,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customerTaxSettingService.GetCustomerTaxSettings();
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 
@@ -94,11 +94,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _customerTaxSettingService.GetCustomerTaxSetting(custCode);
-                return Json(result, JsonRequestBehavior.AllowGet);
+                return Json(result);
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

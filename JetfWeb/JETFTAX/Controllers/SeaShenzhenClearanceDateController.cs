@@ -14,7 +14,7 @@ namespace JETFTAX.Controllers
     /// 新遞輸入清關日期。
     /// </summary>
     [UserAuthorize(Authority.SeaShenzhenClearanceDate)]
-    public class SeaShenzhenClearanceDateController : Controller
+    public class SeaShenzhenClearanceDateController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();

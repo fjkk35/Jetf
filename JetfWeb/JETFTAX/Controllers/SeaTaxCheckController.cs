@@ -7,7 +7,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class SeaTaxCheckController : Controller
+    public class SeaTaxCheckController : BaseController
     {
         private readonly SeaTaxCheckService _seaTaxCheckService;
 

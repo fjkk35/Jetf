@@ -14,7 +14,7 @@ using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
-    public class FtzController : Controller
+    public class FtzController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FtzService _ftzService;
@@ -96,10 +96,7 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(workbook);
 
-                return new JsonResult()
-                {
-                    Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-                };
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {
@@ -128,10 +125,7 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(workbook);
 
-                return new JsonResult()
-                {
-                    Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-                };
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {
@@ -153,10 +147,7 @@ namespace JETFTAX.Controllers
 
                 var handle = _downloads.Save(workbook);
 
-                return new JsonResult()
-                {
-                    Data = new { fileGuid = handle, fileName = fileName, msg = "" }
-                };
+                return Json(new { fileGuid = handle, fileName = fileName, msg = "" });
             }
             catch (Exception ex)
             {

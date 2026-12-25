@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞物流代收檔下載控制器。
     /// </summary>
-    public class SeaShenzhenFeeDownloadController : Controller
+    public class SeaShenzhenFeeDownloadController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeDownloadService _seaShenzhenFeeDownloadService;
@@ -47,7 +47,7 @@ namespace JETFTAX.Controllers
                     fileGuid,
                     fileName,
                     msg = string.Empty
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -56,7 +56,7 @@ namespace JETFTAX.Controllers
                     fileGuid = string.Empty,
                     fileName = string.Empty,
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
     }

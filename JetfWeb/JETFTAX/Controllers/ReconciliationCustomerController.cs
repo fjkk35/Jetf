@@ -13,7 +13,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 客戶銷帳功能。
     /// </summary>
-    public sealed class ReconciliationCustomerController : Controller
+    public sealed class ReconciliationCustomerController : BaseController
     {
         private readonly ICurrentUser _currentUser;
         private readonly ReconciliationCustomerService _service;
@@ -72,12 +72,11 @@ namespace JETFTAX.Controllers
             try
             {
                 return Json(
-                    new ResponseModel(_service.GetCustomerSelectionOptions()),
-                    JsonRequestBehavior.AllowGet);
+                    new ResponseModel(_service.GetCustomerSelectionOptions()));
             }
             catch (Exception ex)
             {
-                return Json(new ResponseModel(ex.Message), JsonRequestBehavior.AllowGet);
+                return Json(new ResponseModel(ex.Message));
             }
         }
 

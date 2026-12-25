@@ -18,7 +18,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class BatchEditOrderController : Controller
+    public class BatchEditOrderController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
@@ -90,10 +90,7 @@ namespace JETFTAX.Controllers
                         var workbook = _batchEditOrderService.Search(source, filePath);
                         var fileName = $"{DateTime.Now.ToString("yyyyMMdd")}批量製單申報資料查詢.xlsx";
                         var handle = _downloads.Save(workbook);
-                        return new JsonResult()
-                        {
-                            Data = new { fileGuid = handle, fileName = fileName, msg = msg }
-                        };
+                        return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
                     }
                 }
                 else
@@ -108,7 +105,7 @@ namespace JETFTAX.Controllers
                 resopnseModel.msg = ex.Message;
             }
 
-            return Json(resopnseModel, JsonRequestBehavior.AllowGet);
+            return Json(resopnseModel);
         }
     }
 }

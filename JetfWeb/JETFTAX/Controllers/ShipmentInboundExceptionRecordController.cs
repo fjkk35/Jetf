@@ -11,7 +11,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 貨件回倉異常紀錄查詢 Controller。
     /// </summary>
-    public class ShipmentInboundExceptionRecordController : Controller
+    public class ShipmentInboundExceptionRecordController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundExceptionRecordService _service;
@@ -54,11 +54,11 @@ namespace JETFTAX.Controllers
                 {
                     Data = result.Data,
                     TotalCount = result.TotalCount
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -73,11 +73,11 @@ namespace JETFTAX.Controllers
             try
             {
                 var list = _service.GetExceptionReasonList();
-                return Json(list, JsonRequestBehavior.AllowGet);
+                return Json(list);
             }
             catch (Exception ex)
             {
-                return Json(new { error = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { error = ex.Message });
             }
         }
 
@@ -95,11 +95,11 @@ namespace JETFTAX.Controllers
                 var result = _service.ExportExcelZip(searchRequest);
                 var handle = _downloads.Save(result.FileBytes);
 
-                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = handle, fileName = result.FileName, msg = "" });
             }
             catch (Exception ex)
             {
-                return Json(new { fileGuid = "", fileName = "", msg = ex.Message }, JsonRequestBehavior.AllowGet);
+                return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
     }

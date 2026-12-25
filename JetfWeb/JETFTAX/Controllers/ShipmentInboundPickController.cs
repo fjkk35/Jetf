@@ -10,7 +10,7 @@ using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
-    public class ShipmentInboundPickController : Controller
+    public class ShipmentInboundPickController : BaseController
     {
         private readonly ShipmentInboundPickService _shipmentInboundPickService;
 
@@ -37,7 +37,7 @@ namespace JETFTAX.Controllers
                     Text = item.ToDescription()
                 }).ToList();
 
-            return Json(list, JsonRequestBehavior.AllowGet);
+            return Json(list);
         }
 
         [HttpPost]
@@ -51,14 +51,14 @@ namespace JETFTAX.Controllers
                 return Json(new
                 {
                     Data = result
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
@@ -79,7 +79,7 @@ namespace JETFTAX.Controllers
                 return Json(new
                 {
                     error = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
     }

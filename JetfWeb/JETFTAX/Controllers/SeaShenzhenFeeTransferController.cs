@@ -12,7 +12,7 @@ namespace JETFTAX.Controllers
     /// <summary>
     /// 新遞深圳稅金轉檔。
     /// </summary>
-    public class SeaShenzhenFeeTransferController : Controller
+    public class SeaShenzhenFeeTransferController : BaseController
     {
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeTransferService _seaShenzhenFeeTransferService;
@@ -80,7 +80,7 @@ namespace JETFTAX.Controllers
                     fileGuid,
                     fileName,
                     msg = string.Empty
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
             catch (Exception ex)
             {
@@ -89,7 +89,7 @@ namespace JETFTAX.Controllers
                     fileGuid = string.Empty,
                     fileName = string.Empty,
                     msg = ex.Message
-                }, JsonRequestBehavior.AllowGet);
+                });
             }
         }
 
