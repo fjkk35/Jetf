@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>捷利貨件回倉 API</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --sidebar: #1d2a33;
+            --sidebar-text: #cbd5dd;
+            --sidebar-selected: #16443f;
+            --canvas: #f2f5f8;
+            --surface: #fff;
+            --text: #1b2834;
+            --muted: #536676;
+            --border: #dbe2e9;
+            --accent: #087d61;
+            --accent-light: #e6f5ef;
+            --code-bg: #202e3a;
+            --code-text: #eaf0f7;
+            --error: #b33836;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            display: grid;
+            grid-template-columns: 248px minmax(0, 1fr);
+            margin: 0;
+            color: var(--text);
+            background: var(--canvas);
+            font: 15px/1.6 system-ui, "Microsoft JhengHei", sans-serif;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            overflow: auto;
+            padding: 18px 12px;
+            color: var(--sidebar-text);
+            background: var(--sidebar);
+        }
+
+        .brand {
+            display: block;
+            padding: 8px 12px 17px;
+            color: white;
+            font-size: 19px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a[aria-current="location"] {
+            color: white;
+            background: var(--sidebar-selected);
+        }
+
+        .nav-heading {
+            margin-top: 12px;
+            padding: 5px 12px;
+            color: #aebecb;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        h2, h3, p { margin-top: 0; }
+
+        h2 { margin-bottom: 14px; font-size: 22px; }
+        h3 { margin: 20px 0 10px; font-size: 17px; }
+        h4 { margin: 16px 0 8px; font-size: 15px; }
+        a { color: var(--accent); }
+
+        .page {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 22px clamp(12px, 3vw, 34px) 48px;
+        }
+
+        .section {
+            margin-bottom: 18px;
+            padding: clamp(16px, 2.8vw, 27px);
+            scroll-margin-top: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 18px;
+            margin-bottom: 12px;
+        }
+
+        .section-header h2 { margin-bottom: 0; }
+        .section-links { display: flex; flex-wrap: wrap; gap: 15px; }
+        .section-links a { text-underline-offset: 3px; }
+        .section > :last-child { margin-bottom: 0; }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border: 1px solid #bbdfd2;
+            border-radius: 6px;
+            background: var(--accent-light);
+        }
+
+        .method {
+            flex: none;
+            padding: 2px 7px;
+            border-radius: 4px;
+            color: white;
+            background: var(--accent);
+            font: 700 12px/1.5 Consolas, monospace;
+        }
+
+        .sidebar .method { background: #146048; }
+
+        code, pre { font-family: Consolas, "SFMono-Regular", monospace; }
+        code { overflow-wrap: anywhere; }
+
+        .table-wrap { margin: 8px 0 13px; overflow: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+        th { color: var(--muted); background: #f5f8fa; font-weight: 650; }
+        td:first-child { min-width: 95px; }
+
+        pre {
+            margin: 8px 0 14px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            color: var(--code-text);
+            background: var(--code-bg);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .hint { color: var(--muted); font-size: 14px; }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+        .field { display: grid; min-width: 0; gap: 5px; }
+        label { font-weight: 650; }
+        input, select, textarea, button { font: inherit; }
+        input, select, textarea {
+            width: 100%;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #aebdc9;
+            border-radius: 5px;
+            background: white;
+            color: var(--text);
+        }
+
+        textarea { resize: vertical; font: 14px/1.5 Consolas, "SFMono-Regular", monospace; }
+        .field-wide { grid-column: 1 / -1; }
+        .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+
+        button {
+            padding: 7px 11px;
+            border: 1px solid #b7c3cd;
+            border-radius: 5px;
+            background: white;
+            color: var(--text);
+            font-weight: 650;
+            cursor: pointer;
+        }
+        button.primary { border-color: var(--accent); background: var(--accent); color: white; }
+        button:hover:not(:disabled) { border-color: var(--accent); }
+        button.primary:hover { background: #066951; }
+        button:disabled { opacity: .55; cursor: default; }
+        :focus-visible { outline: 2px solid #168d73; outline-offset: 3px; }
+
+        .result {
+            margin: 0;
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
+            background: #f5f8fa;
+        }
+        .result dt { font-size: 13px; font-weight: 700; color: var(--muted); }
+        .result dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; }
+        .result code { flex: 1; min-width: 0; white-space: pre-wrap; }
+        .status { min-height: 1.6em; margin: 10px 0 0; color: var(--accent); }
+        .status.error { color: var(--error); }
+
+        @media (max-width: 760px) {
+            body { display: block; }
+            .sidebar { position: static; height: auto; padding: 8px 10px 11px; }
+            .brand { padding: 5px 8px; font-size: 17px; }
+            .sidebar nav { display: flex; flex-wrap: wrap; gap: 2px; }
+            .sidebar nav a { padding: 5px 8px; font-size: 14px; }
+            .nav-heading { display: none; }
+        }
+
+        @media (max-width: 540px) {
+            .fields { grid-template-columns: minmax(0, 1fr); }
+            th, td { padding: 7px 8px; }
+        }
+
+        @media print {
+            body { display: block; background: white; }
+            .sidebar, #sign-tool, .section-links { display: none; }
+            .page { padding: 0; }
+            .section { padding: 15px 0; border: 0; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="#section-0">TaxPortal API</a>
+        <nav aria-label="文件導覽">
+            <a href="#section-0">API 資訊</a>
+            <div class="nav-heading">捷利 API</div>
+            <a href="#return-notice"><span class="method">POST</span>通知收退貨</a>
+            <a href="#reissue"><span class="method">POST</span>開新單號重出</a>
+            <a href="#destroy"><span class="method">POST</span>銷毀</a>
+            <div class="nav-heading">串接</div>
+            <a href="#signature">簽章產生方式</a>
+            <a href="#common-response">共用回應</a>
+            <a href="#sign-tool">簽章測試</a>
+        </nav>
+    </aside>
+    <div class="workspace">
+        <main class="page">
+<section class="section" id="section-0" aria-labelledby="overview-title">
+<h2 id="overview-title">API 資訊</h2>
+<div class="table-wrap">
+    <table>
+        <thead><tr><th scope="col">項目</th><th scope="col">內容</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>API 基礎網址（Base URL）</td>
+                <td><a href="https://service.jet-f.com/TaxPortalAPI"><code>https://service.jet-f.com/TaxPortalAPI</code></a></td>
+            </tr>
+            <tr><td>簽章 KEY</td><td>另行提供，請勿寫在前端程式或公開文件</td></tr>
+            <tr><td>傳輸方式</td><td>HTTPS，<code>POST</code>，JSON（UTF-8）</td></tr>
+        </tbody>
+    </table>
+</div>
+<h3>共用 Header</h3>
+<p>三支 API 都需要以下 Header：</p>
+<div class="table-wrap"><table><thead><tr><th>Header</th><th>必填</th><th>說明</th></tr></thead><tbody>
+<tr><td><code>Content-Type</code></td><td>是</td><td><code>application/json</code></td></tr>
+<tr><td><code>X-Timestamp</code></td><td>是</td><td>呼叫當下的 UTC Unix Timestamp，單位為秒，與伺服器時間相差 180 秒內有效</td></tr>
+<tr><td><code>X-Signature</code></td><td>是</td><td>64 字元十六進位 HMAC-SHA256 簽章，見<a href="#signature">簽章產生方式</a></td></tr>
+</tbody></table></div>
+</section>
+<section class="section" id="return-notice" aria-labelledby="return-notice-title">
+    <div class="section-header">
+        <h2 id="return-notice-title">通知收退貨</h2>
+        <div class="section-links"><a href="#sign-tool" data-sign-endpoint="return-notice">簽章測試</a></div>
+    </div>
+    <div class="endpoint"><span class="method">POST</span><code>/api/SjlShipment/return-notice</code></div>
+<p>通知新竹物流收退貨，每次傳送一筆。同一個退貨物流貨號只能通知一次，重複傳送會回傳 <code>409</code>，不會重複寫入。</p>
+<h3>Request Body</h3>
+<div class="table-wrap"><table><thead><tr><th>欄位</th><th>必填</th><th>型別</th><th>長度上限</th><th>說明</th></tr></thead><tbody>
+<tr><td><code>dispatchUnit</code></td><td>是</td><td>string</td><td>50</td><td>派遣單位</td></tr>
+<tr><td><code>originalTrackingNo</code></td><td>是</td><td>string</td><td>50</td><td>原物流貨號</td></tr>
+<tr><td><code>returnerName</code></td><td>是</td><td>string</td><td>100</td><td>退貨人名稱</td></tr>
+<tr><td><code>returnerPhone</code></td><td>是</td><td>string</td><td>50</td><td>退貨人電話</td></tr>
+<tr><td><code>returnerAddr</code></td><td>是</td><td>string</td><td>300</td><td>退貨人地址</td></tr>
+<tr><td><code>receiverName</code></td><td>是</td><td>string</td><td>100</td><td>收件人名稱</td></tr>
+<tr><td><code>receiverPhone</code></td><td>是</td><td>string</td><td>50</td><td>收件人電話</td></tr>
+<tr><td><code>receiverAddr</code></td><td>是</td><td>string</td><td>300</td><td>收件人地址</td></tr>
+<tr><td><code>billingCustCode</code></td><td>是</td><td>string</td><td>50</td><td>請款客代</td></tr>
+<tr><td><code>billingStation</code></td><td>是</td><td>string</td><td>50</td><td>客代站所</td></tr>
+<tr><td><code>returnerStationNo</code></td><td>是</td><td>string</td><td>50</td><td>退貨人到站號碼</td></tr>
+<tr><td><code>returnTrackingNo</code></td><td>是</td><td>string</td><td>50</td><td>退貨物流貨號，不可重複通知</td></tr>
+<tr><td><code>pickupDate</code></td><td>否</td><td>string</td><td>－</td><td>指定取貨日，格式 <code>yyyy-MM-dd</code>；未指定時不傳或傳 <code>null</code></td></tr>
+<tr><td><code>pieces</code></td><td>是</td><td>integer</td><td>－</td><td>件數，至少為 1</td></tr>
+</tbody></table></div>
+<h4>請求範例</h4>
+<pre><code id="sample-return-notice">{
+  "dispatchUnit": "台北所",
+  "originalTrackingNo": "1234567890",
+  "returnerName": "王小明",
+  "returnerPhone": "0900000000",
+  "returnerAddr": "台北市範例路1號",
+  "receiverName": "範例倉庫",
+  "receiverPhone": "0200000000",
+  "receiverAddr": "桃園市範例路2號",
+  "billingCustCode": "0000000000",
+  "billingStation": "1000",
+  "returnerStationNo": "11",
+  "returnTrackingNo": "9876543210",
+  "pickupDate": "2026-12-28",
+  "pieces": 1
+}</code></pre>
+<h4>錯誤回應</h4>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>message</th><th>說明</th></tr></thead><tbody>
+<tr><td>409</td><td>資料重複，此退貨物流貨號已通知過</td><td>第一次通知已成功，不需重送</td></tr>
+</tbody></table></div>
+<p>其他錯誤見<a href="#common-response">共用回應</a>。</p>
+</section>
+<section class="section" id="reissue" aria-labelledby="reissue-title">
+    <div class="section-header">
+        <h2 id="reissue-title">開新單號重出</h2>
+        <div class="section-links"><a href="#sign-tool" data-sign-endpoint="reissue">簽章測試</a></div>
+    </div>
+    <div class="endpoint"><span class="method">POST</span><code>/api/SjlShipment/reissue</code></div>
+<p>將已回倉的貨件改為開新單號重出，派件公司固定為新竹物流。貨件出庫前可再次呼叫，以最後一次更新為準。</p>
+<h3>Request Body</h3>
+<div class="table-wrap"><table><thead><tr><th>欄位</th><th>必填</th><th>型別</th><th>長度上限</th><th>說明</th></tr></thead><tbody>
+<tr><td><code>trackingNo</code></td><td>是</td><td>string</td><td>50</td><td>貨件入庫登記的單號，一般為原物流貨號；空運貨件可能是分提單號</td></tr>
+<tr><td><code>receiverName</code></td><td>是</td><td>string</td><td>100</td><td>重出收件人</td></tr>
+<tr><td><code>receiverPhone</code></td><td>是</td><td>string</td><td>50</td><td>重出收件人電話</td></tr>
+<tr><td><code>receiverAddr</code></td><td>是</td><td>string</td><td>300</td><td>重出宅配地址</td></tr>
+<tr><td><code>freightPayerNo</code></td><td>是</td><td>integer</td><td>－</td><td>重出運費支付方：<code>1</code> 收件人、<code>2</code> 客戶、<code>3</code> 捷豐</td></tr>
+<tr><td><code>tax</code></td><td>是</td><td>integer</td><td>－</td><td>稅金，不可小於 0，沒有時傳 <code>0</code>；會覆蓋貨件原本的金額</td></tr>
+<tr><td><code>ccfee</code></td><td>是</td><td>integer</td><td>－</td><td>報關費，不可小於 0，沒有時傳 <code>0</code>；會覆蓋貨件原本的金額</td></tr>
+<tr><td><code>cod</code></td><td>是</td><td>integer</td><td>－</td><td>到付款，不可小於 0，沒有時傳 <code>0</code>；會覆蓋貨件原本的金額</td></tr>
+<tr><td><code>remark</code></td><td>否</td><td>string</td><td>200</td><td>備註；不傳時保留原備註，傳空字串會清空</td></tr>
+</tbody></table></div>
+<p>金額只接受整數。重出運費與手續費由系統計算，不需傳送。</p>
+<h4>請求範例</h4>
+<pre><code id="sample-reissue">{
+  "trackingNo": "1234567890",
+  "receiverName": "王小明",
+  "receiverPhone": "0900000000",
+  "receiverAddr": "台北市範例路1號",
+  "freightPayerNo": 1,
+  "tax": 100,
+  "ccfee": 0,
+  "cod": 0,
+  "remark": "請於下午配送"
+}</code></pre>
+<h4>錯誤回應</h4>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>message</th><th>說明</th></tr></thead><tbody>
+<tr><td>404</td><td>找不到入庫資料</td><td>貨件尚未入庫、單號不符，或不是捷利的貨件</td></tr>
+<tr><td>409</td><td>重出日期 yyyy/MM/dd，無法更新資料</td><td>貨件已出庫，不能再更新</td></tr>
+<tr><td>409</td><td>此單號有多筆未出庫資料，請聯絡客服處理</td><td>無法判斷要更新哪一筆，請聯絡客服</td></tr>
+<tr><td>409</td><td>此單號正在處理中，請稍後再試</td><td>同一單號的前一次更新尚未完成，請稍後重送</td></tr>
+</tbody></table></div>
+<p>其他錯誤見<a href="#common-response">共用回應</a>。</p>
+</section>
+<section class="section" id="destroy" aria-labelledby="destroy-title">
+    <div class="section-header">
+        <h2 id="destroy-title">銷毀</h2>
+        <div class="section-links"><a href="#sign-tool" data-sign-endpoint="destroy">簽章測試</a></div>
+    </div>
+    <div class="endpoint"><span class="method">POST</span><code>/api/SjlShipment/destroy</code></div>
+<p>將已回倉的貨件改為銷毀。先前登記的重出收件資料會一併清除。</p>
+<h3>Request Body</h3>
+<div class="table-wrap"><table><thead><tr><th>欄位</th><th>必填</th><th>型別</th><th>長度上限</th><th>說明</th></tr></thead><tbody>
+<tr><td><code>trackingNo</code></td><td>是</td><td>string</td><td>50</td><td>貨件入庫登記的單號，一般為原物流貨號；空運貨件可能是分提單號</td></tr>
+<tr><td><code>remark</code></td><td>否</td><td>string</td><td>200</td><td>備註；不傳時保留原備註，傳空字串會清空</td></tr>
+</tbody></table></div>
+<h4>請求範例</h4>
+<pre><code id="sample-destroy">{
+  "trackingNo": "1234567890",
+  "remark": "收件人拒收，同意銷毀"
+}</code></pre>
+<h4>錯誤回應</h4>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>message</th><th>說明</th></tr></thead><tbody>
+<tr><td>404</td><td>找不到入庫資料</td><td>貨件尚未入庫、單號不符，或不是捷利的貨件</td></tr>
+<tr><td>409</td><td>重出日期 yyyy/MM/dd，無法更新資料</td><td>貨件已出庫，不能再更新</td></tr>
+<tr><td>409</td><td>此單號有多筆未出庫資料，請聯絡客服處理</td><td>無法判斷要更新哪一筆，請聯絡客服</td></tr>
+<tr><td>409</td><td>此單號正在處理中，請稍後再試</td><td>同一單號的前一次更新尚未完成，請稍後重送</td></tr>
+</tbody></table></div>
+<p>其他錯誤見<a href="#common-response">共用回應</a>。</p>
+</section>
+<section class="section" id="signature" aria-labelledby="signature-title">
+<h2 id="signature-title">簽章產生方式</h2>
+<p>先依序組合原文，三個部分之間各用一個換行字元 <code>\n</code>（0x0A）分隔：</p>
+<pre><code>{X-Timestamp}\n{API 路徑}\n{Request Body}</code></pre>
+<p>再以 UTF-8 編碼簽章 KEY 與原文，計算 HMAC-SHA256，轉成十六進位字串：</p>
+<pre><code>X-Signature = lowercase_hex(HMAC-SHA256(UTF8(簽章 KEY), UTF8(簽章原文)))</code></pre>
+<h4>簽章原文範例</h4>
+<pre><code>1798250400
+/api/SjlShipment/destroy
+{"trackingNo":"1234567890"}</code></pre>
+<ul>
+<li>API 路徑從 <code>/api</code> 開始，大小寫需與文件相同，不含網域與 <code>/TaxPortalAPI</code>。</li>
+<li>Request Body 必須和實際送出的內容<strong>完全相同</strong>，包含空白、換行與欄位順序。請先產生 JSON 字串，用同一個字串計算簽章並送出，不要重新序列化。</li>
+<li>原文結尾不要多加換行；Body 不加 BOM。</li>
+<li><code>X-Timestamp</code> 使用十進位 Unix 秒數，不使用毫秒，且必須和原文中的值相同。</li>
+<li>每次呼叫都要用當下時間重新產生簽章；伺服器和呼叫端應保持時間同步。</li>
+</ul>
+</section>
+<section class="section" id="common-response" aria-labelledby="common-response-title">
+<h2 id="common-response-title">共用回應</h2>
+<h4>成功回應</h4>
+<pre><code>{
+  "isSuccess": true,
+  "code": 200,
+  "message": "操作成功",
+  "timestamp": "2026-12-26T10:00:00+08:00"
+}</code></pre>
+<h4>錯誤回應</h4>
+<pre><code>{
+  "data": null,
+  "isSuccess": false,
+  "code": 401,
+  "message": "X-Signature 驗證失敗",
+  "timestamp": "2026-12-26T10:00:00+08:00"
+}</code></pre>
+<p>請以 HTTP 狀態碼或 <code>isSuccess</code> 判斷結果，<code>message</code> 說明錯誤原因。回應中的 <code>timestamp</code> 使用伺服器本機時間。</p>
+<div class="table-wrap"><table><thead><tr><th>HTTP Status</th><th>說明</th></tr></thead><tbody>
+<tr><td>400</td><td>欄位未填、格式錯誤或超過長度上限，<code>message</code> 會列出原因</td></tr>
+<tr><td>401</td><td>X-Timestamp 超出有效時間</td></tr>
+<tr><td>401</td><td>X-Signature 驗證失敗</td></tr>
+<tr><td>415</td><td><code>Content-Type</code> 不是 <code>application/json</code>，此錯誤沒有回應內容</td></tr>
+<tr><td>503</td><td>簽章金鑰未設定</td></tr>
+<tr><td>500</td><td>系統發生未預期錯誤</td></tr>
+</tbody></table></div>
+<p>連線逾時、沒有收到回應時，可用相同內容重新呼叫，但要重新產生 <code>X-Timestamp</code> 與簽章。通知收退貨重送後若回傳 <code>409</code> 資料重複，表示前一次已成功。</p>
+</section>
+<section class="section" id="sign-tool" aria-labelledby="sign-tool-title" tabindex="-1">
+    <h2 id="sign-tool-title">簽章測試</h2>
+    <p class="hint">簽章在瀏覽器內計算，不會送出 KEY 或呼叫 API。產生後可複製 <code>X-Signature</code>。</p>
+    <form id="sign-form">
+        <div class="fields">
+            <div class="field">
+                <label for="endpoint">API</label>
+                <select id="endpoint">
+                    <option value="return-notice">通知收退貨</option>
+                    <option value="reissue">開新單號重出</option>
+                    <option value="destroy">銷毀</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="request-timestamp">X-Timestamp（UTC Unix 秒數）</label>
+                <input id="request-timestamp" inputmode="numeric" autocomplete="off" required>
+            </div>
+            <div class="field">
+                <label for="secret-key">簽章 KEY</label>
+                <input id="secret-key" type="password" autocomplete="off" placeholder="請輸入另行提供的 KEY" required>
+            </div>
+            <div class="field field-wide">
+                <label for="request-body">Request Body</label>
+                <textarea id="request-body" rows="16" autocomplete="off" spellcheck="false" required></textarea>
+            </div>
+        </div>
+        <div class="actions">
+            <button class="primary" type="submit">產生簽章</button>
+            <button type="button" id="current-time">使用目前時間</button>
+            <button type="button" id="load-sample">還原範例 Body</button>
+        </div>
+    </form>
+    <dl class="result">
+        <dt>簽章原文</dt>
+        <dd><code id="payload-output"></code></dd>
+    </dl>
+    <dl class="result">
+        <dt>X-Signature</dt>
+        <dd>
+            <code id="sign-output"></code>
+            <button type="button" id="copy-sign" disabled>複製 X-Signature</button>
+        </dd>
+    </dl>
+    <p class="status" id="tool-status" role="status"></p>
+</section>
+        </main>
+    </div>
+    <script>
+        const form = document.getElementById("sign-form");
+        const bodyInput = document.getElementById("request-body");
+        const timestampInput = document.getElementById("request-timestamp");
+        const secretInput = document.getElementById("secret-key");
+        const endpointInput = document.getElementById("endpoint");
+        const status = document.getElementById("tool-status");
+        const payloadOutput = document.getElementById("payload-output");
+        const signOutput = document.getElementById("sign-output");
+        const copySign = document.getElementById("copy-sign");
+        let generation = 0;
+
+        async function createSignature(secretKey, timestamp, path, body) {
+            const payload = timestamp + "\n" + path + "\n" + body;
+            const encoder = new TextEncoder();
+            const key = await crypto.subtle.importKey(
+                "raw", encoder.encode(secretKey), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+            );
+            const hash = await crypto.subtle.sign("HMAC", key, encoder.encode(payload));
+            const sign = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+            return { payload, sign };
+        }
+
+        function setStatus(message, isError = false) {
+            status.textContent = message;
+            status.classList.toggle("error", isError);
+        }
+
+        function clearResults() {
+            generation++;
+            payloadOutput.textContent = "";
+            signOutput.textContent = "";
+            copySign.disabled = true;
+            setStatus("");
+        }
+
+        async function generate() {
+            clearResults();
+            const request = generation;
+            try {
+                const timestamp = timestampInput.value;
+                const body = bodyInput.value;
+                if (!/^[1-9][0-9]{0,18}$/.test(timestamp) || BigInt(timestamp) > 9223372036854775807n) {
+                    throw new Error("請輸入有效的 UTC Unix Timestamp 秒數。");
+                }
+                if (!secretInput.value) throw new Error("請輸入簽章 KEY。");
+                try {
+                    JSON.parse(body);
+                } catch {
+                    throw new Error("Request Body 不是有效的 JSON。");
+                }
+                if (!globalThis.crypto?.subtle) {
+                    throw new Error("請使用支援 Web Crypto 的瀏覽器，以本機檔案、localhost 或 HTTPS 開啟文件。");
+                }
+
+                const path = "/api/SjlShipment/" + endpointInput.value;
+                const { payload, sign } = await createSignature(secretInput.value, timestamp, path, body);
+                if (request !== generation) return;
+
+                payloadOutput.textContent = payload;
+                signOutput.textContent = sign;
+                copySign.disabled = false;
+
+                const difference = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+                setStatus(difference > 180
+                    ? "簽章已產生。此 X-Timestamp 超出有效範圍，請在發送前更新時間。"
+                    : "簽章已產生。請在 180 秒有效時間內呼叫 API。");
+            } catch (error) {
+                if (request === generation) setStatus(error.message, true);
+            }
+        }
+
+        function useCurrentTime() {
+            timestampInput.value = String(Math.floor(Date.now() / 1000));
+        }
+
+        function loadSample() {
+            bodyInput.value = document.getElementById("sample-" + endpointInput.value).textContent;
+        }
+
+        async function copyOutput(output, label) {
+            try {
+                await navigator.clipboard.writeText(output.textContent);
+                setStatus("已複製 " + label + "。");
+            } catch {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(output);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                setStatus("已選取 " + label + "，請使用瀏覽器的複製功能。");
+            }
+        }
+
+        const navigation = document.querySelectorAll(".sidebar nav a");
+        function updateNavigation() {
+            const current = window.location.hash || "#section-0";
+            for (const link of navigation) {
+                if (link.hash === current) link.setAttribute("aria-current", "location");
+                else link.removeAttribute("aria-current");
+            }
+        }
+
+        loadSample();
+        useCurrentTime();
+        form.addEventListener("input", clearResults);
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            void generate();
+        });
+        endpointInput.addEventListener("change", () => {
+            loadSample();
+            clearResults();
+        });
+        document.getElementById("current-time").addEventListener("click", () => {
+            useCurrentTime();
+            clearResults();
+        });
+        document.getElementById("load-sample").addEventListener("click", () => {
+            loadSample();
+            clearResults();
+        });
+        for (const link of document.querySelectorAll("[data-sign-endpoint]")) {
+            link.addEventListener("click", () => {
+                endpointInput.value = link.dataset.signEndpoint;
+                loadSample();
+                useCurrentTime();
+                clearResults();
+            });
+        }
+        copySign.addEventListener("click", () => void copyOutput(signOutput, "X-Signature"));
+        window.addEventListener("hashchange", updateNavigation);
+        updateNavigation();
+    </script>
+</body>
+</html>

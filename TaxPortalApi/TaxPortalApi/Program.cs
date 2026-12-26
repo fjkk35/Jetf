@@ -101,6 +101,8 @@ builder.Services.Configure<SeaShenzhenApiOptions>(builder.Configuration.GetSecti
 builder.Services.Configure<CargoSignReceiptFtpOptions>(builder.Configuration.GetSection(CargoSignReceiptFtpOptions.SectionName));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ISeaShenzhenService, SeaShenzhenService>();
+builder.Services.Configure<SjlShipmentApiOptions>(builder.Configuration.GetSection(SjlShipmentApiOptions.SectionName));
+builder.Services.AddScoped<ISjlShipmentService, SjlShipmentService>();
 builder.Services.AddScoped<ICargoSignReceiptFileService, CargoSignReceiptFileService>();
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -152,6 +154,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.OperationFilter<BearerSecurityOperationFilter>();
+    options.OperationFilter<SjlSignatureOperationFilter>();
     var bearerSecurityScheme = new OpenApiSecurityScheme
     {
         Description = "請輸入 JWT Token。格式：Bearer {token}",

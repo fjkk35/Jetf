@@ -20,7 +20,7 @@ namespace Service.Services.AiAssistant
             "E_IMPORTER", "E_IMPORTER_ID", "O_IMPORTER", "O_IMPORTER_ID", "CHECK_IMPORTER", "CHECK_IMPORTER_ID",
             "CONSIGNEE_NAME", "CONSIGNEE_ID", "ConsigneeName", "Consignment_Consignee_Name", "GoodsShipment_Consignee_Name",
             "RECEIVER", "RECEIVER_S", "RECEIVER_ID", "RECEIVER_ID_S", "RECEIVER_NAME", "RECEIVER_CERT_ID", "REC_NAME",
-            "SENDER", "SENDER_NAME", "EXPORTER",
+            "SENDER", "SENDER_NAME", "EXPORTER", "ReturnerName", "ReceiverName",
             "CName", "CTaxNo", "SName", "CORRECT_ID", "CORRECT_Name",
             "ContactPerson", "CUST_CONTACT", "RESPERSON", "RepresentativePerson_Name", "ContactChangeData",
 
@@ -30,13 +30,14 @@ namespace Service.Services.AiAssistant
             "ImporterPhone", "ProcessImporterPhone", "CorrectImporterPhone", "CONSIGNEE_PHONE", "ConsigneePhone",
             "RECEIVER_PHONE", "RECEIVER_PHONE_S", "RECEIVER_MOBILE", "RECEIVER_TEL", "REC_PHONE", "SEND_PHONE",
             "DECLARANT_MOBILE", "DECLARANT_PHONE", "HANDLER_PHONE", "MOBILE_PHONE", "TELEPHONE", "PHONE", "TEL",
-            "CTel", "ERTEL1", "ERTEL2", "ETTEL1", "ETTEL2", "TD_TEL",
+            "CTel", "ERTEL1", "ERTEL2", "ETTEL1", "ETTEL2", "TD_TEL", "ReturnerPhone", "ReceiverPhone",
 
             // 地址
             "RECADDRESS", "F_RECADDRESS", "IM_ADD", "IM_ADD_S", "EX_ADD", "EX_ADD_S", "FIX_ADD",
             "ImporterAddr", "ImporterAddress", "ProcessImporterAddr", "ConsigneeAddress",
             "Consignment_Consignee_Address_Line", "GoodsShipment_Consignee_Address_Line", "Importer_Address_Line",
             "RECEIVER_ADDRESS", "RECEIVER_ADDRESS_S", "REC_ADD", "Address", "CAddr", "SAddr", "ERADDR", "ETADDR", "TD_ADDR",
+            "ReturnerAddr", "ReceiverAddr",
 
             // 含收件人姓名、電話、地址的傳送紀錄，例如新遞傳送新竹物流紀錄
             "RequestJson", "ResponseJson",
