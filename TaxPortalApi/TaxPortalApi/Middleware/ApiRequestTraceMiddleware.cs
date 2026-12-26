@@ -19,12 +19,10 @@ public sealed class ApiRequestTraceMiddleware(
     {
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
-    private static readonly HashSet<string> ReservedFileNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "CON", "PRN", "AUX", "NUL",
-        "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
-        "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
-    };
+    /// <summary>
+    /// 沒有對應到 controller 的請求（例如網址或 Content-Type 錯誤）使用的檔名。
+    /// </summary>
+    private const string UnmatchedFileName = "Unknown";
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -33,6 +31,8 @@ public sealed class ApiRequestTraceMiddleware(
         var request = context.Request;
         var response = context.Response;
         var path = $"{request.PathBase}{request.Path}";
+        var logFileName = context.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>()?.ControllerName
+            ?? UnmatchedFileName;
         var originalBody = response.Body;
         using var capturedBody = new MemoryStream();
         response.Body = new ResponseCaptureStream(originalBody, capturedBody);
@@ -58,14 +58,20 @@ public sealed class ApiRequestTraceMiddleware(
                     account = loginAccount ?? request.Headers["X-Account"].FirstOrDefault();
                 }
 
-                var accountFileName = GetAccountFileName(account);
-                Write(accountFileName, startedAt,
-                    $"Request_Begin[Debug] - [{request.Method}] {path} | Params={parameters}");
+                var accountText = string.IsNullOrWhiteSpace(account)
+                    ? string.Empty
+                    : $" | Account={account.Trim().ReplaceLineEndings("\\n")}";
+                // 5xx 以 Error 等級記錄，讓 Error 資料夾也留有出錯的請求內容。
+                var level = response.StatusCode >= StatusCodes.Status500InternalServerError
+                    ? NLog.LogLevel.Error
+                    : NLog.LogLevel.Debug;
+                Write(level, logFileName, startedAt,
+                    $"Request_Begin[{level}] - [{request.Method}] {path}{accountText} | Params={parameters}");
 
                 var responseBody = Encoding.UTF8.GetString(capturedBody.GetBuffer(), 0, (int)capturedBody.Length)
                     .ReplaceLineEndings("\\n");
-                Write(accountFileName, DateTime.Now,
-                    $"Request_End[Debug] - [{request.Method}] {path} | cost: {stopwatch.ElapsedMilliseconds}ms | StatusCode={response.StatusCode} | Response={responseBody}");
+                Write(level, logFileName, DateTime.Now,
+                    $"Request_End[{level}] - [{request.Method}] {path} | cost: {stopwatch.ElapsedMilliseconds}ms | StatusCode={response.StatusCode} | Response={responseBody}");
             }
             catch (Exception exception)
             {
@@ -141,33 +147,13 @@ public sealed class ApiRequestTraceMiddleware(
         return (JsonSerializer.Serialize(parameters, JsonOptions), loginAccount);
     }
 
-    private static string GetAccountFileName(string? account)
+    private static void Write(NLog.LogLevel level, string logFileName, DateTime timestamp, string message)
     {
-        if (string.IsNullOrWhiteSpace(account))
-        {
-            return "Unknown";
-        }
-
-        var fileName = new string(account.Trim()
-            .Select(character => char.IsLetterOrDigit(character) || character is '-' or '_' or '.' ? character : '_')
-            .Take(80)
-            .ToArray()).Trim('.');
-
-        if (fileName.Length == 0)
-        {
-            return "Unknown";
-        }
-
-        return ReservedFileNames.Contains(fileName.Split('.', 2)[0]) ? $"_{fileName}" : fileName;
-    }
-
-    private static void Write(string accountFileName, DateTime timestamp, string message)
-    {
-        var logEvent = new LogEventInfo(NLog.LogLevel.Debug, AuditLoggerName, message)
+        var logEvent = new LogEventInfo(level, AuditLoggerName, message)
         {
             TimeStamp = timestamp
         };
-        logEvent.Properties["AccountFileName"] = accountFileName;
+        logEvent.Properties["LogFileName"] = logFileName;
         AuditLogger.Log(logEvent);
     }
 

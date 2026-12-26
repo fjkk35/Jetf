@@ -59,6 +59,12 @@ internal sealed class ApiLogCleanupService(
     {
         try
         {
+            // 日期資料夾內依等級再分 Debug、Error 等子資料夾。
+            foreach (var levelDirectory in dayDirectory.GetDirectories("*", LogEntries))
+            {
+                DeleteLogsForDay(levelDirectory, stoppingToken);
+            }
+
             foreach (var file in dayDirectory.EnumerateFiles("*.log", LogEntries))
             {
                 stoppingToken.ThrowIfCancellationRequested();
