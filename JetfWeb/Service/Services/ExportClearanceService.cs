@@ -293,7 +293,7 @@ namespace Service.Services
         {
             if (cell != null)
             {
-                if (cell.CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     return cell.DateCellValue.ToString("yyyy-MM-dd");
                 }
@@ -309,7 +309,7 @@ namespace Service.Services
         {
             if (cell != null)
             {
-                if (cell.CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     return cell.DateCellValue.ToString("HH:mm:ss");
                 }
@@ -325,7 +325,7 @@ namespace Service.Services
         {
             if (cell != null)
             {
-                if (cell.CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     return cell.DateCellValue.ToString("yyyy-MM-dd HH:mm:ss");
                 }

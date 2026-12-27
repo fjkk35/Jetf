@@ -1036,7 +1036,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var cell = row.GetCell(cellIndex);
             if (cell != null && cell.CellType == CellType.Numeric)
             {
-                if (DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     return cell.DateCellValue;
                 }

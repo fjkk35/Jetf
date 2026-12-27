@@ -162,7 +162,7 @@ namespace Service.Services
                     //作業地區
                     datatype = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                     //航班日期
-                    if (sheet.GetRow(i).GetCell(2) != null && sheet.GetRow(i).GetCell(2).CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(sheet.GetRow(i).GetCell(2)))
+                    if (sheet.GetRow(i).GetCell(2).IsDateCell())
                     {
                         flightdate = sheet.GetRow(i).GetCell(2) == null ? "" : sheet.GetRow(i).GetCell(2).DateCellValue.ToString("yyyyMMdd");
                     }

@@ -7,7 +7,7 @@
 - Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。
 - Controller 只負責接收參數、檢查登入與上傳檔案、呼叫服務、回傳結果。產生 Excel／PDF、計算、業務規則與外部連線寫在該 Controller 對應的 Service（例如 `IncomeController` 對應 `IncomeService`）；內容較多時用 partial 分檔，例如 `IncomeService.Excel.cs`。
 - 需要其他服務時由建構式注入，不要用 `new` 建立。
-- 讀取 Excel 儲存格文字用 `GetCellData()` 或 `ToCellText()`，`double` 轉文字用 `ToNumberText()`，不要直接 `ToString()`；否則公式算出的 `1234` 會變成 `1233.9999999999998`。
+- 讀取 Excel 儲存格文字用 `GetCellData()` 或 `ToCellText()`，`double` 轉文字用 `ToNumberText()`，不要直接 `ToString()`；否則公式算出的 `1234` 會變成 `1233.9999999999998`。判斷日期用 `IsDateCell()`，不要用 `DateUtil.IsCellDateFormatted` 或 `DataFormatter`：NPOI 2.5.6 使用全站共用的暫存，多人同時處理 Excel 時會讀錯。
 - Action 參數不需要標示 `[FromBody]`，JSON、表單與網址參數都由 `JetfModelBinder` 轉換；上傳檔案使用 `IFormFile` 或 `IFormFile[]`。
 - 檢視中只有標籤的 `href`、`src`、`action` 可寫 `~/`，其他屬性（例如 `ng-href`）用 `@Url.Content("~/...")`。
 - 可由網址直接讀取的只有 `Scripts`、`Content`、`fonts`、`img`。範例檔放在 `Download`，用 `Download/DownloadExample?filePath=檔名` 下載。

@@ -922,8 +922,11 @@ namespace Service.Services.ShortOverUnload
         /// <returns>儲存格文字；不存在時回傳空字串。</returns>
         private static string ReadText(ICell cell, DataFormatter formatter, IFormulaEvaluator evaluator)
         {
-            // 有儲存格時才格式化，公式儲存格使用計算後的顯示值。
-            return cell == null ? "" : formatter.FormatCellValue(cell, evaluator).Trim();
+            if (cell == null) return "";
+
+            // 一般數字不經過 formatter，避免多人同時讀取時互相影響，12 位以上的號碼也能讀到完整內容。
+            // 公式儲存格使用計算後的顯示值。
+            return cell.TryGetNumberText(out var text) ? text : formatter.FormatCellValue(cell, evaluator).Trim();
         }
 
         /// <summary>

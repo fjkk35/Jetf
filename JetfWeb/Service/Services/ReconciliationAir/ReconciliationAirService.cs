@@ -402,7 +402,7 @@ namespace Service.Services.ReconciliationAir
                 return string.Empty;
             }
 
-            if (cell.CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(cell))
+            if (cell.IsDateCell())
             {
                 return cell.DateCellValue.ToString("yyyy-MM-dd");
             }

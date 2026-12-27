@@ -46,8 +46,7 @@ namespace Service.Extensions
                 }
 
                 // 檢查是否為日期類型
-                if (cell.CellType == CellType.Numeric &&
-                    DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     // 如果是日期類型，返回格式化的日期字串
                     return cell.DateCellValue.ToString("yyyy-MM-dd HH:mm:ss");
@@ -69,10 +68,40 @@ namespace Service.Extensions
         /// <returns>儲存格文字。</returns>
         public static string ToCellText(this ICell cell)
         {
-            // 舊格式（.xls）的儲存格已經依 Excel 顯示格式輸出，不需要處理。
-            return cell is XSSFCell && cell.CellType == CellType.Numeric && !DateUtil.IsCellDateFormatted(cell)
-                ? cell.NumericCellValue.ToNumberText()
-                : cell.ToString();
+            if (cell.CellType != CellType.Numeric) return cell.ToString();
+
+            if (cell is XSSFCell)
+            {
+                return cell.IsDateCell() ? cell.DateCellValue.ToString("dd-MMM-yyyy") : cell.NumericCellValue.ToNumberText();
+            }
+
+            // 舊格式（.xls）依 Excel 顯示格式輸出。
+            return cell.TryGetNumberText(out var text) ? text : cell.ToString();
+        }
+
+        /// <summary>
+        /// 儲存格是否為日期或時間。讀取上傳檔時使用這個方法，不使用 DateUtil.IsCellDateFormatted，避免多人同時讀取時判斷錯誤。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格，可為 null。</param>
+        /// <returns>數值儲存格且套用日期或時間格式時為 true。</returns>
+        public static bool IsDateCell(this ICell cell)
+        {
+            return cell != null && cell.CellType == CellType.Numeric && cell.CellStyle != null
+                && DateUtil.IsValidExcelDate(cell.NumericCellValue)
+                && (DateUtil.IsInternalDateFormat(cell.CellStyle.DataFormat) || ExcelNumberFormat.IsDate(ExcelNumberFormat.GetFormat(cell)));
+        }
+
+        /// <summary>
+        /// 取得數字依 Excel 格式顯示的文字。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格。</param>
+        /// <param name="text">顯示文字。</param>
+        /// <returns>日期、公式與特殊格式為 false，需由 NPOI 處理。</returns>
+        internal static bool TryGetNumberText(this ICell cell, out string text)
+        {
+            text = null;
+            return cell.CellType == CellType.Numeric && !cell.IsDateCell()
+                && ExcelNumberFormat.TryFormat(cell.NumericCellValue, ExcelNumberFormat.GetFormat(cell), out text);
         }
 
         /// <summary>
