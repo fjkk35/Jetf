@@ -19,6 +19,11 @@ namespace Service.Services.UserMaster.Domain
         
         // 新增：支援多個權限群組
         public List<AuthorityGroupDto> AuthorityGroups { get; set; } = new List<AuthorityGroupDto>();
+
+        /// <summary>
+        /// 是否有登入者沒有全部權限、因此不顯示的權限群組。
+        /// </summary>
+        public bool HasHiddenGroups { get; set; }
         
         public string UpdOpe { get; set; }
         public DateTime? UpdTime { get; set; }

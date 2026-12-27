@@ -23,7 +23,7 @@
 
 | 情況 | 做法 |
 | --- | --- |
-| 計算、判斷、驗證規則 | 直接寫出輸入與預期值，放在對應的資料夾（`Fees`、`Clearance`、`Shipments`、`Reconciliation`、`Uploads`、`Integrations`、`Jobs`、`AiAssistant`、`Extensions`） |
+| 計算、判斷、驗證規則 | 直接寫出輸入與預期值，放在對應的資料夾（`Fees`、`Clearance`、`Shipments`、`Reconciliation`、`Uploads`、`Integrations`、`Jobs`、`AiAssistant`、`Permissions`、`Extensions`） |
 | 匯出報表 | 用固定資料產生檔案，與 `Reports/Snapshots` 的基準檔比對 |
 | 新增有參數的 Action | 不用另外寫，`JsonBindingTests`、`FormBindingTests` 會自動以 JSON、表單、網址參數與上傳檔案送出範例，檢查每個欄位；出現「需要補上範例」時，在 `RequestSample` 加入該型別 |
 | 新增頁面 | 不用另外寫，`SiteTests` 會自動開啟並檢查載入的檔案。顯示前會連線到外部系統的頁面要加入 `ExternalPages`，不可在測試中開啟 |

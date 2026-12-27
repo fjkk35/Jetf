@@ -1,6 +1,7 @@
 ﻿using NLog;
 using Dapper;
 using Service.Models;
+using Service.Services.AuthorityGroup;
 using Service.Services.UserMaster.Domain;
 using System;
 using System.Collections.Generic;
@@ -15,14 +16,17 @@ namespace Service.Services.UserMaster
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         private readonly ICurrentUser _currentUser;
+        private readonly AuthorityGroupService _authorityGroupService;
 
         public UserMasterService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
-            ICurrentUser currentUser)
+            ICurrentUser currentUser,
+            AuthorityGroupService authorityGroupService)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _currentUser = currentUser;
+            _authorityGroupService = authorityGroupService;
         }
 
         /// <summary>
@@ -98,6 +102,12 @@ namespace Service.Services.UserMaster
                 splitOn: "GroupId"
             );
 
+            var editableGroups = _authorityGroupService.GetEditableGroupIds();
+            foreach (var user in userDict.Values)
+            {
+                user.HasHiddenGroups = user.AuthorityGroups.RemoveAll(group => !editableGroups.Contains(group.GroupId)) > 0;
+            }
+
             return userDict.Values.ToList();
         }
 
@@ -124,14 +134,10 @@ namespace Service.Services.UserMaster
             
             if (user != null)
             {
-                // 取得該會員的權限群組ID列表
-                var groupsSql = @"
-                    SELECT AuthorityGroupId 
-                    FROM [dbo].[UserAuthorityGroup] 
-                    WHERE UserId = @UserId";
-
-                var groupIds = conn.Query<int>(groupsSql, new { UserId = userId }).ToList();
-                user.AuthorityGroupIds = groupIds;
+                // 取得該會員的權限群組ID列表，不含登入者看不到的群組
+                user.AuthorityGroupIds = GetUserGroupIds(userId)
+                    .Where(_authorityGroupService.GetEditableGroupIds().Contains)
+                    .ToList();
             }
 
             return user;
@@ -172,7 +178,7 @@ namespace Service.Services.UserMaster
         }
 
         /// <summary>
-        /// 取得權限群組選項
+        /// 取得權限群組選項，只包含登入者擁有全部權限的群組
         /// </summary>
         /// <returns>權限群組選項清單</returns>
         public List<AuthorityGroupOptionDto> GetAuthorityGroupOptions()
@@ -184,8 +190,17 @@ namespace Service.Services.UserMaster
                 FROM [dbo].[AuthorityGroup]
                 ORDER BY Id";
 
-            return conn.Query<AuthorityGroupOptionDto>(sql).ToList();
+            var editableGroups = _authorityGroupService.GetEditableGroupIds();
+            return conn.Query<AuthorityGroupOptionDto>(sql)
+                .Where(option => editableGroups.Contains(option.Id))
+                .ToList();
         }
+
+        /// <summary>
+        /// 取得會員所屬的權限群組。
+        /// </summary>
+        private List<int> GetUserGroupIds(string userId, IDbTransaction transaction = null)
+            => conn.Query<int>("SELECT AuthorityGroupId FROM [dbo].[UserAuthorityGroup] WHERE UserId = @UserId", new { UserId = userId }, transaction).ToList();
 
         /// <summary>
         /// 新增會員
@@ -210,6 +225,7 @@ namespace Service.Services.UserMaster
 
             try
             {
+                var editableGroups = _authorityGroupService.GetEditableGroupIds();
                 if (conn.State != ConnectionState.Open)
                     conn.Open();
 
@@ -235,6 +251,8 @@ namespace Service.Services.UserMaster
                             transaction.Rollback();
                             return new ResponseModel("請選擇有效的PDT作業地區");
                         }
+
+                        authorityGroupIds = PermissionRules.MergeGroups(editableGroups, Enumerable.Empty<int>(), authorityGroupIds);
 
                         // 加密密碼
                         var encryptedPassword = AesEncrypt(password);
@@ -317,6 +335,7 @@ namespace Service.Services.UserMaster
 
             try
             {
+                var editableGroups = _authorityGroupService.GetEditableGroupIds();
                 if (conn.State != ConnectionState.Open)
                     conn.Open();
 
@@ -342,6 +361,9 @@ namespace Service.Services.UserMaster
                             transaction.Rollback();
                             return new ResponseModel("請選擇有效的PDT作業地區");
                         }
+
+                        // 登入者看不到的群組，保留會員原本的設定
+                        authorityGroupIds = PermissionRules.MergeGroups(editableGroups, GetUserGroupIds(userId, transaction), authorityGroupIds);
 
                         var currentUser = _currentUser.UserId;
                         var currentTime = DateTime.Now;

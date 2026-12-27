@@ -16,13 +16,19 @@ namespace Service.Services.AuthorityGroup
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        public AuthorityGroupService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
+        private readonly ICurrentUser _currentUser;
+
+        public AuthorityGroupService(
+            Service.Data.JetfDbContext jetfDbContext,
+            Service.Data.DataCenterDbContext dataCenterDbContext,
+            ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
+            _currentUser = currentUser;
         }
 
         /// <summary>
-        /// 取得所有權限清單 (依 PartnerId, Sort 排序)
+        /// 取得登入者可調整的權限清單 (依 PartnerId, Sort 排序)
         /// </summary>
         /// <returns>權限清單</returns>
         public List<AuthorityDto> GetAuthorities()
@@ -32,6 +38,7 @@ namespace Service.Services.AuthorityGroup
                        ORDER BY PartnerId, Sort, Id";
 
             return conn.Query<AuthorityDto>(sql)
+                .Where(r => PermissionRules.CanEditAuthority(_currentUser, r.Id))
                 .OrderBy(r => r.PartnerSort)
                 .ThenBy(r => r.Sort)
                 .ThenBy(r => r.Id)
@@ -39,7 +46,7 @@ namespace Service.Services.AuthorityGroup
         }
 
         /// <summary>
-        /// 取得所有權限群組清單（包含權限資訊）
+        /// 取得權限群組清單，只包含登入者擁有全部權限的群組
         /// </summary>
         /// <returns>權限群組清單</returns>
         public List<AuthorityGroupDto> GetGroups()
@@ -93,16 +100,57 @@ namespace Service.Services.AuthorityGroup
                 }
             }
 
-            return groups;
+            return groups.Where(group => PermissionRules.CanEditGroup(_currentUser, group.Authorities.Select(a => a.Id))).ToList();
         }
 
         /// <summary>
-        /// 取得單一權限群組資料 (包含已選權限)
+        /// 取得登入者可以調整並分配給會員的權限群組。
+        /// </summary>
+        /// <returns>群組 ID</returns>
+        public HashSet<int> GetEditableGroupIds()
+        {
+            return GetGroupAuthorities()
+                .Where(group => PermissionRules.CanEditGroup(_currentUser, group.Value))
+                .Select(group => group.Key)
+                .ToHashSet();
+        }
+
+        /// <summary>
+        /// 取得每個群組的權限；沒有權限的群組為空清單，已從權限主檔移除的權限不計入。
+        /// </summary>
+        private Dictionary<int, List<string>> GetGroupAuthorities()
+        {
+            const string sql = @"
+                SELECT g.Id AS GroupId, a.Id AS AuthorityId
+                FROM [dbo].[AuthorityGroup] g
+                LEFT JOIN [dbo].[AuthorityGroupDetail] d ON d.AuthorityGroupId = g.Id
+                LEFT JOIN [dbo].[Authority] a ON a.Id = d.AuthorityId";
+
+            return conn.Query<(int GroupId, string AuthorityId)>(sql)
+                .GroupBy(row => row.GroupId)
+                .ToDictionary(group => group.Key, group => group.Select(row => row.AuthorityId).Where(id => id != null).ToList());
+        }
+
+        /// <summary>
+        /// 檢查登入者是否可以修改或刪除群組。
+        /// </summary>
+        /// <returns>錯誤訊息；可以調整時為 null。</returns>
+        private string CheckEditable(int id)
+        {
+            if (!GetGroupAuthorities().TryGetValue(id, out var authorities)) return "群組不存在";
+
+            return PermissionRules.CanEditGroup(_currentUser, authorities) ? null : "您沒有這個群組的全部權限，無法調整";
+        }
+
+        /// <summary>
+        /// 取得單一權限群組資料 (包含已選權限)，登入者沒有全部權限時為 null
         /// </summary>
         /// <param name="id">群組ID</param>
         /// <returns>權限群組編輯資料</returns>
         public AuthorityGroupEditDto GetGroup(int id)
         {
+            if (CheckEditable(id) != null) return null;
+
             var groupSql = @"SELECT Id, GroupName, Memo 
                             FROM [dbo].[AuthorityGroup] 
                             WHERE Id = @Id";
@@ -168,7 +216,8 @@ namespace Service.Services.AuthorityGroup
                             transaction);
 
                         // 新增權限群組明細
-                        if (authorityIds != null && authorityIds.Count > 0)
+                        authorityIds = PermissionRules.FilterAuthorities(_currentUser, authorityIds);
+                        if (authorityIds.Count > 0)
                         {
                             var insertDetailSql = @"INSERT INTO [dbo].[AuthorityGroupDetail](AuthorityGroupId, AuthorityId) 
                                                     VALUES(@AuthorityGroupId, @AuthorityId)";
@@ -219,6 +268,10 @@ namespace Service.Services.AuthorityGroup
 
             try
             {
+                var error = CheckEditable(id);
+                if (error != null)
+                    return new ResponseModel(error);
+
                 if (conn.State != ConnectionState.Open) 
                     conn.Open();
 
@@ -264,7 +317,8 @@ namespace Service.Services.AuthorityGroup
                             new { Id = id }, transaction);
 
                         // 新增新的權限群組明細
-                        if (authorityIds != null && authorityIds.Count > 0)
+                        authorityIds = PermissionRules.FilterAuthorities(_currentUser, authorityIds);
+                        if (authorityIds.Count > 0)
                         {
                             var insertDetailSql = @"INSERT INTO [dbo].[AuthorityGroupDetail](AuthorityGroupId, AuthorityId) 
                                                     VALUES(@AuthorityGroupId, @AuthorityId)";
@@ -309,6 +363,10 @@ namespace Service.Services.AuthorityGroup
         {
             try
             {
+                var error = CheckEditable(id);
+                if (error != null)
+                    return new ResponseModel(error);
+
                 if (conn.State != ConnectionState.Open) 
                     conn.Open();
 
