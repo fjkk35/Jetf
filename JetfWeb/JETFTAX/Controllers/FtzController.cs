@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.Models;
 using Service.Services.Ftz;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
 {
     public class FtzController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FtzService _ftzService;
 
@@ -44,6 +47,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "登入 Ftz 系統時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -61,6 +65,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢 Ftz 資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -78,6 +83,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "併袋號查詢時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -100,6 +106,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 return Json(new ResponseModel($"匯出失敗：{ex.Message}"));
             }
         }
@@ -129,6 +136,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "主號查詢匯出 Excel時發生錯誤");
                 return Json(new ResponseModel($"匯出失敗：{ex.Message}"));
             }
         }
@@ -151,6 +159,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "併袋號查詢匯出 Excel時發生錯誤");
                 return Json(new ResponseModel($"匯出失敗：{ex.Message}"));
             }
         }

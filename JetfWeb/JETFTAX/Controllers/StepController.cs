@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Helpers;
 using Service.Models;
 using Service.Models.Step;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class StepController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly StepService _stepService;
 
         public StepController(StepService stepService)
@@ -42,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -62,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -81,6 +86,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -101,6 +107,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -121,6 +128,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -141,6 +149,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -161,6 +170,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新步驟排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -180,6 +190,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得步驟的所有詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -200,6 +211,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增步驟詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -220,6 +232,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新步驟詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -240,6 +253,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除步驟詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -260,6 +274,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新步驟詳細排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

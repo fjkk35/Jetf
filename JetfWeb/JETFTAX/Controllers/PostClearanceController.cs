@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.PostClearance;
 using NPOI.SS.UserModel;
@@ -18,6 +19,8 @@ namespace JETFTAX.Controllers
 {
     public class PostClearanceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -80,6 +83,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳後段報關費用時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -108,6 +112,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳後段報關費用Excel時發生錯誤");
                 msg = ex.Message;
             }
 

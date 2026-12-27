@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Models.CainiaoTaixinStarTax;
 using Service.EnumTax;
 using Service.Services.CainiaoTaixinStarTax;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class CainiaoTaixinStarTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly CainiaoTaixinStarTaxService _cainiaoTaixinStarTaxService;
 
@@ -53,6 +56,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CainiaoTaixinStarTaxController.Download 發生錯誤");
                 msg = ex.Message;
             }
 

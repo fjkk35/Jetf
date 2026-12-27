@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using NLog;
+using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -11,6 +12,8 @@ namespace Service.Services
 {
    public class AccountService : _BaseService
    {
+       private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
       public AccountService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
           : base(jetfDbContext, dataCenterDbContext)
       {
@@ -43,6 +46,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "AccountService.GetUserMaster 發生錯誤");
                 model.Status = Status.error;
                 model.Msg = ex.Message;
             }
@@ -82,6 +86,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依 USER_ID 取得可登入的啟用使用者時發生錯誤");
                 model.Status = Status.error;
                 model.Msg = ex.Message;
             }

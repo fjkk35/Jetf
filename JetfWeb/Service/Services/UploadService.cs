@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -13,6 +14,8 @@ namespace Service.Services
 {
     public partial class UploadService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public UploadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -203,6 +206,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增菜鳥包稅稅金方式修改時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -250,6 +254,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "修改菜鳥包稅稅金方式-海運-分提單號時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -296,6 +301,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "修改菜鳥包稅稅金方式-海運-物流貨號時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -342,6 +348,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "修改菜鳥包稅稅金方式-空運時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -409,6 +416,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得菜鳥包稅稅金方式修改時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -507,6 +515,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "寫入上傳檔案 G類資料時發生錯誤");
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = ex.Message;
                     //取消寫入

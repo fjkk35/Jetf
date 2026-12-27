@@ -1,3 +1,4 @@
+using NLog;
 using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using Service.Models;
@@ -52,6 +53,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "主號查詢時發生錯誤");
                             // 查詢失敗時，建立錯誤記錄。
                             results.Add(new FtzMainQueryViewModel
                             {
@@ -84,6 +86,7 @@ namespace Service.Services.Ftz
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "主號查詢時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }
@@ -186,8 +189,9 @@ namespace Service.Services.Ftz
                 return JsonConvert.DeserializeObject<FtzNoGciQueryResult>(jsonContent)?.rows
                     ?? new List<Row>();
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Error(ex, "查詢申報未入倉明細時發生錯誤");
                 // 查詢失敗時返回空列表。
                 return new List<Row>();
             }

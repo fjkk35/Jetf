@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.AuthorizationForm;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.AuthorizationForm
 {
     public class AuthorizationFormService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public AuthorizationFormService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -119,6 +122,7 @@ namespace Service.Services.AuthorizationForm
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增文件名稱時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -180,6 +184,7 @@ namespace Service.Services.AuthorizationForm
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新文件名稱時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -248,6 +253,7 @@ namespace Service.Services.AuthorizationForm
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

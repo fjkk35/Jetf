@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.Models;
 using Service.Services.ScanCargoCustomerDiff;
 using System;
@@ -8,6 +9,8 @@ namespace JETFTAX.Controllers
 {
     public class ScanCargoCustomerDiffController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ScanCargoCustomerDiffService _service;
 
@@ -40,6 +43,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得作業地區下拉選項時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -66,6 +70,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 msg = ex.Message;
             }
 

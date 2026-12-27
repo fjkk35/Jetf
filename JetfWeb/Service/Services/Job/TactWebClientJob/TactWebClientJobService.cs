@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using HtmlAgilityPack;
 using Service.Services.Job.TactWebClientJob.Model;
 using System;
@@ -15,6 +16,8 @@ namespace Service.Services.Job.TactWebClientJob
 {
     public class TactWebClientJobService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public TactWebClientJobService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -134,6 +137,7 @@ namespace Service.Services.Job.TactWebClientJob
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "登入網站時發生錯誤");
                 return false;
             }
         }
@@ -170,6 +174,7 @@ namespace Service.Services.Job.TactWebClientJob
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢資料時發生錯誤");
                 return $"查詢時發生錯誤: {ex.Message}";
             }
         }

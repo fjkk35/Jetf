@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearance;
@@ -61,6 +62,7 @@ namespace Service.Services.SeaClearance
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增海運通關備註時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class SjlBatchImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SjlBatchImportService _sjlBatchImportService;
 
@@ -88,6 +91,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳捷利托運資料時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -149,6 +153,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SjlBatchImportController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -167,6 +172,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SjlBatchImportController.UpdateTransName 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

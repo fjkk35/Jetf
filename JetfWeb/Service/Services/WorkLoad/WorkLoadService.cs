@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -16,6 +17,8 @@ namespace Service.Services.WorkLoad
 {
     public partial class WorkLoadService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly WorkDayService _workDayService;
         private readonly CustomerService _customerService;
         private readonly IncomeService _incomeService;
@@ -361,6 +364,7 @@ namespace Service.Services.WorkLoad
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
@@ -457,6 +461,7 @@ namespace Service.Services.WorkLoad
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案 海快錯單袋號時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
@@ -515,6 +520,7 @@ namespace Service.Services.WorkLoad
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案 海快艙單號碼時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
@@ -552,6 +558,7 @@ namespace Service.Services.WorkLoad
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得空快錯單袋號時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -608,6 +615,7 @@ namespace Service.Services.WorkLoad
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海快錯單作業時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -638,6 +646,7 @@ namespace Service.Services.WorkLoad
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海快錯單作業-具結-主號訂單明細時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -685,6 +694,7 @@ namespace Service.Services.WorkLoad
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海快錯單作業-倉單筆數時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }

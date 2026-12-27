@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.ShortOverUnload)]
     public class ShortOverUnloadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ShortOverUnloadService _service;
 
@@ -100,6 +103,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "驗證上傳檔案並產生報告時發生錯誤");
                 // 保留服務提供的來源列號或查詢失敗原因，供畫面顯示。
                 return Json(new { status = "error", msg = ex.Message });
             }

@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.Models;
@@ -17,6 +18,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaTaxGUploadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SeaTaxGUploadService _seaTaxGUploadService;
 
@@ -94,6 +97,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳 G 類海運稅金 Excel時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

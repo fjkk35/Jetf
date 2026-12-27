@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.UserMaster;
+﻿using NLog;
+using JETFTAX.Models.UserMaster;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.UserMaster;
@@ -15,6 +16,8 @@ namespace JETFTAX.Controllers
 {
     public class UserMasterController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly UserMasterService _userMasterService;
 
         public UserMasterController(UserMasterService userMasterService)
@@ -43,6 +46,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有會員清單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -67,6 +71,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得單一會員資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -86,6 +91,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得權限群組選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -134,6 +140,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增會員時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -188,6 +195,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改會員時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

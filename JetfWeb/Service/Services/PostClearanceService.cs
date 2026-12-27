@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.POIFS.Storage;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
@@ -20,6 +21,8 @@ namespace Service.Services
 {
     public class PostClearanceService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
 
         IFont fontB;
@@ -257,6 +260,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案 後段報關時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;

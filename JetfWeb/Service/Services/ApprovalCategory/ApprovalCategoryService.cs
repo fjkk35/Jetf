@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.ApprovalCategory;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.ApprovalCategory
 {
     public class ApprovalCategoryService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public ApprovalCategoryService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -119,6 +122,7 @@ namespace Service.Services.ApprovalCategory
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增簽審類別時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -180,6 +184,7 @@ namespace Service.Services.ApprovalCategory
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新簽審類別時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -278,6 +283,7 @@ namespace Service.Services.ApprovalCategory
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除簽審類別時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -320,6 +326,7 @@ namespace Service.Services.ApprovalCategory
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

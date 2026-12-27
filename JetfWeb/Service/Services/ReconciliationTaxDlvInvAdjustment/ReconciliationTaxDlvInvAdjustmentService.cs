@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Extensions;
@@ -17,6 +18,8 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
     /// </summary>
     public sealed class ReconciliationTaxDlvInvAdjustmentService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private static readonly string[] RequiredHeaders =
         {
@@ -94,6 +97,7 @@ namespace Service.Services.ReconciliationTaxDlvInvAdjustment
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳並調整稅金物流貨號時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -19,6 +20,8 @@ namespace Service.Services.DeliveryAssistant
 {
     public class DeliveryAssistantService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const int ExportQueryCommandTimeoutSeconds = 300;
 
         public DeliveryAssistantService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
@@ -249,6 +252,7 @@ namespace Service.Services.DeliveryAssistant
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DeliveryAssistantService.CallUploadOrderInfoApi 發生錯誤");
                 return new DeliveryAssistantApiResult
                 {
                     title = "託運資料",
@@ -323,6 +327,7 @@ namespace Service.Services.DeliveryAssistant
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DeliveryAssistantService.CallEstablishDcShipApi 發生錯誤");
                 return new DeliveryAssistantApiResult
                 {
                     title = "車次",

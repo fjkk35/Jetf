@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.CainiaoFamilyTax;
 using JETFTAX.Models.SevenElevenEtlTax;
@@ -25,6 +26,8 @@ namespace JETFTAX.Controllers
 {
     public class SevenElevenEtlTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -89,6 +92,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SevenElevenEtlTaxController.Download 發生錯誤");
                 msg = ex.Message;
             }
 
@@ -126,6 +130,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SevenElevenEtlTaxController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

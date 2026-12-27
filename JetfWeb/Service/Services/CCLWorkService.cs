@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -17,6 +18,8 @@ namespace Service.Services
 {
     public partial class CCLWorkService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         private readonly ScanCargoCustomerService _scanCargoCustomerService;
         /// <summary>
@@ -352,6 +355,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案 B6F拆袋資料時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
@@ -429,6 +433,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案 B6F拆袋資料時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;

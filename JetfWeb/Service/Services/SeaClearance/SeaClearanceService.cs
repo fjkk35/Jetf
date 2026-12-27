@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using iTextSharp.text;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -315,6 +316,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新入倉與出倉時間時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -464,6 +466,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新欄位的通用方法時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -536,6 +539,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新到港日時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -628,6 +632,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新報關資料到港日時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

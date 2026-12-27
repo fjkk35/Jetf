@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.BusinessRegistryNew;
@@ -17,6 +18,8 @@ namespace JETFTAX.Controllers
 {
     public class ImporterController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ImporterService _importerService;
 
@@ -55,6 +58,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ImporterController.Search 發生錯誤");
                 return Json(new ResponseModel()
                 {
                     msg = ex.Message
@@ -106,6 +110,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ImporterController.ExportExcel 發生錯誤");
                 return Json(new
                 {
                     success = false,

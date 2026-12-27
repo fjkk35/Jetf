@@ -1,4 +1,5 @@
-﻿using Renci.SshNet;
+﻿using NLog;
+using Renci.SshNet;
 using Service.Models;
 using Service.Models.CainiaoHiLifeTax;
 using System;
@@ -16,6 +17,8 @@ namespace Service.Services.CainiaoHiLifeTax
 {
     public class CainiaoHiLifeTaxService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
@@ -156,6 +159,7 @@ namespace Service.Services.CainiaoHiLifeTax
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "新增資料時發生錯誤");
                             resopnseModel.status = Status.error;
                             resopnseModel.msg = ex.Message;
                             //取消寫入

@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.TaxPortalCustomerService;
@@ -11,6 +12,8 @@ namespace JETFTAX.Controllers
 {
     public class TaxPortalCustomerController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private readonly TaxPortalCustomerService _taxPortalCustomerService;
 
@@ -37,6 +40,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.GetCustomerGroups 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -52,6 +56,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.QueryUsers 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -67,6 +72,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.GetUserDetail 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -82,6 +88,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.GeneratePassword 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -98,6 +105,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.CreateUser 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -114,6 +122,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TaxPortalCustomerController.UpdateUser 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

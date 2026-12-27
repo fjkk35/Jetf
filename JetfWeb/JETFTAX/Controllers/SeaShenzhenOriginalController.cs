@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaShenzhenOriginalController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SeaShenzhenOriginalService _seaShenzhenOriginalService;
 
@@ -70,6 +73,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳託運資料時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

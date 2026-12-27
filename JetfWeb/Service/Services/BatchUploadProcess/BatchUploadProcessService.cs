@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
 using Service.Extensions;
@@ -14,6 +15,8 @@ namespace Service.Services.BatchUploadProcess
 {
     public class BatchUploadProcessService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public BatchUploadProcessService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -186,6 +189,7 @@ namespace Service.Services.BatchUploadProcess
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增處置說明時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
 
@@ -242,6 +246,7 @@ namespace Service.Services.BatchUploadProcess
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增結案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

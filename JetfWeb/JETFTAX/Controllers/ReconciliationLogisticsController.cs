@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -21,6 +22,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationLogisticsController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -82,6 +85,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得支援的物流公司選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -110,6 +114,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得物流銷帳狀態下拉選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -129,6 +134,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "分頁查詢物流銷帳紀錄時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -220,6 +226,7 @@ namespace JETFTAX.Controllers
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "上傳物流銷帳檔案時發生錯誤");
                         // Excel 產生失敗不改變原本的銷帳或驗證結果，避免成功資料被誤判為整批失敗。
                         result.FileGuid = null;
                         result.FileName = null;
@@ -234,6 +241,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳物流銷帳檔案時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
             finally
@@ -269,6 +277,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "重新銷帳指定日期區間內查無物流貨號的資料時發生錯誤");
                 return Json(new ResponseModel($"重新銷帳失敗：{ex.GetBaseException().Message}"));
             }
             finally
@@ -335,6 +344,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳物流檔案並產生比對明細 Excel時發生錯誤");
                 return Json(new ResponseModel($"比對明細產生失敗：{ex.GetBaseException().Message}"));
             }
         }

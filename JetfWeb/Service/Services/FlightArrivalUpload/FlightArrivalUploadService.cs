@@ -1,3 +1,4 @@
+using NLog;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Models;
@@ -15,6 +16,8 @@ namespace Service.Services.FlightArrivalUpload
     /// </summary>
     public partial class FlightArrivalUploadService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly JetfDbContext _jetfDb;
 
         /// <summary>
@@ -74,6 +77,7 @@ namespace Service.Services.FlightArrivalUpload
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "先解析及驗證整份檔案時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

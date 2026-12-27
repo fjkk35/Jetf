@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Models.SeaWorkErrorOrderReport;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
@@ -15,6 +16,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderReportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaWorkErrorOrderReportService _seaWorkErrorOrderReportService;
 
@@ -52,6 +55,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaWorkErrorOrderReportController.Download 發生錯誤");
                 msg = ex.Message;
             }
 

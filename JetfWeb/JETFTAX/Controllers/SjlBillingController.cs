@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
 using Service.Services.SjlBilling;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class SjlBillingController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SjlBillingService _sjlBillingService;
 
@@ -52,6 +55,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "下載捷利帳單 Excel時發生錯誤");
                 msg = ex.Message;
             }
 

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.Models;
 using Service.Services;
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
 {
     public class ShenzhenController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly ShenzhenService _shenzhenService;
@@ -60,6 +63,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShenzhenController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

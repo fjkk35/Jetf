@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaUnboxingRecordController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaUnboxingRecordService _seaUnboxingRecordService;
@@ -67,6 +70,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaUnboxingRecordController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaClearanceProcessor;
 using Service.Services.SeaClearanceProcessor.Domain;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceProcessorController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SeaClearanceProcessorService _seaClearanceProcessorService;
 
         public SeaClearanceProcessorController(SeaClearanceProcessorService seaClearanceProcessorService) 
@@ -41,6 +44,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢負責人列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -60,6 +64,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得負責人資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -80,6 +85,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增負責人時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -100,6 +106,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新負責人時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -120,6 +127,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除負責人時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

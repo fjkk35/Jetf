@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Data;
 using Service.Models;
 using Service.Models.Shenzhen;
@@ -16,6 +17,8 @@ namespace Service.Services.SearchCargo
 {
     public class SearchCargoService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private const string AirSource = "Air";
         private const string SeaSource = "Sea";
@@ -391,6 +394,7 @@ namespace Service.Services.SearchCargo
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增處置說明時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -425,6 +429,7 @@ namespace Service.Services.SearchCargo
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "處置說明結案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -459,6 +464,7 @@ namespace Service.Services.SearchCargo
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除處置說明時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -853,8 +859,9 @@ namespace Service.Services.SearchCargo
                     });
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Logger.Error(ex, "新增貨況查詢記錄時發生錯誤");
                 // 記錄LOG失敗不影響主流程
             }
         }

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearance;
@@ -13,6 +14,8 @@ namespace Service.Services.SeaClearance
 {
     public partial class SeaClearanceService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         #region 異常狀態相關方法
 
         /// <summary>
@@ -94,6 +97,7 @@ namespace Service.Services.SeaClearance
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "儲存海運通關異常狀態時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

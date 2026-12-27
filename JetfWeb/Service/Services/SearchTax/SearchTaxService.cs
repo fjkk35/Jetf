@@ -1,4 +1,5 @@
-﻿using Service.Data;
+﻿using NLog;
+using Service.Data;
 using Service.Services.SearchTax.Domain;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,8 @@ namespace Service.Services.SearchTax
     /// </summary>
     public sealed class SearchTaxService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         /// <summary>
@@ -221,8 +224,9 @@ namespace Service.Services.SearchTax
                     new SqlParameter("@UserId", SqlDbType.NVarChar) { Value = (object)_currentUser.UserId ?? DBNull.Value },
                     new SqlParameter("@UserIp", SqlDbType.NVarChar) { Value = (object)clientIp ?? DBNull.Value });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Logger.Error(ex, "寫入貨況查詢紀錄時發生錯誤");
                 // 記錄 LOG 失敗不影響查詢
             }
         }

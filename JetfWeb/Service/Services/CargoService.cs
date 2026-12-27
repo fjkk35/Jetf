@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
@@ -20,6 +21,8 @@ namespace Service.Services
 {
     public partial class CargoService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         private readonly GlobalService _globalService;
         private readonly JetfDbContext _jetfDb;
@@ -62,6 +65,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增貨況查詢記錄時發生錯誤");
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = ex.Message;
                 }
@@ -113,6 +117,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增批量貨況查詢明細表時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -150,6 +155,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得批量貨況查詢明細表時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -246,6 +252,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依日期、客戶、處置類型與結案狀態查詢資料時發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }

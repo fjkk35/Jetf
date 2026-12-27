@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using Microsoft.VisualBasic.FileIO;
 using NPOI.HSSF.UserModel;
 using NPOI.XSSF.UserModel;
@@ -19,6 +20,8 @@ namespace Service.Services.ReconciliationAir
     /// </summary>
     public class ReconciliationAirService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         /// <summary>
@@ -85,6 +88,7 @@ namespace Service.Services.ReconciliationAir
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳空快代收銷帳資料時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

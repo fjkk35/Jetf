@@ -1,4 +1,5 @@
-﻿using HtmlAgilityPack;
+﻿using NLog;
+using HtmlAgilityPack;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -111,6 +112,7 @@ namespace Service.Services.Tact
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "登入 Tact 系統時發生錯誤");
                 return new ResponseModel($"登入錯誤：{ex.Message}");
             }
         }
@@ -150,6 +152,7 @@ namespace Service.Services.Tact
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "查詢 Tact 資料時發生錯誤");
                             results.Add(new TactHwbModel
                             {
                                 TrackingNo = hwbNo,
@@ -163,6 +166,7 @@ namespace Service.Services.Tact
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢 Tact 資料時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }

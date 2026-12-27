@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -18,6 +19,8 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.UploadFlightArrival)]
     public sealed class FlightArrivalUploadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly FlightArrivalUploadService _service;
@@ -74,6 +77,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "保存並匯入 A03、B6F 與班機派件送達資料時發生錯誤");
                 response.IsSuccess = false;
                 response.status = Status.error;
                 response.msg = ex.Message;

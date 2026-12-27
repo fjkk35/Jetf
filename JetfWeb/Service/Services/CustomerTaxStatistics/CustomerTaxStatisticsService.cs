@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -17,6 +18,8 @@ namespace Service.Services.CustomerTaxStatistics
 {
     public class CustomerTaxStatisticsService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public CustomerTaxStatisticsService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -236,6 +239,7 @@ namespace Service.Services.CustomerTaxStatistics
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出客戶稅金結算壓縮檔時發生錯誤");
                 return new CustomerTaxStatisticsExportResult
                 {
                     Success = false,

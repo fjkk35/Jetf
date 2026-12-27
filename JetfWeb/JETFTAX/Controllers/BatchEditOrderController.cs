@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.BatchEditOrder;
 using JETFTAX.Models.WorkLoad;
@@ -21,6 +22,8 @@ namespace JETFTAX.Controllers
 {
     public class BatchEditOrderController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly BatchEditOrderService _batchEditOrderService;
@@ -102,6 +105,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量製單申報資料查詢-上傳檔案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

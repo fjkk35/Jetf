@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
@@ -15,6 +16,8 @@ namespace Service.Services.SeaCustomerShippingDetails
 {
     public class SeaCustomerShippingDetailsService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaCustomerShippingDetailsService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -79,6 +82,7 @@ namespace Service.Services.SeaCustomerShippingDetails
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaCustomerShippingDetailsService.Export 發生錯誤");
                 result.status = Status.error;
                 result.msg = GetInnermostExceptionMessage(ex);
             }

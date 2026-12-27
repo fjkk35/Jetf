@@ -1,3 +1,4 @@
+using NLog;
 using Dapper;
 using Newtonsoft.Json;
 using Service.Extensions;
@@ -17,6 +18,8 @@ namespace Service.Services
     /// </summary>
     public class TaxJobService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string SeaTaxType = "海運";
         private const string AirTaxType = "空運";
         private const string PayObject = "捷丰国际物流股份有限公司";
@@ -279,6 +282,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "呼叫捷利稅金 API時發生錯誤");
                     taxResponse = new TaxResponseModel
                     {
                         FeeMasterId = request.FeeMasterId,

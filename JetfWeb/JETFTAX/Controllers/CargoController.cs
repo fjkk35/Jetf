@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
 using NPOI.SS.UserModel;
@@ -18,6 +19,8 @@ namespace JETFTAX.Controllers
 {
     public class CargoController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -79,6 +82,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "貨況查詢-取得稅金編號Pdf時發生錯誤");
                 return Content(ex.Message);
             }
         }
@@ -157,6 +161,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量貨況查詢蝦皮明細表上傳時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -185,6 +190,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量貨況查詢蝦皮明細表Excel時發生錯誤");
                 msg = ex.Message;
             }
 

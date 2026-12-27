@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class DownloadEtlNewController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly DownloadEtlNewService _downloadEtlNewService;
@@ -56,6 +59,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DownloadEtlNewController.UploadEtl 發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }
@@ -94,6 +98,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DownloadEtlNewController.EtlExcel 發生錯誤");
                 msg = ex.Message;
             }
 
@@ -137,6 +142,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DownloadEtlNewController.EtlSpecialDExcel 發生錯誤");
                 reportResult.msg = ex.Message;
             }
 

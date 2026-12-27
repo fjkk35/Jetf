@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ReconciliationInvoiceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
 
         /// <summary>
@@ -78,6 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳發票 Excel時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }
@@ -122,6 +126,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳發票 Excel 並刪除對應發票資料時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

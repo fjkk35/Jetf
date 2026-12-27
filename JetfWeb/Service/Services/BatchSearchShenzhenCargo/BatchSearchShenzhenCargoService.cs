@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -15,6 +16,8 @@ namespace Service.Services.BatchSearchShenzhenCargo
 {
     public class BatchSearchShenzhenCargoService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public BatchSearchShenzhenCargoService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -85,6 +88,7 @@ namespace Service.Services.BatchSearchShenzhenCargo
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量查詢速派新遞物流貨號時發生錯誤");
                 return new ResponseModel($"查詢失敗：{ex.Message}");
             }
         }

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ShipmentInboundWarehouseCodImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseCodImportService _service;
 
@@ -84,6 +87,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "保存並處理倉庫代收 Excel 檔案時發生錯誤");
                 response.IsSuccess = false;
                 response.status = Status.error;
                 response.msg = ex.Message;

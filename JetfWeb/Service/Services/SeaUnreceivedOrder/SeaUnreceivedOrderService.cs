@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using iTextSharp.text;
 using Newtonsoft.Json;
 using NPOI.SS.Formula.PTG;
@@ -24,6 +25,8 @@ namespace Service.Services.SeaUnreceivedOrder
 {
     public class SeaUnreceivedOrderService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly WorkDayService _workDayService;
 
         public SeaUnreceivedOrderService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, WorkDayService workDayService)
@@ -73,6 +76,7 @@ namespace Service.Services.SeaUnreceivedOrder
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaUnreceivedOrderService.GetExecl 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

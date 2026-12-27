@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models.ErrorOrderSend;
 using Service.Models;
 using System;
@@ -13,6 +14,8 @@ namespace Service.Services.SeaClearanceCustTaxPayment
 {
     public class SeaClearanceCustTaxPaymentService :_BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaClearanceCustTaxPaymentService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -40,6 +43,7 @@ namespace Service.Services.SeaClearanceCustTaxPayment
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -56,6 +60,7 @@ namespace Service.Services.SeaClearanceCustTaxPayment
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaClearanceCustTaxPaymentService.Delete 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

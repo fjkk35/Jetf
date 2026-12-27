@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -15,6 +16,8 @@ namespace Service.Services.SjlBatchImport
 {
     public class SjlBatchImportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public SjlBatchImportService(
@@ -139,6 +142,7 @@ namespace Service.Services.SjlBatchImport
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳多個捷利托運資料 Excel 檔案時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }
@@ -314,6 +318,7 @@ VALUES
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "修改派件公司並寫入歷史資料時發生錯誤");
                         transaction.Rollback();
                         return new ResponseModel($"修改失敗：{ex.Message}");
                     }

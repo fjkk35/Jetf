@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Services.CoupangReportForm;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class CoupangReportFormController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly CoupangReportFormService _coupangReportFormService;
@@ -63,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CoupangReportFormController.Upload 發生錯誤");
                 msg = ex.Message;
                 fileName = string.Empty;
             }

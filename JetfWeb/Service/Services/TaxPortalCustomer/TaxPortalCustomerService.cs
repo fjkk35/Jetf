@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.TaxPortalCustomerService.Domain;
@@ -12,6 +13,8 @@ namespace Service.Services.TaxPortalCustomerService
 {
     public class TaxPortalCustomerService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public TaxPortalCustomerService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -49,6 +52,7 @@ namespace Service.Services.TaxPortalCustomerService
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得可選客戶分組時發生錯誤");
                 return new ResponseModel($"載入客戶資料失敗：{ex.Message}");
             }
         }
@@ -119,6 +123,7 @@ ORDER BY tu.UserName, cs.CustomerType, tc.CustCode";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢帳號列表時發生錯誤");
                 return new ResponseModel($"查詢失敗：{ex.Message}");
             }
         }
@@ -197,6 +202,7 @@ ORDER BY cs.CustomerType, tc.CustCode";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得帳號明細時發生錯誤");
                 return new ResponseModel($"載入明細失敗：{ex.Message}");
             }
         }
@@ -216,6 +222,7 @@ ORDER BY cs.CustomerType, tc.CustCode";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "產生符合規則的密碼時發生錯誤");
                 return new ResponseModel($"產生密碼失敗：{ex.Message}");
             }
         }
@@ -295,6 +302,7 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增帳號與可查詢客戶時發生錯誤");
                 return new ResponseModel($"新增失敗：{ex.Message}");
             }
         }
@@ -384,6 +392,7 @@ SELECT CAST(SCOPE_IDENTITY() AS INT);";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改帳號可查詢客戶、備註與密碼時發生錯誤");
                 return new ResponseModel($"修改失敗：{ex.Message}");
             }
         }

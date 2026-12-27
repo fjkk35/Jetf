@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -19,6 +20,8 @@ namespace Service.Services.SeaTransRecord
 {
     public class SeaTransRecordService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaTransRecordService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -35,6 +38,7 @@ namespace Service.Services.SeaTransRecord
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaTransRecordService.Upload 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

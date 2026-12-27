@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.CustomerTaxSetting;
 using System;
@@ -11,6 +12,8 @@ namespace JETFTAX.Controllers
 {
     public class CustomerTaxSettingController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CustomerTaxSettingService _customerTaxSettingService;
 
         public CustomerTaxSettingController(CustomerTaxSettingService customerTaxSettingService)
@@ -39,6 +42,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得SEA客戶列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -58,6 +62,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有稅金時間時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -77,6 +82,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶稅金時間設定列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -97,6 +103,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得特定客戶的稅金時間設定時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -118,6 +125,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "儲存客戶稅金時間設定時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -138,6 +146,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除客戶稅金時間設定時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

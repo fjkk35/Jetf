@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearanceCustomer;
 using Service.Services.SeaClearanceCustomer;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaClearanceCustomerController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SeaClearanceCustomerService _seaClearanceCustomerService;
 
         public SeaClearanceCustomerController(SeaClearanceCustomerService seaClearanceCustomerService)
@@ -41,6 +44,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有可用的客戶列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -59,6 +63,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得已選擇的客戶列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -78,6 +83,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量新增客戶時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -97,6 +103,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量刪除客戶時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -128,6 +135,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量操作時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

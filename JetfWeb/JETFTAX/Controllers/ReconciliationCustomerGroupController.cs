@@ -1,3 +1,4 @@
+using NLog;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationCustomerGroup;
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationCustomerGroupController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ReconciliationCustomerGroupService _service;
 
         /// <summary>
@@ -49,6 +52,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢代收銷帳客戶群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -68,6 +72,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶群組下拉選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -88,6 +93,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶勾選選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -107,6 +113,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶群組編輯資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -131,6 +138,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增或修改客戶群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -155,6 +163,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除客戶群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

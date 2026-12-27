@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Services.SeaClearanceProcessor.Domain;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.SeaClearanceProcessor
 {
     public class SeaClearanceProcessorService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaClearanceProcessorService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -68,6 +71,7 @@ namespace Service.Services.SeaClearanceProcessor
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢負責人列表時發生錯誤");
                 if (conn.State == System.Data.ConnectionState.Open)
                     conn.Close();
 
@@ -111,6 +115,7 @@ namespace Service.Services.SeaClearanceProcessor
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得負責人資料時發生錯誤");
                 if (conn.State == System.Data.ConnectionState.Open)
                     conn.Close();
 
@@ -181,6 +186,7 @@ namespace Service.Services.SeaClearanceProcessor
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增負責人時發生錯誤");
                 if (conn.State == System.Data.ConnectionState.Open)
                     conn.Close();
 
@@ -282,6 +288,7 @@ namespace Service.Services.SeaClearanceProcessor
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新負責人時發生錯誤");
                 if (conn.State == System.Data.ConnectionState.Open)
                     conn.Close();
 
@@ -316,6 +323,7 @@ namespace Service.Services.SeaClearanceProcessor
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除負責人時發生錯誤");
                 if (conn.State == System.Data.ConnectionState.Open)
                     conn.Close();
 

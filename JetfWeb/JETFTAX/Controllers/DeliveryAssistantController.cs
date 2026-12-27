@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class DeliveryAssistantController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly DeliveryAssistantService _deliveryAssistantService;
 
@@ -42,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得作業地區清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -59,6 +63,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得派件公司清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -81,6 +86,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 return Json(new { success = false, message = ex.Message });
             }
         }
@@ -114,6 +120,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳 Excel 並呼叫外部 API時發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }

@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentInboundReturnImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundReturnImportService _shipmentInboundReturnImportService;
 
@@ -59,6 +62,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundReturnImportController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

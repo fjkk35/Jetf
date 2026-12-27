@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -15,6 +16,8 @@ namespace Service.Services
 {
     public partial class InvoiceService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         private readonly CustomerService _customerService;
         /// <summary>
@@ -194,6 +197,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增開立電子發票作業時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -233,6 +237,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得開立電子發票作業時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }

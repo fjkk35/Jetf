@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Models;
@@ -14,6 +15,8 @@ namespace Service.Services.DownloadSeaNew
 {
     public class DownloadSeaNewService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string SeaSourceType = "2";
         private const int BatchSize = 500;
         private readonly GlobalService _globalService;
@@ -149,6 +152,7 @@ namespace Service.Services.DownloadSeaNew
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海運下載報表資料時發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }

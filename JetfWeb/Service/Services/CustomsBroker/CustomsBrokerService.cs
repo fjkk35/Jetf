@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Extensions;
 using Service.Models;
 using Service.Models.CustomsBroker;
@@ -13,6 +14,8 @@ namespace Service.Services.CustomsBroker
 {
     public class CustomsBrokerService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public CustomsBrokerService(
@@ -139,6 +142,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增報驗公司時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -181,6 +185,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新報驗公司時發生錯誤");
                 response = new ResponseModel(ex.Message);
             }
 
@@ -216,6 +221,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除報驗公司時發生錯誤");
                 response = new ResponseModel(ex.Message);
             }
 
@@ -275,6 +281,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增聯絡人時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -321,6 +328,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新聯絡人時發生錯誤");
                 response = new ResponseModel(ex.Message);
             }
 
@@ -351,6 +359,7 @@ namespace Service.Services.CustomsBroker
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除聯絡人時發生錯誤");
                 response = new ResponseModel(ex.Message);
             }
 

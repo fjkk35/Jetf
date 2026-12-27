@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using System;
 
 namespace Service.Services.SeaClearance
@@ -87,6 +88,7 @@ namespace Service.Services.SeaClearance
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得負責人時發生錯誤");
                 // 記錄錯誤但不影響其他功能
                 return string.Empty;
             }

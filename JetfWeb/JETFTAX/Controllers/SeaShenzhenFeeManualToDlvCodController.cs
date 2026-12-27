@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -17,6 +18,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeManualToDlvCodController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SeaShenzhenFeeManualToDlvCodService _seaShenzhenFeeManualToDlvCodService;
 
@@ -53,6 +56,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依條件查詢人工調整資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -88,6 +92,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeManualToDlvCodController.Upload 發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

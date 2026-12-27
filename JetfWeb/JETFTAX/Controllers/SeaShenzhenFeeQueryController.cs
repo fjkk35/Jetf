@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Extensions;
@@ -15,6 +16,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeQueryController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeQueryService _seaShenzhenFeeQueryService;
 
@@ -45,6 +48,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeQueryController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -72,6 +76,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeQueryController.ExportExcel 發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

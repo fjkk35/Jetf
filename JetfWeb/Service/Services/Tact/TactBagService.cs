@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -14,6 +15,8 @@ namespace Service.Services.Tact
 {
     public partial class TactService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// 併袋號查詢
         /// </summary>
@@ -49,6 +52,7 @@ namespace Service.Services.Tact
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "併袋號查詢時發生錯誤");
                             results.Add(new TactBagNoModel
                             {
                                 BagNumber = bagNo,
@@ -62,6 +66,7 @@ namespace Service.Services.Tact
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "併袋號查詢時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }

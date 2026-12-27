@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.WorkDayArea.Domain;
@@ -13,6 +14,8 @@ namespace Service.Services.WorkDayArea
 {
     public class WorkDayAreaService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public WorkDayAreaService(
@@ -41,6 +44,7 @@ namespace Service.Services.WorkDayArea
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有作業地區列表時發生錯誤");
                 return new ResponseModel($"查詢作業地區失敗：{ex.Message}");
             }
         }
@@ -130,6 +134,7 @@ namespace Service.Services.WorkDayArea
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢工作天資料時發生錯誤");
                 return new ResponseModel($"查詢工作天資料失敗：{ex.Message}");
             }
         }
@@ -221,6 +226,7 @@ namespace Service.Services.WorkDayArea
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新工作天類型時發生錯誤");
                 return new ResponseModel($"更新工作天類型失敗：{ex.Message}");
             }
         }

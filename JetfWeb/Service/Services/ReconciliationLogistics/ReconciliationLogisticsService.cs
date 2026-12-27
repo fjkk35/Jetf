@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Microsoft.VisualBasic.FileIO;
 using Service.Data;
@@ -22,6 +23,8 @@ namespace Service.Services.ReconciliationLogistics
     /// </summary>
     public sealed class ReconciliationLogisticsService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private static readonly string[] HctCollectionHeaders =
         {
@@ -273,6 +276,7 @@ namespace Service.Services.ReconciliationLogistics
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳物流銷帳檔案時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.GetBaseException().Message}");
             }
         }
@@ -385,6 +389,7 @@ namespace Service.Services.ReconciliationLogistics
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "重新比對指定日期區間內查無物流貨號的銷帳資料時發生錯誤");
                 return new ResponseModel($"重新銷帳失敗：{ex.GetBaseException().Message}");
             }
         }

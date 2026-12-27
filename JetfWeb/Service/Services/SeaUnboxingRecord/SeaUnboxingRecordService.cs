@@ -1,4 +1,5 @@
-﻿using Service.Models.Shenzhen;
+﻿using NLog;
+using Service.Models.Shenzhen;
 using Service.Models;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,8 @@ namespace Service.Services.SeaUnboxingRecord
 {
     public class SeaUnboxingRecordService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaUnboxingRecordService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -52,6 +55,7 @@ namespace Service.Services.SeaUnboxingRecord
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaUnboxingRecordService.Upload 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

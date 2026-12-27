@@ -1,4 +1,5 @@
-﻿using JETFTAX.Extensions;
+﻿using NLog;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Services.SearchTax;
 using System;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class SearchTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SearchTaxService _searchTaxService;
 
         /// <summary>
@@ -46,6 +49,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依物流貨號、分提單號或袋號查詢費用主檔時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -64,6 +68,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得物流貨號的費用明細與配送進度時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -82,6 +87,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得物流貨號的貨況查詢紀錄時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }

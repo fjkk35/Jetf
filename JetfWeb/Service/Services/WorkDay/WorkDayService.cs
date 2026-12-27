@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Models.WorkDay;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.WorkDay
 {
     public class WorkDayService :_BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public WorkDayService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -77,6 +80,7 @@ namespace Service.Services.WorkDay
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改日期類別時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

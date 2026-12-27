@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Models.CCLWork;
 using JETFTAX.Models.TransferBagReport;
 using NPOI.SS.UserModel;
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
 {
     public class TransferBagReportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly TransferBagReportService _transferBagReportService;
 
@@ -51,6 +54,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "TransferBagReportController.Excel 發生錯誤");
                 msg = ex.Message;
             }
            

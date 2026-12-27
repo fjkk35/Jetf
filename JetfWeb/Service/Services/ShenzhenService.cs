@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -16,6 +17,8 @@ namespace Service.Services
 {
     public class ShenzhenService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         public ShenzhenService(SqlConnection connection)
         {
@@ -90,6 +93,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "ShenzhenService.InsertShenzhenCargo 發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入

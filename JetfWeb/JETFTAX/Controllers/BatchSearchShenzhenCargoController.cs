@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.BatchSearchShenzhenCargo;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class BatchSearchShenzhenCargoController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly BatchSearchShenzhenCargoService _batchSearchShenzhenCargoService;
 
@@ -46,6 +49,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢速派新遞物流貨號時發生錯誤");
                 return Json(new ResponseModel($"查詢失敗：{ex.Message}"));
             }
         }
@@ -69,6 +73,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 return Json(new ResponseModel($"匯出失敗：{ex.Message}"));
             }
         }

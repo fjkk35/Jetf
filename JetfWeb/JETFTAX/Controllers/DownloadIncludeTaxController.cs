@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Models;
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class DownloadIncludeTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DownloadIncludeTaxService _service;
 
@@ -59,6 +62,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出稅金總表及明細表 Excel時發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

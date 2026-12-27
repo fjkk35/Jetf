@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
@@ -19,6 +20,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundProcessStageController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundProcessStageService _service;
 
@@ -48,6 +51,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundProcessStageController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -113,6 +117,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundProcessStageController.GetDetailById 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -130,6 +135,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundProcessStageController.GetAmountDetailByTrackingNo 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -153,6 +159,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundProcessStageController.SaveProcess 發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -190,6 +197,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundProcessStageController.BatchUploadReturnReason 發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

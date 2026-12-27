@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using NLog;
+using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,6 +13,8 @@ namespace Service.Services
 {
     public class EtlMergeBagNoService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
@@ -132,6 +135,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "寫入上傳檔案時發生錯誤");
                         tran.Rollback();
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;

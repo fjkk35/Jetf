@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Services.UserMaster.Domain;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.UserMaster
 {
     public class UserMasterService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public UserMasterService(
@@ -284,6 +287,7 @@ namespace Service.Services.UserMaster
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增會員時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
             finally
@@ -427,6 +431,7 @@ namespace Service.Services.UserMaster
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新會員時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
             finally

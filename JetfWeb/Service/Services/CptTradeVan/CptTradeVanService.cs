@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Newtonsoft.Json;
 using NPOI.POIFS.Crypt.Dsig;
 using NPOI.SS.UserModel;
@@ -26,6 +27,8 @@ namespace Service.Services
 {
     public class CptTradeVanService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CptPortalApi _cptPortalApi;
 
         public CptTradeVanService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, CptPortalApi cptPortalApi)
@@ -130,6 +133,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CptTradeVanService.UploadAsync 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -506,6 +510,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增上傳海運主號時發生錯誤");
                     tran.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -555,6 +560,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增Gb378結果時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -1832,6 +1838,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除海運主號時發生錯誤");
                     tran.Rollback();
                     return new ResponseModel(ex.Message);
                 }

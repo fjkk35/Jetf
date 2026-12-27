@@ -1,4 +1,5 @@
-﻿using NPOI.SS.Formula.Functions;
+﻿using NLog;
+using NPOI.SS.Formula.Functions;
 using NPOI.SS.UserModel;
 using NPOI.Util;
 using NPOI.XSSF.UserModel;
@@ -19,6 +20,8 @@ namespace Service.Services.EtlClearanceDetails
 {
     public class EtlClearanceDetailsService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public EtlClearanceDetailsService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -831,6 +834,7 @@ namespace Service.Services.EtlClearanceDetails
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增空快清關明細表時發生錯誤");
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = ex.Message;
                 }

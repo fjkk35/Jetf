@@ -185,6 +185,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得 Ezway 頁面初始化狀態時發生錯誤");
                 return new ResponseModel($"Ezway 初始化失敗：{ex.Message}");
             }
         }
@@ -231,6 +232,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "啟用指定的已登入 Ezway 帳號時發生錯誤");
                 return new ResponseModel($"切換 Ezway 帳號失敗：{ex.Message}");
             }
         }
@@ -246,6 +248,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刷新登入驗證碼時發生錯誤");
                 return new ResponseModel($"刷新登入驗證碼失敗：{ex.Message}");
             }
         }
@@ -280,6 +283,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "清除目前 Ezway 登入 session時發生錯誤");
                 return new ResponseModel($"Ezway 登出失敗：{ex.Message}");
             }
         }
@@ -380,6 +384,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "執行 Ezway 業者登入時發生錯誤");
                 return new ResponseModel($"Ezway 登入失敗：{ex.Message}");
             }
         }
@@ -400,6 +405,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得查詢階段的驗證碼狀態時發生錯誤");
                 return new ResponseModel($"取得查詢驗證碼失敗：{ex.Message}");
             }
         }
@@ -446,6 +452,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得 Ezway 海運簡易查詢的報關業者與集運商下拉資料時發生錯誤");
                 return new ResponseModel($"取得 Ezway 海運查詢下拉失敗：{ex.Message}");
             }
         }
@@ -519,6 +526,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "執行單筆分提單查詢時發生錯誤");
                 return new ResponseModel($"Ezway 查詢失敗：{ex.Message}");
             }
         }
@@ -583,6 +591,7 @@ namespace Service.Services.Ezway
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "執行整批 Excel 查詢時發生錯誤");
                 return new ResponseModel($"Ezway 整批查詢失敗：{ex.Message}");
             }
         }

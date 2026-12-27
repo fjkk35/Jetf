@@ -1,3 +1,4 @@
+using NLog;
 using Renci.SshNet;
 using System;
 using System.Collections.Generic;
@@ -11,6 +12,8 @@ namespace Service.Services.ShipmentInboundCommon
     /// </summary>
     public class ShipmentInboundExceptionImageStorageService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string DefaultSftpUserName = "USER_L1";
         private const string DefaultSftpPassword = "q'c2T^ZV";
 
@@ -98,16 +101,18 @@ namespace Service.Services.ShipmentInboundCommon
                                     }
                                 }
                             }
-                            catch
+                            catch (Exception ex)
                             {
+                                Logger.Error(ex, "ShipmentInboundExceptionImageStorageService.ReadAllBytes 發生錯誤");
                             }
                         }
 
                         client.Disconnect();
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Logger.Error(ex, "ShipmentInboundExceptionImageStorageService.ReadAllBytes 發生錯誤");
                 }
             }
         }
@@ -159,8 +164,9 @@ namespace Service.Services.ShipmentInboundCommon
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundExceptionImageStorageService.ReadSftpBytes 發生錯誤");
                 return null;
             }
         }

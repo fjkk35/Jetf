@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Newtonsoft.Json;
 using NPOI.OpenXmlFormats.Dml.Chart;
 using NPOI.SS.Formula.Functions;
@@ -23,6 +24,8 @@ namespace Service.Services.SeaWorkErrorOrderReport
 {
     public class SeaWorkErrorOrderReportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly WorkDayService _workDayService;
 
         IFont fontB;
@@ -725,8 +728,9 @@ GROUP BY MAIN_NUMBER";
                         }
                     }
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    Logger.Error(ex, "取得需預委任筆數時發生錯誤");
                     // 記錄錯誤但繼續處理其他主號
                     // 可以根據需求決定是否要記錄錯誤
                 }

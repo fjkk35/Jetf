@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaCustomerShippingDetailsController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly SeaCustomerShippingDetailsService _seaCustomerShippingDetailsService;
@@ -106,6 +109,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaCustomerShippingDetailsController.DownloadExcel 發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

@@ -1,3 +1,4 @@
+using NLog;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Services.SeaShenzhenOriginal;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenOriginalQueryController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SeaShenzhenOriginalService _seaShenzhenOriginalService;
 
         public SeaShenzhenOriginalQueryController(SeaShenzhenOriginalService seaShenzhenOriginalService)
@@ -43,6 +46,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenOriginalQueryController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -66,6 +70,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得託運資料傳送新竹物流的紀錄時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message

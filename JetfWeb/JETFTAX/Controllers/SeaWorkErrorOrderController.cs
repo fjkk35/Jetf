@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.SeaWorkErrorOrder;
 using JETFTAX.Models.WorkLoad;
@@ -19,6 +20,8 @@ namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaWorkErrorOrderService _seaWorkErrorOrderService;
@@ -78,6 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳海快錯單袋號時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

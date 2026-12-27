@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.CCLWork;
 using JETFTAX.Models.EtlClearanceDetails;
@@ -20,6 +21,8 @@ namespace JETFTAX.Controllers
 {
     public class CCLWorkController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -87,6 +90,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "空快清關主號明細表-Excel時發生錯誤");
                 msg = ex.Message;
             }
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
@@ -148,6 +152,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳拆袋資料-檔案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -197,6 +202,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "已拆袋明細表-Excel時發生錯誤");
                 msg = ex.Message;
             }
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
@@ -245,6 +251,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "拆袋作業明細表-Excel時發生錯誤");
                 msg = ex.Message;
             }
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
@@ -323,6 +330,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "掃貨上車交接派件公司明細表-Excel時發生錯誤");
                 msg = ex.Message;
             }
            

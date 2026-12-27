@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.WorkDayArea;
 using Service.Services.WorkDayArea.Domain;
@@ -12,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class WorkDayAreaController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly WorkDayAreaService _workDayAreaService;
 
         public WorkDayAreaController(WorkDayAreaService workDayAreaService)
@@ -40,6 +43,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得作業地區列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -57,6 +61,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢工作天資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -75,6 +80,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新工作天類型時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

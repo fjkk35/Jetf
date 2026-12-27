@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
@@ -13,6 +14,8 @@ namespace Service.Services.AuthorityGroup
 {
     public class AuthorityGroupService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public AuthorityGroupService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -191,6 +194,7 @@ namespace Service.Services.AuthorityGroup
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增權限群組時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
             finally
@@ -286,6 +290,7 @@ namespace Service.Services.AuthorityGroup
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新權限群組時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
             finally
@@ -335,6 +340,7 @@ namespace Service.Services.AuthorityGroup
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除權限群組時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
             finally

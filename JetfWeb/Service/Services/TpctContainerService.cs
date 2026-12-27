@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models.TpctContainer;
@@ -14,6 +15,8 @@ namespace Service.Services
 {
     public class TpctContainerService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// 查詢資料
         /// </summary>
@@ -162,6 +165,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "主號時發生錯誤");
                 result.msg = ex.Message;
             }
 

@@ -1,3 +1,4 @@
+using NLog;
 using Dapper;
 using Service.EnumTax;
 using Service.Models;
@@ -15,6 +16,8 @@ namespace Service.Services.SjlTaxResponse
     /// </summary>
     public class SjlTaxResponseService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private const string SeaTaxType = "海運";
         private const string AirTaxType = "空運";
@@ -126,6 +129,7 @@ namespace Service.Services.SjlTaxResponse
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依物流貨號手動回傳捷利稅金時發生錯誤");
                 return new ResponseModel($"捷利稅金回傳失敗：{ex.Message}");
             }
         }

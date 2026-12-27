@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Helpers;
 using Service.Models;
 using Service.Models.AuthorizationForm;
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
 {
     public class AuthorizationFormController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly AuthorizationFormService _authorizationFormService;
 
         public AuthorizationFormController(AuthorizationFormService authorizationFormService)
@@ -44,6 +47,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有文件名稱時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -63,6 +67,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得文件名稱時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -86,6 +91,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增文件名稱時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -109,6 +115,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新文件名稱時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -132,6 +139,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
