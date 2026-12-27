@@ -24,7 +24,8 @@
         search_schema: '尋找資料位置',
         get_table_schema: '確認資料內容',
         get_object_definition: '確認系統處理邏輯',
-        run_select_query: '查詢資料'
+        run_select_query: '查詢資料',
+        search_system_log: '查詢系統紀錄'
     };
 
     var root = document.getElementById('aiAssistant');

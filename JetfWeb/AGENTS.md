@@ -17,6 +17,15 @@
 - 新增或調整排程只改 `App_Start/HangfireJobs.cs`。
 - 前端網址用 `Router.action('Controller', 'Action')` 組成，不要寫死 `/Controller/Action`，網站放在子目錄時才不會失效。
 
+## 紀錄檔（LOG）
+
+- 每個 `catch` 沒有往外丟時，第一行寫 `Logger.Error(ex, "上傳海運稅金時發生錯誤");`，用中文說明正在做什麼；會往外丟的不寫，由最外層記錄，避免重複。`Logger` 為 `private static readonly Logger Logger = LogManager.GetCurrentClassLogger();`。
+  - 預期中的情況可以不寫，例如檢查未通過、登入逾時、檔案不存在、版本衝突；在 `catch` 內註解原因。
+  - 訊息不要放姓名、電話、地址、密碼或金鑰。
+- 除了原本的文字檔，操作、登入、排程、警告與錯誤也會寫成 `Log/日期/日期_System.jsonl`（每行一筆 JSON），供有 `AiAssistantLog` 權限的帳號透過 AI 助手查詢。所有 LOG 保留 30 天（`SystemLogOptions.KeepDays`），網站啟動時清除更早的資料夾。排程執行期間的錯誤寫在 `Log/日期/Error/日期_Job.log`，寫法相同，由 `NLog.config` 分檔。欄位見 `Service/Models/SystemLog/SystemLogEntry.cs`。
+- 參數名稱含 `password`、`token`、`secret`、`captcha` 等字，或為 `sign`、`AcctPw`、`UserPd` 時自動記成 `***`（`Service/Services/SystemLog/LogMasking.cs`）。名稱看不出來的密碼、驗證碼、金鑰，要加上 `[LogMask]`。
+- 新增查詢參數時，確定不是個資的（日期、客戶代號、單號、狀態）加入 `SystemLogParameters.PublicNames`，AI 才看得到內容；沒有加入的只會告訴 AI「有填寫」。
+
 ## 測試
 
 測試專案在 `Tests/`，和正式程式分開：`Tests/Service.Tests` 測商業邏輯，`Tests/JETFTAX.Tests` 測網站端（JSON、登入、權限、路由、依賴注入）。涵蓋範圍與工具說明見 `Tests/README.md`。

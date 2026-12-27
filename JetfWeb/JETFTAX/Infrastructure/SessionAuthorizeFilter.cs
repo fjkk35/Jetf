@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Service.Models.SystemLog;
 
 namespace JETFTAX.Infrastructure
 {
@@ -25,6 +26,7 @@ namespace JETFTAX.Infrastructure
         /// <summary>頁面要求導向登入頁；AJAX 要求回傳 401 與登入網址，由前端導向。</summary>
         public static ActionResult CreateLoginRequiredResult(AuthorizationFilterContext filterContext)
         {
+            RequestLogContext.SetOutcome(filterContext.HttpContext, SystemLogResults.NotSignedIn);
             var request = filterContext.HttpContext.Request;
             var loginUrl = $"{request.PathBase}{LoginPath}";
             if (!request.IsAjaxRequest())

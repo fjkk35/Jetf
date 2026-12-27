@@ -1,7 +1,11 @@
 using JETFTAX.Extensions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
 using NLog;
+using Service.Models.SystemLog;
+using Service.Services.SystemLog;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,6 +42,8 @@ namespace JETFTAX.Infrastructure
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             LogRequest(filterContext, "Request_End");
+            var failure = RequestLogContext.FindFailure(filterContext.Result);
+            if (failure != null) RequestLogContext.SetOutcome(filterContext.HttpContext, SystemLogResults.Failed, failure);
             base.OnActionExecuted(filterContext);
         }
 
@@ -76,7 +82,9 @@ namespace JETFTAX.Infrastructure
                 return;
             }
 
-            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(filterContext.ActionArguments);
+            var parameters = SanitizeParameters(filterContext);
+            RequestLogContext.SetParameters(filterContext.HttpContext, parameters);
+            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(parameters);
         }
 
         private static void CacheRequestStartTime(ActionExecutingContext filterContext)
@@ -106,17 +114,22 @@ namespace JETFTAX.Infrastructure
             return string.Empty;
         }
 
-        private static string BuildParameterText(IDictionary<string, object> actionParameters)
+        /// <summary>整理要記錄的參數；密碼、金鑰、驗證碼、簽章與標示 LogMask 的內容改成 ***。</summary>
+        private static Dictionary<string, object> SanitizeParameters(ActionExecutingContext filterContext)
         {
-            if (actionParameters == null || actionParameters.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            var payload = actionParameters
+            var masked = (filterContext.ActionDescriptor?.Parameters ?? Array.Empty<ParameterDescriptor>()).OfType<ControllerParameterDescriptor>()
+                .Where(parameter => parameter.ParameterInfo.IsDefined(typeof(LogMaskAttribute), false))
+                .Select(parameter => parameter.Name)
+                .ToList();
+            return filterContext.ActionArguments
                 .Where(parameter => parameter.Value != null)
-                .ToDictionary(parameter => parameter.Key, parameter => SanitizeValue(parameter.Value, 0));
+                .ToDictionary(parameter => parameter.Key, parameter => masked.Contains(parameter.Key) || LogMasking.IsSecret(parameter.Key)
+                    ? LogMasking.Secret
+                    : SanitizeValue(parameter.Value, 0));
+        }
 
+        private static string BuildParameterText(Dictionary<string, object> payload)
+        {
             if (payload.Count == 0)
             {
                 return string.Empty;
@@ -128,6 +141,7 @@ namespace JETFTAX.Infrastructure
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "RequestTraceFilter.BuildParameterText 發生錯誤");
                 return $" | Params=<serialize failed: {ex.GetType().Name}: {ex.Message}>";
             }
         }
@@ -185,7 +199,8 @@ namespace JETFTAX.Infrastructure
                             propertyValue = null;
                         }
 
-                        return SanitizeValue(propertyValue, depth + 1);
+                        var isSecret = LogMasking.IsSecret(property.Name) || property.IsDefined(typeof(LogMaskAttribute), true);
+                        return isSecret && !string.IsNullOrEmpty(propertyValue?.ToString()) ? LogMasking.Secret : SanitizeValue(propertyValue, depth + 1);
                     });
         }
 

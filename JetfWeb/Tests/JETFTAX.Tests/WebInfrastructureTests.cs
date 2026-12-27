@@ -18,6 +18,7 @@ using Xunit;
 namespace JETFTAX.Tests
 {
     /// <summary>驗證碼、要求紀錄、共用回應格式與 Log 清理。</summary>
+    [Collection("NLog")]
     public sealed class WebInfrastructureTests
     {
         [Fact]
@@ -60,18 +61,18 @@ namespace JETFTAX.Tests
         }
 
         [Fact]
-        public void 只清除超過七天的日期資料夾()
+        public void 只清除超過三十天的日期資料夾()
         {
             var root = Path.Combine(Path.GetTempPath(), $"jetf-log-{Guid.NewGuid():N}");
             LogFolderCleaner.Clean(root, new DateTime(2026, 1, 10));
             try
             {
-                foreach (var name in new[] { "2026-01-02", "2026-01-03", "2026-01-10", "其他" })
+                foreach (var name in new[] { "2025-12-10", "2025-12-11", "2026-01-10", "其他" })
                     Directory.CreateDirectory(Path.Combine(root, name));
 
                 LogFolderCleaner.Clean(root, new DateTime(2026, 1, 10));
 
-                Assert.Equal(new[] { "2026-01-03", "2026-01-10", "其他" }, Directory.GetDirectories(root).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal));
+                Assert.Equal(new[] { "2025-12-11", "2026-01-10", "其他" }, Directory.GetDirectories(root).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal));
             }
             finally
             {

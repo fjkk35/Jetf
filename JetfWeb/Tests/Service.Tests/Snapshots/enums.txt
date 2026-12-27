@@ -120,6 +120,7 @@ SeaShenzhenPalletDeliveryQuery=117|
 SeaShenzhenCodAdjustment=118|
 SeaShenzhenClearanceDate=119|
 AiAssistant=120|
+AiAssistantLog=121|
 [Service.EnumTax.AuthorityPartner]
 Tax=0|稅金操作
 SeaShenzhen=1|新遞

@@ -1,4 +1,6 @@
-﻿using JETFTAX.Models;
+﻿using NLog;
+using JETFTAX.Infrastructure;
+using JETFTAX.Models;
 using JETFTAX.Models.LineLogin;
 using Newtonsoft.Json;
 using Service.Models;
@@ -18,6 +20,8 @@ namespace JETFTAX.Controllers
 {
     public class LineLoginController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly LineLoginService _lineLoginService;
 
         public LineLoginController(LineLoginService lineLoginService)
@@ -35,7 +39,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [AllowAnonymous]
         [HttpGet]
-        public ActionResult PhoneBind(string code, string state)
+        public ActionResult PhoneBind([LogMask] string code, string state)
         {
             var tokenAsync = _lineLoginService.GetAccessToken(code);
 
@@ -69,6 +73,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "LineLoginController.PhoneBind 發生錯誤");
                 return Json(new ResponseModel("綁定手機失敗，請聯絡客服"));
             }
         }

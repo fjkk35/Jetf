@@ -613,5 +613,10 @@ namespace Service.EnumTax
         /// AI 助手
         /// </summary>
         AiAssistant,
+
+        /// <summary>
+        /// AI 助手查詢系統紀錄
+        /// </summary>
+        AiAssistantLog,
     }
 }

@@ -16,6 +16,8 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.WebEncoders;
 using NLog.Extensions.Logging;
+using Service.Models.SystemLog;
+using Service.Services.SystemLog;
 using System;
 using System.IO;
 using System.Text;
@@ -40,13 +42,18 @@ namespace JETFTAX
             "Production";
 #endif
 
+        /// <summary>紀錄檔的根目錄，和 NLog.config 的 ${basedir}/Log 相同。</summary>
+        internal static readonly string LogDirectory = Path.Combine(AppContext.BaseDirectory, "Log");
+
         private const int MaxRequestBytes = 100 * 1024 * 1024;
 
         public static void Main(string[] args)
         {
-            LogFolderCleaner.Clean(Path.Combine(AppContext.BaseDirectory, "Log"), DateTime.Today);
+            LogFolderCleaner.Clean(LogDirectory, DateTime.Today);
             using var app = Build(args);
             if (JetfSettings.HangfireEnabled) HangfireJobs.Register(app.Services.GetRequiredService<IRecurringJobManager>());
+            app.Lifetime.ApplicationStarted.Register(() => SystemLogWriter.Write(new SystemLogEntry { Type = SystemLogTypes.Site, Message = "網站啟動" }));
+            app.Lifetime.ApplicationStopping.Register(() => SystemLogWriter.Write(new SystemLogEntry { Type = SystemLogTypes.Site, Message = "網站停止" }));
             app.Run();
         }
 
@@ -130,7 +137,7 @@ namespace JETFTAX
 
             if (JetfSettings.HangfireEnabled)
             {
-                services.AddHangfire(configuration => configuration.UseSqlServerStorage(JetfSettings.HangfireConnection));
+                services.AddHangfire(configuration => configuration.UseSqlServerStorage(JetfSettings.HangfireConnection).UseFilter(new JobLogFilter()));
                 services.AddHangfireServer();
             }
         }

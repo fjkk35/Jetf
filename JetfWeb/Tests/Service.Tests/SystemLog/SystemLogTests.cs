@@ -1,0 +1,183 @@
+﻿using NLog;
+using Service.Models.SystemLog;
+using Service.Services.SystemLog;
+using Service.Tests.Support;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace Service.Tests.SystemLog
+{
+    /// <summary>系統紀錄的遮蔽、格式與查詢。</summary>
+    public sealed class SystemLogTests
+    {
+        [Theory]
+        [InlineData("password", true)]
+        [InlineData("Password", true)]
+        [InlineData("NewPassword", true)]
+        [InlineData("AcctPw", true)]
+        [InlineData("UserPd", true)]
+        [InlineData("sign", true)]
+        [InlineData("CaptchaCode", true)]
+        [InlineData("AccountSessionKey", true)]
+        [InlineData("Token", true)]
+        [InlineData("SignOutDateStart", false)]
+        [InlineData("SignInTime", false)]
+        [InlineData("CustCode", false)]
+        [InlineData("code", false)]
+        [InlineData(null, false)]
+        public void 依名稱判斷是否為密碼或簽章(string name, bool expected) => Assert.Equal(expected, LogMasking.IsSecret(name));
+
+        [Theory]
+        [InlineData("Data Source=db;User ID=sa;Password=p@ss w;Timeout=5", "Data Source=db;User ID=***;Password=*** w;Timeout=5")]
+        [InlineData("Authorization: Bearer abc.def-1", "Authorization: Bearer ***")]
+        [InlineData("https://api.telegram.org/bot123:AbC-d_e/sendMessage", "https://api.telegram.org/bot***/sendMessage")]
+        [InlineData("證號 A100000000 電話 0900-000-000、(02)0000-0000", "證號 [個資] 電話 [個資]、[個資]")]
+        [InlineData("String or binary data would be truncated in table 't', column 'c'. Truncated value: '測試地址'.", "String or binary data would be truncated in table 't', column 'c'. Truncated value: [個資].")]
+        [InlineData("單號 109000000001 不存在", "單號 109000000001 不存在")]
+        [InlineData(" ", null)]
+        public void 遮蔽訊息內的密碼與個資(string text, string expected) => Assert.Equal(expected, LogMasking.MaskText(text, 500));
+
+        [Fact]
+        public void 過長的訊息會截斷() => Assert.Equal("12345…", LogMasking.MaskText("1234567890", 5));
+
+        [Fact]
+        public void 不在允許清單的參數不提供給AI()
+        {
+            var parameters = SystemLogParameters.Build(new Dictionary<string, object>
+            {
+                ["request"] = new Dictionary<string, object>
+                {
+                    ["StartDate"] = new DateTime(2026, 12, 1), ["CustCode"] = "CN00102", ["Recipient"] = "測試姓名", ["Remark"] = "", ["Empty"] = null,
+                    ["IsSend"] = true, ["Page"] = 2, ["Tel"] = 27000000L, ["Password"] = "***"
+                },
+                ["TrackingNoList"] = Enumerable.Range(1, 7).Select(number => (object)$"T{number}").ToList()
+            });
+
+            Assert.Equal("StartDate=2026-12-01; CustCode=CN00102; Recipient=（有填寫，內容不提供）; IsSend=true; Page=2; Tel=（有填寫，內容不提供）; Password=***; TrackingNoList筆數=7; TrackingNoList=T1; TrackingNoList=T2; TrackingNoList=T3; TrackingNoList=T4; TrackingNoList=T5",
+                SystemLogParameters.DescribeForAi(parameters, out var hidden));
+            Assert.True(hidden);
+            Assert.Contains("Recipient=測試姓名", SystemLogParameters.Describe(parameters));
+            Assert.Equal(string.Empty, SystemLogParameters.DescribeForAi(null, out hidden));
+            Assert.False(hidden);
+        }
+
+        [Fact]
+        public void 參數限制長度()
+        {
+            Assert.Null(SystemLogParameters.Build(new Dictionary<string, object>()));
+            Assert.Equal($"{new string('A', 200)}…（共 300 字）", (string)SystemLogParameters.Build(new Dictionary<string, object> { ["text"] = new string('A', 300) })["text"]);
+
+            var many = Enumerable.Range(1, 60).ToDictionary(number => $"F{number}", _ => (object)new string('A', 100));
+            Assert.StartsWith("F1、F2、", (string)SystemLogParameters.Build(many)["欄位過多"]);
+        }
+
+        [Fact]
+        public async Task 錯誤紀錄包含最內層原因與發生位置()
+        {
+            var scope = new SystemLogScope { User = "tester", Path = "/A/B" };
+            var error = await Assert.ThrowsAsync<ApplicationException>(ThrowAsync);
+
+            var entry = SystemLogLayoutRenderer.Create(LogEventInfo.Create(LogLevel.Error, "Service.Services.DemoService", error, null, "查詢時發生錯誤"), scope);
+
+            Assert.Equal(("log", "Error", "tester", "/A/B", "DemoService", "查詢時發生錯誤"), (entry.Type, entry.Level, entry.User, entry.Path, entry.Source, entry.Message));
+            Assert.Equal(("InvalidOperationException", "原因 [個資]", "SystemLogTests.ThrowAsync"), (entry.ErrorType, entry.Error, entry.At));
+            Assert.Equal((scope.RequestId, 1), (entry.RequestId, scope.ErrorCount));
+
+            var json = SystemLogWriter.ToJson(entry);
+            Assert.DoesNotContain("\n", json);
+            Assert.Contains("\"message\":\"查詢時發生錯誤\"", json);
+            Assert.DoesNotContain("params", json);
+        }
+
+        [Fact]
+        public void 連線錯誤保留有說明的例外()
+        {
+            var error = new Exception("外層", new System.Net.Http.HttpRequestException("無法連線到 example.test", new System.Net.Sockets.SocketException(10061)));
+
+            var entry = SystemLogLayoutRenderer.Create(LogEventInfo.Create(LogLevel.Error, "Demo", error, null, "失敗"), null);
+
+            Assert.Equal(("HttpRequestException", "無法連線到 example.test"), (entry.ErrorType, entry.Error));
+        }
+
+        [Fact]
+        public void 依條件查詢並略過不完整的行()
+        {
+            using var directory = new TemporaryDirectory();
+            WriteDay(directory, "2026-12-26", new SystemLogEntry { Time = "2026-12-26 23:59:59.999", Type = "request", User = "amy", Path = "/Old/Index" });
+            var path = WriteDay(directory, "2026-12-27",
+                new SystemLogEntry { Time = "2026-12-27 08:00:00.000", Level = "Info", Type = "login", User = "amy", Result = "失敗", Message = "驗證碼錯誤" },
+                new SystemLogEntry { Time = "2026-12-27 09:00:00.000", Level = "Info", Type = "request", User = "Amy", Path = "/SeaTax/Upload", CostMs = 5000, RequestId = "r1" },
+                new SystemLogEntry { Time = "2026-12-27 09:00:01.000", Level = "Fatal", Type = "log", User = "bob", Path = "/SeaTax/Upload", RequestId = "r1" });
+            File.AppendAllText(path, "{\"time\":\"2026-12-27 10:00:00.000\",\"ty");
+            Directory.CreateDirectory(directory.Combine("2026-12-28"));
+            var service = new SystemLogQueryService(new SystemLogOptions { Directory = directory.Root });
+
+            Assert.Equal(new[] { "2026-12-26", "2026-12-27" }, service.GetDates());
+            Assert.Equal(3, Count(service, new SystemLogFilter()));
+            Assert.Equal(2, Count(service, new SystemLogFilter { User = "amy" }));
+            Assert.Equal(1, Count(service, new SystemLogFilter { Level = "Error" }));
+            Assert.Equal(1, Count(service, new SystemLogFilter { Keyword = "驗證碼" }));
+            Assert.Equal(2, Count(service, new SystemLogFilter { Path = "seatax" }));
+            Assert.Equal(2, Count(service, new SystemLogFilter { RequestId = "r1" }));
+            Assert.Equal(1, Count(service, new SystemLogFilter { MinCostMs = 5000 }));
+            Assert.Equal(0, Count(service, new SystemLogFilter { MinCostMs = 5001 }));
+            Assert.Equal(1, Count(service, new SystemLogFilter { Type = "login", Result = "失敗" }));
+            Assert.Empty(new SystemLogQueryService(new SystemLogOptions { Directory = directory.Combine("沒有") }).GetDates());
+        }
+
+        /// <summary>AI 查詢時網站仍在寫入同一個檔案。</summary>
+        [Fact]
+        public void 寫入期間可以讀取()
+        {
+            using var directory = new TemporaryDirectory();
+            var path = WriteDay(directory, "2026-12-27", new SystemLogEntry { Time = "2026-12-27 08:00:00.000" });
+            using var writer = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
+            var service = new SystemLogQueryService(new SystemLogOptions { Directory = directory.Root });
+
+            foreach (var _ in service.Read(Day(new SystemLogFilter()), CancellationToken.None))
+            {
+                writer.Write(Encoding.UTF8.GetBytes(SystemLogWriter.ToJson(new SystemLogEntry { Time = "2026-12-27 09:00:00.000" }) + "\n"));
+                writer.Flush();
+                break;
+            }
+
+            Assert.Equal(2, Count(service, new SystemLogFilter()));
+        }
+
+        private static int Count(SystemLogQueryService service, SystemLogFilter filter) => service.Read(Day(filter), CancellationToken.None).Count();
+
+        private static SystemLogFilter Day(SystemLogFilter filter)
+        {
+            filter.From = new DateTime(2026, 12, 27);
+            filter.To = new DateTime(2026, 12, 28);
+            return filter;
+        }
+
+        private static string WriteDay(TemporaryDirectory directory, string date, params SystemLogEntry[] entries)
+        {
+            Directory.CreateDirectory(directory.Combine(date));
+            var path = Path.Combine(directory.Root, date, $"{date}_System.jsonl");
+            File.WriteAllText(path, string.Concat(entries.Select(entry => SystemLogWriter.ToJson(entry) + "\n")));
+            return path;
+        }
+
+        private static async Task ThrowAsync()
+        {
+            await Task.Yield();
+            try
+            {
+                throw new InvalidOperationException("原因 0900000000");
+            }
+            catch (InvalidOperationException ex)
+            {
+                throw new ApplicationException("外層", ex);
+            }
+        }
+    }
+}

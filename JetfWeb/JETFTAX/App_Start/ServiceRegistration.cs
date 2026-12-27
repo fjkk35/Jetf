@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Service.Data;
 using Service.Files;
 using Service.Models.AiAssistant;
+using Service.Models.SystemLog;
 using Service.Services;
 using Service.Services.AiAssistant;
 using Service.Services.CptTradeVan;
@@ -24,6 +25,7 @@ namespace JETFTAX
             RegisterDatabase(builder);
             RegisterFiles(builder, root);
             RegisterServices(builder);
+            builder.RegisterInstance(new SystemLogOptions { Directory = Program.LogDirectory });
             RegisterAiAssistant(builder, root);
         }
 

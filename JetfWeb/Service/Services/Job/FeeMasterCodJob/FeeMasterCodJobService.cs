@@ -57,7 +57,6 @@ namespace Service.Services.Job.FeeMasterCodJob
             catch (Exception ex)
             {
                 Logger.Error(ex, $"{JobName}失敗，處理日期={processDate:yyyy-MM-dd}");
-                WriteJobErrorLog(JobName, ex);
             }
         }
 

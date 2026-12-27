@@ -2,7 +2,9 @@
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
+using Service.Models.SystemLog;
 using Service.Services;
+using Service.Services.SystemLog;
 using JETFTAX.Infrastructure;
 using System;
 using System.Globalization;
@@ -23,6 +25,8 @@ namespace JETFTAX.Controllers
     {
         // SSO 連結允許的最大時間差，超過 30 秒視為過期。
         private const int SsoTimestampToleranceSeconds = 30;
+        private const string PasswordLogin = "帳號密碼";
+        private const string SsoLoginMethod = "SSO";
         private readonly AccountService _accountService;
         private readonly MvcCurrentUser _currentUser;
 
@@ -59,6 +63,7 @@ namespace JETFTAX.Controllers
 
             if (TempData["codeLogin"] == null || vm.code != TempData["codeLogin"].ToString())
             {
+                WriteLoginLog(vm.account, PasswordLogin, "驗證碼錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = "驗證碼錯誤";
                 return Json(resopnseModel);
@@ -66,6 +71,7 @@ namespace JETFTAX.Controllers
 
             if (vm.account == null || vm.password == null)
             {
+                WriteLoginLog(vm.account, PasswordLogin, "帳號或密碼空白");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = "帳號或密碼未輸入";
                 return Json(resopnseModel);
@@ -78,7 +84,7 @@ namespace JETFTAX.Controllers
             {
                 SignInUser(model.Id, model.Name);
             }
-            //記錄LOG
+            WriteLoginLog(vm.account, PasswordLogin, model.Status == Status.success ? null : $"登入失敗：{model.Msg}");
             return Json(resopnseModel);
         }
 
@@ -92,7 +98,7 @@ namespace JETFTAX.Controllers
             // 三個必要參數缺一不可，否則直接回 400。
             if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(timestamp) || string.IsNullOrWhiteSpace(sign))
             {
-                return CreateSsoErrorResult(HttpStatusCode.BadRequest, "001", "缺少必要參數");
+                return CreateSsoErrorResult(userId, HttpStatusCode.BadRequest, "001", "缺少必要參數");
             }
 
             // 先做標準化，避免前後空白造成簽章與查詢不一致。
@@ -103,32 +109,33 @@ namespace JETFTAX.Controllers
             // timestamp 必須是 Unix Timestamp 秒數格式。
             if (!long.TryParse(normalizedTimestamp, NumberStyles.None, CultureInfo.InvariantCulture, out var requestTimestamp))
             {
-                return CreateSsoErrorResult(HttpStatusCode.BadRequest, "002", "Timestamp 格式錯誤");
+                return CreateSsoErrorResult(userId, HttpStatusCode.BadRequest, "002", "Timestamp 格式錯誤");
             }
 
             // 依規格只接受 30 秒內的請求，避免舊連結被重放。
             var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (currentTimestamp - requestTimestamp > SsoTimestampToleranceSeconds)
             {
-                return CreateSsoErrorResult(HttpStatusCode.Unauthorized, "003", "Timestamp 已過期");
+                return CreateSsoErrorResult(userId, HttpStatusCode.Unauthorized, "003", "Timestamp 已過期");
             }
 
             // 使用相同規則重算簽章，與呼叫端帶入的 sign 做固定時間比對。
             var expectedSign = ComputeSsoSign(normalizedUserId, normalizedTimestamp);
             if (!FixedTimeEquals(normalizedSign, expectedSign))
             {
-                return CreateSsoErrorResult(HttpStatusCode.Unauthorized, "004", "Sign 驗證失敗");
+                return CreateSsoErrorResult(userId, HttpStatusCode.Unauthorized, "004", "Sign 驗證失敗");
             }
 
             // 簽章驗證通過後，再檢查 USER_MASTER 是否存在且為啟用狀態。
             var user = _accountService.GetActiveUserById(normalizedUserId);
             if (user.Status != Status.success)
             {
-                return CreateSsoErrorResult(HttpStatusCode.Forbidden, "005", "使用者不存在或不可登入");
+                return CreateSsoErrorResult(userId, HttpStatusCode.Forbidden, "005", "使用者不存在或不可登入");
             }
 
             // 直接沿用既有登入 Session 欄位，讓現有授權邏輯無須調整。
             SignInUser(user.Id, user.Name);
+            WriteLoginLog(user.Id, SsoLoginMethod);
             return RedirectToAction("Index", "LoginSuccess");
         }
 
@@ -136,9 +143,14 @@ namespace JETFTAX.Controllers
         [AllowAnonymous]
         public ActionResult LogOff()
         {
+            if (_currentUser.IsAuthenticated) WriteLoginLog(_currentUser.UserId, "登出");
             _currentUser.SignOut();
             return RedirectToAction("Login", "Account");
         }
+
+        /// <summary>記錄登入或登出；reason 有值表示失敗。不記錄密碼、驗證碼與簽章。</summary>
+        private void WriteLoginLog(string userId, string method, string reason = null)
+            => SystemLogWriter.WriteLogin(userId, method, Request.GetClientIpAddress(), reason);
 
         /// <summary>
         /// 統一寫入目前系統登入所需的 Session 欄位。
@@ -151,10 +163,11 @@ namespace JETFTAX.Controllers
         }
 
         /// <summary>
-        /// 建立 SSO API 的錯誤回應格式與 HTTP 狀態碼。
+        /// 建立 SSO API 的錯誤回應格式與 HTTP 狀態碼，並記錄登入失敗。
         /// </summary>
-        private ActionResult CreateSsoErrorResult(HttpStatusCode statusCode, string code, string message)
+        private ActionResult CreateSsoErrorResult(string userId, HttpStatusCode statusCode, string code, string message)
         {
+            WriteLoginLog(userId, SsoLoginMethod, message);
             Response.StatusCode = (int)statusCode;
             return Json(new
             {
@@ -245,6 +258,7 @@ namespace JETFTAX.Controllers
                     return;
                 }
 
+                RequestLogContext.SetOutcome(filterContext.HttpContext, SystemLogResults.NoPermission);
                 filterContext.Result = new RedirectToRouteResult(
                     new RouteValueDictionary
                     {

@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using JETFTAX.Infrastructure;
+using Service.EnumTax;
 using Service.Models.AiAssistant;
 using Service.Services;
 using Service.Services.AiAssistant;
@@ -28,7 +29,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.AiAssistant)]
-        public async Task<JsonResult> Chat(List<AiChatMessage> messages)
+        public async Task<JsonResult> Chat([LogMask] List<AiChatMessage> messages)
         {
             // 權限以登入時載入 Session 的資料為準，與左側選單相同。
             var permissions = new AiUserPermissions(_currentUser.Authorities, _currentUser.Partners);
