@@ -26,6 +26,7 @@ namespace Service.Tests.AiAssistant
         public AiSystemLogToolTests()
         {
             Directory.CreateDirectory(_directory.Combine("2026-12-27"));
+            File.WriteAllLines(_directory.Combine("menu.js"), new[] { "id: 'search', title: '查詢', children: [", "{ id: 'SearchCargo', text: '貨況查詢V2', url: '~/SearchCargo/Index' }," });
             var lines = new[]
             {
                 new SystemLogEntry
@@ -63,7 +64,7 @@ namespace Service.Tests.AiAssistant
             Assert.Contains("CustCode=CN00102; Recipient=（有填寫，內容不提供）; RecPhone=（有填寫，內容不提供）", text);
             Assert.DoesNotContain("測試姓名", text);
             Assert.DoesNotContain("0900000000", text);
-            Assert.Equal("CustCode=CN00102; Recipient=測試姓名; RecPhone=0900000000", Assert.Single(Assert.Single(tools.Tables).Rows)[3]);
+            Assert.Equal("CustCode=CN00102; Recipient=測試姓名; RecPhone=0900000000", Assert.Single(Assert.Single(tools.Tables).Rows)[4]);
         }
 
         /// <summary>使用者輸入的電話在 AI 端是代號，比對時換回原文。</summary>
@@ -91,7 +92,17 @@ namespace Service.Tests.AiAssistant
             var paths = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", type = "request", group_by = "path" });
 
             Assert.Contains("Error：查詢時發生錯誤；SqlException：Timeout（SearchCargoService.Query）\t1\t", errors);
-            Assert.Contains("/SearchCargo/Query\t2\t1\t2\t500\t900\t2026-12-27 09:00:00.000\t2026-12-27 10:00:00.000", paths);
+            Assert.Contains("查詢 → 貨況查詢V2（/SearchCargo/Query）\t2\t1\t2\t500\t900\t2026-12-27 09:00:00.000\t2026-12-27 10:00:00.000", paths);
+        }
+
+        [Fact]
+        public async Task 明細列出功能名稱且可用名稱查詢()
+        {
+            var text = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", type = "request", path = "貨況查詢" });
+
+            Assert.Contains("符合 2 筆", text);
+            Assert.Contains("\tamy\t查詢 → 貨況查詢V2\t/SearchCargo/Query\t", text);
+            Assert.Contains("沒有符合條件的紀錄", await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", path = "稅金查詢" }));
         }
 
         [Fact]
@@ -112,7 +123,7 @@ namespace Service.Tests.AiAssistant
             new AiKnowledgeAccess(Array.Empty<AiKnowledgeDocument>(), Array.Empty<string>(), null),
             "tester",
             _masker,
-            canReadLog ? new SystemLogQueryService(new SystemLogOptions { Directory = _directory.Root }) : null);
+            canReadLog ? new SystemLogQueryService(new SystemLogOptions { Directory = _directory.Root, MenuFile = _directory.Combine("menu.js") }) : null);
 
         private static async Task<string> Run(AiAssistantTools tools, object input)
         {

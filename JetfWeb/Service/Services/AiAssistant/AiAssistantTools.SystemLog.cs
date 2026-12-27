@@ -31,7 +31,7 @@ namespace Service.Services.AiAssistant
             return CreateTool(
                 SystemLogToolName,
                 $"查詢網站的系統紀錄（約保留 {SystemLogOptions.KeepDays} 天）：使用者操作、登入登出、排程執行、警告與錯誤。統計或找原因時先用 group_by 彙總，再用條件查明細；明細最多 {MaxLogRows} 筆，由新到舊。" +
-                "種類 type：request＝使用者操作（帳號、路徑、耗時、結果、畫面送出的條件）、log＝程式記錄的警告或錯誤、login＝登入登出、job＝排程、site＝網站啟動停止。" +
+                "種類 type：request＝使用者操作（帳號、功能、路徑、耗時、結果、畫面送出的條件）、log＝程式記錄的警告或錯誤、login＝登入登出、job＝排程、site＝網站啟動停止。" +
                 "同一次操作的 request 與 log 有相同編號，用 request_id 可找出錯誤是哪次操作造成。查錯誤用 type=log、level=Error。",
                 new Dictionary<string, JsonElement>
                 {
@@ -41,7 +41,7 @@ namespace Service.Services.AiAssistant
                     ["level"] = Choice(new[] { "Info", "Warn", "Error" }, "等級"),
                     ["result"] = Choice(SystemLogResults.All, "操作、登入或排程的結果"),
                     ["user"] = Text("登入帳號，需完全相同"),
-                    ["path"] = Text("網址路徑的一部分，例如 SeaTaxUpload；功能對應的路徑可在知識文件的「功能與權限」找到"),
+                    ["path"] = Text("功能名稱或網址路徑的一部分，例如 海快錯單作業 或 SeaTaxUpload"),
                     ["keyword"] = Text("任何欄位包含的文字，例如單號、客戶代號、排程名稱或錯誤訊息"),
                     ["request_id"] = Text("操作編號"),
                     ["min_cost_ms"] = JsonSerializer.SerializeToElement(new { type = "integer", description = "耗時至少幾毫秒" }),
@@ -56,10 +56,11 @@ namespace Service.Services.AiAssistant
         {
             var filter = BuildLogFilter(toolUse, DateTime.Now);
             var entries = _systemLog.Read(filter, cancellationToken);
+            var pages = _systemLog.ReadPageNames();
             var groupBy = GetString(toolUse, "group_by");
             var text = string.IsNullOrEmpty(groupBy)
-                ? DescribeLogRows(entries, toolUse.Input.TryGetValue("slowest_first", out var slowest) && slowest.ValueKind == JsonValueKind.True)
-                : DescribeLogGroups(entries, groupBy);
+                ? DescribeLogRows(entries, pages, toolUse.Input.TryGetValue("slowest_first", out var slowest) && slowest.ValueKind == JsonValueKind.True)
+                : DescribeLogGroups(entries, pages, groupBy);
             var dates = _systemLog.GetDates();
             var range = dates.Count == 0 ? "目前沒有任何紀錄檔" : $"有紀錄的日期：{dates[0]}～{dates[^1]}";
 
@@ -105,7 +106,7 @@ namespace Service.Services.AiAssistant
                 : throw new BetaToolError($"時間「{text}」格式錯誤，請用 yyyy-MM-dd 或 yyyy-MM-dd HH:mm");
         }
 
-        private string DescribeLogRows(IEnumerable<SystemLogEntry> entries, bool slowestFirst)
+        private string DescribeLogRows(IEnumerable<SystemLogEntry> entries, SystemPageNames pages, bool slowestFirst)
         {
             // 只保留要顯示的筆數，避免把整段期間的紀錄都放在記憶體。
             var kept = new PriorityQueue<SystemLogEntry, (long Cost, string Time)>();
@@ -125,15 +126,15 @@ namespace Service.Services.AiAssistant
 
             var builder = new StringBuilder();
             builder.AppendLine(total > rows.Count ? $"符合 {total} 筆，只列出 {rows.Count} 筆：" : $"符合 {total} 筆：");
-            builder.AppendLine("時間\t種類\t等級\t帳號\t路徑或排程\t結果\t毫秒\t說明\t條件\t編號");
+            builder.AppendLine("時間\t種類\t等級\t帳號\t功能\t路徑或排程\t結果\t毫秒\t說明\t條件\t編號");
             var fullRows = new List<string[]>();
             foreach (var row in rows)
             {
                 var parameters = SystemLogParameters.DescribeForAi(row.Parameters, out var hidden);
-                if (hidden) fullRows.Add(new[] { row.Time, row.User, row.Path, SystemLogParameters.Describe(row.Parameters) });
+                if (hidden) fullRows.Add(new[] { row.Time, row.User, pages.Find(row.Path), row.Path, SystemLogParameters.Describe(row.Parameters) });
                 builder.AppendLine(string.Join("\t", new[]
                 {
-                    row.Time, row.Type, row.Level, row.User, row.Job ?? row.Path, row.Result, row.CostMs?.ToString(CultureInfo.InvariantCulture), DescribeLogMessage(row), parameters, row.RequestId
+                    row.Time, row.Type, row.Level, row.User, pages.Find(row.Path), row.Job ?? row.Path, row.Result, row.CostMs?.ToString(CultureInfo.InvariantCulture), DescribeLogMessage(row), parameters, row.RequestId
                 }.Select(OneLine)));
             }
 
@@ -141,7 +142,7 @@ namespace Service.Services.AiAssistant
             {
                 lock (_callsLock)
                 {
-                    _tables.Add(new AiResultTable { Columns = new List<string> { "時間", "帳號", "功能路徑", "查詢或送出的條件" }, Rows = fullRows });
+                    _tables.Add(new AiResultTable { Columns = new List<string> { "時間", "帳號", "功能", "路徑", "查詢或送出的條件" }, Rows = fullRows });
                 }
 
                 builder.AppendLine($"標示「{SystemLogParameters.HiddenText}」的條件可能是個資，完整內容已直接以表格顯示給使用者，不要猜測。");
@@ -150,12 +151,12 @@ namespace Service.Services.AiAssistant
             return builder.ToString();
         }
 
-        private static string DescribeLogGroups(IEnumerable<SystemLogEntry> entries, string groupBy)
+        private static string DescribeLogGroups(IEnumerable<SystemLogEntry> entries, SystemPageNames pages, string groupBy)
         {
             Func<SystemLogEntry, string> key = groupBy switch
             {
                 "error" => entry => entry.Type == SystemLogTypes.Log ? $"{entry.Level}：{DescribeLogMessage(entry)}" : null,
-                "path" => entry => entry.Path,
+                "path" => entry => pages.Find(entry.Path) is string name ? $"{name}（{entry.Path}）" : entry.Path,
                 "user" => entry => entry.User ?? "（沒有帳號）",
                 "job" => entry => entry.Job,
                 "result" => entry => entry.Result,

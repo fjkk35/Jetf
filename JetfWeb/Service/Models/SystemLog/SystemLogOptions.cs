@@ -8,5 +8,8 @@
 
         /// <summary>紀錄檔的根目錄，底下依日期（yyyy-MM-dd）分資料夾；要和 NLog.config 的 systemLog 相同。</summary>
         public string Directory { get; set; }
+
+        /// <summary>選單檔（Scripts/_Layout.js），用來把路徑換成功能名稱。</summary>
+        public string MenuFile { get; set; }
     }
 }

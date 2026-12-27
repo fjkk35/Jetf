@@ -25,7 +25,7 @@ namespace JETFTAX
             RegisterDatabase(builder);
             RegisterFiles(builder, root);
             RegisterServices(builder);
-            builder.RegisterInstance(new SystemLogOptions { Directory = Program.LogDirectory });
+            builder.RegisterInstance(new SystemLogOptions { Directory = Program.LogDirectory, MenuFile = Path.Combine(root, "Scripts", "_Layout.js") });
             RegisterAiAssistant(builder, root);
         }
 

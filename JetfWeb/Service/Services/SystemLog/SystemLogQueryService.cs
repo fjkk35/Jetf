@@ -1,4 +1,5 @@
-﻿using Service.Models.SystemLog;
+﻿using NLog;
+using Service.Models.SystemLog;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,6 +13,7 @@ namespace Service.Services.SystemLog
     /// <summary>讀取系統紀錄並依條件篩選，只在主機上執行。</summary>
     public class SystemLogQueryService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
         private readonly SystemLogOptions _options;
 
         public SystemLogQueryService(SystemLogOptions options)
@@ -30,11 +32,26 @@ namespace Service.Services.SystemLog
                 .ToList();
         }
 
+        /// <summary>讀取路徑與功能名稱的對照；選單檔讀不到時沒有名稱，仍可查詢紀錄。</summary>
+        public SystemPageNames ReadPageNames()
+        {
+            try
+            {
+                return new SystemPageNames(string.IsNullOrEmpty(_options.MenuFile) ? Array.Empty<string>() : File.ReadAllLines(_options.MenuFile, Encoding.UTF8));
+            }
+            catch (IOException ex)
+            {
+                Logger.Error(ex, "讀取選單的功能名稱時發生錯誤");
+                return new SystemPageNames(Array.Empty<string>());
+            }
+        }
+
         /// <summary>依時間先後讀取符合條件的紀錄。</summary>
         public IEnumerable<SystemLogEntry> Read(SystemLogFilter filter, CancellationToken cancellationToken)
         {
             var from = filter.From.ToString(SystemLogWriter.TimeFormat, CultureInfo.InvariantCulture);
             var to = filter.To.ToString(SystemLogWriter.TimeFormat, CultureInfo.InvariantCulture);
+            var pages = string.IsNullOrEmpty(filter.Path) ? null : ReadPageNames();
             foreach (var date in GetDates().Where(name => string.CompareOrdinal(name, from.Substring(0, 10)) >= 0 && string.CompareOrdinal(name, to) < 0))
             {
                 foreach (var line in ReadLines(GetPath(date)))
@@ -43,22 +60,24 @@ namespace Service.Services.SystemLog
                     if (!string.IsNullOrEmpty(filter.Keyword) && !line.Contains(filter.Keyword, StringComparison.OrdinalIgnoreCase)) continue;
 
                     var entry = SystemLogWriter.FromJson(line);
-                    if (entry?.Time != null && string.CompareOrdinal(entry.Time, from) >= 0 && string.CompareOrdinal(entry.Time, to) < 0 && IsMatch(entry, filter))
+                    if (entry?.Time != null && string.CompareOrdinal(entry.Time, from) >= 0 && string.CompareOrdinal(entry.Time, to) < 0 && IsMatch(entry, filter, pages))
                         yield return entry;
                 }
             }
         }
 
-        private static bool IsMatch(SystemLogEntry entry, SystemLogFilter filter)
+        private static bool IsMatch(SystemLogEntry entry, SystemLogFilter filter, SystemPageNames pages)
         {
             return IsSame(entry.Type, filter.Type)
                 && (IsSame(entry.Level, filter.Level) || (IsSame("Error", filter.Level) && entry.Level == "Fatal"))
                 && IsSame(entry.Result, filter.Result)
                 && IsSame(entry.User, filter.User)
                 && IsSame(entry.RequestId, filter.RequestId)
-                && (string.IsNullOrEmpty(filter.Path) || entry.Path?.Contains(filter.Path, StringComparison.OrdinalIgnoreCase) == true)
+                && (pages == null || Contains(entry.Path, filter.Path) || Contains(pages.Find(entry.Path), filter.Path))
                 && (filter.MinCostMs == null || entry.CostMs >= filter.MinCostMs);
         }
+
+        private static bool Contains(string value, string expected) => value?.Contains(expected, StringComparison.OrdinalIgnoreCase) == true;
 
         private static bool IsSame(string value, string expected)
             => string.IsNullOrEmpty(expected) || string.Equals(value, expected, StringComparison.OrdinalIgnoreCase);

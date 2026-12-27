@@ -23,7 +23,7 @@ namespace Service.Models.SystemLog
         /// <summary>登入帳號，需完全相同。</summary>
         public string User { get; set; }
 
-        /// <summary>網址路徑的一部分。</summary>
+        /// <summary>網址路徑或功能名稱的一部分。</summary>
         public string Path { get; set; }
 
         /// <summary>任何欄位包含的文字，包含畫面送出的參數。</summary>
