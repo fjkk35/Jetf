@@ -26,10 +26,12 @@ namespace JETFTAX.Controllers
         private readonly ICurrentUser _currentUser;
         private readonly CargoService _cargoService;
         private readonly CustomerService _customerService;
+        private readonly CargoStatusLogService _cargoStatusLog;
 
         public CargoController(
             CargoService cargoService,
             CustomerService customerService,
+            CargoStatusLogService cargoStatusLog,
             ICurrentUser currentUser,
             FileDownloadService downloads,
             FileStorageService storage)
@@ -39,6 +41,7 @@ namespace JETFTAX.Controllers
             _currentUser = currentUser;
             _cargoService = cargoService;
             _customerService = customerService;
+            _cargoStatusLog = cargoStatusLog;
         }
 
 
@@ -67,14 +70,7 @@ namespace JETFTAX.Controllers
             try
             {
                 //紀錄LOG
-                _cargoService.InsertLog_Cargo_Status(new LogCargoStatusModel()
-                {
-                    Dlv_Inv = taxNumber,
-                    Remark = "稅單查詢",
-                    Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    User_Ip = Request.GetClientIpAddress(),
-                    User_Id = _currentUser.UserId
-                });
+                _cargoStatusLog.Write(taxNumber, CargoStatusLogService.TaxPdf, Request.GetClientIpAddress());
 
                 var content = _cargoService.GetTaxPdf(taxNumber);
                 if (content == null) return Content("查無資料");
@@ -101,14 +97,7 @@ namespace JETFTAX.Controllers
                 .Select(content => new UrlItem() { Url = Convert.ToBase64String(content) })
                 .ToList();
             //紀錄LOG
-            _cargoService.InsertLog_Cargo_Status(new LogCargoStatusModel()
-            {
-                Dlv_Inv = cargoNumber,
-                Remark = "簽收單查詢",
-                Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = Request.GetClientIpAddress(),
-                User_Id = _currentUser.UserId
-            });
+            _cargoStatusLog.Write(cargoNumber, CargoStatusLogService.SignReceipt, Request.GetClientIpAddress());
 
             return View(vm);
         }

@@ -19,13 +19,10 @@ namespace Service.Services.SearchCargo
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
-        private readonly ICurrentUser _currentUser;
+        private readonly CargoStatusLogService _cargoStatusLog;
         private const string AirSource = "Air";
         private const string SeaSource = "Sea";
         private readonly GlobalService _globalService;
-
-        /// <summary>寫入貨況查詢紀錄最多等待的秒數；資料表被鎖住時放棄紀錄，不讓使用者等待。</summary>
-        private const int VisitLogTimeoutSeconds = 3;
 
         /// <summary>貨況列表支援的查詢方式。</summary>
         private static readonly HashSet<string> SearchTypes = new HashSet<string> { "phone", "invoice", "trackingNo", "fieldX", "cainiaoFieldX", "orderNo" };
@@ -34,10 +31,10 @@ namespace Service.Services.SearchCargo
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
             GlobalService globalService,
-            ICurrentUser currentUser)
+            CargoStatusLogService cargoStatusLog)
             : base(jetfDbContext, dataCenterDbContext)
         {
-            _currentUser = currentUser;
+            _cargoStatusLog = cargoStatusLog;
             _globalService = globalService;
         }
 
@@ -148,14 +145,7 @@ namespace Service.Services.SearchCargo
             }
 
             // 記錄LOG
-            InsertLog_Cargo_Status(new LogCargoStatusModel
-            {
-                Dlv_Inv = detail.Dlv_Inv,
-                Remark = "貨況查詢",
-                Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = clientIp,
-                User_Id = _currentUser.UserId
-            });
+            _cargoStatusLog.Write(detail.Dlv_Inv, CargoStatusLogService.CargoSearch, clientIp);
 
             return detail;
         }
@@ -869,36 +859,6 @@ namespace Service.Services.SearchCargo
             using (var connection = CreateConnection())
             {
                 return connection.Query<CargoStatusDetailModel>(sql, new { TRANS_NUMBER = trans_number }).ToList();
-            }
-        }
-
-        /// <summary>
-        /// 新增貨況查詢記錄
-        /// </summary>
-        private void InsertLog_Cargo_Status(LogCargoStatusModel model)
-        {
-            string sql = @"
-         insert [jetf].[dbo].[LOG_CARGO_STATUS]([DLV_INV],[SEARCH_TIME],[REMARK],[USER_ID],[USER_IP]) 
-         values(@DLV_INV,@SEARCH_TIME,@REMARK,@USER_ID,@USER_IP)";
-
-            try
-            {
-                using (var connection = CreateConnection())
-                {
-                    connection.Execute(sql, new
-                    {
-                        DLV_INV = model.Dlv_Inv,
-                        SEARCH_TIME = model.Search_Time,
-                        REMARK = model.Remark,
-                        USER_ID = model.User_Id,
-                        USER_IP = model.User_Ip
-                    }, commandTimeout: VisitLogTimeoutSeconds);
-                }
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "新增貨況查詢記錄時發生錯誤");
-                // 記錄LOG失敗不影響主流程
             }
         }
 

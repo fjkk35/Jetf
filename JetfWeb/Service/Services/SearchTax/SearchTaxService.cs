@@ -1,5 +1,4 @@
-﻿using NLog;
-using Service.Data;
+﻿using Service.Data;
 using Service.Services.SearchTax.Domain;
 using System;
 using System.Collections.Generic;
@@ -15,14 +14,7 @@ namespace Service.Services.SearchTax
     /// </summary>
     public sealed class SearchTaxService : _BaseService
     {
-        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
-
-        private readonly ICurrentUser _currentUser;
-
-        /// <summary>
-        /// 查詢紀錄的備註分類。
-        /// </summary>
-        private const string CargoStatusLogRemark = "貨況查詢";
+        private readonly CargoStatusLogService _cargoStatusLog;
 
         private readonly GlobalService _globalService;
 
@@ -32,15 +24,15 @@ namespace Service.Services.SearchTax
         /// <param name="jetfDbContext">Jetf 資料庫內容。</param>
         /// <param name="dataCenterDbContext">DataCenter 資料庫內容。</param>
         /// <param name="globalService">共用服務。</param>
-        /// <param name="currentUser">目前登入者資訊。</param>
+        /// <param name="cargoStatusLog">查詢紀錄服務。</param>
         public SearchTaxService(
             JetfDbContext jetfDbContext,
             DataCenterDbContext dataCenterDbContext,
             GlobalService globalService,
-            ICurrentUser currentUser)
+            CargoStatusLogService cargoStatusLog)
             : base(jetfDbContext, dataCenterDbContext)
         {
-            _currentUser = currentUser;
+            _cargoStatusLog = cargoStatusLog;
             _globalService = globalService;
         }
 
@@ -167,7 +159,7 @@ namespace Service.Services.SearchTax
                     .ToList()
             };
 
-            InsertCargoStatusLog(dlvInv, clientIp);
+            _cargoStatusLog.Write(dlvInv, CargoStatusLogService.CargoSearch, clientIp);
 
             return detail;
         }
@@ -199,36 +191,8 @@ namespace Service.Services.SearchTax
                 .SqlQuery<SearchTaxLog>(
                     sql,
                     new SqlParameter("@DlvInv", SqlDbType.NVarChar) { Value = dlvInv },
-                    new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogRemark })
+                    new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogService.CargoSearch })
                 .ToList();
-        }
-
-        /// <summary>
-        /// 寫入貨況查詢紀錄；寫入失敗不影響查詢。
-        /// </summary>
-        /// <param name="dlvInv">物流貨號。</param>
-        /// <param name="clientIp">查詢來源 IP。</param>
-        private void InsertCargoStatusLog(string dlvInv, string clientIp)
-        {
-            const string sql = @"
-                INSERT [jetf].[dbo].[LOG_CARGO_STATUS]([DLV_INV],[SEARCH_TIME],[REMARK],[USER_ID],[USER_IP])
-                VALUES(@DlvInv, @SearchTime, @Remark, @UserId, @UserIp)";
-
-            try
-            {
-                JetfDb.Database.ExecuteSqlCommand(
-                    sql,
-                    new SqlParameter("@DlvInv", SqlDbType.NVarChar) { Value = dlvInv },
-                    new SqlParameter("@SearchTime", SqlDbType.NVarChar) { Value = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") },
-                    new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogRemark },
-                    new SqlParameter("@UserId", SqlDbType.NVarChar) { Value = (object)_currentUser.UserId ?? DBNull.Value },
-                    new SqlParameter("@UserIp", SqlDbType.NVarChar) { Value = (object)clientIp ?? DBNull.Value });
-            }
-            catch (Exception ex)
-            {
-                Logger.Error(ex, "寫入貨況查詢紀錄時發生錯誤");
-                // 記錄 LOG 失敗不影響查詢
-            }
         }
 
         /// <summary>

@@ -39,45 +39,6 @@ namespace Service.Services
         }
 
         /// <summary>
-        /// 新增貨況查詢記錄
-        /// </summary>
-        /// <param name="model"></param>
-        /// <returns></returns>
-        public ResponseModel InsertLog_Cargo_Status(LogCargoStatusModel model)
-        {
-            ResponseModel resopnseModel = new ResponseModel();
-            resopnseModel.status = Status.success;
-
-            StringBuilder sb = new StringBuilder();
-            sb.Append("insert [jetf].[dbo].[LOG_CARGO_STATUS]([DLV_INV],[SEARCH_TIME],[REMARK],[USER_ID],[USER_IP]) ");
-            sb.Append("values(@DLV_INV,@SEARCH_TIME,@REMARK,@USER_ID,@USER_IP) ");
-            using (SqlCommand cmd = new SqlCommand(sb.ToString(), conn))
-            {
-                try
-                {
-                    conn.Open();
-                    cmd.Parameters.Add("@DLV_INV", SqlDbType.NVarChar).Value = model.Dlv_Inv;
-                    cmd.Parameters.Add("@SEARCH_TIME", SqlDbType.NVarChar).Value = model.Search_Time;
-                    cmd.Parameters.Add("@REMARK", SqlDbType.NVarChar).Value = model.Remark;
-                    cmd.Parameters.Add("@USER_ID", SqlDbType.NVarChar).Value = model.User_Id;
-                    cmd.Parameters.Add("@USER_IP", SqlDbType.NVarChar).Value = model.User_Ip;
-                    cmd.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    Logger.Error(ex, "新增貨況查詢記錄時發生錯誤");
-                    resopnseModel.status = Status.error;
-                    resopnseModel.msg = ex.Message;
-                }
-                finally
-                {
-                    conn.Close();
-                }
-            }
-            return resopnseModel;
-        }
-
-        /// <summary>
         /// 新增批量貨況查詢明細表
         /// </summary>
         /// <param name="dt_Upload"></param>
