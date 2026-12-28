@@ -23,11 +23,22 @@ namespace JETFTAX.Infrastructure
         /// <summary>保存結果與說明。</summary>
         public static void SetOutcome(HttpContext context, string result, string message = null) => context.Items[OutcomeKey] = (result, message);
 
-        /// <summary>沒有特別指定時，依 HTTP 狀態碼判斷。</summary>
-        public static (string Result, string Message) GetOutcome(HttpContext context)
+        /// <summary>沒有特別指定時，依 HTTP 狀態碼與期間寫入的錯誤筆數判斷。</summary>
+        public static (string Result, string Message) GetOutcome(HttpContext context, SystemLogScope scope)
         {
-            if (context.Items[OutcomeKey] is ValueTuple<string, string> outcome) return outcome;
-            return context.Response.StatusCode >= StatusCodes.Status400BadRequest ? (SystemLogResults.Failed, null) : (SystemLogResults.Success, null);
+            if (context.Items[OutcomeKey] is ValueTuple<string, string> outcome)
+                return (outcome.Item1, string.IsNullOrEmpty(outcome.Item2) ? scope.ErrorText : outcome.Item2);
+            if (context.Response.StatusCode >= StatusCodes.Status400BadRequest) return (SystemLogResults.Failed, scope.ErrorText);
+            return (scope.ErrorCount > 0 ? SystemLogResults.SuccessWithErrors : SystemLogResults.Success, scope.ErrorText);
+        }
+
+        /// <summary>使用者已離開頁面時的結果；離開前已經失敗（例如資料庫逾時）仍記為失敗，才不會漏掉。</summary>
+        public static (string Result, string Message) GetAbortedOutcome(HttpContext context, SystemLogScope scope)
+        {
+            var (result, message) = GetOutcome(context, scope);
+            return result == SystemLogResults.Failed
+                ? (result, $"{message}（使用者已離開頁面）")
+                : (SystemLogResults.Aborted, scope.ErrorText);
         }
 
         /// <summary>

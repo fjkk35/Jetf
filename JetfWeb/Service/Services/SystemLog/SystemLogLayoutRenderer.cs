@@ -2,6 +2,7 @@
 using NLog.LayoutRenderers;
 using Service.Models.SystemLog;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
@@ -56,6 +57,7 @@ namespace Service.Services.SystemLog
                 var cause = FindCause(logEvent.Exception);
                 entry.ErrorType = cause.GetType().Name;
                 entry.Error = LogMasking.MaskText(cause.Message, MaxMessageLength);
+                entry.ErrorDetail = LogMasking.MaskText(DescribeOuter(logEvent.Exception, cause), MaxMessageLength);
                 entry.At = FindLocation(cause) ?? FindLocation(logEvent.Exception);
             }
 
@@ -68,6 +70,36 @@ namespace Service.Services.SystemLog
             while (exception.InnerException != null && !(exception.InnerException is Win32Exception)) exception = exception.InnerException;
             return exception;
         }
+
+        /// <summary>
+        /// 外層例外補充的說明，由外到內。JSON 轉換失敗只取欄位位置，因為訊息可能帶有實際內容；
+        /// 「請參閱內部例外」這類沒有資訊的訊息略過。
+        /// </summary>
+        private static string DescribeOuter(Exception exception, Exception cause)
+        {
+            var details = new List<string>();
+            for (var current = exception; current != cause; current = current.InnerException)
+            {
+                var path = GetJsonPath(current);
+                if (!string.IsNullOrEmpty(path)) details.Add($"JSON 欄位 {path}");
+                else if (path == null && !IsWrapper(current)) details.Add(current.Message);
+            }
+
+            return string.Join(" → ", details.Distinct());
+        }
+
+        /// <summary>JSON 轉換失敗的欄位位置；不是 JSON 例外時為 null，沒有位置時為空字串。</summary>
+        private static string GetJsonPath(Exception exception) => exception switch
+        {
+            Newtonsoft.Json.JsonSerializationException error => error.Path ?? string.Empty,
+            Newtonsoft.Json.JsonReaderException error => error.Path ?? string.Empty,
+            System.Text.Json.JsonException error => error.Path ?? string.Empty,
+            _ => null
+        };
+
+        private static bool IsWrapper(Exception exception)
+            => exception is AggregateException || exception is TargetInvocationException
+                || exception.Message.Contains("inner exception", StringComparison.OrdinalIgnoreCase) || exception.Message.Contains("內部例外", StringComparison.Ordinal);
 
         /// <summary>找出最接近錯誤發生處的自家程式，格式為「類別.方法」。</summary>
         private static string FindLocation(Exception exception)

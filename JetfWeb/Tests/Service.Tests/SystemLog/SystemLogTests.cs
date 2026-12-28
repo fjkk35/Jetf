@@ -105,6 +105,43 @@ namespace Service.Tests.SystemLog
             Assert.Equal(("HttpRequestException", "無法連線到 example.test"), (entry.ErrorType, entry.Error));
         }
 
+        private sealed class JsonSample
+        {
+            public List<JsonSampleItem> GridModel { get; set; }
+        }
+
+        private sealed class JsonSampleItem
+        {
+            public int Qty { get; set; }
+        }
+
+        [Fact]
+        public void JSON轉換失敗時記錄欄位位置且不含內容()
+        {
+            var empty = Assert.Throws<Newtonsoft.Json.JsonSerializationException>(() => Newtonsoft.Json.JsonConvert.DeserializeObject<JsonSample>("{\"gridModel\":[{\"qty\":1},{\"qty\":null}]}"));
+
+            var entry = CreateError(empty);
+
+            Assert.Equal(("InvalidCastException", "JSON 欄位 gridModel[1].qty"), (entry.ErrorType, entry.ErrorDetail));
+
+            var text = CreateError(new Newtonsoft.Json.JsonSerializationException("Error converting value \"測試姓名\"", "qty", 1, 1, new FormatException("格式錯誤")));
+            Assert.Equal("JSON 欄位 qty", text.ErrorDetail);
+            Assert.DoesNotContain("測試姓名", SystemLogWriter.ToJson(text));
+        }
+
+        [Fact]
+        public void 外層例外只補充有內容的說明()
+        {
+            var cause = new InvalidOperationException("原因");
+            var wrapped = new Exception("查詢失敗 0900000000", new Exception("An error occurred. See the inner exception for details.", new AggregateException(cause)));
+
+            Assert.Equal(("原因", "查詢失敗 [個資]"), (CreateError(wrapped).Error, CreateError(wrapped).ErrorDetail));
+            Assert.Null(CreateError(cause).ErrorDetail);
+            Assert.DoesNotContain("errorDetail", SystemLogWriter.ToJson(CreateError(cause)));
+        }
+
+        private static SystemLogEntry CreateError(Exception error) => SystemLogLayoutRenderer.Create(LogEventInfo.Create(LogLevel.Error, "Demo", error, null, "失敗"), null);
+
         [Fact]
         public void 依條件查詢並略過不完整的行()
         {

@@ -70,6 +70,10 @@ namespace Service.Models.SystemLog
         [JsonPropertyName("error")]
         public string Error { get; set; }
 
+        /// <summary>外層例外補充的說明，例如 JSON 轉換失敗的欄位位置；沒有補充時為 null。</summary>
+        [JsonPropertyName("errorDetail")]
+        public string ErrorDetail { get; set; }
+
         /// <summary>例外發生在哪個類別與方法。</summary>
         [JsonPropertyName("at")]
         public string At { get; set; }

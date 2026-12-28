@@ -4,6 +4,7 @@ using Hangfire.Server;
 using Hangfire.Storage;
 using JETFTAX.Infrastructure;
 using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -122,6 +123,50 @@ namespace JETFTAX.Tests
             Assert.Null(RequestLogContext.FindFailure(null));
             Assert.Null(RequestLogContext.FindFailure(new JsonResult(null)));
             Assert.Null(RequestLogContext.FindFailure(new ViewResult()));
+        }
+
+        /// <summary>
+        /// errors 為期間寫入的錯誤筆數；failure 為回覆給使用者的失敗訊息，null 表示回覆成功；aborted 表示寫出回應前使用者已離開。
+        /// </summary>
+        [Theory]
+        [InlineData(0, null, false, "成功", null, "Info")]
+        [InlineData(2, null, false, "成功但有錯誤", "執行期間有 2 筆錯誤", "Warn")]
+        [InlineData(1, "逾時", false, "失敗", "逾時", "Warn")]
+        [InlineData(1, "", false, "失敗", "執行期間有 1 筆錯誤", "Warn")]
+        [InlineData(0, null, true, "使用者中斷", null, "Info")]
+        [InlineData(3, null, true, "使用者中斷", "執行期間有 3 筆錯誤", "Info")]
+        [InlineData(1, "逾時", true, "失敗", "逾時（使用者已離開頁面）", "Warn")]
+        public async Task 操作結果包含期間的錯誤與中斷前的失敗(int errors, string failure, bool aborted, string result, string message, string level)
+        {
+            var previous = LogManager.Configuration;
+            var target = new MemoryTarget { Layout = new NLog.Layouts.SimpleLayout("${system-log}") };
+            var configuration = new LoggingConfiguration();
+            configuration.AddRule(LogLevel.Info, LogLevel.Fatal, target);
+            LogManager.Configuration = configuration;
+            try
+            {
+                var path = $"/Demo/{Guid.NewGuid():N}";
+                var http = FakeHttp.Create(path, "POST");
+                http.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new ControllerActionDescriptor()), "Demo"));
+                if (aborted) http.RequestAborted = new CancellationToken(true);
+
+                await new RequestLogMiddleware(context =>
+                {
+                    for (var i = 0; i < errors; i++) LogManager.GetLogger("Demo").Error("處理失敗");
+                    if (failure != null) RequestLogContext.SetOutcome(context, SystemLogResults.Failed, failure);
+                    context.RequestAborted.ThrowIfCancellationRequested();
+                    return Task.CompletedTask;
+                }).InvokeAsync(http);
+
+                var entries = target.Logs.Select(line => System.Text.Json.JsonSerializer.Deserialize<SystemLogEntry>(line)).Where(entry => entry.Path == path).ToList();
+                var request = Assert.Single(entries, entry => entry.Type == "request");
+                Assert.Equal((result, message, level), (request.Result, request.Message, request.Level));
+                Assert.Equal(errors, entries.Count(entry => entry.Type == "log" && entry.RequestId == request.RequestId));
+            }
+            finally
+            {
+                LogManager.Configuration = previous;
+            }
         }
 
         /// <summary>以 Hangfire 實際的執行流程確認結果，以及排程中的錯誤帶有相同編號。</summary>

@@ -31,7 +31,7 @@ namespace JETFTAX.Infrastructure
                     Type = SystemLogTypes.Job,
                     CostMs = stopwatch.ElapsedMilliseconds,
                     Result = result,
-                    Message = context.Exception?.GetBaseException().Message ?? (scope.ErrorCount > 0 ? $"執行期間有 {scope.ErrorCount} 筆錯誤" : null)
+                    Message = context.Exception?.GetBaseException().Message ?? scope.ErrorText
                 });
             }
         }

@@ -396,7 +396,7 @@ namespace Service.Services.SearchCargo
             {
                 Logger.Error(ex, "新增處置說明時發生錯誤");
                 resopnseModel.status = Status.error;
-                resopnseModel.msg = ex.Message;
+                resopnseModel.msg = ex.GetUserMessage();
             }
 
             return resopnseModel;
@@ -431,7 +431,7 @@ namespace Service.Services.SearchCargo
             {
                 Logger.Error(ex, "處置說明結案時發生錯誤");
                 resopnseModel.status = Status.error;
-                resopnseModel.msg = ex.Message;
+                resopnseModel.msg = ex.GetUserMessage();
             }
 
             return resopnseModel;
@@ -466,7 +466,7 @@ namespace Service.Services.SearchCargo
             {
                 Logger.Error(ex, "刪除處置說明時發生錯誤");
                 resopnseModel.status = Status.error;
-                resopnseModel.msg = ex.Message;
+                resopnseModel.msg = ex.GetUserMessage();
             }
 
             return resopnseModel;

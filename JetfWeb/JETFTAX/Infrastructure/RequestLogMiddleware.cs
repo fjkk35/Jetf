@@ -32,12 +32,12 @@ namespace JETFTAX.Infrastructure
             try
             {
                 await _next(context);
-                WriteRequest(context, scope, stopwatch, RequestLogContext.GetOutcome(context), context.Response.StatusCode);
+                WriteRequest(context, scope, stopwatch, RequestLogContext.GetOutcome(context, scope), context.Response.StatusCode);
             }
             catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
             {
                 // 使用者已離開頁面，不需要回應或記錄錯誤。
-                WriteRequest(context, scope, stopwatch, (SystemLogResults.Aborted, null), null);
+                WriteRequest(context, scope, stopwatch, RequestLogContext.GetAbortedOutcome(context, scope), null);
             }
             catch (Exception ex)
             {

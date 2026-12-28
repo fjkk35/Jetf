@@ -39,7 +39,7 @@ namespace Service.Services.AiAssistant
                     ["to"] = Text("結束時間，格式同上；只有日期時包含當天整天，省略為現在"),
                     ["type"] = Choice(SystemLogTypes.All, "種類"),
                     ["level"] = Choice(new[] { "Info", "Warn", "Error" }, "等級"),
-                    ["result"] = Choice(SystemLogResults.All, "操作、登入或排程的結果"),
+                    ["result"] = Choice(SystemLogResults.All, $"操作、登入或排程的結果；「{SystemLogResults.SuccessWithErrors}」表示有完成但期間寫入過錯誤，可能是重試後成功，也可能少了部分資料，要用 request_id 查錯誤"),
                     ["user"] = Text("登入帳號，需完全相同"),
                     ["path"] = Text("功能名稱或網址路徑的一部分，例如 海快錯單作業 或 SeaTaxUpload"),
                     ["keyword"] = Text("任何欄位包含的文字，例如單號、客戶代號、排程名稱或錯誤訊息"),
@@ -189,7 +189,7 @@ namespace Service.Services.AiAssistant
 
         private static string DescribeLogMessage(SystemLogEntry entry)
         {
-            var error = entry.ErrorType == null ? null : $"{entry.ErrorType}：{entry.Error}{(entry.At == null ? null : $"（{entry.At}）")}";
+            var error = entry.ErrorType == null ? null : $"{entry.ErrorType}：{entry.Error}{(entry.ErrorDetail == null ? null : $"；{entry.ErrorDetail}")}{(entry.At == null ? null : $"（{entry.At}）")}";
             var login = entry.Type == SystemLogTypes.Login ? string.Join(" ", new[] { entry.Method, entry.Ip }.Where(text => !string.IsNullOrEmpty(text))) : null;
             return string.Join("；", new[] { login, entry.Message, error }.Where(text => !string.IsNullOrEmpty(text)));
         }
