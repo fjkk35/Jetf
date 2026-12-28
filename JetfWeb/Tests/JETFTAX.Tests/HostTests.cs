@@ -67,15 +67,19 @@ namespace JETFTAX.Tests
             }
         }
 
-        /// <summary>本機預設連到正式資料庫；正式站開啟排程時，本機與測試站不可跟著執行。</summary>
+        /// <summary>正式站發行後要自動執行排程；本機預設連到正式資料庫，和測試站都不可跟著執行。</summary>
         [Theory]
-        [InlineData("appsettings.Development.json")]
-        [InlineData("appsettings.Test.json")]
-        public void 本機與測試站的設定檔關閉排程(string file)
+        [InlineData("Development", "False")]
+        [InlineData("Test", "False")]
+        [InlineData("Production", "True")]
+        public void 只有正式站的設定檔開啟排程(string environment, string expected)
         {
-            var settings = new ConfigurationBuilder().AddJsonFile(Path.Combine(TestSite.Root, file)).Build();
+            var settings = new ConfigurationBuilder()
+                .AddJsonFile(Path.Combine(TestSite.Root, "appsettings.json"))
+                .AddJsonFile(Path.Combine(TestSite.Root, $"appsettings.{environment}.json"))
+                .Build();
 
-            Assert.Equal("False", settings["HangfireEnabled"]);
+            Assert.Equal(expected, settings["HangfireEnabled"]);
         }
 
         [Fact]

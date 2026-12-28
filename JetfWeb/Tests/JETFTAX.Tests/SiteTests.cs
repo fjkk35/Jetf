@@ -95,6 +95,7 @@ namespace JETFTAX.Tests
         [Theory]
         [InlineData("appsettings.json")]
         [InlineData("appsettings.Test.json")]
+        [InlineData("appsettings.Production.json")]
         [InlineData("NLog.config")]
         [InlineData("JETFTAX.csproj")]
         [InlineData("Program.cs")]

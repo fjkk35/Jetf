@@ -7,7 +7,7 @@
 | 設定鍵 | appsettings.json 位置 | 用途及預設行為 |
 | --- | --- | --- |
 | `DefaultConnection` | `ConnectionStrings` | 必填。供 JetfDbContext、ADO.NET、Dapper 與 Telegram 查詢使用。 |
-| `HangfireEnabled` | 最上層 | 是否執行排程，只有 `true` 才執行。正式站目前為 `false`；本機與測試站在 `appsettings.Development.json`、`appsettings.Test.json` 設為 `false`，不受 `appsettings.json` 影響。 |
+| `HangfireEnabled` | 最上層 | 是否執行排程，只有 `true` 才執行。正式站在 `appsettings.Production.json` 設為 `true`；本機與測試站在 `appsettings.Development.json`、`appsettings.Test.json` 設為 `false`。三者都不受 `appsettings.json` 影響。 |
 | `HangfireConnection` | `ConnectionStrings` | 選填，預設使用主連線。`HangfireEnabled` 為 `false` 時不使用。 |
 | `SsoLoginSecretKey` | 最上層 | URL 單一登入需要的簽章密鑰。沒有有效設定時無法使用單一登入。 |
 | `DebugAttachmentDirectory` | 最上層 | Debug 處置附件目錄，預設為 `F:\UploadProcess`。 |
@@ -21,7 +21,7 @@
 | --- | --- | --- | --- |
 | Debug | 本機開發，自動登入 | 不執行 | `appsettings.json`，再由 `appsettings.Development.json` 覆寫 |
 | Test | 測試站 | 不執行 | `appsettings.json`，再由 `appsettings.Test.json` 覆寫 |
-| Release | 正式站 | `HangfireEnabled` 為 `true` 時執行 | `appsettings.json` |
+| Release | 正式站 | 執行；不要在本機以此組態執行網站 | `appsettings.json`，再由 `appsettings.Production.json` 覆寫 |
 
 - 組態在建置時決定，不受主機的 `ASPNETCORE_ENVIRONMENT` 影響。
 - 測試站發行前要在 `appsettings.Test.json` 填入測試資料庫連線；留空時網站不會啟動，避免誤連正式資料庫。
@@ -30,7 +30,7 @@
 - Session 存在伺服器記憶體，更新或回收網站後使用者需要重新登入。
 - 網站執行中會鎖住 DLL，不能像升級前一樣直接覆蓋檔案。更新前先停止應用程式集區，或在網站資料夾放入 `app_offline.htm`，複製完成後再啟動或刪除該檔。
 - 第一次上線請使用新的資料夾，不要覆蓋在升級前的網站上；舊資料夾保留，需要時可切換回去。應用程式集區帳號需要能寫入網站資料夾（`Log`、`ExportTemp`、`UploadFIle`）與處置附件目錄。
-- 上線前要和舊站並行比對時，`HangfireEnabled` 保持 `false`；排程會傳送資料給外部系統並發送通知。正式切換並停止舊站後，再改成 `true` 並回收應用程式集區。
+- 需要和舊站並行比對時，先把 `appsettings.Production.json` 的 `HangfireEnabled` 改成 `false`；排程會傳送資料給外部系統並發送通知。正式切換並停止舊站後，再改成 `true` 並回收應用程式集區。
 - 排程停止期間錯過的次數，重新開啟後會全部補執行（`MisfireHandlingMode.Strict`）。例如每 10 分鐘一次的排程停一天，會補跑 144 次，因此新舊兩站都沒有執行排程的時間要盡量短。
 - 測試站與正式站可放在同一台主機，兩站的登入 Cookie 名稱不同，不會互相登出。
 

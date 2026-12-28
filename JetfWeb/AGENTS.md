@@ -11,8 +11,8 @@
 - Action 參數不需要標示 `[FromBody]`，JSON、表單與網址參數都由 `JetfModelBinder` 轉換；上傳檔案使用 `IFormFile` 或 `IFormFile[]`。
 - 檢視中只有標籤的 `href`、`src`、`action` 可寫 `~/`，其他屬性（例如 `ng-href`）用 `@Url.Content("~/...")`。
 - 可由網址直接讀取的只有 `Scripts`、`Content`、`fonts`、`img`。範例檔放在 `Download`，用 `Download/DownloadExample?filePath=檔名` 下載。
-- 建置組態：Debug 為本機開發，Test 為測試站，Release 為正式站。Debug 與 Test 分別以 `appsettings.Development.json`、`appsettings.Test.json` 覆寫 `appsettings.json`。
-- 是否執行排程只由設定檔的 `HangfireEnabled` 決定；本機與測試站保持 `false`，不要用 `#if` 判斷。
+- 建置組態：Debug 為本機開發，Test 為測試站，Release 為正式站。三者分別以 `appsettings.Development.json`、`appsettings.Test.json`、`appsettings.Production.json` 覆寫 `appsettings.json`。
+- 是否執行排程只由設定檔的 `HangfireEnabled` 決定；正式站在 `appsettings.Production.json` 設為 `true`，本機與測試站保持 `false`，不要用 `#if` 判斷。不要在本機以 Release 組態執行網站，否則會執行正式排程。
 - Session 只存文字，不存物件。外部系統的登入狀態使用 `IExternalSessionStore`。
 - 新增或調整排程只改 `App_Start/HangfireJobs.cs`。
 - 前端網址用 `Router.action('Controller', 'Action')` 組成，不要寫死 `/Controller/Action`，網站放在子目錄時才不會失效。
