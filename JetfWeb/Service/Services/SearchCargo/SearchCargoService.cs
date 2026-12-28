@@ -24,6 +24,12 @@ namespace Service.Services.SearchCargo
         private const string SeaSource = "Sea";
         private readonly GlobalService _globalService;
 
+        /// <summary>寫入貨況查詢紀錄最多等待的秒數；資料表被鎖住時放棄紀錄，不讓使用者等待。</summary>
+        private const int VisitLogTimeoutSeconds = 3;
+
+        /// <summary>貨況列表支援的查詢方式。</summary>
+        private static readonly HashSet<string> SearchTypes = new HashSet<string> { "phone", "invoice", "trackingNo", "fieldX", "cainiaoFieldX", "orderNo" };
+
         public SearchCargoService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
@@ -42,14 +48,46 @@ namespace Service.Services.SearchCargo
         {
             string searchValue = request.SearchValue?.Trim() ?? "";
 
-            if (string.IsNullOrEmpty(searchValue))
+            if (string.IsNullOrEmpty(searchValue) || !SearchTypes.Contains(request.SearchType ?? ""))
             {
                 return new List<SearchCargoResponse>();
             }
 
+            var list = ReadWithoutWaiting(() => FindCargoRows(request.SearchType, searchValue));
+
+            // 格式化資料
+            foreach (var item in list)
+            {
+                item.Format_OUT_DATETIME = item.I_SIGN_OUT_TIME?.ToString("yyyy-MM-dd") ?? "";
+                item.F_INCLUDE_TAX = _globalService.GetTaxType(item.F_INCLUDE_TAX ?? "");
+            }
+
+            var result = list.Select(row => new SearchCargoResponse
+            {
+                Id = row.Id,
+                Source = row.Source,
+                F_DataDate = row.F_DataDate,
+                I_DATA_TYPE = row.I_DATA_TYPE,
+                Format_OUT_DATETIME = row.Format_OUT_DATETIME,
+                CUSTOMER = row.CUSTOMER,
+                MAINNUMBER = row.MAINNUMBER,
+                BL_NO = row.BL_NO,
+                PIECE = row.PIECE,
+                DELIVERYNO = row.DELIVERYNO,
+                ITEM_NAME = row.ITEM_NAME
+            }).ToList();
+
+            return result;
+        }
+
+        /// <summary>
+        /// 依查詢方式取得貨況列表的資料
+        /// </summary>
+        private List<CargoQueryRowModel> FindCargoRows(string searchType, string searchValue)
+        {
             List<CargoQueryRowModel> list = new List<CargoQueryRowModel>();
 
-            switch (request.SearchType)
+            switch (searchType)
             {
                 case "phone":
                     list = GetCargoRowsByPhone(searchValue);
@@ -95,35 +133,43 @@ namespace Service.Services.SearchCargo
                     break;
             }
 
-            // 格式化資料
-            foreach (var item in list)
-            {
-                item.Format_OUT_DATETIME = item.I_SIGN_OUT_TIME?.ToString("yyyy-MM-dd") ?? "";
-                item.F_INCLUDE_TAX = _globalService.GetTaxType(item.F_INCLUDE_TAX ?? "");
-            }
-
-            var result = list.Select(row => new SearchCargoResponse
-            {
-                Id = row.Id,
-                Source = row.Source,
-                F_DataDate = row.F_DataDate,
-                I_DATA_TYPE = row.I_DATA_TYPE,
-                Format_OUT_DATETIME = row.Format_OUT_DATETIME,
-                CUSTOMER = row.CUSTOMER,
-                MAINNUMBER = row.MAINNUMBER,
-                BL_NO = row.BL_NO,
-                PIECE = row.PIECE,
-                DELIVERYNO = row.DELIVERYNO,
-                ITEM_NAME = row.ITEM_NAME
-            }).ToList();
-
-            return result;
+            return list;
         }
 
         /// <summary>
         /// 取得貨況明細
         /// </summary>
         public CargoDetailResponse GetCargoDetail(string source, string id, string clientIp)
+        {
+            var detail = ReadWithoutWaiting(() => ReadCargoDetail(source, id));
+            if (detail == null)
+            {
+                return null;
+            }
+
+            // 記錄LOG
+            InsertLog_Cargo_Status(new LogCargoStatusModel
+            {
+                Dlv_Inv = detail.Dlv_Inv,
+                Remark = "貨況查詢",
+                Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                User_Ip = clientIp,
+                User_Id = _currentUser.UserId
+            });
+
+            return detail;
+        }
+
+        /// <summary>
+        /// 貨況列表與明細只供查看，讀取時不等待其他作業的鎖定，避免匯入或更新期間查詢逾時。
+        /// 這裡只影響 Entity Framework 的查詢，直接寫 SQL 的查詢在資料表後加上 (nolock)。
+        /// </summary>
+        private T ReadWithoutWaiting<T>(Func<T> query) => DataCenterDb.RunReadUncommitted(() => JetfDb.RunReadUncommitted(query));
+
+        /// <summary>
+        /// 讀取貨況明細，找不到時回傳 null
+        /// </summary>
+        private CargoDetailResponse ReadCargoDetail(string source, string id)
         {
             var data = GetCargoRowBySourceAndId(source, id);
             if (data == null)
@@ -316,16 +362,6 @@ namespace Service.Services.SearchCargo
                 Time = x.TRANS_MODIFY_TIME?.ToString("yyyy-MM-dd HH:mm:ss") ?? "",
                 Status = x.TRANS_STATUS_DESC
             }).ToList();
-
-            // 記錄LOG
-            InsertLog_Cargo_Status(new LogCargoStatusModel
-            {
-                Dlv_Inv = detail.Dlv_Inv,
-                Remark = "貨況查詢",
-                Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = clientIp,
-                User_Id = _currentUser.UserId
-            });
 
             return detail;
         }
@@ -714,7 +750,7 @@ namespace Service.Services.SearchCargo
         /// </summary>
         private string GetShenzhenCargoTrackingNo(string deliveryNo)
         {
-            string sql = "select TrackingNo from ShenzhenCargo where DeliveryNo = @DeliveryNo";
+            string sql = "select TrackingNo from ShenzhenCargo (nolock) where DeliveryNo = @DeliveryNo";
 
             using (var connection = CreateConnection())
             {
@@ -856,7 +892,7 @@ namespace Service.Services.SearchCargo
                         REMARK = model.Remark,
                         USER_ID = model.User_Id,
                         USER_IP = model.User_Ip
-                    });
+                    }, commandTimeout: VisitLogTimeoutSeconds);
                 }
             }
             catch (Exception ex)
@@ -877,13 +913,13 @@ namespace Service.Services.SearchCargo
             // 空運用dlv_Inv查詢
             if (original?.ToUpper() == "ETL")
             {
-                sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] where MERGE_NUMBER=@MERGE_NUMBER";
+                sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] (nolock) where MERGE_NUMBER=@MERGE_NUMBER";
                 parameters = new { MERGE_NUMBER = dlv_Inv };
             }
             else
             {
                 // 海運用bagNumber
-                sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] where MERGE_NUMBER=@MERGE_NUMBER";
+                sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] (nolock) where MERGE_NUMBER=@MERGE_NUMBER";
                 parameters = new { MERGE_NUMBER = bagNumber };
             }
 
@@ -894,7 +930,7 @@ namespace Service.Services.SearchCargo
                 // 空運用袋號查稅金編號
                 if (result.Count == 0 && original?.ToUpper() == "ETL")
                 {
-                    sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] where MERGE_NUMBER=@BAG_NUMBER";
+                    sql = "SELECT distinct TAX_NUMBER FROM [DATA_CENTER].[dbo].[CLEARANCE_TAX] (nolock) where MERGE_NUMBER=@BAG_NUMBER";
                     result = connection.Query<TaxNumberModel>(sql, new { BAG_NUMBER = bagNumber }).ToList();
                 }
 
@@ -909,8 +945,8 @@ namespace Service.Services.SearchCargo
         {
             StringBuilder sb = new StringBuilder();
             sb.Append("select top 1 b.TransName,a.CarNo,a.UploadTime,a.UploadOpe ");
-            sb.Append("from [jetf].[dbo].[PdtScanCargoUpload] a ");
-            sb.Append("join [jetf].[dbo].[PdtTrans] b on a.TransNo=b.TransNo ");
+            sb.Append("from [jetf].[dbo].[PdtScanCargoUpload] a (nolock) ");
+            sb.Append("join [jetf].[dbo].[PdtTrans] b (nolock) on a.TransNo=b.TransNo ");
             sb.Append("where a.Data=@bagNumber ");
 
             if (!string.IsNullOrEmpty(dlv_Inv))
@@ -936,7 +972,7 @@ namespace Service.Services.SearchCargo
         {
             string sql = @"
                 SELECT IMPORTER, IM_PHONENO, ITEM_NAME, Invoice_Amount, GW 
-                FROM DATA_CENTER.[dbo].[SEA_ORDER_EDIT]
+                FROM DATA_CENTER.[dbo].[SEA_ORDER_EDIT] (nolock)
                 WHERE MAINNUMBER = @MAINNUMBER AND BL_NO = @BL_NO";
 
             using (var connection = CreateConnection())
@@ -956,7 +992,7 @@ namespace Service.Services.SearchCargo
         {
             string sql = @"
                 SELECT RECIPIENT, RECPHONE, ITEMS, UNITPRICE 
-                FROM DATA_CENTER.dbo.MAKELIST
+                FROM DATA_CENTER.dbo.MAKELIST (nolock)
                 WHERE MAINNUMBER = @MAINNUMBER AND TRACKINGNO = @TRACKINGNO";
 
             using (var connection = CreateConnection())
@@ -1017,16 +1053,16 @@ namespace Service.Services.SearchCargo
             if (original?.ToUpper() == "ETL")
             {
                 sql = @"
-              select REASON from [DATA_CENTER].[dbo].[ETL_PLINK_ERROR] 
+              select REASON from [DATA_CENTER].[dbo].[ETL_PLINK_ERROR] (nolock) 
          where MAWB=@MainNumber and HAWB=@Dlv_Inv 
 union 
-        select REASON from [DATA_CENTER].[dbo].[ETL_PLINK_ERROR] 
+        select REASON from [DATA_CENTER].[dbo].[ETL_PLINK_ERROR] (nolock) 
             where MAWB=@MainNumber and BAG_NO=@BagNumber and HAWB=''";
             }
             else
             {
                 sql = @"
-        select MESSAGE as REASON from [jetf].[dbo].[SEA_BAGNO_UPLOAD] 
+        select MESSAGE as REASON from [jetf].[dbo].[SEA_BAGNO_UPLOAD] (nolock) 
            where MAINNUMBER=@MainNumber and BL_NO=@BagNumber 
 order by CRTDATETIME desc";
             }
@@ -1089,7 +1125,7 @@ order by CRTDATETIME desc";
                 return "";
             }
 
-            string sql = "SELECT MODEL FROM [DATA_CENTER].[dbo].[AIR_DETAIN] WHERE TRACKINGNO=@TRACKINGNO";
+            string sql = "SELECT MODEL FROM [DATA_CENTER].[dbo].[AIR_DETAIN] (nolock) WHERE TRACKINGNO=@TRACKINGNO";
 
             using (var connection = CreateConnection())
             {
@@ -1465,7 +1501,7 @@ order by CRTDATETIME desc";
         {
             string sql = @"
                 SELECT CorrectImporterName, CorrectImporterPhone
-                FROM [jetf].[dbo].[CptSeaMainNumberDetail]
+                FROM [jetf].[dbo].[CptSeaMainNumberDetail] (nolock)
                 WHERE MainNumber = @MainNumber AND BagNumber = @BagNumber";
 
             using (var connection = CreateConnection())
