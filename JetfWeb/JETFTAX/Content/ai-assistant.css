@@ -1,4 +1,4 @@
-﻿/* AI 助手，預設在右下角，圖示與視窗標題列可拖曳，視窗可切換全螢幕 */
+﻿/* AI 助手，預設在右下角，圖示與視窗標題列可拖曳，視窗可調整大小、切換全螢幕 */
 .ai-assistant {
     position: fixed;
     right: 1.5rem;
@@ -57,7 +57,83 @@
     touch-action: none;
 }
 
-/* 全螢幕：鋪滿瀏覽器視窗，不能拖曳 */
+/* 調整過大小：上限由 ai-assistant.js 依畫面大小計算 */
+.ai-assistant.is-resized .ai-assistant-panel {
+    max-width: none;
+    max-height: none;
+}
+
+/* 調整大小的拖拉區，大部分在視窗外側，才不會蓋到捲軸與按鈕 */
+.ai-assistant-resize {
+    display: none;
+    position: absolute;
+    user-select: none;
+    touch-action: none;
+}
+
+.ai-assistant.is-open:not(.is-fullscreen) .ai-assistant-resize {
+    display: block;
+}
+
+.ai-assistant-resize.is-n,
+.ai-assistant-resize.is-s {
+    left: 8px;
+    right: 8px;
+    height: 8px;
+    cursor: ns-resize;
+}
+
+.ai-assistant-resize.is-e,
+.ai-assistant-resize.is-w {
+    top: 8px;
+    bottom: 8px;
+    width: 8px;
+    cursor: ew-resize;
+}
+
+.ai-assistant-resize.is-ne,
+.ai-assistant-resize.is-nw,
+.ai-assistant-resize.is-se,
+.ai-assistant-resize.is-sw {
+    width: 14px;
+    height: 14px;
+}
+
+.ai-assistant-resize.is-ne,
+.ai-assistant-resize.is-sw {
+    cursor: nesw-resize;
+}
+
+.ai-assistant-resize.is-nw,
+.ai-assistant-resize.is-se {
+    cursor: nwse-resize;
+}
+
+.ai-assistant-resize.is-n,
+.ai-assistant-resize.is-ne,
+.ai-assistant-resize.is-nw {
+    top: -6px;
+}
+
+.ai-assistant-resize.is-s,
+.ai-assistant-resize.is-se,
+.ai-assistant-resize.is-sw {
+    bottom: -6px;
+}
+
+.ai-assistant-resize.is-e,
+.ai-assistant-resize.is-ne,
+.ai-assistant-resize.is-se {
+    right: -6px;
+}
+
+.ai-assistant-resize.is-w,
+.ai-assistant-resize.is-nw,
+.ai-assistant-resize.is-sw {
+    left: -6px;
+}
+
+/* 全螢幕：鋪滿瀏覽器視窗，不能拖曳與調整大小 */
 .ai-assistant.is-fullscreen {
     top: 0;
     right: 0;
@@ -316,11 +392,9 @@
     cursor: not-allowed;
 }
 
-/* 寬螢幕的全螢幕：內容置中並限制寬度，文字一行才不會太長 */
-@media (min-width: 84rem) {
-    .ai-assistant.is-fullscreen .ai-assistant-messages,
-    .ai-assistant.is-fullscreen .ai-assistant-input {
-        padding-left: calc((100% - 80rem) / 2);
-        padding-right: calc((100% - 80rem) / 2);
-    }
+/* 全螢幕：內容使用整個寬度，左右和標題列對齊 */
+.ai-assistant.is-fullscreen .ai-assistant-messages,
+.ai-assistant.is-fullscreen .ai-assistant-input {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
 }
