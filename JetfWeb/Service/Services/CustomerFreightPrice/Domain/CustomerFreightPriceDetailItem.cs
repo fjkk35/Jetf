@@ -11,6 +11,11 @@
         public string Area { get; set; }
 
         /// <summary>
+        /// 地區名稱；不分地區時為空。
+        /// </summary>
+        public string AreaName { get; set; }
+
+        /// <summary>
         /// 重量段起（KG）。
         /// </summary>
         public decimal WeightFrom { get; set; }

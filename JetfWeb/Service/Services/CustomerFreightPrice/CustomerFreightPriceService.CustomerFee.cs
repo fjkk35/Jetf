@@ -21,7 +21,7 @@ namespace Service.Services.CustomerFreightPrice
         /// <returns>日期由新到舊的作業服務費。</returns>
         public List<CustomerServiceFeeItem> GetServiceFees(string custType, string custCode)
         {
-            return GetFees(JetfDb.CustomerServiceFees, custType, custCode, ToServiceFeeItem);
+            return GetFees(JetfDb.CustomerServiceFees, custType, custCode, CustomerFreightPriceMapper.ToServiceFeeItem);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace Service.Services.CustomerFreightPrice
         /// <returns>日期由新到舊的代收手續費。</returns>
         public List<CustomerCodFeeItem> GetCodFees(string custType, string custCode)
         {
-            return GetFees(JetfDb.CustomerCodFees, custType, custCode, ToCodFeeItem);
+            return GetFees(JetfDb.CustomerCodFees, custType, custCode, CustomerFreightPriceMapper.ToCodFeeItem);
         }
 
         /// <summary>
@@ -90,7 +90,7 @@ namespace Service.Services.CustomerFreightPrice
         /// <returns>日期由新到舊的櫃務費。</returns>
         public List<CustomerContainerFeeItem> GetContainerFees(string custType, string custCode)
         {
-            return GetFees(JetfDb.CustomerContainerFees, custType, custCode, ToContainerFeeItem);
+            return GetFees(JetfDb.CustomerContainerFees, custType, custCode, CustomerFreightPriceMapper.ToContainerFeeItem);
         }
 
         /// <summary>
@@ -192,59 +192,15 @@ namespace Service.Services.CustomerFreightPrice
         }
 
         /// <summary>
-        /// 取得今天適用的費用，以 GetCustomerKey 的結果查詢。
+        /// 取得這些客戶代號全部的費用，包含已過期的；不同類型可能有相同的客戶代號，由使用端再依類型區分。
         /// </summary>
-        private static ILookup<string, TEntity> GetCurrentFees<TEntity>(DbSet<TEntity> fees)
+        private static List<TEntity> GetCustomerFees<TEntity>(DbSet<TEntity> fees, List<string> custCodes)
             where TEntity : CustomerPeriodEntity
         {
-            var today = DateTime.Today;
             return fees
                 .AsNoTracking()
-                .Where(x => x.StartDate <= today && x.EndDate >= today)
-                .ToList()
-                .ToLookup(x => GetCustomerKey(x.CustType, x.CustCode), StringComparer.OrdinalIgnoreCase);
-        }
-
-        /// <summary>
-        /// 客戶類型與客戶代號組成的查詢鍵；不同類型可能有相同的客戶代號。
-        /// </summary>
-        private static string GetCustomerKey(string custType, string custCode) => $"{custType}|{custCode}";
-
-        /// <summary>
-        /// 轉換一筆作業服務費。
-        /// </summary>
-        private static CustomerServiceFeeItem ToServiceFeeItem(CustomerServiceFeeEntity fee)
-        {
-            return FillPeriod(new CustomerServiceFeeItem { Rate = fee.Rate }, fee);
-        }
-
-        /// <summary>
-        /// 轉換一筆代收手續費。
-        /// </summary>
-        private static CustomerCodFeeItem ToCodFeeItem(CustomerCodFeeEntity fee)
-        {
-            return FillPeriod(new CustomerCodFeeItem { BaseAmount = fee.BaseAmount, BaseFee = fee.BaseFee, ExtraAmount = fee.ExtraAmount, ExtraFee = fee.ExtraFee }, fee);
-        }
-
-        /// <summary>
-        /// 轉換一筆櫃務費。
-        /// </summary>
-        private static CustomerContainerFeeItem ToContainerFeeItem(CustomerContainerFeeEntity fee)
-        {
-            return FillPeriod(new CustomerContainerFeeItem { FeePerContainer = fee.FeePerContainer }, fee);
-        }
-
-        /// <summary>
-        /// 填入識別碼、起迄日期與今天是否適用。
-        /// </summary>
-        private static TItem FillPeriod<TItem>(TItem item, CustomerPeriodEntity fee)
-            where TItem : CustomerFeeItem
-        {
-            item.Id = fee.Id;
-            item.StartDate = FormatDate(fee.StartDate);
-            item.EndDate = FormatDate(fee.EndDate);
-            item.IsCurrent = CustomerPeriodRules.IsEffective(fee, DateTime.Today);
-            return item;
+                .Where(x => custCodes.Contains(x.CustCode))
+                .ToList();
         }
     }
 }

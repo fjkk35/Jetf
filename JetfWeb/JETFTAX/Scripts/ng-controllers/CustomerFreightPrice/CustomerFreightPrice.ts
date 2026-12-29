@@ -15,6 +15,8 @@ interface CustomerFreightPriceOptions {
 
 interface CustomerFreightPriceDetail {
     Area: string | null;
+    /** 後端回傳的地區名稱，只用於清單；修改視窗用 getAreaName。 */
+    AreaName?: string | null;
     WeightFrom?: number;
     WeightTo?: number;
     ExtraWeightFrom?: number;
@@ -50,11 +52,11 @@ interface CustomerFreightPriceRow {
     WeightDecimals: number;
     StartDate: string;
     EndDate: string;
-    ServiceFeeRate: number | null;
-    CodFee: CustomerCodFee | null;
-    FeePerContainer: number | null;
-    /** 只有修改視窗會載入，清單查詢時為 null。 */
-    Details: CustomerFreightPriceDetail[] | null;
+    /** 客戶全部的費用，日期由新到舊。 */
+    ServiceFees: CustomerServiceFee[];
+    CodFees: CustomerCodFee[];
+    ContainerFees: CustomerContainerFee[];
+    Details: CustomerFreightPriceDetail[];
 }
 
 /** 依客戶設定、有起迄日期的費用。 */
@@ -120,8 +122,8 @@ interface CustomerFeeModalSettings<T extends CustomerFee> {
     validate: (form: CustomerFeeForm) => string;
     /** 費用內容的說明，用於刪除確認。 */
     describe: (fee: T) => string;
-    /** 更新清單一列今天適用的費用，沒有時為 null。 */
-    showCurrent: (row: CustomerFreightPriceRow, current: T | null) => void;
+    /** 清單一列中存放這項費用的欄位名稱。 */
+    RowField: string;
 }
 
 /** 後端回傳的可複製資料。 */
@@ -194,15 +196,19 @@ interface CustomerFreightPriceScope extends ng.IScope {
     codFee: CustomerFeeModal<CustomerCodFee>;
     containerFee: CustomerFeeModal<CustomerContainerFee>;
     copyModal: CustomerCopyModal;
+    /** 是否顯示代收手續費，由頁面決定。 */
+    showCodFee: boolean;
     modal: {
         form: CustomerFreightPriceForm;
         details: CustomerFreightPriceDetail[];
         detail: CustomerFreightPriceDetail;
         editing: CustomerFreightPriceDetail | null;
+        /** 目前明細使用的重量小數位數；變更時用來判斷原本是否相接。 */
+        appliedDecimals: number | null;
         loading: boolean;
         saving: boolean;
     };
-    init: () => void;
+    init: (showCodFee: boolean) => void;
     search: () => void;
     clearSearch: () => void;
     parsePageSize: () => number;
@@ -214,8 +220,9 @@ interface CustomerFreightPriceScope extends ng.IScope {
     openEditModal: (id: number) => void;
     deletePrice: (row: CustomerFreightPriceRow) => void;
     getAreaName: (area: string | null) => string;
-    getWeightFrom: () => number | null;
-    arrangeDetails: () => void;
+    fillWeightFrom: () => void;
+    changeWeightDecimals: () => void;
+    getWeightFromError: (index: number) => string;
     saveDetail: () => void;
     editDetail: (detail: CustomerFreightPriceDetail) => void;
     removeDetail: (detail: CustomerFreightPriceDetail) => void;
@@ -228,8 +235,11 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
     $scope: CustomerFreightPriceScope, $http: ng.IHttpService
 ) {
     const controller = 'CustomerFreightPrice';
-    const numberFields = [
-        { Field: 'WeightTo', Text: '重量段止' },
+    const weightFields = [
+        { Field: 'WeightFrom', Text: '重量段起' },
+        { Field: 'WeightTo', Text: '重量段止' }
+    ];
+    const amountFields = [
         { Field: 'ExtraWeightFrom', Text: '續重起' },
         { Field: 'BaseFee', Text: '基本運費' },
         { Field: 'ExtraWeightUnit', Text: '續重KG' },
@@ -289,15 +299,67 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             details: [],
             detail: { Area: null },
             editing: null,
+            appliedDecimals: null,
             loading: false,
             saving: false
         };
     }
 
-    /** 最小重量單位，也是第一段的重量段起；規則與後端 CustomerFreightPriceRules.BuildDetails 相同。 */
-    function nextWeight(previous: number): number {
+    /** 重量加上最小重量單位：0 位小數加 1，1 位加 0.1，2 位加 0.01。 */
+    function nextWeight(weight: number, decimals: number): number {
+        return Number((weight + Math.pow(10, -decimals)).toFixed(decimals));
+    }
+
+    /** 新增時要接在後面的重量段止：依序往後接，中間有缺少時停在缺少的位置，方便補上；沒有資料時為 0。 */
+    function getConnectedWeight(area: string | null): number {
         const decimals = $scope.modal.form.WeightDecimals;
-        return Number((previous + Math.pow(10, -decimals)).toFixed(decimals));
+        return $scope.modal.details.filter(function (item) {
+            return item !== $scope.modal.editing && item.Area === area;
+        }).reduce(function (last, item) {
+            return item.WeightFrom === nextWeight(last, decimals) ? item.WeightTo : last;
+        }, 0);
+    }
+
+    /** 清單中同地區前一筆的重量段止；沒有前一筆時為 0。 */
+    function getPreviousWeight(index: number): number {
+        const area = $scope.modal.details[index].Area;
+        const previous = $scope.modal.details.slice(0, index).filter(function (item) { return item.Area === area; }).pop();
+        return previous ? previous.WeightTo : 0;
+    }
+
+    /** 輸入中的明細要接在後面的重量段止：修改時是清單的前一筆；新增或改成其他地區時，是該地區目前的最後一段。 */
+    function getWeightBeforeInput(): number {
+        const modal = $scope.modal;
+        const area = modal.detail.Area;
+        return modal.editing && modal.editing.Area === area
+            ? getPreviousWeight(modal.details.indexOf(modal.editing))
+            : getConnectedWeight(area);
+    }
+
+    /** 檢查重量段起是否為上一筆的重量段止加最小重量單位，回傳錯誤訊息；正確時為空字串。規則與後端 CustomerFreightPriceRules 相同。 */
+    function checkWeightFrom(weightFrom: number, previousWeight: number): string {
+        const decimals = $scope.modal.form.WeightDecimals;
+        const expected = nextWeight(previousWeight, decimals);
+        if (weightFrom === expected) {
+            return '';
+        }
+
+        return `重量段起應為 ${expected}` + (previousWeight ? `（上一筆重量段止 ${previousWeight} + ${nextWeight(0, decimals)}）` : '');
+    }
+
+    /** 明細依地區與重量排序。 */
+    function sortDetails(): void {
+        const areas = $scope.options.Areas.map(function (item) { return item.Value; });
+        $scope.modal.details.sort(function (left, right) {
+            return areas.indexOf(left.Area) - areas.indexOf(right.Area) || left.WeightFrom - right.WeightFrom;
+        });
+    }
+
+    /** 清空輸入中的明細；保留地區並帶入下一段的重量段起，方便連續輸入。 */
+    function resetDetail(area: string | null): void {
+        $scope.modal.editing = null;
+        $scope.modal.detail = { Area: area };
+        $scope.fillWeightFrom();
     }
 
     /** 檢查輸入中的明細，回傳錯誤訊息；正確時為空字串。 */
@@ -307,27 +369,29 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             return '請先選擇重量小數位數';
         }
 
-        const missing = numberFields.filter(function (item) { return !hasNumber(detail[item.Field]); })[0];
+        const missing = weightFields.concat(amountFields).filter(function (item) { return !hasNumber(detail[item.Field]); })[0];
         if (missing) {
             return missing.Text + '請輸入 0 以上的數字';
         }
 
-        if (detail.WeightTo <= 0) {
-            return '重量段止必須大於 0';
+        const weightFromError = checkWeightFrom(detail.WeightFrom, getWeightBeforeInput());
+        if (weightFromError) {
+            return weightFromError;
         }
 
         if (Number(detail.WeightTo.toFixed($scope.modal.form.WeightDecimals)) !== detail.WeightTo) {
             return '重量段止的小數位數不可超過重量小數位數';
         }
 
+        if (detail.WeightTo < detail.WeightFrom) {
+            return '重量段止不可小於重量段起';
+        }
+
         if (detail.ExtraFee > 0 && detail.ExtraWeightUnit === 0) {
             return '有加價時，續重KG 必須大於 0';
         }
 
-        const duplicated = $scope.modal.details.some(function (item) {
-            return item !== $scope.modal.editing && item.Area === detail.Area && item.WeightTo === detail.WeightTo;
-        });
-        return duplicated ? '同地區已有相同的重量段止' : '';
+        return '';
     }
 
     /** 儲存前檢查運價主檔與明細，回傳錯誤訊息；正確時為空字串。 */
@@ -346,8 +410,15 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             return '明細修改中，請先按「更新明細」或「取消修改明細」';
         }
 
-        if (numberFields.some(function (item) { return hasNumber($scope.modal.detail[item.Field]); })) {
+        // 重量段起會自動帶入，不列入判斷。
+        if (hasNumber($scope.modal.detail.WeightTo) || amountFields.some(function (item) { return hasNumber($scope.modal.detail[item.Field]); })) {
             return '輸入中的明細尚未加入，請先按「新增明細」或清空';
+        }
+
+        const errors = $scope.modal.details.map(function (_, index) { return $scope.getWeightFromError(index); });
+        const wrongIndex = errors.map(Boolean).indexOf(true);
+        if (wrongIndex >= 0) {
+            return `第 ${wrongIndex + 1} 筆明細：${errors[wrongIndex]}`;
         }
 
         return $scope.modal.details.length ? '' : '請至少新增一筆運價明細';
@@ -481,7 +552,7 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             });
         }
 
-        /** 載入客戶的全部紀錄，並更新清單上同客戶今天適用的費用。 */
+        /** 載入客戶的全部紀錄，並更新清單上同客戶的費用。 */
         function load(): void {
             const row = modal.row;
             modal.loading = true;
@@ -500,10 +571,9 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
 
                 modal.fees = response.data.ReturnObject || [];
                 modal.cancel();
-                const current = modal.fees.filter(function (item) { return item.IsCurrent; })[0] || null;
                 $scope.rows.forEach(function (item) {
                     if (item.CustType === row.CustType && item.CustCode === row.CustCode) {
-                        settings.showCurrent(item, current);
+                        item[settings.RowField] = modal.fees;
                     }
                 });
             }).catch(function () {
@@ -630,7 +700,7 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
                 const source = response.data.ReturnObject;
                 modal.items = toItems('PriceIds', '運價', source.Prices as any[], function (item) { return `${item.SupplierName}／${item.JobTypeName}`; })
                     .concat(toItems('ServiceFeeIds', '作業服務費', source.ServiceFees, describeServiceFee))
-                    .concat(toItems('CodFeeIds', '代收手續費', source.CodFees, describeCodFee))
+                    .concat(toItems('CodFeeIds', '代收手續費', $scope.showCodFee ? source.CodFees : [], describeCodFee))
                     .concat(toItems('ContainerFeeIds', '櫃務費', source.ContainerFees, describeContainerFee));
             }).catch(function () {
                 showError('載入要複製的資料失敗，請稍後再試');
@@ -665,7 +735,7 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             return hasNumber(form.Rate) && form.Rate <= 100 ? '' : '作業服務費 % 請輸入 0 到 100 的數字';
         },
         describe: describeServiceFee,
-        showCurrent: function (row, current) { row.ServiceFeeRate = current ? current.Rate : null; }
+        RowField: 'ServiceFees'
     });
     $scope.codFee = createFeeModal<CustomerCodFee>({
         Name: '代收手續費',
@@ -676,7 +746,7 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
         Fields: codFeeFields.map(function (item) { return item.Field; }),
         validate: validateCodFee,
         describe: describeCodFee,
-        showCurrent: function (row, current) { row.CodFee = current; }
+        RowField: 'CodFees'
     });
     $scope.containerFee = createFeeModal<CustomerContainerFee>({
         Name: '櫃務費',
@@ -687,13 +757,16 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
         Fields: ['FeePerContainer'],
         validate: function (form) { return hasNumber(form.FeePerContainer) ? '' : '每櫃金額請輸入 0 以上的數字'; },
         describe: describeContainerFee,
-        showCurrent: function (row, current) { row.FeePerContainer = current ? current.FeePerContainer : null; }
+        RowField: 'ContainerFees'
     });
     $scope.copyModal = createCopyModal();
+    // 游標停在數字欄位時滾動滑鼠滾輪會改變數字，滾動時先離開欄位。
+    $('.customer-freight-price').on('wheel', 'input[type=number]:focus', function (): void { $(this).trigger('blur'); });
     $scope.describeCodFee = describeCodFee;
     resetModal();
 
-    $scope.init = function (): void {
+    $scope.init = function (showCodFee): void {
+        $scope.showCodFee = showCodFee;
         $http.get<ApiResponse<CustomerFreightPriceOptions>>(Router.action(controller, 'GetOptions')).then(function (response) {
             if (response.data.status !== 'success') {
                 showError(response.data.msg || '載入選項失敗');
@@ -793,6 +866,8 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
                 EndDate: parseDate(price.EndDate)
             };
             $scope.modal.details = price.Details;
+            $scope.modal.appliedDecimals = price.WeightDecimals;
+            $scope.fillWeightFrom();
             $('#customerFreightPriceModal').modal('show');
         }).catch(function () {
             showError('載入客戶運價失敗，請稍後再試');
@@ -837,33 +912,35 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
         return option ? option.Text : '';
     };
 
-    $scope.getWeightFrom = function (): number | null {
-        const detail = $scope.modal.detail;
-        if (!hasNumber($scope.modal.form.WeightDecimals)) {
-            return null;
-        }
-
-        // 輸入的重量段止介於既有的重量段之間時，插入對應的位置。
-        const previous = $scope.modal.details.filter(function (item) {
-            return item !== $scope.modal.editing && item.Area === detail.Area &&
-                (!hasNumber(detail.WeightTo) || item.WeightTo < detail.WeightTo);
-        }).map(function (item) { return item.WeightTo; });
-        return nextWeight(Math.max.apply(null, [0].concat(previous)));
+    $scope.fillWeightFrom = function (): void {
+        const decimals = $scope.modal.form.WeightDecimals;
+        $scope.modal.detail.WeightFrom = hasNumber(decimals) ? nextWeight(getWeightBeforeInput(), decimals) : null;
     };
 
-    $scope.arrangeDetails = function (): void {
-        const areas = $scope.options.Areas.map(function (item) { return item.Value; });
-        $scope.modal.details.sort(function (left, right) {
-            return areas.indexOf(left.Area) - areas.indexOf(right.Area) || left.WeightTo - right.WeightTo;
-        });
-        if (!hasNumber($scope.modal.form.WeightDecimals)) {
+    $scope.changeWeightDecimals = function (): void {
+        const modal = $scope.modal;
+        const decimals = modal.form.WeightDecimals;
+        if (!hasNumber(decimals)) {
             return;
         }
 
-        $scope.modal.details.forEach(function (detail, index) {
-            const previous = $scope.modal.details[index - 1];
-            detail.WeightFrom = nextWeight(previous && previous.Area === detail.Area ? previous.WeightTo : 0);
+        // 最小重量單位不同，原本相接的重量段改用新的單位相接；原本就沒有相接的不更動，留給使用者修改。
+        const connected = modal.details.map(function (detail, index) {
+            return detail.WeightFrom === nextWeight(getPreviousWeight(index), modal.appliedDecimals);
         });
+        modal.details.forEach(function (detail, index) {
+            if (connected[index]) {
+                detail.WeightFrom = nextWeight(getPreviousWeight(index), decimals);
+            }
+        });
+        modal.appliedDecimals = decimals;
+        $scope.fillWeightFrom();
+    };
+
+    $scope.getWeightFromError = function (index): string {
+        return hasNumber($scope.modal.form.WeightDecimals)
+            ? checkWeightFrom($scope.modal.details[index].WeightFrom, getPreviousWeight(index))
+            : '';
     };
 
     $scope.saveDetail = function (): void {
@@ -879,17 +956,15 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             $scope.modal.details.push($scope.modal.detail);
         }
 
-        const area = $scope.modal.detail.Area;
-        $scope.cancelDetail();
-        // 保留地區，方便連續輸入同地區的下一段。
-        $scope.modal.detail.Area = area;
-        $scope.arrangeDetails();
+        sortDetails();
+        resetDetail($scope.modal.detail.Area);
     };
 
     $scope.editDetail = function (detail): void {
         $scope.modal.editing = detail;
         $scope.modal.detail = {
             Area: detail.Area,
+            WeightFrom: detail.WeightFrom,
             WeightTo: detail.WeightTo,
             ExtraWeightFrom: detail.ExtraWeightFrom,
             BaseFee: detail.BaseFee,
@@ -904,12 +979,14 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
         }
 
         $scope.modal.details.splice($scope.modal.details.indexOf(detail), 1);
-        $scope.arrangeDetails();
+        // 修改其他明細時，不可更動輸入中的內容。
+        if (!$scope.modal.editing) {
+            $scope.fillWeightFrom();
+        }
     };
 
     $scope.cancelDetail = function (): void {
-        $scope.modal.editing = null;
-        $scope.modal.detail = { Area: null };
+        resetDetail($scope.modal.detail.Area);
     };
 
     $scope.save = function (): void {
@@ -926,6 +1003,7 @@ mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', functio
             Details: $scope.modal.details.map(function (detail) {
                 return {
                     Area: detail.Area,
+                    WeightFrom: detail.WeightFrom,
                     WeightTo: detail.WeightTo,
                     ExtraWeightFrom: detail.ExtraWeightFrom,
                     BaseFee: detail.BaseFee,

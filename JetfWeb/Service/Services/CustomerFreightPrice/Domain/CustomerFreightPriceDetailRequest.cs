@@ -3,7 +3,7 @@
 namespace Service.Services.CustomerFreightPrice.Domain
 {
     /// <summary>
-    /// 客戶運價明細的輸入資料。重量段起由系統推算，不接收輸入。
+    /// 客戶運價明細的輸入資料。
     /// </summary>
     public sealed class CustomerFreightPriceDetailRequest
     {
@@ -11,6 +11,11 @@ namespace Service.Services.CustomerFreightPrice.Domain
         /// 地區；空白代表不分地區。
         /// </summary>
         public FreightArea? Area { get; set; }
+
+        /// <summary>
+        /// 重量段起（KG）；必須接在同地區前一段的重量段止後面。
+        /// </summary>
+        public decimal? WeightFrom { get; set; }
 
         /// <summary>
         /// 重量段止（KG）。

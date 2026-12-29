@@ -1,7 +1,10 @@
 ﻿mainApp.controller('CustomerFreightPriceController', ['$scope', '$http', function ($scope, $http) {
         var controller = 'CustomerFreightPrice';
-        var numberFields = [
-            { Field: 'WeightTo', Text: '重量段止' },
+        var weightFields = [
+            { Field: 'WeightFrom', Text: '重量段起' },
+            { Field: 'WeightTo', Text: '重量段止' }
+        ];
+        var amountFields = [
             { Field: 'ExtraWeightFrom', Text: '續重起' },
             { Field: 'BaseFee', Text: '基本運費' },
             { Field: 'ExtraWeightUnit', Text: '續重KG' },
@@ -55,14 +58,59 @@
                 details: [],
                 detail: { Area: null },
                 editing: null,
+                appliedDecimals: null,
                 loading: false,
                 saving: false
             };
         }
-        /** 最小重量單位，也是第一段的重量段起；規則與後端 CustomerFreightPriceRules.BuildDetails 相同。 */
-        function nextWeight(previous) {
+        /** 重量加上最小重量單位：0 位小數加 1，1 位加 0.1，2 位加 0.01。 */
+        function nextWeight(weight, decimals) {
+            return Number((weight + Math.pow(10, -decimals)).toFixed(decimals));
+        }
+        /** 新增時要接在後面的重量段止：依序往後接，中間有缺少時停在缺少的位置，方便補上；沒有資料時為 0。 */
+        function getConnectedWeight(area) {
             var decimals = $scope.modal.form.WeightDecimals;
-            return Number((previous + Math.pow(10, -decimals)).toFixed(decimals));
+            return $scope.modal.details.filter(function (item) {
+                return item !== $scope.modal.editing && item.Area === area;
+            }).reduce(function (last, item) {
+                return item.WeightFrom === nextWeight(last, decimals) ? item.WeightTo : last;
+            }, 0);
+        }
+        /** 清單中同地區前一筆的重量段止；沒有前一筆時為 0。 */
+        function getPreviousWeight(index) {
+            var area = $scope.modal.details[index].Area;
+            var previous = $scope.modal.details.slice(0, index).filter(function (item) { return item.Area === area; }).pop();
+            return previous ? previous.WeightTo : 0;
+        }
+        /** 輸入中的明細要接在後面的重量段止：修改時是清單的前一筆；新增或改成其他地區時，是該地區目前的最後一段。 */
+        function getWeightBeforeInput() {
+            var modal = $scope.modal;
+            var area = modal.detail.Area;
+            return modal.editing && modal.editing.Area === area
+                ? getPreviousWeight(modal.details.indexOf(modal.editing))
+                : getConnectedWeight(area);
+        }
+        /** 檢查重量段起是否為上一筆的重量段止加最小重量單位，回傳錯誤訊息；正確時為空字串。規則與後端 CustomerFreightPriceRules 相同。 */
+        function checkWeightFrom(weightFrom, previousWeight) {
+            var decimals = $scope.modal.form.WeightDecimals;
+            var expected = nextWeight(previousWeight, decimals);
+            if (weightFrom === expected) {
+                return '';
+            }
+            return "\u91CD\u91CF\u6BB5\u8D77\u61C9\u70BA ".concat(expected) + (previousWeight ? "\uFF08\u4E0A\u4E00\u7B46\u91CD\u91CF\u6BB5\u6B62 ".concat(previousWeight, " + ").concat(nextWeight(0, decimals), "\uFF09") : '');
+        }
+        /** 明細依地區與重量排序。 */
+        function sortDetails() {
+            var areas = $scope.options.Areas.map(function (item) { return item.Value; });
+            $scope.modal.details.sort(function (left, right) {
+                return areas.indexOf(left.Area) - areas.indexOf(right.Area) || left.WeightFrom - right.WeightFrom;
+            });
+        }
+        /** 清空輸入中的明細；保留地區並帶入下一段的重量段起，方便連續輸入。 */
+        function resetDetail(area) {
+            $scope.modal.editing = null;
+            $scope.modal.detail = { Area: area };
+            $scope.fillWeightFrom();
         }
         /** 檢查輸入中的明細，回傳錯誤訊息；正確時為空字串。 */
         function validateDetail() {
@@ -70,23 +118,24 @@
             if (!hasNumber($scope.modal.form.WeightDecimals)) {
                 return '請先選擇重量小數位數';
             }
-            var missing = numberFields.filter(function (item) { return !hasNumber(detail[item.Field]); })[0];
+            var missing = weightFields.concat(amountFields).filter(function (item) { return !hasNumber(detail[item.Field]); })[0];
             if (missing) {
                 return missing.Text + '請輸入 0 以上的數字';
             }
-            if (detail.WeightTo <= 0) {
-                return '重量段止必須大於 0';
+            var weightFromError = checkWeightFrom(detail.WeightFrom, getWeightBeforeInput());
+            if (weightFromError) {
+                return weightFromError;
             }
             if (Number(detail.WeightTo.toFixed($scope.modal.form.WeightDecimals)) !== detail.WeightTo) {
                 return '重量段止的小數位數不可超過重量小數位數';
             }
+            if (detail.WeightTo < detail.WeightFrom) {
+                return '重量段止不可小於重量段起';
+            }
             if (detail.ExtraFee > 0 && detail.ExtraWeightUnit === 0) {
                 return '有加價時，續重KG 必須大於 0';
             }
-            var duplicated = $scope.modal.details.some(function (item) {
-                return item !== $scope.modal.editing && item.Area === detail.Area && item.WeightTo === detail.WeightTo;
-            });
-            return duplicated ? '同地區已有相同的重量段止' : '';
+            return '';
         }
         /** 儲存前檢查運價主檔與明細，回傳錯誤訊息；正確時為空字串。 */
         function validateForm() {
@@ -101,8 +150,14 @@
             if ($scope.modal.editing) {
                 return '明細修改中，請先按「更新明細」或「取消修改明細」';
             }
-            if (numberFields.some(function (item) { return hasNumber($scope.modal.detail[item.Field]); })) {
+            // 重量段起會自動帶入，不列入判斷。
+            if (hasNumber($scope.modal.detail.WeightTo) || amountFields.some(function (item) { return hasNumber($scope.modal.detail[item.Field]); })) {
                 return '輸入中的明細尚未加入，請先按「新增明細」或清空';
+            }
+            var errors = $scope.modal.details.map(function (_, index) { return $scope.getWeightFromError(index); });
+            var wrongIndex = errors.map(Boolean).indexOf(true);
+            if (wrongIndex >= 0) {
+                return "\u7B2C ".concat(wrongIndex + 1, " \u7B46\u660E\u7D30\uFF1A").concat(errors[wrongIndex]);
             }
             return $scope.modal.details.length ? '' : '請至少新增一筆運價明細';
         }
@@ -220,7 +275,7 @@
                     modal.saving = false;
                 });
             }
-            /** 載入客戶的全部紀錄，並更新清單上同客戶今天適用的費用。 */
+            /** 載入客戶的全部紀錄，並更新清單上同客戶的費用。 */
             function load() {
                 var row = modal.row;
                 modal.loading = true;
@@ -237,10 +292,9 @@
                     }
                     modal.fees = response.data.ReturnObject || [];
                     modal.cancel();
-                    var current = modal.fees.filter(function (item) { return item.IsCurrent; })[0] || null;
                     $scope.rows.forEach(function (item) {
                         if (item.CustType === row.CustType && item.CustCode === row.CustCode) {
-                            settings.showCurrent(item, current);
+                            item[settings.RowField] = modal.fees;
                         }
                     });
                 }).catch(function () {
@@ -358,7 +412,7 @@
                     var source = response.data.ReturnObject;
                     modal.items = toItems('PriceIds', '運價', source.Prices, function (item) { return "".concat(item.SupplierName, "\uFF0F").concat(item.JobTypeName); })
                         .concat(toItems('ServiceFeeIds', '作業服務費', source.ServiceFees, describeServiceFee))
-                        .concat(toItems('CodFeeIds', '代收手續費', source.CodFees, describeCodFee))
+                        .concat(toItems('CodFeeIds', '代收手續費', $scope.showCodFee ? source.CodFees : [], describeCodFee))
                         .concat(toItems('ContainerFeeIds', '櫃務費', source.ContainerFees, describeContainerFee));
                 }).catch(function () {
                     showError('載入要複製的資料失敗，請稍後再試');
@@ -391,7 +445,7 @@
                 return hasNumber(form.Rate) && form.Rate <= 100 ? '' : '作業服務費 % 請輸入 0 到 100 的數字';
             },
             describe: describeServiceFee,
-            showCurrent: function (row, current) { row.ServiceFeeRate = current ? current.Rate : null; }
+            RowField: 'ServiceFees'
         });
         $scope.codFee = createFeeModal({
             Name: '代收手續費',
@@ -402,7 +456,7 @@
             Fields: codFeeFields.map(function (item) { return item.Field; }),
             validate: validateCodFee,
             describe: describeCodFee,
-            showCurrent: function (row, current) { row.CodFee = current; }
+            RowField: 'CodFees'
         });
         $scope.containerFee = createFeeModal({
             Name: '櫃務費',
@@ -413,12 +467,15 @@
             Fields: ['FeePerContainer'],
             validate: function (form) { return hasNumber(form.FeePerContainer) ? '' : '每櫃金額請輸入 0 以上的數字'; },
             describe: describeContainerFee,
-            showCurrent: function (row, current) { row.FeePerContainer = current ? current.FeePerContainer : null; }
+            RowField: 'ContainerFees'
         });
         $scope.copyModal = createCopyModal();
+        // 游標停在數字欄位時滾動滑鼠滾輪會改變數字，滾動時先離開欄位。
+        $('.customer-freight-price').on('wheel', 'input[type=number]:focus', function () { $(this).trigger('blur'); });
         $scope.describeCodFee = describeCodFee;
         resetModal();
-        $scope.init = function () {
+        $scope.init = function (showCodFee) {
+            $scope.showCodFee = showCodFee;
             $http.get(Router.action(controller, 'GetOptions')).then(function (response) {
                 if (response.data.status !== 'success') {
                     showError(response.data.msg || '載入選項失敗');
@@ -505,6 +562,8 @@
                     EndDate: parseDate(price.EndDate)
                 };
                 $scope.modal.details = price.Details;
+                $scope.modal.appliedDecimals = price.WeightDecimals;
+                $scope.fillWeightFrom();
                 $('#customerFreightPriceModal').modal('show');
             }).catch(function () {
                 showError('載入客戶運價失敗，請稍後再試');
@@ -544,30 +603,32 @@
             var option = area && $scope.options.Areas.filter(function (item) { return item.Value === area; })[0];
             return option ? option.Text : '';
         };
-        $scope.getWeightFrom = function () {
-            var detail = $scope.modal.detail;
-            if (!hasNumber($scope.modal.form.WeightDecimals)) {
-                return null;
-            }
-            // 輸入的重量段止介於既有的重量段之間時，插入對應的位置。
-            var previous = $scope.modal.details.filter(function (item) {
-                return item !== $scope.modal.editing && item.Area === detail.Area &&
-                    (!hasNumber(detail.WeightTo) || item.WeightTo < detail.WeightTo);
-            }).map(function (item) { return item.WeightTo; });
-            return nextWeight(Math.max.apply(null, [0].concat(previous)));
+        $scope.fillWeightFrom = function () {
+            var decimals = $scope.modal.form.WeightDecimals;
+            $scope.modal.detail.WeightFrom = hasNumber(decimals) ? nextWeight(getWeightBeforeInput(), decimals) : null;
         };
-        $scope.arrangeDetails = function () {
-            var areas = $scope.options.Areas.map(function (item) { return item.Value; });
-            $scope.modal.details.sort(function (left, right) {
-                return areas.indexOf(left.Area) - areas.indexOf(right.Area) || left.WeightTo - right.WeightTo;
-            });
-            if (!hasNumber($scope.modal.form.WeightDecimals)) {
+        $scope.changeWeightDecimals = function () {
+            var modal = $scope.modal;
+            var decimals = modal.form.WeightDecimals;
+            if (!hasNumber(decimals)) {
                 return;
             }
-            $scope.modal.details.forEach(function (detail, index) {
-                var previous = $scope.modal.details[index - 1];
-                detail.WeightFrom = nextWeight(previous && previous.Area === detail.Area ? previous.WeightTo : 0);
+            // 最小重量單位不同，原本相接的重量段改用新的單位相接；原本就沒有相接的不更動，留給使用者修改。
+            var connected = modal.details.map(function (detail, index) {
+                return detail.WeightFrom === nextWeight(getPreviousWeight(index), modal.appliedDecimals);
             });
+            modal.details.forEach(function (detail, index) {
+                if (connected[index]) {
+                    detail.WeightFrom = nextWeight(getPreviousWeight(index), decimals);
+                }
+            });
+            modal.appliedDecimals = decimals;
+            $scope.fillWeightFrom();
+        };
+        $scope.getWeightFromError = function (index) {
+            return hasNumber($scope.modal.form.WeightDecimals)
+                ? checkWeightFrom($scope.modal.details[index].WeightFrom, getPreviousWeight(index))
+                : '';
         };
         $scope.saveDetail = function () {
             var message = validateDetail();
@@ -581,16 +642,14 @@
             else {
                 $scope.modal.details.push($scope.modal.detail);
             }
-            var area = $scope.modal.detail.Area;
-            $scope.cancelDetail();
-            // 保留地區，方便連續輸入同地區的下一段。
-            $scope.modal.detail.Area = area;
-            $scope.arrangeDetails();
+            sortDetails();
+            resetDetail($scope.modal.detail.Area);
         };
         $scope.editDetail = function (detail) {
             $scope.modal.editing = detail;
             $scope.modal.detail = {
                 Area: detail.Area,
+                WeightFrom: detail.WeightFrom,
                 WeightTo: detail.WeightTo,
                 ExtraWeightFrom: detail.ExtraWeightFrom,
                 BaseFee: detail.BaseFee,
@@ -603,11 +662,13 @@
                 $scope.cancelDetail();
             }
             $scope.modal.details.splice($scope.modal.details.indexOf(detail), 1);
-            $scope.arrangeDetails();
+            // 修改其他明細時，不可更動輸入中的內容。
+            if (!$scope.modal.editing) {
+                $scope.fillWeightFrom();
+            }
         };
         $scope.cancelDetail = function () {
-            $scope.modal.editing = null;
-            $scope.modal.detail = { Area: null };
+            resetDetail($scope.modal.detail.Area);
         };
         $scope.save = function () {
             var message = validateForm();
@@ -622,6 +683,7 @@
                 Details: $scope.modal.details.map(function (detail) {
                     return {
                         Area: detail.Area,
+                        WeightFrom: detail.WeightFrom,
                         WeightTo: detail.WeightTo,
                         ExtraWeightFrom: detail.ExtraWeightFrom,
                         BaseFee: detail.BaseFee,

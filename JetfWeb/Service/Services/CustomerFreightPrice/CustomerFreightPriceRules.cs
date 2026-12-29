@@ -1,6 +1,5 @@
 ﻿using Service.Data;
 using Service.EnumTax;
-using Service.Extensions;
 using Service.Services.CustomerFreightPrice.Domain;
 using System;
 using System.Collections.Generic;
@@ -11,7 +10,7 @@ using static Service.Services.CustomerFreightPrice.FreightInputCheck;
 namespace Service.Services.CustomerFreightPrice
 {
     /// <summary>
-    /// 客戶運價的檢查與重量段推算規則，不連線資料庫。
+    /// 客戶運價的檢查與明細轉換規則，不連線資料庫。
     /// </summary>
     public static class CustomerFreightPriceRules
     {
@@ -51,35 +50,25 @@ namespace Service.Services.CustomerFreightPrice
         }
 
         /// <summary>
-        /// 依地區與重量排序，並推算每一段的重量段起：第一段從最小重量單位開始，之後接在前一段的重量段止後面，因此不會重疊或中斷。
+        /// 轉成可寫入資料庫的明細，依地區與重量排序。
         /// </summary>
         /// <param name="details">已通過檢查的明細。</param>
-        /// <param name="weightDecimals">重量小數位數；0 位時最小重量單位為 1，1 位時為 0.1。</param>
-        /// <returns>可寫入資料庫的明細。</returns>
-        public static List<CustomerFreightPriceDetailEntity> BuildDetails(IEnumerable<CustomerFreightPriceDetailRequest> details, int weightDecimals)
+        public static List<CustomerFreightPriceDetailEntity> BuildDetails(IEnumerable<CustomerFreightPriceDetailRequest> details)
         {
-            var unit = new decimal(1, 0, 0, false, (byte)weightDecimals);
-            var result = new List<CustomerFreightPriceDetailEntity>();
-            foreach (var area in details.GroupBy(x => x.Area).OrderBy(x => x.Key))
-            {
-                var weightFrom = unit;
-                foreach (var detail in area.OrderBy(x => x.WeightTo))
+            return details
+                .OrderBy(x => x.Area)
+                .ThenBy(x => x.WeightFrom)
+                .Select(x => new CustomerFreightPriceDetailEntity
                 {
-                    result.Add(new CustomerFreightPriceDetailEntity
-                    {
-                        Area = detail.Area,
-                        WeightFrom = weightFrom,
-                        WeightTo = detail.WeightTo.Value,
-                        ExtraWeightFrom = detail.ExtraWeightFrom.Value,
-                        BaseFee = detail.BaseFee.Value,
-                        ExtraWeightUnit = detail.ExtraWeightUnit.Value,
-                        ExtraFee = detail.ExtraFee.Value
-                    });
-                    weightFrom = detail.WeightTo.Value + unit;
-                }
-            }
-
-            return result;
+                    Area = x.Area,
+                    WeightFrom = x.WeightFrom.Value,
+                    WeightTo = x.WeightTo.Value,
+                    ExtraWeightFrom = x.ExtraWeightFrom.Value,
+                    BaseFee = x.BaseFee.Value,
+                    ExtraWeightUnit = x.ExtraWeightUnit.Value,
+                    ExtraFee = x.ExtraFee.Value
+                })
+                .ToList();
         }
 
         /// <summary>
@@ -110,20 +99,35 @@ namespace Service.Services.CustomerFreightPrice
         }
 
         /// <summary>
-        /// 檢查每一筆明細，以及同地區的重量段止是否重複。
+        /// 檢查每一筆明細，以及同地區的重量段是否相接。
         /// </summary>
         private static void ValidateDetails(List<CustomerFreightPriceDetailRequest> details, int weightDecimals)
         {
             for (var index = 0; index < details.Count; index++)
             {
-                ValidateDetail(details[index], weightDecimals, $"第 {index + 1} 筆明細：");
+                ValidateDetail(details[index], weightDecimals, GetPosition(index));
             }
 
-            var duplicate = details.GroupBy(x => new { x.Area, x.WeightTo }).FirstOrDefault(x => x.Count() > 1);
-            if (duplicate != null)
+            ValidateWeightRanges(details, weightDecimals);
+        }
+
+        /// <summary>
+        /// 檢查同地區的重量段是否相接：第一段從最小重量單位開始，之後是前一段的重量段止加上最小重量單位，因此不會重疊或中斷。
+        /// </summary>
+        private static void ValidateWeightRanges(List<CustomerFreightPriceDetailRequest> details, int weightDecimals)
+        {
+            // 0 位小數時最小重量單位為 1，1 位時為 0.1，2 位時為 0.01。
+            var unit = new decimal(1, 0, 0, false, (byte)weightDecimals);
+            foreach (var area in details.GroupBy(x => x.Area))
             {
-                var areaName = duplicate.Key.Area?.ToDescription() ?? "不分地區";
-                throw new ArgumentException($"地區「{areaName}」的重量段止 {FormatNumber(duplicate.Key.WeightTo.Value)} 重複");
+                CustomerFreightPriceDetailRequest previous = null;
+                foreach (var detail in area.OrderBy(x => x.WeightFrom))
+                {
+                    var expected = (previous?.WeightTo ?? 0) + unit;
+                    var reason = previous == null ? string.Empty : $"（上一筆重量段止 {FormatNumber(previous.WeightTo.Value)} + {FormatNumber(unit)}）";
+                    Require(detail.WeightFrom == expected, $"{GetPosition(details.IndexOf(detail))}重量段起應為 {FormatNumber(expected)}{reason}");
+                    previous = detail;
+                }
             }
         }
 
@@ -134,14 +138,20 @@ namespace Service.Services.CustomerFreightPrice
         {
             Require(detail != null, $"{position}沒有內容");
             Require(!detail.Area.HasValue || IsDefined(detail.Area), $"{position}地區不正確");
+            RequireAmount(detail.WeightFrom, weightDecimals, $"{position}重量段起");
             RequireAmount(detail.WeightTo, weightDecimals, $"{position}重量段止");
-            Require(detail.WeightTo > 0, $"{position}重量段止必須大於 0");
+            Require(detail.WeightTo >= detail.WeightFrom, $"{position}重量段止不可小於重量段起");
             RequireAmount(detail.ExtraWeightFrom, AmountDecimals, $"{position}續重起");
             RequireAmount(detail.BaseFee, AmountDecimals, $"{position}基本運費");
             RequireAmount(detail.ExtraWeightUnit, AmountDecimals, $"{position}續重KG");
             RequireAmount(detail.ExtraFee, AmountDecimals, $"{position}加價");
             Require(detail.ExtraFee == 0 || detail.ExtraWeightUnit > 0, $"{position}有加價時，續重KG 必須大於 0");
         }
+
+        /// <summary>
+        /// 錯誤訊息開頭的位置說明；index 從 0 開始，顯示的筆數與畫面序號相同。
+        /// </summary>
+        private static string GetPosition(int index) => $"第 {index + 1} 筆明細：";
 
         /// <summary>
         /// 是否有值，而且是列舉中有定義的選項。

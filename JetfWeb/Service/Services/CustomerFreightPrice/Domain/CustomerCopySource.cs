@@ -8,7 +8,7 @@ namespace Service.Services.CustomerFreightPrice.Domain
     public sealed class CustomerCopySource
     {
         /// <summary>
-        /// 運價，不含明細。
+        /// 運價與全部明細。
         /// </summary>
         public List<CustomerFreightPriceItem> Prices { get; set; }
 

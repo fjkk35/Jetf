@@ -8,7 +8,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Globalization;
 using System.Linq;
 
 namespace Service.Services.CustomerFreightPrice
@@ -58,7 +57,7 @@ namespace Service.Services.CustomerFreightPrice
         }
 
         /// <summary>
-        /// 查詢客戶運價，不含明細。
+        /// 查詢客戶運價，包含全部明細與客戶全部的費用。
         /// </summary>
         /// <param name="request">查詢條件。</param>
         /// <returns>依運價編號（Id）排序的客戶運價。</returns>
@@ -71,6 +70,7 @@ namespace Service.Services.CustomerFreightPrice
 
             var prices = JetfDb.CustomerFreightPrices
                 .AsNoTracking()
+                .Include(x => x.Details)
                 .WhereIf(!string.IsNullOrEmpty(custType), x => x.CustType == custType)
                 .WhereIf(!string.IsNullOrEmpty(custCode), x => x.CustCode == custCode)
                 .WhereIf(supplier.HasValue, x => x.Supplier == supplier.Value)
@@ -129,7 +129,7 @@ namespace Service.Services.CustomerFreightPrice
                 price.EndDate = request.EndDate.Value;
 
                 JetfDb.CustomerFreightPriceDetails.RemoveRange(price.Details.ToList());
-                foreach (var detail in CustomerFreightPriceRules.BuildDetails(request.Details, price.WeightDecimals))
+                foreach (var detail in CustomerFreightPriceRules.BuildDetails(request.Details))
                 {
                     price.Details.Add(detail);
                 }
@@ -214,72 +214,19 @@ namespace Service.Services.CustomerFreightPrice
         }
 
         /// <summary>
-        /// 補上客戶名稱與今天適用的作業服務費、代收手續費、櫃務費，轉成畫面使用的資料。
+        /// 補上客戶名稱與客戶全部的作業服務費、代收手續費、櫃務費，轉成畫面使用的資料。
         /// </summary>
         private List<CustomerFreightPriceItem> ToItems(List<CustomerFreightPriceEntity> prices)
         {
             var seaType = CustomerType.SEA.ToString();
-            var seaNames = GetSeaCustomerNames(prices.Where(x => x.CustType == seaType).Select(x => x.CustCode));
-            var airNames = GetAirCustomerNames(prices.Where(x => x.CustType != seaType).Select(x => x.CustCode));
-            var serviceFees = GetCurrentFees(JetfDb.CustomerServiceFees);
-            var codFees = GetCurrentFees(JetfDb.CustomerCodFees);
-            var containerFees = GetCurrentFees(JetfDb.CustomerContainerFees);
-            return prices
-                .Select(x =>
-                {
-                    var item = ToItem(x, x.CustType == seaType ? seaNames : airNames);
-                    var customerKey = GetCustomerKey(x.CustType, x.CustCode);
-                    item.ServiceFeeRate = serviceFees[customerKey].FirstOrDefault()?.Rate;
-                    item.CodFee = codFees[customerKey].Select(ToCodFeeItem).FirstOrDefault();
-                    item.FeePerContainer = containerFees[customerKey].FirstOrDefault()?.FeePerContainer;
-                    return item;
-                })
-                .ToList();
+            var custCodes = prices.Select(x => x.CustCode).Distinct().ToList();
+            return CustomerFreightPriceMapper.ToItems(
+                prices,
+                GetSeaCustomerNames(prices.Where(x => x.CustType == seaType).Select(x => x.CustCode)),
+                GetAirCustomerNames(prices.Where(x => x.CustType != seaType).Select(x => x.CustCode)),
+                GetCustomerFees(JetfDb.CustomerServiceFees, custCodes),
+                GetCustomerFees(JetfDb.CustomerCodFees, custCodes),
+                GetCustomerFees(JetfDb.CustomerContainerFees, custCodes));
         }
-
-        /// <summary>
-        /// 轉換一筆客戶運價，不含依客戶設定的費用；沒有載入明細時，Details 為 null。
-        /// </summary>
-        private static CustomerFreightPriceItem ToItem(CustomerFreightPriceEntity price, IReadOnlyDictionary<string, string> customerNames)
-        {
-            return new CustomerFreightPriceItem
-            {
-                Id = price.Id,
-                CustType = price.CustType,
-                CustTypeName = price.CustType == CustomerType.SEA.ToString() ? CustomerType.SEA.ToDescription() : CustomerType.AIR.ToDescription(),
-                CustCode = price.CustCode,
-                CustName = customerNames.TryGetValue(price.CustCode, out var name) ? name : string.Empty,
-                Supplier = price.Supplier.ToString(),
-                SupplierName = price.Supplier.ToDescription(),
-                JobType = price.JobType.ToString(),
-                JobTypeName = price.JobType.ToDescription(),
-                BillingType = price.BillingType.ToString(),
-                BillingTypeName = price.BillingType.ToDescription(),
-                WeightRounding = price.WeightRounding.ToString(),
-                WeightRoundingName = price.WeightRounding.ToDescription(),
-                WeightDecimals = price.WeightDecimals,
-                StartDate = FormatDate(price.StartDate),
-                EndDate = FormatDate(price.EndDate),
-                Details = price.Details?
-                    .OrderBy(x => x.Area)
-                    .ThenBy(x => x.WeightTo)
-                    .Select(x => new CustomerFreightPriceDetailItem
-                    {
-                        Area = x.Area?.ToString(),
-                        WeightFrom = x.WeightFrom,
-                        WeightTo = x.WeightTo,
-                        ExtraWeightFrom = x.ExtraWeightFrom,
-                        BaseFee = x.BaseFee,
-                        ExtraWeightUnit = x.ExtraWeightUnit,
-                        ExtraFee = x.ExtraFee
-                    })
-                    .ToList()
-            };
-        }
-
-        /// <summary>
-        /// 日期轉成畫面使用的 yyyy-MM-dd。
-        /// </summary>
-        private static string FormatDate(DateTime date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 }

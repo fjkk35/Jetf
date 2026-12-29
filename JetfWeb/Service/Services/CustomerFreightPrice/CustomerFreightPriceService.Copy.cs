@@ -67,10 +67,10 @@ namespace Service.Services.CustomerFreightPrice
         {
             var options = _customerSelection.GetOptions();
             var names = options.SeaCustomers.Concat(options.AirCustomers)
-                .ToLookup(x => GetCustomerKey(x.Type, x.CustCode), x => x.CustName, StringComparer.OrdinalIgnoreCase);
+                .ToLookup(x => CustomerFreightPriceMapper.GetCustomerKey(x.Type, x.CustCode), x => x.CustName, StringComparer.OrdinalIgnoreCase);
             foreach (var target in targets)
             {
-                var key = GetCustomerKey(target.CustType, target.CustCode);
+                var key = CustomerFreightPriceMapper.GetCustomerKey(target.CustType, target.CustCode);
                 if (!names.Contains(key))
                 {
                     throw new ArgumentException($"客戶不屬於所選類型：{target.CustCode}");

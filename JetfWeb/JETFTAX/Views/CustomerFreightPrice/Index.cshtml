@@ -2,12 +2,16 @@
     ViewBag.Title = "客戶運價建檔(應收費用)";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
-    var feeModals = new[]
+    // 代收手續費目前不顯示；改為 true 後，清單欄位、設定彈窗與複製項目會一起出現。
+    var showCodFee = false;
+
+    // 依客戶設定的費用，用來產生清單欄位與設定彈窗。
+    var fees = new[]
     {
-        new { Scope = "serviceFee", ModalId = "customerServiceFeeModal", Name = "作業服務費", Content = "{{item.Rate}}%", Label = "作業服務費", Field = "Rate", Unit = "%", Max = (int?)100 },
-        new { Scope = "codFee", ModalId = "customerCodFeeModal", Name = "代收手續費", Content = "{{describeCodFee(item)}}", Label = "", Field = "", Unit = "", Max = (int?)null },
-        new { Scope = "containerFee", ModalId = "customerContainerFeeModal", Name = "櫃務費", Content = "每櫃 {{item.FeePerContainer | number}} 元", Label = "每櫃", Field = "FeePerContainer", Unit = "元", Max = (int?)null }
-    };
+        new { Scope = "serviceFee", ModalId = "customerServiceFeeModal", Name = "作業服務費", RowField = "ServiceFees", ButtonClass = "btn-success", Content = "{{item.Rate}}%", Label = "作業服務費", Field = "Rate", Unit = "%", Max = (int?)100 },
+        new { Scope = "codFee", ModalId = "customerCodFeeModal", Name = "代收手續費", RowField = "CodFees", ButtonClass = "btn-primary", Content = "{{describeCodFee(item)}}", Label = "", Field = "", Unit = "", Max = (int?)null },
+        new { Scope = "containerFee", ModalId = "customerContainerFeeModal", Name = "櫃務費", RowField = "ContainerFees", ButtonClass = "btn-info", Content = "每櫃 {{item.FeePerContainer | number}} 元", Label = "每櫃", Field = "FeePerContainer", Unit = "元", Max = (int?)null }
+    }.Where(x => showCodFee || x.Scope != "codFee").ToArray();
 }
 
 <style>
@@ -94,65 +98,50 @@
             background-color: #eef5ff;
         }
 
-        /* 需要左右捲動時，各項費用與運價資訊欄固定在右側。 */
-        .customer-freight-price-table-container .service-fee-column,
-        .customer-freight-price-table-container .cod-fee-column,
-        .customer-freight-price-table-container .container-fee-column,
+        /* 需要左右捲動時，客戶欄固定在左側、操作欄固定在右側。 */
+        .customer-freight-price-table-container .customer-column,
         .customer-freight-price-table-container .action-column {
             position: sticky;
+        }
+
+        .customer-freight-price-table-container .customer-column {
+            left: 0;
+        }
+
+        .customer-freight-price-table-container .action-column {
             right: 0;
             min-width: 230px;
         }
 
-        .customer-freight-price-table-container .container-fee-column {
-            right: 230px;
-            min-width: 125px;
-        }
-
-        .customer-freight-price-table-container .cod-fee-column {
-            right: 355px;
-            min-width: 205px;
-        }
-
-            /* 內容較長時在按鈕內換行，不撐開欄位，固定位置才不會重疊。 */
-            .customer-freight-price-table-container .cod-fee-column .btn,
-            .customer-freight-price-table-container .container-fee-column .btn {
-                max-width: 187px;
-                line-height: 1.3;
-                text-align: left;
-                white-space: normal;
-            }
-
-            .customer-freight-price-table-container .container-fee-column .btn {
-                max-width: 107px;
-            }
-
-        .customer-freight-price-table-container .service-fee-column {
-            right: 560px;
-            min-width: 100px;
-        }
-
-        .customer-freight-price-table-container thead .service-fee-column,
-        .customer-freight-price-table-container thead .cod-fee-column,
-        .customer-freight-price-table-container thead .container-fee-column,
+        .customer-freight-price-table-container thead .customer-column,
         .customer-freight-price-table-container thead .action-column {
             z-index: 11;
         }
 
-        .customer-freight-price-table-container tbody .service-fee-column,
-        .customer-freight-price-table-container tbody .cod-fee-column,
-        .customer-freight-price-table-container tbody .container-fee-column,
+        .customer-freight-price-table-container tbody .customer-column,
         .customer-freight-price-table-container tbody .action-column {
+            z-index: 1;
             background-color: inherit;
         }
 
-        /* 畫面較窄時只固定運價資訊欄，留出空間給其他欄位。 */
-        @@media (max-width: 1199px) {
-            .customer-freight-price-table-container .service-fee-column,
-            .customer-freight-price-table-container .cod-fee-column,
-            .customer-freight-price-table-container .container-fee-column {
-                right: auto;
-            }
+        /* 清單欄位內的明細：不畫格線、內容置中，底色跟著所在的列。 */
+        .customer-freight-price-table-container .row-details th,
+        .customer-freight-price-table-container .row-details td {
+            padding: 2px 10px;
+            border: 0;
+            text-align: center;
+        }
+
+        .customer-freight-price-table-container .row-details thead th {
+            position: static;
+            background-color: transparent;
+            color: #008080;
+            font-weight: normal;
+        }
+
+        .customer-freight-price-table-container .row-details thead tr,
+        .customer-freight-price-table-container .row-details tbody tr {
+            background-color: transparent;
         }
 
     /* 複製彈窗的清單可以點整列勾選，內容較長時換行。 */
@@ -180,7 +169,7 @@
     }
 </style>
 
-<div class="customer-freight-price" ng-controller="CustomerFreightPriceController" ng-init="init()" ng-cloak>
+<div class="customer-freight-price" ng-controller="CustomerFreightPriceController" ng-init="init(@(showCodFee ? "true" : "false"))" ng-cloak>
     <span class="headtype">客戶運價建檔(應收費用)</span>
     <hr />
 
@@ -272,7 +261,7 @@
                     <tr>
                         <th>運價編號</th>
                         <th>客戶類型</th>
-                        <th>客戶</th>
+                        <th class="customer-column">客戶</th>
                         <th>供應商名稱</th>
                         <th>作業類型</th>
                         <th>計費類型</th>
@@ -280,20 +269,22 @@
                         <th>重量小數位數</th>
                         <th>運價開始日期</th>
                         <th>運價結束日期</th>
-                        <th class="service-fee-column">作業服務費</th>
-                        <th class="cod-fee-column">代收手續費</th>
-                        <th class="container-fee-column">櫃務費</th>
-                        <th class="action-column">運價資訊</th>
+                        <th>運價</th>
+                        @foreach (var fee in fees)
+                        {
+                            <th>@fee.Name</th>
+                        }
+                        <th class="action-column">操作</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr ng-if="rows.length === 0">
-                        <td colspan="14" class="text-center">查無資料</td>
+                        <td colspan="@(fees.Length + 12)" class="text-center">查無資料</td>
                     </tr>
                     <tr ng-repeat="row in rows | limitTo:parsePageSize():(page - 1) * parsePageSize() track by row.Id">
                         <td>{{row.Id}}</td>
                         <td>{{row.CustTypeName}}</td>
-                        <td>{{row.CustCode}}<br />{{row.CustName}}</td>
+                        <td class="customer-column">{{row.CustCode}}<br />{{row.CustName}}</td>
                         <td>{{row.SupplierName}}</td>
                         <td>{{row.JobTypeName}}</td>
                         <td>{{row.BillingTypeName}}</td>
@@ -301,29 +292,52 @@
                         <td>{{row.WeightDecimals}}</td>
                         <td>{{row.StartDate}}</td>
                         <td>{{row.EndDate}}</td>
-                        <td class="service-fee-column">
-                            <button type="button" class="btn btn-sm" title="今天適用的 %，點選可新增與查詢"
-                                    ng-class="row.ServiceFeeRate === null ? 'btn-outline-secondary' : 'btn-success'" ng-click="serviceFee.open(row)">
-                                {{row.ServiceFeeRate === null ? '未設定' : row.ServiceFeeRate + '%'}}
-                            </button>
+                        <td>
+                            <table class="row-details">
+                                <thead>
+                                    <tr>
+                                        <th>序號</th>
+                                        <th>地區</th>
+                                        <th>重量段起</th>
+                                        <th>重量段止</th>
+                                        <th>續重起</th>
+                                        <th>基本運費</th>
+                                        <th>續重KG</th>
+                                        <th>加價</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-repeat="detail in row.Details">
+                                        <td>{{::$index + 1}}</td>
+                                        <td>{{::detail.AreaName}}</td>
+                                        <td>{{::detail.WeightFrom}}</td>
+                                        <td>{{::detail.WeightTo}}</td>
+                                        <td>{{::detail.ExtraWeightFrom}}</td>
+                                        <td>{{::detail.BaseFee | number}}</td>
+                                        <td>{{::detail.ExtraWeightUnit}}</td>
+                                        <td>{{::detail.ExtraFee | number}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </td>
-                        <td class="cod-fee-column">
-                            <button type="button" class="btn btn-sm" title="{{row.CodFee ? describeCodFee(row.CodFee) : '點選可新增與查詢'}}"
-                                    ng-class="row.CodFee ? 'btn-primary' : 'btn-outline-secondary'" ng-click="codFee.open(row)">
-                                <span ng-if="!row.CodFee">未設定</span>
-                                <span ng-if="row.CodFee">
-                                    {{row.CodFee.BaseAmount | number}} 元內 {{row.CodFee.BaseFee | number}} 元
-                                    <span ng-if="row.CodFee.ExtraFee > 0"><br />每加 {{row.CodFee.ExtraAmount | number}} 元另加 {{row.CodFee.ExtraFee | number}} 元</span>
-                                </span>
-                            </button>
-                        </td>
-                        <td class="container-fee-column">
-                            <button type="button" class="btn btn-sm" title="今天適用的櫃務費，點選可新增與查詢"
-                                    ng-class="row.FeePerContainer === null ? 'btn-outline-secondary' : 'btn-info'" ng-click="containerFee.open(row)">
-                                <span ng-if="row.FeePerContainer === null">未設定</span>
-                                <span ng-if="row.FeePerContainer !== null">每櫃 {{row.FeePerContainer | number}} 元</span>
-                            </button>
-                        </td>
+                        @* 列出客戶全部期間的費用，今天適用的以粗體顯示。 *@
+                        @foreach (var fee in fees)
+                        {
+                            <td>
+                                <table class="row-details mb-2" ng-if="row.@(fee.RowField).length">
+                                    <tbody>
+                                        <tr ng-repeat="item in row.@(fee.RowField)" ng-class="::{'font-weight-bold': item.IsCurrent}">
+                                            <td>{{::item.StartDate}} ~ {{::item.EndDate}}</td>
+                                            <td>@fee.Content</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <button type="button" class="btn btn-sm" title="新增、修改或刪除@(fee.Name)"
+                                        ng-class="row.@(fee.RowField).length ? '@fee.ButtonClass' : 'btn-outline-secondary'" ng-click="@(fee.Scope).open(row)">
+                                    {{row.@(fee.RowField).length ? '設定' : '未設定'}}
+                                </button>
+                            </td>
+                        }
                         <td class="action-column">
                             <button type="button" class="btn btn-sm btn-warning" ng-click="openEditModal(row.Id)" ng-disabled="modal.loading || deleting || !options">
                                 <i class="fa fa-edit"></i> 修改
@@ -366,7 +380,7 @@
     </div>
 
     @* 依客戶設定的費用彈窗，版面相同，只有輸入內容不同。 *@
-    @foreach (var fee in feeModals)
+    @foreach (var fee in fees)
     {
         <div class="modal fade" id="@fee.ModalId" tabindex="-1" role="dialog" data-backdrop="static">
             <div class="modal-dialog modal-xl" role="document">
@@ -710,7 +724,7 @@
                         <div class="form-group row col-lg-4">
                             <label for="priceWeightDecimals" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 重量小數位數</label>
                             <div class="col-sm-8">
-                                <select id="priceWeightDecimals" class="form-control" ng-model="modal.form.WeightDecimals" ng-change="arrangeDetails()"
+                                <select id="priceWeightDecimals" class="form-control" ng-model="modal.form.WeightDecimals" ng-change="changeWeightDecimals()"
                                         ng-options="n for n in options.WeightDecimals">
                                     <option value="">請選擇</option>
                                 </select>
@@ -724,16 +738,16 @@
                         <div class="form-group row col-lg-3">
                             <label for="detailArea" class="col-sm-5 col-form-label text-right text-nowrap">地區</label>
                             <div class="col-sm-7">
-                                <select id="detailArea" class="form-control" ng-model="modal.detail.Area"
+                                <select id="detailArea" class="form-control" ng-model="modal.detail.Area" ng-change="fillWeightFrom()"
                                         ng-options="o.Value as o.Text for o in options.Areas">
                                     <option value="">請選擇</option>
                                 </select>
                             </div>
                         </div>
                         <div class="form-group row col-lg-3">
-                            <label for="detailWeightFrom" class="col-sm-5 col-form-label text-right text-nowrap">重量段起</label>
+                            <label for="detailWeightFrom" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 重量段起</label>
                             <div class="col-sm-7">
-                                <input type="text" id="detailWeightFrom" class="form-control" value="{{getWeightFrom()}}" title="依同地區前一段的重量段止自動帶入" disabled />
+                                <input type="number" id="detailWeightFrom" class="form-control" ng-model="modal.detail.WeightFrom" min="0" step="any" />
                             </div>
                         </div>
                         <div class="form-group row col-lg-3">
@@ -796,7 +810,7 @@
                                 <tr ng-repeat="detail in modal.details" ng-class="{'table-warning': detail === modal.editing}">
                                     <td>{{$index + 1}}</td>
                                     <td>{{getAreaName(detail.Area)}}</td>
-                                    <td>{{detail.WeightFrom}}</td>
+                                    <td ng-class="{'text-danger font-weight-bold': getWeightFromError($index)}" title="{{getWeightFromError($index)}}">{{detail.WeightFrom}}</td>
                                     <td>{{detail.WeightTo}}</td>
                                     <td>{{detail.ExtraWeightFrom}}</td>
                                     <td>{{detail.BaseFee}}</td>

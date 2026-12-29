@@ -37,7 +37,13 @@ namespace Service.Services.CustomerFreightPrice
         public static readonly CustomerCopyKind<CustomerCodFeeEntity> CodFee = new CustomerCopyKind<CustomerCodFeeEntity>(
             CustomerCodFeeRules.FeeName,
             CustomerCodFeeRules.Describe,
-            x => new CustomerCodFeeEntity { BaseAmount = x.BaseAmount, BaseFee = x.BaseFee, ExtraAmount = x.ExtraAmount, ExtraFee = x.ExtraFee });
+            x => new CustomerCodFeeEntity
+            {
+                BaseAmount = x.BaseAmount,
+                BaseFee = x.BaseFee,
+                ExtraAmount = x.ExtraAmount,
+                ExtraFee = x.ExtraFee
+            });
 
         /// <summary>
         /// 櫃務費。

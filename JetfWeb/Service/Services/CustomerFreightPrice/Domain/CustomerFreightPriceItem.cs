@@ -88,22 +88,22 @@ namespace Service.Services.CustomerFreightPrice.Domain
         public string EndDate { get; set; }
 
         /// <summary>
-        /// 客戶今天適用的作業服務費百分比，3 代表 3%；沒有設定時為空。
+        /// 客戶全部的作業服務費，日期由新到舊；沒有設定時為空清單。
         /// </summary>
-        public decimal? ServiceFeeRate { get; set; }
+        public List<CustomerServiceFeeItem> ServiceFees { get; set; }
 
         /// <summary>
-        /// 客戶今天適用的代收手續費；沒有設定時為空。
+        /// 客戶全部的代收手續費，日期由新到舊；沒有設定時為空清單。
         /// </summary>
-        public CustomerCodFeeItem CodFee { get; set; }
+        public List<CustomerCodFeeItem> CodFees { get; set; }
 
         /// <summary>
-        /// 客戶今天適用的櫃務費，每一櫃的費用；沒有設定時為空。
+        /// 客戶全部的櫃務費，日期由新到舊；沒有設定時為空清單。
         /// </summary>
-        public decimal? FeePerContainer { get; set; }
+        public List<CustomerContainerFeeItem> ContainerFees { get; set; }
 
         /// <summary>
-        /// 各地區、重量段的運價，依地區與重量排序；清單查詢不載入，為 null。
+        /// 各地區、重量段的運價，依地區與重量排序。
         /// </summary>
         public List<CustomerFreightPriceDetailItem> Details { get; set; }
     }
