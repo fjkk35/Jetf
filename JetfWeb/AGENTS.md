@@ -26,6 +26,7 @@
 - 參數名稱含 `password`、`token`、`secret`、`captcha` 等字，或為 `sign`、`AcctPw`、`UserPd` 時自動記成 `***`（`Service/Services/SystemLog/LogMasking.cs`）。名稱看不出來的密碼、驗證碼、金鑰，要加上 `[LogMask]`。
 - 新增查詢參數時，確定不是個資的（日期、客戶代號、單號、狀態）加入 `SystemLogParameters.PublicNames`，AI 才看得到內容；沒有加入的只會告訴 AI「有填寫」。
 
+- AI 助手查系統紀錄時，由 `Service/Services/SystemLog/SystemLogValueNames.cs` 把參數中的代號換成畫面上的名稱。新增列舉、固定選項或資料庫選項的參數時補在這裡：固定選項寫中文名稱，資料庫選項寫資料表與名稱欄位（要是 AI 可以查詢的資料表）。
 - AI 助手查系統紀錄時，由 `Service/Services/SystemLog/SystemPageNames.cs` 依 `Scripts/_Layout.js` 的選單把路徑換成功能名稱。選單每個功能寫在同一行；新增不在選單、名稱看不出屬於哪個頁面，或由其他功能的頁面呼叫的 Action 時，補在 `SystemPageNames`。
 
 ## 測試

@@ -51,6 +51,7 @@ namespace Service.Tests.AiAssistant
             var access = new AiKnowledgeAccess(Array.Empty<AiKnowledgeDocument>(), Array.Empty<string>(), null);
             Assert.DoesNotContain("search_system_log", AiAssistantPrompt.Build(access, DateTime.Today));
             Assert.Contains("search_system_log", AiAssistantPrompt.Build(access, DateTime.Today, true));
+            Assert.Contains("換成畫面上看到的欄位與選項名稱", AiAssistantPrompt.Build(access, DateTime.Today, true));
         }
 
         [Fact]

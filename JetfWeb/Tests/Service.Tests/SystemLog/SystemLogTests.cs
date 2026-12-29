@@ -60,11 +60,38 @@ namespace Service.Tests.SystemLog
             });
 
             Assert.Equal("StartDate=2026-12-01; CustCode=CN00102; Recipient=（有填寫，內容不提供）; IsSend=true; Page=2; Tel=（有填寫，內容不提供）; Password=***; TrackingNoList筆數=7; TrackingNoList=T1; TrackingNoList=T2; TrackingNoList=T3; TrackingNoList=T4; TrackingNoList=T5",
-                SystemLogParameters.DescribeForAi(parameters, out var hidden));
+                SystemLogParameters.DescribeForAi(parameters, "/Test/Index", out var hidden));
             Assert.True(hidden);
-            Assert.Contains("Recipient=測試姓名", SystemLogParameters.Describe(parameters));
-            Assert.Equal(string.Empty, SystemLogParameters.DescribeForAi(null, out hidden));
+            Assert.Contains("Recipient=測試姓名", SystemLogParameters.Describe(parameters, "/Test/Index"));
+            Assert.Equal(string.Empty, SystemLogParameters.DescribeForAi(null, null, out hidden));
             Assert.False(hidden);
+        }
+
+        [Theory]
+        [InlineData("/SeaTaxUpload/UploadFile", "taxType", "TPCT", "TPCT-台北貨櫃")]
+        [InlineData("/ShipmentInboundProcess/UpdateProcessType", "ProcessType", "3", "退回現場")]
+        [InlineData("/SearchCargo/AddProcess", "process_type", "3", "錯單公司名義收單")]
+        [InlineData("/Site/ReconciliationLogistics/Upload", "company", "Ktj", "大榮")]
+        [InlineData("/CompanySeaTax/SeaExcel", "Company", "Ktj", null)]
+        [InlineData("/SeaClearance/SearchData", "Type", "IPOST", "高雄郵聯(億興)")]
+        [InlineData("/SeaClearance/GetDetailAuthorizationForms", "type", "1", "收到正本")]
+        [InlineData("/Income/IncomeReportExcel", "source", "sea", "海運")]
+        [InlineData("/DownloadIncludeTax/ExportExcel", "Source", "3", "空運")]
+        [InlineData("/ShipmentInboundProcess/UpdateProcessType", "ProcessType", "99", null)]
+        [InlineData("/Test/Index", "Recipient", "3", null)]
+        [InlineData(null, "ProcessType", null, null)]
+        public void 固定選項換成畫面上的名稱(string path, string name, string value, string expected) => Assert.Equal(expected, SystemLogValueNames.Find(path, name, value));
+
+        [Fact]
+        public void 代號附上名稱或查詢的資料表()
+        {
+            var parameters = SystemLogParameters.Build(new Dictionary<string, object> { ["company"] = "Ktj", ["stepId"] = 2, ["id"] = 7 });
+
+            Assert.Equal("company=Ktj（大榮）; stepId=2; id=7", SystemLogParameters.DescribeForAi(parameters, "/ReconciliationLogistics/Upload", out var hidden));
+            Assert.False(hidden);
+            Assert.Equal("company=大榮; stepId=2; id=7", SystemLogParameters.Describe(parameters, "/ReconciliationLogistics/Upload"));
+            Assert.Equal(new[] { "stepId 是 jetf.dbo.Step 的 Id（步驟 StepName）" }, SystemLogParameters.FindLookups(parameters, "/ReconciliationLogistics/Upload"));
+            Assert.Equal(new[] { "stepId 是 jetf.dbo.Step 的 Id（步驟 StepName）", "id 是 jetf.dbo.SeaClearanceDetail 的 Id（分提單號 TrackingNo）" }, SystemLogParameters.FindLookups(parameters, "/SeaClearance/GetDetail"));
         }
 
         [Fact]

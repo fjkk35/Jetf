@@ -59,14 +59,22 @@ namespace Service.Services.SystemLog
                 : new JsonObject { ["欄位過多"] = string.Join("、", values.Keys) };
         }
 
-        /// <summary>轉成提供給 AI 的文字；hidden 表示有內容沒有提供。</summary>
-        public static string DescribeForAi(JsonObject parameters, out bool hidden)
+        /// <summary>轉成提供給 AI 的文字，代號附上畫面上的名稱；hidden 表示有內容沒有提供。</summary>
+        /// <param name="parameters">紀錄中的參數。</param>
+        /// <param name="path">紀錄的路徑，同名欄位在不同功能的意思可能不同。</param>
+        /// <param name="hidden">是否有內容沒有提供。</param>
+        public static string DescribeForAi(JsonObject parameters, string path, out bool hidden)
         {
             var parts = new List<string>();
             var hasHidden = false;
             foreach (var (name, value) in Leaves(parameters))
             {
-                if (IsPublic(name, value))
+                // 固定選項的值一定不是個資，不必列在允許清單。
+                if (SystemLogValueNames.Find(path, name, value.ToString()) is string text)
+                {
+                    parts.Add($"{name}={value}（{text}）");
+                }
+                else if (IsPublic(name, value))
                 {
                     parts.Add($"{name}={value}");
                 }
@@ -81,8 +89,13 @@ namespace Service.Services.SystemLog
             return string.Join("; ", parts.Distinct());
         }
 
-        /// <summary>轉成顯示給使用者的完整文字。</summary>
-        public static string Describe(JsonObject parameters) => string.Join("; ", Leaves(parameters).Select(item => $"{item.Name}={item.Value}"));
+        /// <summary>轉成顯示給使用者的完整文字，固定選項顯示畫面上的名稱。</summary>
+        public static string Describe(JsonObject parameters, string path)
+            => string.Join("; ", Leaves(parameters).Select(item => $"{item.Name}={SystemLogValueNames.Find(path, item.Name, item.Value.ToString()) ?? item.Value.ToString()}"));
+
+        /// <summary>參數中需要到資料庫查名稱的代號，說明各自的資料表。</summary>
+        public static IEnumerable<string> FindLookups(JsonObject parameters, string path)
+            => Leaves(parameters).Select(item => SystemLogValueNames.FindLookup(path, item.Name)).Where(text => text != null);
 
         private static bool IsPublic(string name, JsonValue value)
         {

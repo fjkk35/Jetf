@@ -128,15 +128,19 @@ namespace Service.Services.AiAssistant
             builder.AppendLine(total > rows.Count ? $"符合 {total} 筆，只列出 {rows.Count} 筆：" : $"符合 {total} 筆：");
             builder.AppendLine("時間\t種類\t等級\t帳號\t功能\t路徑或排程\t結果\t毫秒\t說明\t條件\t編號");
             var fullRows = new List<string[]>();
+            var lookups = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var row in rows)
             {
-                var parameters = SystemLogParameters.DescribeForAi(row.Parameters, out var hidden);
-                if (hidden) fullRows.Add(new[] { row.Time, row.User, pages.Find(row.Path), row.Path, SystemLogParameters.Describe(row.Parameters) });
+                var parameters = SystemLogParameters.DescribeForAi(row.Parameters, row.Path, out var hidden);
+                lookups.UnionWith(SystemLogParameters.FindLookups(row.Parameters, row.Path));
+                if (hidden) fullRows.Add(new[] { row.Time, row.User, pages.Find(row.Path), row.Path, SystemLogParameters.Describe(row.Parameters, row.Path) });
                 builder.AppendLine(string.Join("\t", new[]
                 {
                     row.Time, row.Type, row.Level, row.User, pages.Find(row.Path), row.Job ?? row.Path, row.Result, row.CostMs?.ToString(CultureInfo.InvariantCulture), DescribeLogMessage(row), parameters, row.RequestId
                 }.Select(OneLine)));
             }
+
+            if (lookups.Count > 0) builder.AppendLine($"條件中的代號，回答會用到時先用 run_select_query 查出名稱：{string.Join("；", lookups)}。");
 
             if (fullRows.Count > 0)
             {
