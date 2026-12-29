@@ -1,11 +1,11 @@
 # TaxPortalApi 專案 Copilot 指令
 
 ## 專案上下文
-這是一個基於 .NET 8 的多專案 Web API 解決方案（TaxPortalApi）。
+這是一個基於 .NET 10 的多專案 Web API 解決方案（TaxPortalApi）。
 終端機使用 powershell
 
 ## 技術架構要求
-- 使用 .NET 8 和 C# 12
+- 使用 .NET 10 和 C# 14
 - EFCore ORM
 - JWT Token 認證機制
 - Repository 設計模式
