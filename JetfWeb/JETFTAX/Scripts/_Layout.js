@@ -84,7 +84,8 @@ mainApp.controller('LayoutController', function ($scope, $http) {
             id: 'income', title: '營收', icon: 'fas fa-fw fa-chart-line', partner: 'Income', children: [
                 { id: 'IncomeReport', text: '營收報表', url: '~/Income/IncomeReport', auth: ['IncomeReport'] },
                 { id: 'IncomeETAReport', text: '營收報表-到港日', url: '~/Income/IncomeETAReport', auth: ['IncomeEtaReport'] },
-                { id: 'IncomeDetailsReport', text: '營收總表及明細表', url: '~/Income/IncomeDetailsReport', auth: ['IncomeDetails'] }
+                { id: 'IncomeDetailsReport', text: '營收總表及明細表', url: '~/Income/IncomeDetailsReport', auth: ['IncomeDetails'] },
+                { id: 'CustomerFreightPrice', text: '客戶運價建檔(應收費用)', url: '~/CustomerFreightPrice/Index', auth: ['CustomerFreightPrice'] }
             ]
         },
         {

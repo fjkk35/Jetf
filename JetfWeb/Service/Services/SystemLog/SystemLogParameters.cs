@@ -34,7 +34,7 @@ namespace Service.Services.SystemLog
 
             // 客戶、倉儲與派件公司
             "CustCode", "CustCodes", "Cust_Code", "CustomerCode", "CustomerCodes", "SelectedCustCodes", "CustId", "CustIds", "custTypeId",
-            "TransNo", "TransName", "StoreCode", "LocationCode", "NewLocationCode", "PortArea", "Platform",
+            "CustType", "TransNo", "TransName", "StoreCode", "LocationCode", "NewLocationCode", "PortArea", "Platform",
 
             // 單號
             "TrackingNo", "TrackingNoList", "NewTrackingNo", "OutboundTrackingNo", "ReturnTrackingNo", "cargoNumber", "DlvInv", "dlv_inv", "DlvInvList",
@@ -44,7 +44,7 @@ namespace Service.Services.SystemLog
             // 狀態與種類
             "source", "SourceType", "type", "dataType", "PdtDataType", "TranType", "taxType", "IncludeTax", "ProcessType", "process_type",
             "WarehouseProcessType", "SearchType", "rdoSearchType", "Status", "HctSendStatus", "AuthorizeStatus", "IsSend", "QueryApiType",
-            "DeclType", "NotificationFlag", "Category", "CategoryName", "StepName", "PartnerId", "Id", "Ids", "SeqNo"
+            "Supplier", "JobType", "DeclType", "NotificationFlag", "Category", "CategoryName", "StepName", "PartnerId", "Id", "Ids", "SeqNo"
         };
 
         /// <summary>轉成寫入紀錄檔的格式。清單只留前幾筆與總數，過長的文字截斷。</summary>

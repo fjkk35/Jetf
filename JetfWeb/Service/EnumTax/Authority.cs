@@ -618,5 +618,10 @@ namespace Service.EnumTax
         /// AI 助手查詢系統紀錄
         /// </summary>
         AiAssistantLog,
+
+        /// <summary>
+        /// 客戶運價建檔(應收費用)
+        /// </summary>
+        CustomerFreightPrice,
     }
 }
