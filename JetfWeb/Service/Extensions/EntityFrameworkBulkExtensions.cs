@@ -814,7 +814,7 @@ namespace Service.Data
                 Expression.MemberInit(Expression.New(typeof(TEntity)), bindings), valuesParameter).Compile();
         }
 
-        private static object ConvertBulkContainsValue(object value, Type targetType)
+        internal static object ConvertBulkContainsValue(object value, Type targetType)
         {
             if (value == null || value == DBNull.Value)
             {
@@ -837,6 +837,12 @@ namespace Service.Data
             if (actualType == typeof(Guid))
             {
                 return new Guid(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture));
+            }
+
+            // SQL Server 的 date 欄位讀回來是 DateTime。
+            if (actualType == typeof(DateOnly) && value is DateTime dateTime)
+            {
+                return DateOnly.FromDateTime(dateTime);
             }
 
             if (actualType == typeof(DateTimeOffset))
@@ -1116,7 +1122,7 @@ where exists (
             return actualType.IsEnum ? Enum.GetUnderlyingType(actualType) : actualType;
         }
 
-        private static string GetSqlColumnType(Type type)
+        internal static string GetSqlColumnType(Type type)
         {
             var actualType = GetDataColumnType(type);
 
@@ -1153,6 +1159,11 @@ where exists (
             if (actualType == typeof(DateTime))
             {
                 return "datetime2";
+            }
+
+            if (actualType == typeof(DateOnly))
+            {
+                return "date";
             }
 
             if (actualType == typeof(DateTimeOffset))
@@ -1314,7 +1325,8 @@ where exists (
                 || databaseGenerated?.DatabaseGeneratedOption == DatabaseGeneratedOption.Computed;
         }
 
-        private static bool IsSimpleType(Type type)
+        /// <summary>批次方法是否支援此欄位型別。不支援的欄位會被略過，不會讀取也不會寫入。</summary>
+        internal static bool IsSimpleType(Type type)
         {
             var actualType = Nullable.GetUnderlyingType(type) ?? type;
             return actualType.IsPrimitive
@@ -1322,6 +1334,7 @@ where exists (
                 || actualType == typeof(string)
                 || actualType == typeof(decimal)
                 || actualType == typeof(DateTime)
+                || actualType == typeof(DateOnly)
                 || actualType == typeof(Guid)
                 || actualType == typeof(byte[]);
         }
