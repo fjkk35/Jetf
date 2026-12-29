@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
@@ -15,6 +16,8 @@ namespace Service.Services.BatchUploadProcess
 {
     public class BusinessRegistryService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public BusinessRegistryService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -48,6 +51,7 @@ namespace Service.Services.BatchUploadProcess
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "BusinessRegistryService.GetExecl 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

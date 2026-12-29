@@ -1,4 +1,6 @@
-﻿using System.Web.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace JETFTAX.Infrastructure
 {
@@ -6,11 +8,11 @@ namespace JETFTAX.Infrastructure
     internal static class AuthorizationRules
     {
         /// <summary>Action 或 Controller 標示 AllowAnonymous 時，不檢查登入與權限。</summary>
-        public static bool AllowsAnonymous(AuthorizationContext context)
+        public static bool AllowsAnonymous(AuthorizationFilterContext context)
         {
-            var action = context.ActionDescriptor;
-            return action.IsDefined(typeof(AllowAnonymousAttribute), true) ||
-                   action.ControllerDescriptor.IsDefined(typeof(AllowAnonymousAttribute), true);
+            var action = (ControllerActionDescriptor)context.ActionDescriptor;
+            return action.MethodInfo.IsDefined(typeof(AllowAnonymousAttribute), true) ||
+                   action.ControllerTypeInfo.IsDefined(typeof(AllowAnonymousAttribute), true);
         }
     }
 }

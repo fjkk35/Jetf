@@ -67,13 +67,13 @@ namespace Service.Services.FlightArrivalUpload
                 if (sheet.GetRow(i) != null)
                 {
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
                     //袋號
-                    bl_no = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToString().Trim();
+                    bl_no = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToCellText().Trim();
                     //合併袋號
-                    marge_bl_no = sheet.GetRow(i).GetCell(10) == null ? "" : sheet.GetRow(i).GetCell(10).ToString().Trim();
+                    marge_bl_no = sheet.GetRow(i).GetCell(10) == null ? "" : sheet.GetRow(i).GetCell(10).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToString().Trim() == "主號" && sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToString().Trim() == "袋號")
+                    if (sheet.GetRow(i).GetCell(3) != null && sheet.GetRow(i).GetCell(3).ToCellText().Trim() == "主號" && sheet.GetRow(i).GetCell(4) != null && sheet.GetRow(i).GetCell(4).ToCellText().Trim() == "袋號")
                     {
                         read = true;
                         continue;
@@ -120,15 +120,15 @@ namespace Service.Services.FlightArrivalUpload
                 if (sheet.GetRow(i) != null)
                 {
                     //倉儲
-                    datatype = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToString().Trim();
+                    datatype = sheet.GetRow(i).GetCell(3) == null ? "" : sheet.GetRow(i).GetCell(3).ToCellText().Trim();
                     //主號
-                    mainnumber = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToString().Trim();
+                    mainnumber = sheet.GetRow(i).GetCell(6) == null ? "" : sheet.GetRow(i).GetCell(6).ToCellText().Trim();
                     //袋號
-                    bl_no = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToString().Trim();
+                    bl_no = sheet.GetRow(i).GetCell(5) == null ? "" : sheet.GetRow(i).GetCell(5).ToCellText().Trim();
                     //分提單號：H 欄，寫入上傳表；新增處理紀錄必填
-                    trackingNo = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToString().Trim();
+                    trackingNo = sheet.GetRow(i).GetCell(7) == null ? "" : sheet.GetRow(i).GetCell(7).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(6) != null && sheet.GetRow(i).GetCell(6).ToString().Trim() == "主提單號碼" && sheet.GetRow(i).GetCell(5) != null && sheet.GetRow(i).GetCell(5).ToString().Trim() == "報單號碼")
+                    if (sheet.GetRow(i).GetCell(6) != null && sheet.GetRow(i).GetCell(6).ToCellText().Trim() == "主提單號碼" && sheet.GetRow(i).GetCell(5) != null && sheet.GetRow(i).GetCell(5).ToCellText().Trim() == "報單號碼")
                     {
                         read = true;
                         continue;
@@ -148,11 +148,11 @@ namespace Service.Services.FlightArrivalUpload
                     if (!read || trackingNo == "") continue;
 
                     //公司名義清出：X 欄
-                    var company = sheet.GetRow(i).GetCell(23) == null ? "" : sheet.GetRow(i).GetCell(23).ToString().Trim();
+                    var company = sheet.GetRow(i).GetCell(23) == null ? "" : sheet.GetRow(i).GetCell(23).ToCellText().Trim();
                     //已拆袋新建號碼：W 欄
-                    var newBag = sheet.GetRow(i).GetCell(22) == null ? "" : sheet.GetRow(i).GetCell(22).ToString().Trim();
+                    var newBag = sheet.GetRow(i).GetCell(22) == null ? "" : sheet.GetRow(i).GetCell(22).ToCellText().Trim();
                     //原袋整袋 (收單 )：R 欄
-                    var originalBag = sheet.GetRow(i).GetCell(17) == null ? "" : sheet.GetRow(i).GetCell(17).ToString().Trim();
+                    var originalBag = sheet.GetRow(i).GetCell(17) == null ? "" : sheet.GetRow(i).GetCell(17).ToCellText().Trim();
                     var companyClearance = company == "公司名義清關(中匯)" || company == "公司名義清關(捷豐)";
                     var splitBag = newBag.Contains("0H4");
                     var pendingReturn = originalBag == "已挪至新表";
@@ -160,7 +160,7 @@ namespace Service.Services.FlightArrivalUpload
                     if (companyClearance)
                     {
                         //客戶：E 欄
-                        var customer = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToString().Trim();
+                        var customer = sheet.GetRow(i).GetCell(4) == null ? "" : sheet.GetRow(i).GetCell(4).ToCellText().Trim();
                         var remarkDate = today.ToString("M/d");
                         if (customer.Contains("菜鳥"))
                         {

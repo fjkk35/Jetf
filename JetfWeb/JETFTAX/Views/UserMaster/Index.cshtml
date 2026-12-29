@@ -116,7 +116,7 @@
                                                 {{group.GroupName}}
                                             </span>
                                         </span>
-                                        <span ng-if="!user.AuthorityGroups || user.AuthorityGroups.length === 0" class="text-muted user-master-text">無</span>
+                                        <span ng-if="!user.AuthorityGroups || user.AuthorityGroups.length === 0" class="text-muted user-master-text">{{user.HasHiddenGroups ? '沒有可顯示的群組' : '無'}}</span>
                                     </td>
                                     <td>{{user.UpdOpe}}</td>
                                     <td>{{user.UpdTime | customDateTime}}</td>

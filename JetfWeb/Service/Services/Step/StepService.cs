@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.Step;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.Step
 {
     public class StepService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public StepService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -138,6 +141,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增步驟時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -197,6 +201,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新步驟時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -269,6 +274,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除步驟時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -311,6 +317,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新步驟排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -394,6 +401,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增步驟詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -457,6 +465,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新步驟詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -520,6 +529,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除步驟詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -562,6 +572,7 @@ namespace Service.Services.Step
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新步驟詳細排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

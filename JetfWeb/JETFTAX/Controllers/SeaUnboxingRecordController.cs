@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -8,14 +9,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaUnboxingRecordController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaUnboxingRecordService _seaUnboxingRecordService;
@@ -38,7 +41,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.SeaUnboxingRecord)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -67,6 +70,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaUnboxingRecordController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

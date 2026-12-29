@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.EtlClearanceDetails;
 using NPOI.SS.UserModel;
@@ -12,14 +13,15 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class EtlClearanceDetailsController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly EtlClearanceDetailsService _etlClearanceDetailsService;
@@ -80,6 +82,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "空快清關明細表-Excel時發生錯誤");
                 msg = ex.Message;
             }
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });

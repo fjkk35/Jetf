@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Newtonsoft.Json;
 using Service.Services.Job.FtzWebClientJob.Model;
 using System;
@@ -13,6 +14,8 @@ namespace Service.Services.Job.FtzWebClientJob
 {
     public class FtzWebClientJobService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public FtzWebClientJobService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -138,6 +141,7 @@ namespace Service.Services.Job.FtzWebClientJob
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "登入網站時發生錯誤");
                 return false;
             }
         }
@@ -171,6 +175,7 @@ namespace Service.Services.Job.FtzWebClientJob
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢資料時發生錯誤");
                 return string.Empty;
             }
         }
@@ -189,6 +194,7 @@ namespace Service.Services.Job.FtzWebClientJob
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "解析 JSON 資料時發生錯誤");
                 return null;
             }
         }

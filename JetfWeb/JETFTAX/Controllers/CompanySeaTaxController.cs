@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
 using JETFTAX.Models.CompanySeaTax;
@@ -12,14 +13,15 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class CompanySeaTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly CompanySeaTaxService _companySeaTaxService;
@@ -64,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CompanySeaTaxController.SeaExcel 發生錯誤");
                 msg = ex.Message;
             }
 

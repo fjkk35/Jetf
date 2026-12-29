@@ -1,4 +1,5 @@
 ﻿using Service.Models.AiAssistant;
+using Service.Models.SystemLog;
 using System;
 using System.Text;
 
@@ -60,16 +61,32 @@ namespace Service.Services.AiAssistant
 - 使用繁體中文，回答精簡、直接。
 - 與本系統無關的問題，簡短說明你只負責本系統的資料規則與資料查詢。";
 
+        private static readonly string SystemLogInstructions = $@"## 系統紀錄
+
+此帳號可以用 search_system_log 查網站的系統紀錄，回答誰登入過、誰操作過什麼、哪些功能發生錯誤或太慢、排程有沒有成功等問題。
+
+- 使用者問的是原因時，先彙總錯誤，再用編號找出同一次操作的條件與錯誤訊息，用一般人看得懂的話說明，並附上時間與帳號。
+- 回答時用紀錄中的功能名稱，不要自己從路徑推測；紀錄沒有功能名稱時才直接列出路徑。使用者用功能名稱詢問時，path 可以直接填功能名稱。
+- 查系統紀錄的問題可以涵蓋全部功能，不受上面「只能回答有權限的功能」限制，但只限紀錄內容，不能藉此說明或查詢沒有權限的功能的資料。
+- 紀錄只有約 {SystemLogOptions.KeepDays} 天，只包含這個網站，也不會記錄資料修改前後的內容；查不到時說明這些限制，不要推測。";
+
         /// <summary>
         /// 依目前的知識文件清單與日期組出系統提示。
         /// </summary>
         /// <param name="access">提問帳號可以使用的範圍。</param>
         /// <param name="today">今天日期，讓 AI 能處理「上個月」等相對日期。</param>
-        public static string Build(AiKnowledgeAccess access, DateTime today)
+        /// <param name="canReadSystemLog">帳號是否可以查詢系統紀錄。</param>
+        public static string Build(AiKnowledgeAccess access, DateTime today, bool canReadSystemLog = false)
         {
             var builder = new StringBuilder(Instructions);
             builder.AppendLine();
             builder.AppendLine();
+            if (canReadSystemLog)
+            {
+                builder.AppendLine(SystemLogInstructions);
+                builder.AppendLine();
+            }
+
             builder.AppendLine("## 知識文件清單");
             builder.AppendLine();
 

@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
 using Service.Extensions;
@@ -14,6 +15,8 @@ namespace Service.Services.ShipmentInboundBatchImport
 {
     public class ShipmentInboundBatchImportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
 
@@ -77,6 +80,7 @@ namespace Service.Services.ShipmentInboundBatchImport
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量上傳貨件入庫資料時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

@@ -2,6 +2,7 @@
 using Anthropic.Models.Beta.Messages;
 using NLog;
 using Service.Models.AiAssistant;
+using Service.Services.SystemLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -18,7 +19,7 @@ namespace Service.Services.AiAssistant
     /// AI 助手可呼叫的工具：讀知識文件、搜尋資料庫結構、查看資料表結構、查看程式物件原始碼、執行 SELECT 查詢。
     /// 每次提問建立一組，並記錄呼叫過程供畫面顯示。
     /// </summary>
-    public sealed class AiAssistantTools
+    public sealed partial class AiAssistantTools
     {
         private const int DefinitionMaxLength = 30000;
 
@@ -31,6 +32,7 @@ namespace Service.Services.AiAssistant
         private readonly AiKnowledgeAccess _access;
         private readonly string _userId;
         private readonly AiPersonalDataMasker _masker;
+        private readonly SystemLogQueryService _systemLog;
         private readonly List<AiToolCallRecord> _calls = new List<AiToolCallRecord>();
         private readonly List<AiResultTable> _tables = new List<AiResultTable>();
         private readonly object _callsLock = new object();
@@ -43,18 +45,21 @@ namespace Service.Services.AiAssistant
         /// <param name="access">提問帳號可以使用的範圍。</param>
         /// <param name="userId">提問的使用者帳號，用於查詢稽核記錄。</param>
         /// <param name="masker">本次提問的個資遮罩，執行 SQL 前把代號換回實際值。</param>
+        /// <param name="systemLog">系統紀錄查詢服務；帳號沒有查詢權限時為 null，不提供這個工具。</param>
         public AiAssistantTools(
             AiSchemaService schema,
             AiSqlQueryService query,
             AiKnowledgeAccess access,
             string userId,
-            AiPersonalDataMasker masker)
+            AiPersonalDataMasker masker,
+            SystemLogQueryService systemLog)
         {
             _schema = schema ?? throw new ArgumentNullException(nameof(schema));
             _query = query ?? throw new ArgumentNullException(nameof(query));
             _access = access ?? throw new ArgumentNullException(nameof(access));
             _userId = userId;
             _masker = masker ?? throw new ArgumentNullException(nameof(masker));
+            _systemLog = systemLog;
         }
 
         /// <summary>
@@ -180,6 +185,7 @@ namespace Service.Services.AiAssistant
                     new[] { "sql" },
                     RunSelectQueryAsync)
             });
+            if (_systemLog != null) tools.Add(CreateSystemLogTool());
             return tools;
         }
 

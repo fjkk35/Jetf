@@ -1,17 +1,20 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.MainTaxSearch;
 using Service.Services.MainTaxSearch.Domain;
 using System;
 using System.IO;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class MainTaxSearchController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly MainTaxSearchService _mainTaxSearchService;
 
@@ -47,6 +50,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 return Json(new ResponseModel($"匯出失敗：{ex.Message}"));
             }
         }

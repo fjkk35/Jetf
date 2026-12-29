@@ -3,6 +3,7 @@ using Anthropic.Helpers.Beta;
 using Anthropic.Models.Beta.Messages;
 using NLog;
 using Service.Models.AiAssistant;
+using Service.Services.SystemLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -52,6 +53,7 @@ namespace Service.Services.AiAssistant
         private readonly AiKnowledgeBaseService _knowledgeBase;
         private readonly AiSchemaService _schema;
         private readonly AiSqlQueryService _query;
+        private readonly SystemLogQueryService _systemLog;
 
         /// <summary>
         /// 建立 AI 助手服務。
@@ -61,18 +63,21 @@ namespace Service.Services.AiAssistant
         /// <param name="knowledgeBase">知識文件服務。</param>
         /// <param name="schema">資料庫結構查詢服務。</param>
         /// <param name="query">SELECT 查詢執行服務。</param>
+        /// <param name="systemLog">系統紀錄查詢服務。</param>
         public AiAssistantService(
             AiAnthropicClientProvider clientProvider,
             AiAssistantOptions options,
             AiKnowledgeBaseService knowledgeBase,
             AiSchemaService schema,
-            AiSqlQueryService query)
+            AiSqlQueryService query,
+            SystemLogQueryService systemLog)
         {
             _clientProvider = clientProvider ?? throw new ArgumentNullException(nameof(clientProvider));
             _options = options ?? throw new ArgumentNullException(nameof(options));
             _knowledgeBase = knowledgeBase ?? throw new ArgumentNullException(nameof(knowledgeBase));
             _schema = schema ?? throw new ArgumentNullException(nameof(schema));
             _query = query ?? throw new ArgumentNullException(nameof(query));
+            _systemLog = systemLog ?? throw new ArgumentNullException(nameof(systemLog));
         }
 
         /// <summary>
@@ -126,12 +131,13 @@ namespace Service.Services.AiAssistant
 
             var access = _knowledgeBase.GetAccess(permissions);
             Logger.Info($"Access - [{userId}] 可讀文件={access.Documents.Count} | 可查物件={access.ObjectCount} | 沒有權限的功能={access.DeniedFunctions.Count}");
-            var tools = new AiAssistantTools(_schema, _query, access, userId, masker);
+            var canReadSystemLog = permissions.HasAny(new[] { nameof(EnumTax.Authority.AiAssistantLog) });
+            var tools = new AiAssistantTools(_schema, _query, access, userId, masker, canReadSystemLog ? _systemLog : null);
             var parameters = new MessageCreateParams
             {
                 Model = _options.Model,
                 MaxTokens = MaxOutputTokens,
-                System = AiAssistantPrompt.Build(access, DateTime.Today),
+                System = AiAssistantPrompt.Build(access, DateTime.Today, canReadSystemLog),
                 Messages = history,
                 OutputConfig = new BetaOutputConfig { Effort = ParseEffort(_options.Effort) },
                 // 自動快取到最後一個內容區塊，工具迴圈中重送的前段對話只算快取讀取的費用。

@@ -1,16 +1,19 @@
-﻿using JETFTAX.Extensions;
+﻿using NLog;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
 using Service.Services.Customer.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class CustomerController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private readonly CustomerService _customerService;
 
@@ -42,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.GetFormOptions 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -57,6 +61,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.GetCustomerOptions 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -72,6 +77,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.QueryCustomers 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -88,6 +94,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.ExportExcel 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -108,6 +115,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.GetCustomerDetail 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -124,6 +132,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CustomerController.SaveCustomer 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

@@ -1,10 +1,11 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeTransferController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeTransferService _seaShenzhenFeeTransferService;
 
@@ -56,6 +59,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeTransferController.Transfer 發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -84,6 +88,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeTransferController.ExportExceptions 發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

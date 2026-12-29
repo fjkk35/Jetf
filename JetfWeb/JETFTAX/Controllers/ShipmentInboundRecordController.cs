@@ -1,4 +1,6 @@
-﻿using Service.Files;
+﻿using NLog;
+using JETFTAX.Extensions;
+using Service.Files;
 using Service.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -7,13 +9,15 @@ using Service.Services.ShipmentInboundRecord;
 using Service.Services.ShipmentInboundRecord.Domain;
 using System;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ShipmentInboundRecordController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundRecordService _shipmentInboundRecordService;
         private readonly ShipmentInboundExceptionImageStorageService _imageStorageService;
@@ -76,6 +80,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得詳細資料 API時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -96,6 +101,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "轉址至 HCT 貨號查詢頁面時發生錯誤");
                 return ErrorContent(400, ex.Message);
             }
         }
@@ -115,21 +121,21 @@ namespace JETFTAX.Controllers
                 var filePath = _shipmentInboundRecordService.GetExceptionImagePath(id, imageIndex);
                 if (string.IsNullOrWhiteSpace(filePath))
                 {
-                    return HttpNotFound();
+                    return NotFound();
                 }
 
                 var fileBytes = _imageStorageService.ReadAllBytes(filePath);
                 if (fileBytes == null || fileBytes.Length == 0)
                 {
-                    return HttpNotFound();
+                    return NotFound();
                 }
 
-                var mimeType = System.Web.MimeMapping.GetMimeMapping(filePath);
-                return File(fileBytes, mimeType);
+                return File(fileBytes, FileExtensions.GetContentType(filePath));
             }
-            catch
+            catch (Exception ex)
             {
-                return HttpNotFound();
+                Logger.Error(ex, "取得異常圖片時發生錯誤");
+                return NotFound();
             }
         }
 
@@ -149,6 +155,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundRecordController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -200,6 +207,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -220,6 +228,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依進口方式取得不明貨件可選客戶清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -240,6 +249,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依進口方式取得不明貨件可選派件公司清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -258,6 +268,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得貨物來源清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -279,6 +290,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出Excel時發生錯誤");
                 return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
@@ -302,6 +314,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出客戶版 Excel時發生錯誤");
                 return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
@@ -320,6 +333,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新金額時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -338,6 +352,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新單號時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -358,6 +373,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新貨件來源時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -378,6 +394,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新不明貨件的基本資料時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -396,6 +413,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得編輯歷史記錄時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }

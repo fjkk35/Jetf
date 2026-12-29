@@ -321,6 +321,7 @@ namespace Service.Services.SevenElevenEtlTaxTax
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增佐川上傳7-11資料時發生錯誤");
                     resopnseModel = new ResponseModel(ex.Message);
 
                     // 取消寫入

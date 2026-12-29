@@ -1,17 +1,18 @@
 ﻿using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.Linq;
 using System.Web;
-using System.Web.Mvc;
 using Xunit;
 
 namespace JETFTAX.Tests
 {
     /// <summary>
-    /// 表單、網址參數與上傳檔案轉成 Action 參數的規則。記錄 MVC 5 的實際結果，升級到 ASP.NET Core 後結果必須相同。
+    /// 表單、網址參數與上傳檔案轉成 Action 參數的規則。預期值為升級前 MVC 5 的實際結果，不可改變。
     /// 表單與網址參數的內容都是文字，部分結果與 JSON 不同。
     /// </summary>
     public class FormBindingTests
@@ -185,7 +186,7 @@ namespace JETFTAX.Tests
         {
             var request = ActionRequest.Form(Fields("type=A"), new FakeFile("file", "a.xlsx"));
 
-            Assert.Equal("a.xlsx", request.Bind<HttpPostedFileBase>("file").FileName);
+            Assert.Equal("a.xlsx", request.Bind<IFormFile>("file").FileName);
             Assert.Equal("A", request.Bind<string>("type"));
         }
 
@@ -194,15 +195,15 @@ namespace JETFTAX.Tests
         {
             var request = ActionRequest.Form(Fields(""), new FakeFile("files", "a.xlsx"), new FakeFile("files", "b.xlsx"));
 
-            Assert.Equal(new[] { "a.xlsx", "b.xlsx" }, request.Bind<HttpPostedFileBase[]>("files").Select(file => file.FileName));
+            Assert.Equal(new[] { "a.xlsx", "b.xlsx" }, request.Bind<IFormFile[]>("files").Select(file => file.FileName));
         }
 
         [Fact]
         public void 沒有選擇檔案時為null()
         {
-            Assert.Null(ActionRequest.Form(Fields("type=A")).Bind<HttpPostedFileBase>("file"));
-            Assert.Null(ActionRequest.Form(Fields("type=A"), new FakeFile("file", "", "")).Bind<HttpPostedFileBase>("file"));
-            Assert.Null(ActionRequest.Form(Fields("type=A")).Bind<HttpPostedFileBase[]>("files"));
+            Assert.Null(ActionRequest.Form(Fields("type=A")).Bind<IFormFile>("file"));
+            Assert.Null(ActionRequest.Form(Fields("type=A"), new FakeFile("file", "", "")).Bind<IFormFile>("file"));
+            Assert.Null(ActionRequest.Form(Fields("type=A")).Bind<IFormFile[]>("files"));
         }
 
         /// <summary>依每個 Action 的實際參數送出表單及上傳檔案，確認所有欄位都收到相同內容。</summary>

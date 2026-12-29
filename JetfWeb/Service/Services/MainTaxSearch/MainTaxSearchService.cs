@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -12,6 +13,8 @@ namespace Service.Services.MainTaxSearch
 {
     public class MainTaxSearchService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public MainTaxSearchService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -71,6 +74,7 @@ left join SysParam d on c.CLEARANCE_CP=d.CODE
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢主號稅金資料時發生錯誤");
                 return new ResponseModel($"查詢失敗：{ex.Message}");
             }
         }

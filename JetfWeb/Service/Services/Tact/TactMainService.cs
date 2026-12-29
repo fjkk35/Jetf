@@ -1,3 +1,4 @@
+using NLog;
 using HtmlAgilityPack;
 using NPOI.SS.UserModel;
 using Service.Models;
@@ -53,6 +54,7 @@ namespace Service.Services.Tact
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "主號查詢時發生錯誤");
                             // 查詢失敗時，建立錯誤記錄。
                             results.Add(new TactMainQueryViewModel
                             {
@@ -83,6 +85,7 @@ namespace Service.Services.Tact
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "主號查詢時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }

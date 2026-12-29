@@ -1,76 +1,40 @@
-﻿using System.Web;
-using System.Web.Optimization;
+﻿using System;
+using System.Collections.Generic;
 
 namespace JETFTAX
 {
-    public class BundleConfig
+    /// <summary>合併成單一檔案的 JS 與 CSS，頁面以 @Scripts.Render 或 @Styles.Render 載入。</summary>
+    internal static class BundleConfig
     {
-        // 如需統合的詳細資訊，請瀏覽 https://go.microsoft.com/fwlink/?LinkId=301862
-        public static void RegisterBundles(BundleCollection bundles)
+        /// <summary>來源以網站根目錄為準；結尾為 /* 時包含子資料夾的全部 js。</summary>
+        public static readonly IReadOnlyDictionary<string, string[]> Bundles = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
         {
-            bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
-                        "~/Scripts/jquery-{version}.js"));
-
-            bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
-                        "~/Scripts/jquery.validate*"));
-
-            // 使用開發版本的 Modernizr 進行開發並學習。然後，當您
-            // 準備好可進行生產時，請使用 https://modernizr.com 的建置工具，只挑選您需要的測試。
-            bundles.Add(new ScriptBundle("~/bundles/modernizr").Include(
-                        "~/Scripts/modernizr-*"));
-
-            bundles.Add(new ScriptBundle("~/bundles/bootstrap").Include(
-                      "~/Scripts/bootstrap.js"));
-
-            bundles.Add(new ScriptBundle("~/bundles/angularDetailCore").Include(
-                        "~/Scripts/lib/angular/angular.min.js",
-                        "~/Scripts/lib/angular/ui-bootstrap-tpls.min.js",
-                        "~/Scripts/lib/angular/angular-locale_zh-cn.js",
-                        "~/Scripts/lib/moment/moment.min.js",
-                        "~/Scripts/lib/moment/zh-tw.min.js",
-                        "~/Scripts/common/angular-filters.js",
-                        "~/Scripts/common/angular-session.js"
-                        ));
-
-            // Angular.js bundle
-            bundles.Add(new ScriptBundle("~/bundles/angular").Include(
-                        "~/Scripts/lib/angular/angular.min.js",
-                        "~/Scripts/lib/angular/ui-bootstrap-tpls.min.js",
-                        "~/Scripts/lib/angular/angular-locale_zh-cn.js",
-                        "~/Scripts/lib/moment/moment.min.js",
-                        "~/Scripts/lib/moment/locale/zh-tw.js",
-                        "~/Scripts/common/angular-filters.js",
-                        "~/Scripts/common/angular-session.js",
-                        "~/Scripts/_Layout.js"
-                        )
-                        // controllers
-                        .IncludeDirectory(
-                            "~/Scripts/ng-controllers",
-                            "*.js",
-                            true
-                        )
-                        // directives
-                        .IncludeDirectory(
-                            "~/Scripts/directives",
-                            "*.js",
-                            true
-                        )
-                );
-
-            bundles.Add(new ScriptBundle("~/bundles/seaClearanceDetail").Include(
-                        "~/Scripts/ng-controllers/SeaClearance/SeaClearanceDetail.js"
-                        ));
-
+            ["~/bundles/angularDetailCore"] = new[]
+            {
+                "Scripts/lib/angular/angular.min.js",
+                "Scripts/lib/angular/ui-bootstrap-tpls.min.js",
+                "Scripts/lib/angular/angular-locale_zh-cn.js",
+                "Scripts/lib/moment/moment.min.js",
+                "Scripts/lib/moment/zh-tw.min.js",
+                "Scripts/common/angular-filters.js",
+                "Scripts/common/angular-session.js"
+            },
+            ["~/bundles/angular"] = new[]
+            {
+                "Scripts/lib/angular/angular.min.js",
+                "Scripts/lib/angular/ui-bootstrap-tpls.min.js",
+                "Scripts/lib/angular/angular-locale_zh-cn.js",
+                "Scripts/lib/moment/moment.min.js",
+                "Scripts/common/angular-filters.js",
+                "Scripts/common/angular-session.js",
+                "Scripts/_Layout.js",
+                "Scripts/ng-controllers/*",
+                "Scripts/directives/*"
+            },
+            ["~/bundles/seaClearanceDetail"] = new[] { "Scripts/ng-controllers/SeaClearance/SeaClearanceDetail.js" },
             // 右下角 AI 助手
-            bundles.Add(new ScriptBundle("~/bundles/aiAssistant").Include(
-                        "~/Scripts/ai-assistant.js"));
-
-            bundles.Add(new StyleBundle("~/Content/aiAssistant").Include(
-                      "~/Content/ai-assistant.css"));
-
-            bundles.Add(new StyleBundle("~/Content/css").Include(
-                      "~/Content/bootstrap.css",
-                      "~/Content/site.css"));
-        }
+            ["~/bundles/aiAssistant"] = new[] { "Scripts/ai-assistant.js" },
+            ["~/Content/aiAssistant"] = new[] { "Content/ai-assistant.css" }
+        };
     }
 }

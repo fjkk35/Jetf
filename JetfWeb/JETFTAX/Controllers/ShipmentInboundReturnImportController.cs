@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -5,14 +6,16 @@ using Service.Models;
 using Service.Services.ShipmentInboundReturnImport;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ShipmentInboundReturnImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundReturnImportService _shipmentInboundReturnImportService;
 
@@ -32,7 +35,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundBatchImport)]
-        public JsonResult Upload(HttpPostedFileBase file, string dataType)
+        public JsonResult Upload(IFormFile file, string dataType)
         {
             ResponseModel resopnseModel = new ResponseModel();
             string filePath = null;
@@ -59,6 +62,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundReturnImportController.Upload 發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

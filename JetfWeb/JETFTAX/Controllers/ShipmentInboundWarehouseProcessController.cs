@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
@@ -8,14 +9,16 @@ using Service.Services.ShipmentInboundWarehouseProcess.Domain;
 using System;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ShipmentInboundWarehouseProcessController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseProcessService _service;
 
@@ -48,6 +51,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -91,6 +95,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新處理狀態時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = "error",
@@ -114,6 +119,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除處理狀態時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = "error",
@@ -128,7 +134,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundWarehouseProcess)]
-        public JsonResult BatchUpload(HttpPostedFileBase file)
+        public JsonResult BatchUpload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -154,6 +160,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量上傳時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

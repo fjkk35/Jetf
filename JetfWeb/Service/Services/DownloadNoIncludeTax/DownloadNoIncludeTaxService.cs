@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Models;
@@ -15,6 +16,8 @@ namespace Service.Services.DownloadNoIncludeTax
     /// </summary>
     public class DownloadNoIncludeTaxService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string AirTranType = "空運";
         private const string AirSourceType = "3";
         private static readonly HashSet<string> ExcludedCompanies = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -65,6 +68,7 @@ namespace Service.Services.DownloadNoIncludeTax
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "驗證下載條件、查詢報表資料時發生錯誤");
                 result.status = Status.error;
                 result.msg = GetInnermostExceptionMessage(ex);
             }

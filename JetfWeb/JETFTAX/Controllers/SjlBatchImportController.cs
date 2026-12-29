@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -6,14 +7,16 @@ using Service.Services.SjlBatchImport;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SjlBatchImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SjlBatchImportService _sjlBatchImportService;
 
@@ -41,7 +44,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.SjlBatchImport)]
-        public JsonResult Upload(HttpPostedFileBase[] files)
+        public JsonResult Upload(IFormFile[] files)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -88,6 +91,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳捷利托運資料時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -95,9 +99,9 @@ namespace JETFTAX.Controllers
             return Json(resopnseModel);
         }
 
-        private List<HttpPostedFileBase> GetUploadFiles(HttpPostedFileBase[] boundFiles)
+        private List<IFormFile> GetUploadFiles(IFormFile[] boundFiles)
         {
-            var boundFileList = new List<HttpPostedFileBase>();
+            var boundFileList = new List<IFormFile>();
             if (boundFiles != null)
             {
                 foreach (var file in boundFiles)
@@ -109,10 +113,9 @@ namespace JETFTAX.Controllers
                 }
             }
 
-            var requestFileList = new List<HttpPostedFileBase>();
-            for (var i = 0; i < Request.Files.Count; i++)
+            var requestFileList = new List<IFormFile>();
+            foreach (var file in Request.Form.Files)
             {
-                var file = Request.Files[i];
                 if (file.HasContent())
                 {
                     requestFileList.Add(file);
@@ -150,6 +153,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SjlBatchImportController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -168,6 +172,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SjlBatchImportController.UpdateTransName 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

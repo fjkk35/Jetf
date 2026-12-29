@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.SeaWorkErrorOrder;
 using JETFTAX.Models.WorkLoad;
@@ -11,14 +12,16 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaWorkErrorOrderController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SeaWorkErrorOrderService _seaWorkErrorOrderService;
@@ -49,7 +52,7 @@ namespace JETFTAX.Controllers
         /// <param name="vm">上傳日期及畫面條件。</param>
         /// <returns>上傳與查詢結果。</returns>
         [UserAuthorize(Authority.SeaWorkErrorOrder)]
-        public async Task<ActionResult> Upload(HttpPostedFileBase file, SeaWorkErrorOrderViewModel vm)
+        public async Task<ActionResult> Upload(IFormFile file, SeaWorkErrorOrderViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -78,6 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳海快錯單袋號時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

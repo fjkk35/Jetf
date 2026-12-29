@@ -1,6 +1,8 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.EnumTax;
+using Service.Extensions;
 using Service.Models;
 using System;
 using System.Data;
@@ -13,6 +15,8 @@ namespace Service.Services.BatchUploadProcess
 {
     public class BatchUploadProcessService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public BatchUploadProcessService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -87,13 +91,13 @@ namespace Service.Services.BatchUploadProcess
                     if (sheet.GetRow(i) != null)
                     {
                         //物流貨號
-                        var dlv_inv = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                        var dlv_inv = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                         //處置說明
-                        var remark = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToString().Trim();
+                        var remark = sheet.GetRow(i).GetCell(1) == null ? "" : sheet.GetRow(i).GetCell(1).ToCellText().Trim();
                         //分類
-                        var processType = sheet.GetRow(i).GetCell(2) == null || string.IsNullOrWhiteSpace(sheet.GetRow(i).GetCell(2).ToString()) ? "1" : sheet.GetRow(i).GetCell(2).ToString().Trim();
+                        var processType = sheet.GetRow(i).GetCell(2) == null || string.IsNullOrWhiteSpace(sheet.GetRow(i).GetCell(2).ToCellText()) ? "1" : sheet.GetRow(i).GetCell(2).ToCellText().Trim();
                         //讀到表頭 下一行開始讀取資料
-                        if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "物流貨號" && sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToString().Trim() == "處置說明")
+                        if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "物流貨號" && sheet.GetRow(i).GetCell(1) != null && sheet.GetRow(i).GetCell(1).ToCellText().Trim() == "處置說明")
                         {
                             read = true;
                             continue;
@@ -118,10 +122,10 @@ namespace Service.Services.BatchUploadProcess
                 if (sheet.GetRow(i) != null)
                 {
                     //物流貨號
-                    var dlv_inv = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    var dlv_inv = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
 
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "物流貨號")
+                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "物流貨號")
                     {
                         read = true;
                         continue;
@@ -185,6 +189,7 @@ namespace Service.Services.BatchUploadProcess
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增處置說明時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
 
@@ -241,6 +246,7 @@ namespace Service.Services.BatchUploadProcess
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增結案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

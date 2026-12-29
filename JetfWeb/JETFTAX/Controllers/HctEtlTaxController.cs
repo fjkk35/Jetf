@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.CainiaoHiLifeTax;
 using JETFTAX.Models.CainiaoHiLifeTaxDetails;
@@ -11,14 +12,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class HctEtlTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DropDownListService _dropDownListService;
         private readonly HctEtlTaxService _hctEtlTaxService;
@@ -63,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "HctEtlTaxController.GetExcel 發生錯誤");
                 msg = ex.Message;
             }
 

@@ -1,12 +1,13 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ReconciliationInvoice;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ReconciliationInvoiceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
 
         /// <summary>
@@ -51,7 +54,7 @@ namespace JETFTAX.Controllers
         /// <returns>上傳結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationUploadInvoice)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             var responseModel = new ResponseModel();
 
@@ -78,6 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳發票 Excel時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }
@@ -92,7 +96,7 @@ namespace JETFTAX.Controllers
         /// <returns>刪除結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ReconciliationUploadInvoice)]
-        public JsonResult Delete(HttpPostedFileBase file)
+        public JsonResult Delete(IFormFile file)
         {
             var responseModel = new ResponseModel();
 
@@ -122,6 +126,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳發票 Excel 並刪除對應發票資料時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

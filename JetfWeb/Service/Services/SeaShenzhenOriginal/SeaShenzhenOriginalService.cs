@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -22,6 +23,8 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenOriginalService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private const string HctTransName = "新竹";
 
@@ -512,6 +515,7 @@ namespace Service.Services.SeaShenzhenOriginal
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳新遞託運資料時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }
@@ -1032,7 +1036,7 @@ namespace Service.Services.SeaShenzhenOriginal
             var cell = row.GetCell(cellIndex);
             if (cell != null && cell.CellType == CellType.Numeric)
             {
-                if (DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     return cell.DateCellValue;
                 }

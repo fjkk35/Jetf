@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Org.BouncyCastle.Asn1.Mozilla;
 using Service.Models;
 using Service.Models.ErrorOrderSend;
@@ -12,6 +13,8 @@ namespace Service.Services.ErrorOrderSendCustomer
 {
     public class ErrorOrderSendCustomerService :_BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public ErrorOrderSendCustomerService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -51,6 +54,7 @@ namespace Service.Services.ErrorOrderSendCustomer
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -66,7 +70,8 @@ namespace Service.Services.ErrorOrderSendCustomer
                 return new ResponseModel() { };
             }
             catch (Exception ex)
-            { 
+            {
+                Logger.Error(ex, "ErrorOrderSendCustomerService.Delete 發生錯誤"); 
                 return new ResponseModel(ex.Message);
             }
         }

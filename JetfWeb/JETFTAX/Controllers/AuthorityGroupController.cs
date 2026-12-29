@@ -1,4 +1,5 @@
-﻿using JETFTAX.Models.AuthorityGroup;
+﻿using NLog;
+using JETFTAX.Models.AuthorityGroup;
 using Newtonsoft.Json;
 using Service.EnumTax;
 using Service.Models;
@@ -6,13 +7,15 @@ using Service.Services.AuthorityGroup;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class AuthorityGroupController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly AuthorityGroupService _authorityGroupService;
 
         public AuthorityGroupController(AuthorityGroupService authorityGroupService) 
@@ -42,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有權限清單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -61,6 +65,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有權限群組清單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -81,6 +86,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得單一權限群組資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -120,6 +126,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增權限群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -160,6 +167,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改權限群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -180,6 +188,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除權限群組時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

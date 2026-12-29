@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models;
 using System;
@@ -26,6 +27,8 @@ namespace Service.Services.ErrorOrderSend
 {
     public class ErrorOrderSendService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly string lineMessageToken = "f93v5z2VU4LOdd0MCcFYuU0SBxucVSVpiv3fWVATRjEYpSFs0wGo94FdzfxMQt4Oxvfn6xNaTtqdEDtUzDQoVnlhwBGY5XeCLSdhbPJOacz013ieEdse3NerN3tOeq91XZmRAQdW//Pttc+BUYHuYgdB04t89/1O/w1cDnyilFU=";
 
         private readonly SendPhoneMessageService _sendPhoneMessageService;
@@ -71,6 +74,7 @@ namespace Service.Services.ErrorOrderSend
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳檔案時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -98,6 +102,7 @@ namespace Service.Services.ErrorOrderSend
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ErrorOrderSendService.Send 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -115,6 +120,7 @@ namespace Service.Services.ErrorOrderSend
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ErrorOrderSendService.Delete 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -425,6 +431,7 @@ namespace Service.Services.ErrorOrderSend
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增時發生錯誤");
                     resopnseModel = new ResponseModel(ex.Message);
 
                     // 取消寫入
@@ -515,8 +522,6 @@ namespace Service.Services.ErrorOrderSend
             {
                 using (var client = new HttpClient())
                 {
-                    System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.Tls12;
-
                     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", lineMessageToken);
 
                     var payload = new
@@ -553,6 +558,7 @@ namespace Service.Services.ErrorOrderSend
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "Line發送訊息給使用者時發生錯誤");
                 return new SendMessageResponse()
                 {
                     Id = id,

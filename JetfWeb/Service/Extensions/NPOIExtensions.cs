@@ -46,19 +46,62 @@ namespace Service.Extensions
                 }
 
                 // 檢查是否為日期類型
-                if (cell.CellType == CellType.Numeric &&
-                    DateUtil.IsCellDateFormatted(cell))
+                if (cell.IsDateCell())
                 {
                     // 如果是日期類型，返回格式化的日期字串
                     return cell.DateCellValue.ToString("yyyy-MM-dd HH:mm:ss");
                 }
 
                 // 否則，返回該單元格的文字內容（若為空則返回空字串）
-                return cell.ToString().Trim();
+                return cell.ToCellText().Trim();
             }
 
             // 如果單元格為 null，返回空字串
             return string.Empty;
+        }
+
+        /// <summary>
+        /// 取得儲存格文字。數字最多保留 15 位有效數字，與 Excel 顯示的內容相同，
+        /// 避免公式算出的 1233.9999999999998 被當成金額（應為 1234）。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格。</param>
+        /// <returns>儲存格文字。</returns>
+        public static string ToCellText(this ICell cell)
+        {
+            if (cell.CellType != CellType.Numeric) return cell.ToString();
+
+            if (cell is XSSFCell)
+            {
+                return cell.IsDateCell() ? cell.DateCellValue.ToString("dd-MMM-yyyy") : cell.NumericCellValue.ToNumberText();
+            }
+
+            // 舊格式（.xls）依 Excel 顯示格式輸出。
+            return cell.TryGetNumberText(out var text) ? text : cell.ToString();
+        }
+
+        /// <summary>
+        /// 儲存格是否為日期或時間。讀取上傳檔時使用這個方法，不使用 DateUtil.IsCellDateFormatted，避免多人同時讀取時判斷錯誤。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格，可為 null。</param>
+        /// <returns>數值儲存格且套用日期或時間格式時為 true。</returns>
+        public static bool IsDateCell(this ICell cell)
+        {
+            return cell != null && cell.CellType == CellType.Numeric && cell.CellStyle != null
+                && DateUtil.IsValidExcelDate(cell.NumericCellValue)
+                && (DateUtil.IsInternalDateFormat(cell.CellStyle.DataFormat) || ExcelNumberFormat.IsDate(ExcelNumberFormat.GetFormat(cell)));
+        }
+
+        /// <summary>
+        /// 取得數字依 Excel 格式顯示的文字。
+        /// </summary>
+        /// <param name="cell">Excel 儲存格。</param>
+        /// <param name="text">顯示文字。</param>
+        /// <returns>日期、公式與特殊格式為 false，需由 NPOI 處理。</returns>
+        internal static bool TryGetNumberText(this ICell cell, out string text)
+        {
+            text = null;
+            return cell.CellType == CellType.Numeric && !cell.IsDateCell()
+                && ExcelNumberFormat.TryFormat(cell.NumericCellValue, ExcelNumberFormat.GetFormat(cell), out text);
         }
 
         /// <summary>
@@ -71,8 +114,7 @@ namespace Service.Extensions
             switch (cell.CellType)
             {
                 case CellType.Numeric:
-                    return cell.NumericCellValue.ToString(
-                        CultureInfo.InvariantCulture);
+                    return cell.NumericCellValue.ToNumberText();
                 case CellType.String:
                     return (cell.StringCellValue ?? string.Empty).Trim();
                 case CellType.Boolean:
@@ -84,8 +126,7 @@ namespace Service.Extensions
                     switch (cell.CachedFormulaResultType)
                     {
                         case CellType.Numeric:
-                            return cell.NumericCellValue.ToString(
-                                CultureInfo.InvariantCulture);
+                            return cell.NumericCellValue.ToNumberText();
                         case CellType.String:
                             return (cell.StringCellValue ?? string.Empty).Trim();
                         case CellType.Boolean:

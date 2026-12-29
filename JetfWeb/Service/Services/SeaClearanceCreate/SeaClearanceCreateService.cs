@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models.PostClearance;
 using Service.Models;
@@ -25,6 +26,8 @@ namespace Service.Services
 {
     public class SeaClearanceCreateService: _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CptPortalApi _cptPortalApi;
 
         public SeaClearanceCreateService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, CptPortalApi cptPortalApi)
@@ -214,6 +217,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增時發生錯誤");
                     resopnseModel = new ResponseModel(ex.Message);
 
                     // 取消寫入

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.AbnormalState;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.AbnormalState
 {
     public class AbnormalStateService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public AbnormalStateService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -137,6 +140,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增異常狀態時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -194,6 +198,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新異常狀態時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -266,6 +271,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除異常狀態時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -308,6 +314,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新異常狀態排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -391,6 +398,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增異常狀態詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -454,6 +462,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新異常狀態詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -517,6 +526,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "刪除異常狀態詳細時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -559,6 +569,7 @@ namespace Service.Services.AbnormalState
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量更新異常狀態詳細排序時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

@@ -11,8 +11,10 @@ namespace JETFTAX.Tests.Support
 
         public static void Apply()
         {
-            Environment.SetEnvironmentVariable("JETF_DefaultConnection", "Server=unit-test.invalid;Database=jetf;Integrated Security=true;Connect Timeout=1");
+            foreach (var name in new[] { "DefaultConnection", "HangfireConnection", "AiReadOnlyConnection" })
+                Environment.SetEnvironmentVariable($"JETF_{name}", "Server=unit-test.invalid;Database=jetf;Integrated Security=true;Connect Timeout=1");
             Environment.SetEnvironmentVariable("JETF_SsoLoginSecretKey", SsoSecret);
+            Environment.SetEnvironmentVariable("JETF_HangfireEnabled", "false");
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Helpers;
 using Service.Models;
 using Service.Models.ApprovalCategory;
@@ -7,14 +8,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ApprovalCategoryController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ApprovalCategoryService _approvalCategoryService;
 
         public ApprovalCategoryController(ApprovalCategoryService approvalCategoryService)
@@ -45,6 +47,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -64,6 +67,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -88,6 +92,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -112,6 +117,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -136,6 +142,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -160,6 +167,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

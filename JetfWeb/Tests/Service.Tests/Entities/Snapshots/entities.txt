@@ -260,6 +260,62 @@ Service.Data.ClearanceTaxEntity -> dbo.CLEARANCE_TAX
   TaxBase = TAX_BASE Int32?
   TaxNumber = TAX_NUMBER String
 
+Service.Data.CustomerCodFeeEntity -> dbo.CustomerCodFee
+  BaseAmount =  Decimal
+  BaseFee =  Decimal
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  CustCode =  String 必填 長度:20
+  CustType =  String 必填 長度:10
+  EndDate =  DateTime date
+  ExtraAmount =  Decimal
+  ExtraFee =  Decimal
+  Id =  Int32 主鍵 產生:Identity
+  StartDate =  DateTime date
+  UpdatedTime =  DateTime?
+  UpdatedUser =  String 長度:50
+
+Service.Data.CustomerContainerFeeEntity -> dbo.CustomerContainerFee
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  CustCode =  String 必填 長度:20
+  CustType =  String 必填 長度:10
+  EndDate =  DateTime date
+  FeePerContainer =  Decimal
+  Id =  Int32 主鍵 產生:Identity
+  StartDate =  DateTime date
+  UpdatedTime =  DateTime?
+  UpdatedUser =  String 長度:50
+
+Service.Data.CustomerFreightPriceDetailEntity -> dbo.CustomerFreightPriceDetail
+  Area =  FreightArea?
+  BaseFee =  Decimal
+  CustomerFreightPriceId =  Int32 外鍵:Price
+  ExtraFee =  Decimal
+  ExtraWeightFrom =  Decimal
+  ExtraWeightUnit =  Decimal
+  Id =  Int32 主鍵 產生:Identity
+  Price =  CustomerFreightPriceEntity
+  WeightFrom =  Decimal
+  WeightTo =  Decimal
+
+Service.Data.CustomerFreightPriceEntity -> dbo.CustomerFreightPrice
+  BillingType =  FreightBillingType
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  CustCode =  String 必填 長度:20
+  CustType =  String 必填 長度:10
+  Details =  ICollection`1
+  EndDate =  DateTime date
+  Id =  Int32 主鍵 產生:Identity
+  JobType =  FreightJobType
+  StartDate =  DateTime date
+  Supplier =  FreightSupplier
+  UpdatedTime =  DateTime?
+  UpdatedUser =  String 長度:50
+  WeightDecimals =  Int32
+  WeightRounding =  FreightWeightRounding
+
 Service.Data.CustomerMasterEntity -> dbo.customer_master
   CodFee = COD_FEE Int32?
   Company = COMPANY String
@@ -276,6 +332,18 @@ Service.Data.CustomerMasterEntity -> dbo.customer_master
   TransNo = TRANS_NO String
   UpdateOpe = UPDATE_OPE String
   UpdateTime = UPDATE_TIME DateTime?
+
+Service.Data.CustomerServiceFeeEntity -> dbo.CustomerServiceFee
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  CustCode =  String 必填 長度:20
+  CustType =  String 必填 長度:10
+  EndDate =  DateTime date
+  Id =  Int32 主鍵 產生:Identity
+  Rate =  Decimal
+  StartDate =  DateTime date
+  UpdatedTime =  DateTime?
+  UpdatedUser =  String 長度:50
 
 Service.Data.CustomerSpecialEntity -> dbo.customer_special
   CustName = CUST_NAME String 順序:1 主鍵

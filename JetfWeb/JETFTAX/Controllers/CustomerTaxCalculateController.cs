@@ -1,18 +1,20 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.CustomerTaxCalculate;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class CustomerTaxCalculateController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly CustomerTaxCalculateService _customerTaxCalculateService;
 
@@ -43,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得稅金時間列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -111,6 +114,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出Excel時發生錯誤");
                 return Json(new
                 {
                     success = false,

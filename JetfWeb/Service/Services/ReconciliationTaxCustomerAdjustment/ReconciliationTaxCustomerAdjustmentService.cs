@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.EnumTax;
@@ -18,6 +19,8 @@ namespace Service.Services.ReconciliationTaxCustomerAdjustment
     /// </summary>
     public sealed class ReconciliationTaxCustomerAdjustmentService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private static readonly string[] RequiredHeaders =
         {
@@ -100,6 +103,7 @@ namespace Service.Services.ReconciliationTaxCustomerAdjustment
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳並調整費用主檔客戶代號時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

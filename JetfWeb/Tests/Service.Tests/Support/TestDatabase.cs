@@ -1,4 +1,8 @@
 ﻿using Service.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Runtime.CompilerServices;
 
 namespace Service.Tests.Support
 {
@@ -13,5 +17,17 @@ namespace Service.Tests.Support
         public static JetfDbContext Jetf() => new JetfDbContext(Connections);
 
         public static DataCenterDbContext DataCenter() => new DataCenterDbContext(Connections);
+
+        /// <summary>固定 SQL Server 版本，讓 Entity Framework 不用連線詢問版本，就能把查詢轉成 SQL。</summary>
+        [ModuleInitializer]
+        internal static void UseFixedServerVersion()
+        {
+            DbConfiguration.Loaded += (_, e) => e.ReplaceService<IManifestTokenResolver>((_, _) => new FixedServerVersion());
+        }
+
+        private sealed class FixedServerVersion : IManifestTokenResolver
+        {
+            public string ResolveManifestToken(DbConnection connection) => "2012";
+        }
     }
 }

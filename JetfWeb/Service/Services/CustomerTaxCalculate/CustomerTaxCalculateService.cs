@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -17,6 +18,8 @@ namespace Service.Services.CustomerTaxCalculate
 {
     public class CustomerTaxCalculateService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public CustomerTaxCalculateService(
@@ -368,6 +371,7 @@ and CUSTOMER IN @CUSTOMER
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出Excel時發生錯誤");
                 return new CustomerTaxCalculateExportResult
                 {
                     Success = false,

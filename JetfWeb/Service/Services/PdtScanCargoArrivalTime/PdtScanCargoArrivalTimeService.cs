@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Services.PdtScanCargoArrivalTime.Domain;
 using Service.Services.ShipmentInboundProcess.Domain;
@@ -12,6 +13,8 @@ namespace Service.Services.PdtScanCargoArrivalTime
 {
     public class PdtScanCargoArrivalTimeService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public PdtScanCargoArrivalTimeService(
@@ -142,6 +145,7 @@ INNER JOIN @Ids i ON p.Id = i.Value";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "PdtScanCargoArrivalTimeService.UpdateArrivalTime 發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }

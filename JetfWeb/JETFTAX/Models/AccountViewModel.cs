@@ -1,8 +1,8 @@
-﻿using System;
+﻿using JETFTAX.Infrastructure;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
-using System.Web;
 
 namespace JETFTAX.Models
 {
@@ -20,6 +20,7 @@ namespace JETFTAX.Models
 
         [Required]
         [Display(Name = "驗證碼")]
+        [LogMask]
         public string code { get; set; }
     }
 }

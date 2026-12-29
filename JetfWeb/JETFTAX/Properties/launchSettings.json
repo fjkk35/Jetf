@@ -1,0 +1,19 @@
+{
+  "profiles": {
+    "JETFTAX": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:44347"
+    },
+    "IIS Express": {
+      "commandName": "IISExpress",
+      "launchBrowser": true
+    }
+  },
+  "iisSettings": {
+    "iisExpress": {
+      "applicationUrl": "http://localhost:55421",
+      "sslPort": 44347
+    }
+  }
+}

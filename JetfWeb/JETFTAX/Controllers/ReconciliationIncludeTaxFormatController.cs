@@ -1,9 +1,10 @@
+using NLog;
 using Service.Models;
 using Service.Services.ReconciliationIncludeTaxFormat;
 using Service.Services.ReconciliationIncludeTaxFormat.Domain;
 using Service.EnumTax;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationIncludeTaxFormatController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ReconciliationIncludeTaxFormatService _service;
 
         /// <summary>
@@ -50,6 +53,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢所有包稅客戶匯出格式時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -69,6 +73,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得可對應的 FEE_MASTER 與 FEE_MASTER_DETAIL 欄位時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -89,6 +94,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得單一格式設定時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -109,6 +115,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "儲存包稅客戶匯出格式時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -129,6 +136,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除包稅客戶匯出格式時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

@@ -203,5 +203,20 @@ namespace Service.Data
         public DbSet<FeeMasterCustomerModifyEntity> FeeMasterCustomerModifies { get; set; }
 
         public DbSet<FeeMasterDetailModifyLogEntity> FeeMasterDetailModifyLogs { get; set; }
+
+        /// <summary>客戶運價（應收費用）主檔。</summary>
+        public DbSet<CustomerFreightPriceEntity> CustomerFreightPrices { get; set; }
+
+        /// <summary>客戶運價（應收費用）明細。</summary>
+        public DbSet<CustomerFreightPriceDetailEntity> CustomerFreightPriceDetails { get; set; }
+
+        /// <summary>客戶的作業服務費百分比。</summary>
+        public DbSet<CustomerServiceFeeEntity> CustomerServiceFees { get; set; }
+
+        /// <summary>客戶的代收貨款手續費。</summary>
+        public DbSet<CustomerCodFeeEntity> CustomerCodFees { get; set; }
+
+        /// <summary>客戶的櫃務費。</summary>
+        public DbSet<CustomerContainerFeeEntity> CustomerContainerFees { get; set; }
     }
 }

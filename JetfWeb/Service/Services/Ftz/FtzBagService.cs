@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
@@ -15,6 +16,8 @@ namespace Service.Services.Ftz
 {
     public partial class FtzService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// 查詢併袋號
         /// </summary>
@@ -53,6 +56,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "查詢併袋號時發生錯誤");
                             // 如果查詢失敗，添加一筆錯誤記錄
                             allResults.Add(new RowItem
                             {
@@ -70,6 +74,7 @@ namespace Service.Services.Ftz
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢併袋號時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }

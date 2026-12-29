@@ -1,7 +1,8 @@
-﻿using Service.Files;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
+using Service.Files;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
 
 namespace JETFTAX.Extensions
 {
@@ -10,23 +11,27 @@ namespace JETFTAX.Extensions
     /// </summary>
     public static class FileExtensions
     {
-        public static bool HasContent(this HttpPostedFileBase file)
+        public static bool HasContent(this IFormFile file)
         {
-            return file != null && file.ContentLength > 0;
+            return file != null && file.Length > 0;
         }
 
-        public static Stream GetUploadStream(this HttpPostedFileBase file)
+        public static Stream GetUploadStream(this IFormFile file)
         {
             if (!file.HasContent())
                 throw new InvalidDataException("未選擇檔案");
 
-            return file.InputStream;
+            return file.OpenReadStream();
         }
 
-        public static string SaveUpload(this FileStorageService storage, HttpPostedFileBase file, string storedName = null)
+        public static string SaveUpload(this FileStorageService storage, IFormFile file, string storedName = null)
         {
             return storage.SaveUpload(file.GetUploadStream(), file.FileName, storedName);
         }
+
+        /// <summary>依副檔名取得內容類型，無法判斷時視為一般檔案。</summary>
+        public static string GetContentType(string fileName)
+            => new FileExtensionContentTypeProvider().TryGetContentType(fileName, out var contentType) ? contentType : "application/octet-stream";
 
         public static FileContentResult ExcelDownload(this byte[] content, string fileName)
         {
@@ -43,7 +48,7 @@ namespace JETFTAX.Extensions
 
         public static ActionResult DownloadAttachment(this Stream stream, string fileName)
         {
-            if (stream == null) return new HttpNotFoundResult();
+            if (stream == null) return new NotFoundResult();
             return new FileStreamResult(stream, "application/octet-stream") { FileDownloadName = fileName };
         }
     }

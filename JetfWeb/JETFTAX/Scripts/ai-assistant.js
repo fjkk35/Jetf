@@ -1,7 +1,7 @@
 ﻿/*
  * 右下角 AI 助手。
  * 對話紀錄存在 sessionStorage，切換頁面時保留；關閉瀏覽器分頁或換帳號登入後清除。
- * 圖示與視窗可拖曳，位置存在 localStorage，下次開啟時沿用。
+ * 圖示與視窗可拖曳，視窗可拖拉四邊與四角調整大小，位置與大小存在 localStorage，下次開啟時沿用。
  * 全螢幕狀態存在 sessionStorage，切換頁面時保留；按 Esc 可還原。
  * 這個檔案經過 ASP.NET 打包壓縮（WebGrease），只能使用 ES5 語法。
  */
@@ -14,6 +14,8 @@
     var USER_KEY = 'jetfAiAssistant.user';
     var FAB_POSITION_KEY = 'jetfAiAssistant.fabPosition';
     var PANEL_POSITION_KEY = 'jetfAiAssistant.panelPosition';
+    var PANEL_SIZE_KEY = 'jetfAiAssistant.panelSize';
+    var RESIZE_EDGES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
     var DRAG_THRESHOLD_PX = 5;
     var EDGE_MARGIN_PX = 8;
     var MAX_HISTORY = 20;
@@ -24,7 +26,8 @@
         search_schema: '尋找資料位置',
         get_table_schema: '確認資料內容',
         get_object_definition: '確認系統處理邏輯',
-        run_select_query: '查詢資料'
+        run_select_query: '查詢資料',
+        search_system_log: '查詢系統紀錄'
     };
 
     var root = document.getElementById('aiAssistant');
@@ -45,6 +48,7 @@
     clearOtherUserMessages();
     var messages = loadMessages();
     var busy = false;
+    var minSize = { width: 0, height: 0 };
 
     // 同一個分頁換帳號登入時，清除前一個帳號的對話；每個帳號可查詢的功能不同，對話也可能含個資。
     function clearOtherUserMessages() {
@@ -118,20 +122,24 @@
         return !panel.hidden;
     }
 
-    function loadPosition(key) {
+    function loadLayout(key, names) {
         try {
-            var position = JSON.parse(window.localStorage.getItem(key) || 'null');
-            return position && isFinite(position.right) && isFinite(position.bottom) ? position : null;
+            var layout = JSON.parse(window.localStorage.getItem(key) || 'null');
+            return layout && names.every(function (name) { return isFinite(layout[name]); }) ? layout : null;
         } catch (e) {
             return null;
         }
     }
 
-    function savePosition(key, position) {
+    function loadPosition(key) {
+        return loadLayout(key, ['right', 'bottom']);
+    }
+
+    function saveLayout(key, layout) {
         try {
-            window.localStorage.setItem(key, JSON.stringify(position));
+            window.localStorage.setItem(key, JSON.stringify(layout));
         } catch (e) {
-            // 無法儲存時只影響下次開啟的位置，不影響使用。
+            // 無法儲存時只影響下次開啟的位置與大小，不影響使用。
         }
     }
 
@@ -150,11 +158,17 @@
 
     // 圖示與視窗各自記住位置；視窗沒有拖曳過時，在圖示的位置展開。都沒有拖曳過時使用 CSS 的預設位置。
     function applyPosition() {
+        // 位置要依視窗大小限制在畫面內，所以先套用大小。
+        applySize(null);
         if (isFullscreen()) {
             root.style.right = '';
             root.style.bottom = '';
             return;
         }
+
+        // 最小就是 CSS 的預設大小，趁還沒套用調整過的大小時量測。
+        minSize = { width: panel.offsetWidth, height: panel.offsetHeight };
+        applySize(loadLayout(PANEL_SIZE_KEY, ['width', 'height']));
 
         var position = (isPanelOpen() && loadPosition(PANEL_POSITION_KEY)) || loadPosition(FAB_POSITION_KEY);
         if (position) {
@@ -172,7 +186,7 @@
 
         function endDrag() {
             if (position) {
-                savePosition(positionKey, position);
+                saveLayout(positionKey, position);
                 root.classList.remove('is-dragging');
                 // 放開滑鼠後瀏覽器會接著觸發 click，拖曳時不可視為點擊。
                 suppressClick = true;
@@ -227,6 +241,81 @@
                 event.stopImmediatePropagation();
             }
         }, true);
+    }
+
+    // ---------- 調整大小 ----------
+
+    // 沒有調整過大小時使用 CSS 的預設大小；調整過時不小於預設大小，也不超出畫面。
+    function applySize(size) {
+        root.classList.toggle('is-resized', !!size);
+        panel.style.width = size ? clamp(size.width, minSize.width, document.documentElement.clientWidth - EDGE_MARGIN_PX * 2) + 'px' : '';
+        panel.style.height = size ? clamp(size.height, minSize.height, window.innerHeight - EDGE_MARGIN_PX * 2) + 'px' : '';
+    }
+
+    function clamp(value, min, max) {
+        return Math.max(min, Math.min(value, max));
+    }
+
+    // edge 是拖拉的邊或角，例如 n 是上邊、nw 是左上角；只移動拖拉的邊，對邊固定不動。
+    function enableResize(edge) {
+        var start = null;
+        var size = null;
+        var position = null;
+        var handle = document.createElement('div');
+        handle.className = 'ai-assistant-resize is-' + edge;
+        handle.title = '拖拉可調整視窗大小';
+        root.appendChild(handle);
+
+        function has(side) {
+            return edge.indexOf(side) >= 0;
+        }
+
+        function endResize() {
+            if (size) {
+                saveLayout(PANEL_SIZE_KEY, size);
+                saveLayout(PANEL_POSITION_KEY, position);
+            }
+
+            start = null;
+            size = null;
+            position = null;
+        }
+
+        handle.addEventListener('pointerdown', function (event) {
+            if (!event.isPrimary || event.button !== 0) {
+                return;
+            }
+
+            handle.setPointerCapture(event.pointerId);
+            start = { x: event.clientX, y: event.clientY, rect: panel.getBoundingClientRect() };
+        });
+
+        handle.addEventListener('pointermove', function (event) {
+            if (!start || !event.isPrimary) {
+                return;
+            }
+
+            var deltaX = event.clientX - start.x;
+            var deltaY = event.clientY - start.y;
+            if (!size && !deltaX && !deltaY) {
+                return;
+            }
+
+            var viewWidth = document.documentElement.clientWidth;
+            var viewHeight = window.innerHeight;
+            var rect = start.rect;
+            var left = has('w') ? clamp(rect.left + deltaX, EDGE_MARGIN_PX, rect.right - minSize.width) : rect.left;
+            var right = has('e') ? clamp(rect.right + deltaX, rect.left + minSize.width, viewWidth - EDGE_MARGIN_PX) : rect.right;
+            var top = has('n') ? clamp(rect.top + deltaY, EDGE_MARGIN_PX, rect.bottom - minSize.height) : rect.top;
+            var bottom = has('s') ? clamp(rect.bottom + deltaY, rect.top + minSize.height, viewHeight - EDGE_MARGIN_PX) : rect.bottom;
+
+            size = { width: right - left, height: bottom - top };
+            applySize(size);
+            position = moveTo({ right: viewWidth - right, bottom: viewHeight - bottom });
+        });
+
+        handle.addEventListener('pointerup', endResize);
+        handle.addEventListener('pointercancel', endResize);
     }
 
     // ---------- Markdown（只支援回答會用到的子集，先跳脫 HTML 再轉換） ----------
@@ -528,6 +617,7 @@
     // 拖曳要先註冊，才能在拖曳結束時攔下圖示的 click。
     enableDrag(root.querySelector('.ai-assistant-fab'), FAB_POSITION_KEY);
     enableDrag(headerBar, PANEL_POSITION_KEY);
+    RESIZE_EDGES.forEach(enableResize);
     window.addEventListener('resize', applyPosition);
 
     root.querySelector('.ai-assistant-fab').addEventListener('click', function () { setOpen(true); });

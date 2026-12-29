@@ -1,4 +1,5 @@
-﻿using HtmlAgilityPack;
+﻿using NLog;
+using HtmlAgilityPack;
 using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -111,6 +112,7 @@ namespace Service.Services.Ftz
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "登入 Ftz 系統時發生錯誤");
                 return new ResponseModel($"登入錯誤：{ex.Message}");
             }
         }
@@ -150,6 +152,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
+                            Logger.Error(ex, "查詢 Ftz 資料時發生錯誤");
                             results.Add(new FtzQueryResult
                             {
                                 Hwbq = hwbq,
@@ -166,6 +169,7 @@ namespace Service.Services.Ftz
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢 Ftz 資料時發生錯誤");
                 return new ResponseModel($"查詢錯誤：{ex.Message}");
             }
         }

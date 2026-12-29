@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
 using NPOI.SS.UserModel;
@@ -9,23 +10,28 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class CargoController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly CargoService _cargoService;
         private readonly CustomerService _customerService;
+        private readonly CargoStatusLogService _cargoStatusLog;
 
         public CargoController(
             CargoService cargoService,
             CustomerService customerService,
+            CargoStatusLogService cargoStatusLog,
             ICurrentUser currentUser,
             FileDownloadService downloads,
             FileStorageService storage)
@@ -35,6 +41,7 @@ namespace JETFTAX.Controllers
             _currentUser = currentUser;
             _cargoService = cargoService;
             _customerService = customerService;
+            _cargoStatusLog = cargoStatusLog;
         }
 
 
@@ -63,14 +70,7 @@ namespace JETFTAX.Controllers
             try
             {
                 //紀錄LOG
-                _cargoService.InsertLog_Cargo_Status(new LogCargoStatusModel()
-                {
-                    Dlv_Inv = taxNumber,
-                    Remark = "稅單查詢",
-                    Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                    User_Ip = Request.GetClientIpAddress(),
-                    User_Id = _currentUser.UserId
-                });
+                _cargoStatusLog.Write(taxNumber, CargoStatusLogService.TaxPdf, Request.GetClientIpAddress());
 
                 var content = _cargoService.GetTaxPdf(taxNumber);
                 if (content == null) return Content("查無資料");
@@ -78,6 +78,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "貨況查詢-取得稅金編號Pdf時發生錯誤");
                 return Content(ex.Message);
             }
         }
@@ -96,14 +97,7 @@ namespace JETFTAX.Controllers
                 .Select(content => new UrlItem() { Url = Convert.ToBase64String(content) })
                 .ToList();
             //紀錄LOG
-            _cargoService.InsertLog_Cargo_Status(new LogCargoStatusModel()
-            {
-                Dlv_Inv = cargoNumber,
-                Remark = "簽收單查詢",
-                Search_Time = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
-                User_Ip = Request.GetClientIpAddress(),
-                User_Id = _currentUser.UserId
-            });
+            _cargoStatusLog.Write(cargoNumber, CargoStatusLogService.SignReceipt, Request.GetClientIpAddress());
 
             return View(vm);
         }
@@ -126,7 +120,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [UserAuthorize(Authority.BatchSearchCargoShopee)]
         [HttpPost]
-        public JsonResult BatchSearchCargoShopee(HttpPostedFileBase file)
+        public JsonResult BatchSearchCargoShopee(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -156,6 +150,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量貨況查詢蝦皮明細表上傳時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -184,6 +179,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量貨況查詢蝦皮明細表Excel時發生錯誤");
                 msg = ex.Message;
             }
 

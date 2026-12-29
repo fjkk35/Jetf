@@ -1,3 +1,4 @@
+using NLog;
 using Dapper;
 using Newtonsoft.Json;
 using Service.Extensions;
@@ -6,7 +7,6 @@ using Service.Services.TaxJob.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,6 +18,8 @@ namespace Service.Services
     /// </summary>
     public class TaxJobService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string SeaTaxType = "海運";
         private const string AirTaxType = "空運";
         private const string PayObject = "捷丰国际物流股份有限公司";
@@ -253,7 +255,6 @@ namespace Service.Services
                             var sign = ToMD5($"{TaxApiSecret}{jsonContent}");
                             httpClient.DefaultRequestHeaders.Add("sign", sign);
                             httpClient.DefaultRequestHeaders.Add("secret", TaxApiSecret);
-                            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
 
                             using (var response = await httpClient.PostAsync(TaxApiUrl, content))
                             {
@@ -281,6 +282,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "呼叫捷利稅金 API時發生錯誤");
                     taxResponse = new TaxResponseModel
                     {
                         FeeMasterId = request.FeeMasterId,

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.BatchEditOrder;
 using JETFTAX.Models.WorkLoad;
@@ -12,14 +13,17 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class BatchEditOrderController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly BatchEditOrderService _batchEditOrderService;
@@ -68,7 +72,7 @@ namespace JETFTAX.Controllers
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.BatchSearchEditOrder)]
         [HttpPost]
-        public JsonResult Search(string source, HttpPostedFileBase file)
+        public JsonResult Search(string source, IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -101,6 +105,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量製單申報資料查詢-上傳檔案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

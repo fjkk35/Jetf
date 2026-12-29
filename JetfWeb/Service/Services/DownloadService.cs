@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using NLog;
+using Service.Models;
 using System;
 using System.Data;
 using System.Data.SqlClient;
@@ -8,6 +9,8 @@ namespace Service.Services
 {
     public partial class DownloadService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly GlobalService _globalService;
 
         public DownloadService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, GlobalService globalService)
@@ -70,6 +73,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "G類稅金調整明細表時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -108,6 +112,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "海快TPCT及TIPC稅金調整明細表時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }

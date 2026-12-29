@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearance;
@@ -140,6 +141,7 @@ namespace Service.Services.SeaClearance
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新明細的簽審類別時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -261,6 +263,7 @@ namespace Service.Services.SeaClearance
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "更新明細的授權表單時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

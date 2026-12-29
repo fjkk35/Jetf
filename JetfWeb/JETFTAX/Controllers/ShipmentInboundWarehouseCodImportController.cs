@@ -1,12 +1,13 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ShipmentInboundWarehouseCodImport;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ShipmentInboundWarehouseCodImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentInboundWarehouseCodImportService _service;
 
@@ -60,7 +63,7 @@ namespace JETFTAX.Controllers
         /// <returns>上傳結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundWarehouseCodImport)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             var response = new ResponseModel();
             try
@@ -84,6 +87,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "保存並處理倉庫代收 Excel 檔案時發生錯誤");
                 response.IsSuccess = false;
                 response.status = Status.error;
                 response.msg = ex.Message;

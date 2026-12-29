@@ -1,9 +1,10 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Services.ShipmentInboundExceptionRecord;
 using Service.Services.ShipmentInboundExceptionRecord.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundExceptionRecordController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ShipmentInboundExceptionRecordService _service;
 
@@ -58,6 +61,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢異常紀錄資料時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -77,6 +81,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得異常原因下拉清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -99,6 +104,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出異常件紀錄 Excel 與圖片 ZIP時發生錯誤");
                 return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }

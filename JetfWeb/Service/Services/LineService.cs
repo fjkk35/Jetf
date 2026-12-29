@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using NLog;
+using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,6 +13,8 @@ namespace Service.Services
 
     public class LineService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
@@ -48,6 +51,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增LINE群組時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -81,6 +85,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除LINE群組時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

@@ -1,5 +1,6 @@
 ﻿using Service.Services;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace JETFTAX.Controllers
 {

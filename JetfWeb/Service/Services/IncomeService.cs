@@ -1,4 +1,5 @@
-﻿using Service.Models;
+﻿using NLog;
+using Service.Models;
 using Service.Models.IncomeReport;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,8 @@ namespace Service.Services
 {
     public partial class IncomeService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         /// <summary>
         /// 建構式
@@ -86,6 +89,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeReport_Details 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -111,6 +115,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeReport_Day 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -136,6 +141,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeReport_Day2 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -227,6 +233,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeETAReport 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -252,6 +259,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeETAReport_Type 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -277,6 +285,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeETAReport_Day 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -302,6 +311,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeETAReport_Day2 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -329,6 +339,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeDetails 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -356,6 +367,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "IncomeService.IncomeDetailsReport 發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }

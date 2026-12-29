@@ -1,15 +1,11 @@
-﻿# 建置並平行執行全部測試。網站專案需要 Visual Studio 的 MSBuild，不能只用 dotnet build。
-param([string]$Configuration = 'Debug')
-
-$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-$msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-if (-not $msbuild) { Write-Error '找不到 Visual Studio 的 MSBuild。'; exit 1 }
+﻿# 建置並平行執行全部測試。Configuration 可用 Debug 或 Test；Release 會啟動排程，不可用於測試。
+param([ValidateSet('Debug', 'Test')][string]$Configuration = 'Debug')
 
 $names = 'Service.Tests', 'JETFTAX.Tests'
 foreach ($name in $names) {
-    & $msbuild "$PSScriptRoot\$name\$name.csproj" -restore -m -v:quiet -nologo -clp:ErrorsOnly "-p:Configuration=$Configuration"
+    dotnet build "$PSScriptRoot\$name\$name.csproj" -c $Configuration -v quiet --nologo '-clp:ErrorsOnly;NoSummary'
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-dotnet vstest ($names | ForEach-Object { "$PSScriptRoot\$_\bin\$Configuration\net472\$_.dll" }) --Parallel
+dotnet vstest ($names | ForEach-Object { "$PSScriptRoot\$_\bin\$Configuration\net10.0\$_.dll" }) --Parallel
 exit $LASTEXITCODE

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.SeaClearanceCustomer;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.SeaClearanceCustomer
 {
     public class SeaClearanceCustomerService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SeaClearanceCustomerService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -121,6 +124,7 @@ namespace Service.Services.SeaClearanceCustomer
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量新增客戶時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }
@@ -169,6 +173,7 @@ namespace Service.Services.SeaClearanceCustomer
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "批量刪除客戶時發生錯誤");
                     transaction.Rollback();
                     return new ResponseModel(ex.Message);
                 }

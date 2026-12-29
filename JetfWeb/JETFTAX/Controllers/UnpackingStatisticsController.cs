@@ -1,16 +1,19 @@
-﻿using JETFTAX.Extensions;
+﻿using NLog;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.UnpackingStatistics;
 using System;
 using System.IO;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class UnpackingStatisticsController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly UnpackingStatisticsService _service;
 
         public UnpackingStatisticsController(UnpackingStatisticsService service) 
@@ -38,6 +41,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得拆袋統計彙總資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -80,6 +84,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出 Excel時發生錯誤");
                 // 錯誤時返回 JSON，前端可以透過 Content-Type 判斷
                 Response.StatusCode = 500;
                 Response.ContentType = "application/json";

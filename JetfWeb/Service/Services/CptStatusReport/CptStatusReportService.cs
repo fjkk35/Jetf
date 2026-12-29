@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using Org.BouncyCastle.Asn1.Ocsp;
 using Service.EnumTax;
@@ -14,6 +15,8 @@ namespace Service.Services.CptStatusReport
 {
     public class CptStatusReportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CptTradeVanService _cptTradeVanService;
 
         public CptStatusReportService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, CptTradeVanService cptTradeVanService)
@@ -35,6 +38,7 @@ namespace Service.Services.CptStatusReport
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "CptStatusReportService.GetExecl 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
            

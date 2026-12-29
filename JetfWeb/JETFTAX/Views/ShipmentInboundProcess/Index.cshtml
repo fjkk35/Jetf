@@ -355,7 +355,7 @@
                         <input type="file" class="form-control" id="batchUploadFile" accept=".xlsx" />
                     </div>
                     <div class="mb-3">
-                        <a href='~/Download/DownloadExample?filePath=@AppDomain.CurrentDomain.BaseDirectory\Download\批量上傳處理方式_範例.xlsx&fileName=批量上傳處理方式_範例.xlsx' target='_blank'>下載範例</a>
+                        <a href='~/Download/DownloadExample?filePath=批量上傳處理方式_範例.xlsx&fileName=批量上傳處理方式_範例.xlsx' target='_blank'>下載範例</a>
                     </div>
                     <div ng-show="uploadResult" class="mt-3">
                         <div class="alert" ng-class="{'alert-success': uploadResult.status === 'success', 'alert-danger': uploadResult.status === 'error'}">
@@ -412,7 +412,7 @@
                         <input type="file" class="form-control" id="batchUploadReturnReasonFile" accept=".xlsx" />
                     </div>
                     <div class="mb-3">
-                        <a href='~/Download/DownloadExample?filePath=@AppDomain.CurrentDomain.BaseDirectory\Download\批量上傳退件原因_範例.xlsx&fileName=批量上傳退件原因_範例.xlsx' target='_blank'>下載範例</a>
+                        <a href='~/Download/DownloadExample?filePath=批量上傳退件原因_範例.xlsx&fileName=批量上傳退件原因_範例.xlsx' target='_blank'>下載範例</a>
                     </div>
                     <div ng-show="uploadReturnReasonResult" class="mt-3">
                         <div class="alert" ng-class="{'alert-success': uploadReturnReasonResult.status === 'success' && (!uploadReturnReasonSummary || uploadReturnReasonSummary.FailureCount === 0), 'alert-warning': uploadReturnReasonResult.status === 'success' && uploadReturnReasonSummary && uploadReturnReasonSummary.FailureCount > 0, 'alert-danger': uploadReturnReasonResult.status === 'error'}">
@@ -884,6 +884,5 @@
 </div>
 
 @section scripts {
-    <script src="~/Scripts/jquery.signalR-2.4.3.js"></script>
-    <script src="~/signalr/hubs"></script>
+    <script src="~/Scripts/lib/signalr/signalr.min.js"></script>
 }

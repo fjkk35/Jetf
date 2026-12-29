@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models.ErrorOrderSend;
 using Service.Models;
 using System;
@@ -12,6 +13,8 @@ namespace Service.Services.ErrorOrderSmsMessage
 {
     public class ErrorOrderSmsMessageService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public ErrorOrderSmsMessageService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -56,6 +59,7 @@ namespace Service.Services.ErrorOrderSmsMessage
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除罐頭簡訊時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -84,6 +88,7 @@ namespace Service.Services.ErrorOrderSmsMessage
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -116,6 +121,7 @@ namespace Service.Services.ErrorOrderSmsMessage
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

@@ -1,9 +1,9 @@
-﻿using Newtonsoft.Json;
+﻿using Microsoft.AspNetCore.Html;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 
 namespace JETFTAX.Extensions
 {
@@ -22,7 +22,7 @@ namespace JETFTAX.Extensions
 			return JsonConvert.SerializeObject(obj, null, jsonSerializerSettings);
 		}
 
-		public static IHtmlString ToJsonRaw(this object obj)
+		public static IHtmlContent ToJsonRaw(this object obj)
 		{
 			return new HtmlString(obj.ToJson());
 		}

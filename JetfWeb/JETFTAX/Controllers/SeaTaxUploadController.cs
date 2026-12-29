@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -6,14 +7,16 @@ using Service.Services;
 using Service.Services.SeaTaxUpload;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaTaxUploadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly DropDownListService _dropDownListService;
@@ -52,7 +55,7 @@ namespace JETFTAX.Controllers
         /// 海運稅金資料上傳(新)-檔案。
         /// </summary>
         [UserAuthorize(Authority.UploadSeaTax)]
-        public JsonResult UploadFile(HttpPostedFileBase file, string date, SeaTaxType? taxType)
+        public JsonResult UploadFile(IFormFile file, string date, SeaTaxType? taxType)
         {
             var responseModel = new ResponseModel();
 
@@ -93,6 +96,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "海運稅金資料上傳時發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

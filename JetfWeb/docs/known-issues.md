@@ -345,7 +345,7 @@
 
 ## 61. 錯單簡訊發送中斷會重複發送（中）
 
-`Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:78` 逐筆發送，全部完成後才把批次更新為已發送（`:93`）。筆數多超過 10 分鐘（`Web.config` 的 `executionTimeout`）、網站重新啟動或更新資料庫失敗時，批次仍是未發送；再按一次會重發**全部**明細，沒有略過已發送的。
+`Service/Services/ErrorOrderSend/ErrorOrderSendService.cs:78` 逐筆發送，全部完成後才把批次更新為已發送（`:93`）。網站重新啟動或更新資料庫失敗時，批次仍是未發送；再按一次會重發**全部**明細，沒有略過已發送的。
 
 **建議**：發送時只取 `IsSend = '0'` 的明細，並改為背景執行。
 

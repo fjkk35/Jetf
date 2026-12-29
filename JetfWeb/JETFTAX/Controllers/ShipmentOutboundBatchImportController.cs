@@ -1,18 +1,21 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.ShipmentOutboundBatchImport;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ShipmentOutboundBatchImportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ShipmentOutboundBatchImportService _shipmentOutboundBatchImportService;
 
@@ -38,7 +41,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentOutboundBatchImport)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -64,6 +67,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳貨件出庫批量資料時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

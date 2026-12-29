@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Dapper;
 using Service.EnumTax;
@@ -13,14 +14,15 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaClearanceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ICurrentUser _currentUser;
         private readonly SeaClearanceService _seaClearanceService;
@@ -90,6 +92,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DataTable 服務端分頁查詢時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -110,6 +113,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaClearanceController.GetDetail 發生錯誤");
                 return Json(new ResponseModel
                 {
                     msg = ex.Message
@@ -127,6 +131,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaClearanceController.GetCustomsBrokerageOptions 發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -151,6 +156,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得關貿資料時發生錯誤");
                 return Json(new ResponseModel
                 {
                     msg = ex.Message
@@ -176,6 +182,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新欄位值時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -196,6 +203,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得編輯紀錄時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -231,6 +239,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得指定明細的簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -254,6 +263,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新明細的簽審類別時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -273,6 +283,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得指定明細的授權表單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -296,6 +307,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新明細的授權表單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -315,6 +327,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得授權表單歷史記錄時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -334,6 +347,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -352,6 +366,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據步驟ID取得步驟詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -375,6 +390,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "儲存海運通關步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -393,6 +409,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海運通關的當前步驟時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -413,6 +430,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據異常狀態ID取得異常狀態詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -431,6 +449,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "儲存海運通關異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -447,6 +466,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海運通關的異常狀態歷史時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -471,6 +491,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增海運通關備註時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -489,6 +510,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得海運通關的所有備註時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -511,6 +533,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得可用的步驟列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -533,6 +556,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得負責人時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -557,6 +581,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新 ETA時發生錯誤");
                 return Json(new ResponseModel
                 {
                     msg = ex.Message
@@ -580,6 +605,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新艙單到港日時發生錯誤");
                 return Json(new ResponseModel
                 {
                     msg = ex.Message
@@ -607,6 +633,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新入倉與出倉時間時發生錯誤");
                 return Json(new ResponseModel
                 {
                     msg = ex.Message

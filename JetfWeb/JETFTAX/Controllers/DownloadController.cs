@@ -7,7 +7,7 @@ using Service.Models;
 using Service.Services;
 using System;
 using System.Data;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

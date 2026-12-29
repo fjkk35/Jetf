@@ -100,6 +100,7 @@ namespace Service.Services.DownloadEtlNew
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依指定日期區間重算空運代收資料時發生錯誤");
                 // step7: 維持既有錯誤處理方式，直接回傳例外訊息給前端。
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
@@ -227,6 +228,7 @@ namespace Service.Services.DownloadEtlNew
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得空運物流代收下載報表資料時發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }

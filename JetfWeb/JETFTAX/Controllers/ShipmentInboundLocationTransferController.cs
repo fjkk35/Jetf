@@ -1,8 +1,8 @@
-﻿using System;
+﻿using NLog;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Service.Models;
 using Service.Services.ShipmentInboundLocationTransfer;
 using Service.Services.ShipmentInboundLocationTransfer.Domain;
@@ -13,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class ShipmentInboundLocationTransferController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ShipmentInboundLocationTransferService _service;
 
         public ShipmentInboundLocationTransferController(ShipmentInboundLocationTransferService service)
@@ -45,6 +47,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢儲位資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -71,6 +74,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新儲位時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = "error",

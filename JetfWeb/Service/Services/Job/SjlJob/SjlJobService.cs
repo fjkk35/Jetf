@@ -1,3 +1,4 @@
+using NLog;
 using Dapper;
 using Newtonsoft.Json;
 using Service.Extensions;
@@ -18,6 +19,8 @@ namespace Service.Services.Job.SjlJob
     /// </summary>
     public class SjlJobService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SjlJobService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -147,6 +150,7 @@ WHERE NOT EXISTS
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "以重試機制傳送金祥富稅金資料時發生錯誤");
                     executionResult = new JhfTaxExecutionResultModel
                     {
                         IsSuccess = false,

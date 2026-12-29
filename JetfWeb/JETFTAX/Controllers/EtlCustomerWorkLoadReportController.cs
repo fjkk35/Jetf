@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -10,14 +11,15 @@ using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class EtlCustomerWorkLoadReportController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly EtlCustomerWorkLoadReportService _etlCustomerWorkLoadReportService;
         private readonly DropDownListService _dropDownListService;
@@ -57,6 +59,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶群組列表時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -76,6 +79,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有客戶群組明細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -95,6 +99,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶列表時發生錯誤");
                 return Json(new { msg = ex.Message });
             }
         }
@@ -125,6 +130,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "下載 Excel時發生錯誤");
                 msg = ex.Message;
             }
 

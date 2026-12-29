@@ -1,9 +1,10 @@
+using NLog;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenPalletDeliveryController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SeaShenzhenPalletDeliveryService _seaShenzhenPalletDeliveryService;
 
         public SeaShenzhenPalletDeliveryController(SeaShenzhenPalletDeliveryService seaShenzhenPalletDeliveryService)
@@ -45,6 +48,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依輸入日期區間及派送單號查詢轉棧板配送輸入紀錄時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -65,6 +69,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增一筆轉棧板配送時發生錯誤");
                 return Json(new ResponseModel($"新增失敗：{ex.Message}"));
             }
         }
@@ -82,6 +87,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改一筆轉棧板配送時發生錯誤");
                 return Json(new ResponseModel($"修改失敗：{ex.Message}"));
             }
         }

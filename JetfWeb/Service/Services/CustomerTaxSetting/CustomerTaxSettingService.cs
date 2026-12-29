@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using Service.Models;
 using Service.Models.CustomerTaxSetting;
 using System;
@@ -11,6 +12,8 @@ namespace Service.Services.CustomerTaxSetting
 {
     public class CustomerTaxSettingService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public CustomerTaxSettingService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -247,6 +250,7 @@ namespace Service.Services.CustomerTaxSetting
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "儲存客戶稅金時間設定時發生錯誤");
                 return new ResponseModel { status = Status.error, msg = ex.Message };
             }
         }
@@ -302,6 +306,7 @@ namespace Service.Services.CustomerTaxSetting
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除客戶稅金時間設定時發生錯誤");
                 return new ResponseModel { status = Status.error, msg = ex.Message };
             }
         }

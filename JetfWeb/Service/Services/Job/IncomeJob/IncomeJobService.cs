@@ -1471,10 +1471,11 @@ namespace Service.Services.Job.IncomeJob
                             stopwatch.Stop();
                             Logger.Info($"海運營收轉檔完成，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
                         }
-                        catch (Exception ex)
+                        catch (Exception)
                         {
                             stopwatch.Stop();
-                            Logger.Error(ex, $"海運營收轉檔失敗，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
+                            // 錯誤由外層記錄一次，這裡只留日期與耗時。
+                            Logger.Info($"海運營收轉檔失敗，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
                             throw;
                         }
                     }
@@ -1533,10 +1534,11 @@ namespace Service.Services.Job.IncomeJob
                             stopwatch.Stop();
                             Logger.Info($"空快營收轉檔完成，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
                         }
-                        catch (Exception ex)
+                        catch (Exception)
                         {
                             stopwatch.Stop();
-                            Logger.Error(ex, $"空快營收轉檔失敗，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
+                            // 錯誤由外層記錄一次，這裡只留日期與耗時。
+                            Logger.Info($"空快營收轉檔失敗，資料日期={date:yyyyMMdd}，耗時={stopwatch.Elapsed.TotalSeconds:F2} 秒");
                             throw;
                         }
                     }

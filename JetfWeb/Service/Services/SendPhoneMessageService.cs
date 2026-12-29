@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.POIFS.Crypt.Dsig;
 using Service.Models;
 using Service.Models.CptTradeVan;
@@ -15,6 +16,8 @@ namespace Service.Services
 {
     public class SendPhoneMessageService :_BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SendPhoneMessageService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -46,6 +49,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SendPhoneMessageService.SendPhoneMessage 發生錯誤");
                 return new SendMessageResponse()
                 {
                     Id = id,

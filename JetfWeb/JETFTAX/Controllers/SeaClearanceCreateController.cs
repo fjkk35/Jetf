@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.PostClearance;
 using Service.EnumTax;
@@ -12,14 +13,16 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaClearanceCreateController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -67,6 +70,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaClearanceCreateController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -82,7 +86,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [HttpPost]
         [UserAuthorize(Authority.SeaClearanceCreate)]
-        public async Task<JsonResult> UploadFile(HttpPostedFileBase file, string dataDate)
+        public async Task<JsonResult> UploadFile(IFormFile file, string dataDate)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -111,6 +115,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳後段報關建檔時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

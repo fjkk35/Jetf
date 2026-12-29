@@ -1,4 +1,5 @@
-﻿using CompanyRegistrationLibrary;
+﻿using NLog;
+using CompanyRegistrationLibrary;
 using Dapper;
 using Service.EnumTax;
 using Service.Models;
@@ -17,6 +18,8 @@ namespace Service.Services.Importer
 {
     public class ImporterService: _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public ImporterService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -112,6 +115,7 @@ namespace Service.Services.Importer
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出Excel時發生錯誤");
                 return new ExportResult
                 {
                     success = false,

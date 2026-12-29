@@ -1,17 +1,20 @@
-﻿using JETFTAX.Extensions;
+﻿using NLog;
+using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Services.ShipmentInboundPick;
 using Service.Services.ShipmentInboundPick.Domain;
 using System;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class ShipmentInboundPickController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ShipmentInboundPickService _shipmentInboundPickService;
 
         public ShipmentInboundPickController(ShipmentInboundPickService shipmentInboundPickService)
@@ -55,6 +58,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundPickController.SearchData 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -76,6 +80,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundPickController.ExportExcel 發生錯誤");
                 return Json(new
                 {
                     error = ex.Message

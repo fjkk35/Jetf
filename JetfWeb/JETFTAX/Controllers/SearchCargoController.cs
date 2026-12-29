@@ -1,6 +1,8 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
+using Service.Extensions;
 using Service.Models;
 using Service.Services;
 using Service.Services.SearchCargo;
@@ -9,14 +11,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SearchCargoController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly SearchCargoService _searchCargoService;
@@ -49,7 +53,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "查詢貨況列表時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -83,7 +88,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得貨況明細資料時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -102,7 +108,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得處置說明列表時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -111,7 +118,7 @@ namespace JETFTAX.Controllers
         /// </summary>
         [HttpPost]
         [UserAuthorize(Authority.SearchCargo)]
-        public JsonResult AddProcess(HttpPostedFileBase file, string dlv_inv, string process_type, string remark)
+        public JsonResult AddProcess(IFormFile file, string dlv_inv, string process_type, string remark)
         {
             try
             {
@@ -141,7 +148,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { status = Status.error, msg = ex.Message });
+                Logger.Error(ex, "新增處置說明時發生錯誤");
+                return Json(new { status = Status.error, msg = ex.GetUserMessage() });
             }
         }
 
@@ -159,7 +167,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { status = Status.error, msg = ex.Message });
+                Logger.Error(ex, "處置說明結案時發生錯誤");
+                return Json(new { status = Status.error, msg = ex.GetUserMessage() });
             }
         }
 
@@ -177,7 +186,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { status = Status.error, msg = ex.Message });
+                Logger.Error(ex, "刪除處置說明時發生錯誤");
+                return Json(new { status = Status.error, msg = ex.GetUserMessage() });
             }
         }
 
@@ -195,7 +205,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得貨況查詢紀錄時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -213,7 +224,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得通關袋號明細時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -231,7 +243,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得通關分提單號明細時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
 
@@ -249,7 +262,8 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, error = ex.Message });
+                Logger.Error(ex, "取得速派新遞貨號資料時發生錯誤");
+                return Json(new { success = false, error = ex.GetUserMessage() });
             }
         }
     }

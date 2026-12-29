@@ -1,12 +1,16 @@
 using JETFTAX.Extensions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Filters;
 using NLog;
+using Service.Models.SystemLog;
+using Service.Services.SystemLog;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Web.Mvc;
-using System.Web.Script.Serialization;
 
 namespace JETFTAX.Infrastructure
 {
@@ -38,12 +42,14 @@ namespace JETFTAX.Infrastructure
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             LogRequest(filterContext, "Request_End");
+            var failure = RequestLogContext.FindFailure(filterContext.Result);
+            if (failure != null) RequestLogContext.SetOutcome(filterContext.HttpContext, SystemLogResults.Failed, failure);
             base.OnActionExecuted(filterContext);
         }
 
-        private static void LogRequest(ControllerContext filterContext, string stage)
+        private static void LogRequest(FilterContext filterContext, string stage)
         {
-            if (filterContext == null || filterContext.IsChildAction)
+            if (filterContext == null)
             {
                 return;
             }
@@ -56,8 +62,8 @@ namespace JETFTAX.Infrastructure
                 return;
             }
 
-            var method = request.HttpMethod ?? "UNKNOWN";
-            var path = request.Url?.AbsolutePath ?? request.RawUrl ?? string.Empty;
+            var method = request.Method;
+            var path = request.GetPath();
             if (stage == "Request_Begin")
             {
                 var parameters = GetCachedParameters(filterContext);
@@ -76,7 +82,9 @@ namespace JETFTAX.Infrastructure
                 return;
             }
 
-            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(filterContext.ActionParameters);
+            var parameters = SanitizeParameters(filterContext);
+            RequestLogContext.SetParameters(filterContext.HttpContext, parameters);
+            filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(parameters);
         }
 
         private static void CacheRequestStartTime(ActionExecutingContext filterContext)
@@ -89,13 +97,13 @@ namespace JETFTAX.Infrastructure
             filterContext.HttpContext.Items[RequestTraceStartTimeKey] = DateTime.UtcNow;
         }
 
-        private static string GetCachedParameters(ControllerContext filterContext)
+        private static string GetCachedParameters(FilterContext filterContext)
         {
             var parameters = filterContext?.HttpContext?.Items[RequestTraceParamsKey] as string;
             return parameters ?? string.Empty;
         }
 
-        private static string GetCostText(ControllerContext filterContext)
+        private static string GetCostText(FilterContext filterContext)
         {
             if (filterContext?.HttpContext?.Items[RequestTraceStartTimeKey] is DateTime startTimeUtc)
             {
@@ -106,17 +114,22 @@ namespace JETFTAX.Infrastructure
             return string.Empty;
         }
 
-        private static string BuildParameterText(IDictionary<string, object> actionParameters)
+        /// <summary>整理要記錄的參數；密碼、金鑰、驗證碼、簽章與標示 LogMask 的內容改成 ***。</summary>
+        private static Dictionary<string, object> SanitizeParameters(ActionExecutingContext filterContext)
         {
-            if (actionParameters == null || actionParameters.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            var payload = actionParameters
+            var masked = (filterContext.ActionDescriptor?.Parameters ?? Array.Empty<ParameterDescriptor>()).OfType<ControllerParameterDescriptor>()
+                .Where(parameter => parameter.ParameterInfo.IsDefined(typeof(LogMaskAttribute), false))
+                .Select(parameter => parameter.Name)
+                .ToList();
+            return filterContext.ActionArguments
                 .Where(parameter => parameter.Value != null)
-                .ToDictionary(parameter => parameter.Key, parameter => SanitizeValue(parameter.Value, 0));
+                .ToDictionary(parameter => parameter.Key, parameter => masked.Contains(parameter.Key) || LogMasking.IsSecret(parameter.Key)
+                    ? LogMasking.Secret
+                    : SanitizeValue(parameter.Value, 0));
+        }
 
+        private static string BuildParameterText(Dictionary<string, object> payload)
+        {
             if (payload.Count == 0)
             {
                 return string.Empty;
@@ -124,21 +137,13 @@ namespace JETFTAX.Infrastructure
 
             try
             {
-                return $" | Params={CreateSerializer().Serialize(payload)}";
+                return $" | Params={JetfJson.Serialize(payload)}";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "RequestTraceFilter.BuildParameterText 發生錯誤");
                 return $" | Params=<serialize failed: {ex.GetType().Name}: {ex.Message}>";
             }
-        }
-
-        private static JavaScriptSerializer CreateSerializer()
-        {
-            return new JavaScriptSerializer
-            {
-                MaxJsonLength = int.MaxValue,
-                RecursionLimit = 100
-            };
         }
 
         private static object SanitizeValue(object value, int depth)
@@ -160,12 +165,12 @@ namespace JETFTAX.Infrastructure
                 return value;
             }
 
-            if (value is System.Web.HttpPostedFileBase postedFile)
+            if (value is IFormFile postedFile)
             {
                 return new
                 {
                     postedFile.FileName,
-                    postedFile.ContentLength,
+                    ContentLength = postedFile.Length,
                     postedFile.ContentType
                 };
             }
@@ -194,7 +199,8 @@ namespace JETFTAX.Infrastructure
                             propertyValue = null;
                         }
 
-                        return SanitizeValue(propertyValue, depth + 1);
+                        var isSecret = LogMasking.IsSecret(property.Name) || property.IsDefined(typeof(LogMaskAttribute), true);
+                        return isSecret && !string.IsNullOrEmpty(propertyValue?.ToString()) ? LogMasking.Secret : SanitizeValue(propertyValue, depth + 1);
                     });
         }
 

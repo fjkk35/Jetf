@@ -103,18 +103,22 @@
     }
 
     function initializeSignalR() {
-        if (typeof $ === 'undefined' || !$.connection || !$.connection.mainHub) {
+        if (typeof signalR === 'undefined') {
             return;
         }
 
-        mainHub = $.connection.mainHub;
-        mainHub.client.shipmentInboundProcessRowUpdated = function (rowData) {
+        mainHub = new signalR.HubConnectionBuilder()
+            .withUrl(Router.action('signalr', 'main'))
+            .withAutomaticReconnect()
+            .build();
+
+        mainHub.on('ShipmentInboundProcessRowUpdated', function (rowData) {
             $scope.$applyAsync(function () {
                 $scope.mergeRowData(rowData, true);
             });
-        };
+        });
 
-        $.connection.hub.start().fail(function (error) {
+        mainHub.start().catch(function (error) {
             console.error('ShipmentInboundProcess SignalR 連線失敗:', error);
         });
     }

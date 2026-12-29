@@ -1,10 +1,10 @@
 ﻿using JETFTAX.Controllers;
 using JETFTAX.Models.SeaClearanceFee;
 using JETFTAX.Tests.Support;
+using Microsoft.AspNetCore.Mvc;
 using Service.Models;
 using System.Collections.Specialized;
 using System.Reflection;
-using System.Web.Mvc;
 using Xunit;
 
 namespace JETFTAX.Tests
@@ -51,7 +51,7 @@ namespace JETFTAX.Tests
         {
             const string message = "資料格式不正確，請確認金額為整數";
 
-            Assert.Equal(message, Submit(new ShipmentInboundProcessController(null, null, null), UpdateProcess, $"{{\"Id\":1,\"ProcessType\":2,\"Tax\":{tax}}}"));
+            Assert.Equal(message, Submit(new ShipmentInboundProcessController(null, null, null, null), UpdateProcess, $"{{\"Id\":1,\"ProcessType\":2,\"Tax\":{tax}}}"));
             Assert.Equal(message, Submit(new ShipmentInboundProcessStageController(null, null), SaveStage, $"{{\"ProcessType\":2,\"Tax\":{tax}}}"));
         }
 
@@ -69,7 +69,7 @@ namespace JETFTAX.Tests
             var values = request.Bind(action);
             controller.ModelState.Merge(request.State);
             var result = (JsonResult)action.Invoke(controller, new[] { values[action.GetParameters()[0].Name] });
-            var response = (ResponseModel)result.Data;
+            var response = (ResponseModel)result.Value;
             Assert.NotEqual("success", response.status);
             return response.msg;
         }

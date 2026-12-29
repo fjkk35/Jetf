@@ -1,6 +1,7 @@
-﻿using System.Text;
+﻿using JETFTAX.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 using System.Threading;
-using System.Web.Mvc;
 
 namespace JETFTAX.Controllers
 {
@@ -10,35 +11,27 @@ namespace JETFTAX.Controllers
     public abstract class BaseController : Controller
     {
         /// <summary>使用者中斷連線時取消，供耗時的工作提早結束。</summary>
-        protected CancellationToken RequestAborted => Response.ClientDisconnectedToken;
+        protected CancellationToken RequestAborted => HttpContext.RequestAborted;
 
         /// <summary>
-        /// 全部 JSON 回應的共同設定：允許 GET 要求，且不限制內容長度。各 Action 直接呼叫 Json(data) 即可。
+        /// 全部 JSON 回應的共同設定，格式見 <see cref="JetfJson"/>。各 Action 直接呼叫 Json(data) 即可。
         /// </summary>
-        protected override JsonResult Json(object data, string contentType, Encoding contentEncoding, JsonRequestBehavior behavior)
-        {
-            return new JsonResult
-            {
-                Data = data,
-                ContentType = contentType,
-                ContentEncoding = contentEncoding,
-                JsonRequestBehavior = JsonRequestBehavior.AllowGet,
-                MaxJsonLength = int.MaxValue
-            };
-        }
+        [NonAction]
+        public override JsonResult Json(object data) => new JetfJsonResult(data);
 
         /// <summary>在瀏覽器內直接開啟 PDF，不另存檔案。</summary>
         protected ActionResult InlinePdf(byte[] content, string fileName)
         {
-            Response.AppendHeader("Content-Disposition", $"inline; filename={fileName};");
+            var disposition = new ContentDispositionHeaderValue("inline");
+            disposition.SetHttpFileName(fileName);
+            Response.Headers.ContentDisposition = disposition.ToString();
             return File(content, "application/pdf");
         }
 
-        /// <summary>回傳錯誤狀態碼與文字訊息，不使用 IIS 的錯誤頁。</summary>
+        /// <summary>回傳錯誤狀態碼與文字訊息。</summary>
         protected ActionResult ErrorContent(int statusCode, string message)
         {
             Response.StatusCode = statusCode;
-            Response.TrySkipIisCustomErrors = true;
             return Content(message);
         }
     }

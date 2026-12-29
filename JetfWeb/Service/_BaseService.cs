@@ -7,6 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using NLog;
 using Service.Data;
 
 namespace Service
@@ -14,7 +15,6 @@ namespace Service
     public class _BaseService : IDisposable
     {
         private readonly string key= "JETFJETFJETFJETFJETFJETFJETFJETF";
-        private static readonly object JobLogLock = new object();
         private readonly JetfDbContext _jetfDbContext;
         private readonly DataCenterDbContext _dataCenterDbContext;
         private bool _disposed;
@@ -189,31 +189,13 @@ namespace Service
         }
 
         /// <summary>
-        /// 將排程例外寫入網站根目錄 log.txt。
+        /// 將排程例外寫入 LOG。
         /// </summary>
         /// <param name="jobName">排程名稱。</param>
         /// <param name="ex">例外資訊。</param>
         protected void WriteJobErrorLog(string jobName, Exception ex)
         {
-            try
-            {
-                var logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "log.txt");
-                var content = new StringBuilder()
-                    .AppendLine("==============================")
-                    .AppendLine($"Time: {DateTime.Now:yyyy/MM/dd HH:mm:ss}")
-                    .AppendLine($"Job: {jobName}")
-                    .AppendLine($"Message: {ex.Message}")
-                    .AppendLine($"StackTrace: {ex}")
-                    .ToString();
-
-                lock (JobLogLock)
-                {
-                    File.AppendAllText(logPath, content, Encoding.UTF8);
-                }
-            }
-            catch
-            {
-            }
+            LogManager.GetLogger(GetType().FullName).Error(ex, $"排程「{jobName}」執行時發生錯誤");
         }
 
 

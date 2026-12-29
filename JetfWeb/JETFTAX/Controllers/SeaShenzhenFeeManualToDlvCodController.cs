@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -6,8 +7,8 @@ using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -17,6 +18,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeManualToDlvCodController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly SeaShenzhenFeeManualToDlvCodService _seaShenzhenFeeManualToDlvCodService;
 
@@ -53,6 +56,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依條件查詢人工調整資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -62,7 +66,7 @@ namespace JETFTAX.Controllers
 
         [HttpPost]
         [UserAuthorize(Authority.SeaShenzhenFeeManualToDlvCod)]
-        public JsonResult Upload(HttpPostedFileBase file)
+        public JsonResult Upload(IFormFile file)
         {
             var responseModel = new ResponseModel();
             try
@@ -88,6 +92,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaShenzhenFeeManualToDlvCodController.Upload 發生錯誤");
                 responseModel.status = Status.error;
                 responseModel.msg = ex.Message;
             }

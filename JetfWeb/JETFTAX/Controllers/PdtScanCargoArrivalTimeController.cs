@@ -1,17 +1,20 @@
-﻿using JETFTAX.Models.PdtScanCargoArrivalTime;
+﻿using NLog;
+using JETFTAX.Models.PdtScanCargoArrivalTime;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.PdtScanCargoArrivalTime;
 using Service.Services.PdtScanCargoArrivalTime.Domain;
 using System;
 using System.Collections.Generic;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class PdtScanCargoArrivalTimeController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly PdtScanCargoArrivalTimeService _service;
 
         public PdtScanCargoArrivalTimeController(PdtScanCargoArrivalTimeService service)
@@ -35,6 +38,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "PdtScanCargoArrivalTimeController.GetDataTypeList 發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -49,6 +53,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "PdtScanCargoArrivalTimeController.GetTransList 發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -70,6 +75,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "PdtScanCargoArrivalTimeController.SearchData 發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -90,6 +96,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "PdtScanCargoArrivalTimeController.UpdateArrivalTime 發生錯誤");
                 return Json(new { status = Status.error, msg = ex.Message });
             }
         }

@@ -1,8 +1,10 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using Microsoft.VisualBasic.FileIO;
 using NPOI.HSSF.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
+using Service.Extensions;
 using Service.Helpers;
 using Service.Models;
 using Service.Services.ReconciliationAir.Domain;
@@ -18,6 +20,8 @@ namespace Service.Services.ReconciliationAir
     /// </summary>
     public class ReconciliationAirService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         /// <summary>
@@ -84,6 +88,7 @@ namespace Service.Services.ReconciliationAir
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳空快代收銷帳資料時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }
@@ -346,7 +351,7 @@ namespace Service.Services.ReconciliationAir
                     continue;
                 }
 
-                var name = cell.ToString()?.Trim();
+                var name = cell.ToCellText()?.Trim();
                 if (!string.IsNullOrEmpty(name) && !colIndex.ContainsKey(name))
                 {
                     colIndex[name] = c;
@@ -397,12 +402,12 @@ namespace Service.Services.ReconciliationAir
                 return string.Empty;
             }
 
-            if (cell.CellType == CellType.Numeric && DateUtil.IsCellDateFormatted(cell))
+            if (cell.IsDateCell())
             {
                 return cell.DateCellValue.ToString("yyyy-MM-dd");
             }
 
-            return cell.ToString()?.Trim() ?? string.Empty;
+            return cell.ToCellText()?.Trim() ?? string.Empty;
         }
 
         /// <summary>

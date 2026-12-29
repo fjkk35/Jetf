@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.BatchUploadProcess;
 using Service.EnumTax;
@@ -8,14 +9,17 @@ using Service.Services.BatchUploadProcess;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class BatchUploadProcessController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly BatchUploadProcessService _batchUploadProcessService;
@@ -50,7 +54,7 @@ namespace JETFTAX.Controllers
         /// <param name="vm"></param>
         /// <returns></returns>
         [UserAuthorize(Authority.BatchUploadProcess)]
-        public JsonResult Upload(BatchUploadProcessViewModel vm, HttpPostedFileBase file)
+        public JsonResult Upload(BatchUploadProcessViewModel vm, IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -80,6 +84,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "處置說明批次上傳-檔案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

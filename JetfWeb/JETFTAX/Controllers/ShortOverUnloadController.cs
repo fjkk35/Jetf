@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
@@ -7,8 +8,8 @@ using System;
 using System.Threading.Tasks;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -16,6 +17,8 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.ShortOverUnload)]
     public class ShortOverUnloadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly ShortOverUnloadService _service;
 
@@ -72,7 +75,7 @@ namespace JETFTAX.Controllers
         /// <returns>產檔識別碼及未取得資料清單；失敗時回傳錯誤訊息。</returns>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<JsonResult> Upload(HttpPostedFileBase file, ShortOverUnloadDataSource? format)
+        public async Task<JsonResult> Upload(IFormFile file, ShortOverUnloadDataSource? format)
         {
             try
             {
@@ -100,6 +103,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "驗證上傳檔案並產生報告時發生錯誤");
                 // 保留服務提供的來源列號或查詢失敗原因，供畫面顯示。
                 return Json(new { status = "error", msg = ex.Message });
             }

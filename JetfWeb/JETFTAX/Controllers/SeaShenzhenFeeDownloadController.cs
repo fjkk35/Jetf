@@ -1,9 +1,10 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenFeeDownloadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenFeeDownloadService _seaShenzhenFeeDownloadService;
 
@@ -51,6 +54,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依資料日期產生物流代收檔 Excel、轉入尚未銷帳的到付款資料時發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

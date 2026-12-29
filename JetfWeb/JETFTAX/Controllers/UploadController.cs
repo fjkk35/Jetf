@@ -1,12 +1,14 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models;
 using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Service.Services;
 using static JETFTAX.Controllers.AccountController;
 using NPOI.SS.UserModel;
@@ -16,6 +18,8 @@ namespace JETFTAX.Controllers
 {
     public class UploadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -55,7 +59,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         //[UserAuthorize("1", "2")]
         [UserAuthorize(Authority.UploadSeaTaxG)]
-        public JsonResult UploadFileG(HttpPostedFileBase file, SeataxViewModel vm)
+        public JsonResult UploadFileG(IFormFile file, SeataxViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -86,6 +90,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "2-1.G類資料上傳-檔案時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -122,7 +127,7 @@ namespace JETFTAX.Controllers
         //[UserAuthorize("1", "2")]
         [UserAuthorize(Authority.UploadCainiaoModifyTax)]
         [HttpPost]
-        public ActionResult CainiaoTaxEdit(HttpPostedFileBase file, CainiaoTaxEditViewModel vm)
+        public ActionResult CainiaoTaxEdit(IFormFile file, CainiaoTaxEditViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -161,6 +166,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "3-7.菜鳥包稅稅金方式修改上傳時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -189,73 +195,11 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "3-7.菜鳥包稅稅金方式修改上傳Excel時發生錯誤");
                 msg = ex.Message;
             }
 
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });
         }
-
-        /// <summary>
-        ///5-4.回倉重出貨明細表上傳
-        /// </summary>
-        /// <returns></returns>
-        //[UserAuthorize("1", "2")]
-
-        //[LoginFilter]
-        //public ActionResult AgainCargo()
-        //{
-        //    return View();
-        //}
-
-        ///// <summary>
-        ///// 5-4.回倉重出貨明細表上傳
-        ///// </summary>
-        ///// <param name="file"></param>
-        ///// <param name="vm"></param>
-        ///// <returns></returns>
-        ////[UserAuthorize("1", "2")]
-        //[LoginFilter]
-        //public JsonResult AgainCargo(HttpPostedFileBase file)
-        //{
-        //    ResopnseModel resopnseModel = new ResopnseModel();
-        //    try
-        //    {
-        //        string fileType, fileName, filePath;
-        //        if (file != null)
-        //        {
-        //            if (file.ContentLength > 0)
-        //            {
-        //                fileType = Path.GetExtension(file.FileName);
-        //                if (fileType != ".xlsx")
-        //                {
-        //                    resopnseModel.status = Status.error;
-        //                    resopnseModel.msg = "[匯款檔]副檔名需為xlsx";
-        //                }
-
-        //                if (resopnseModel.status != Status.error)
-        //                {
-        //                    fileName = $"{Path.GetFileNameWithoutExtension(file.FileName)}_{DateTime.Now.ToString("yyyyMMddHHmmss")}{Path.GetExtension(file.FileName)}";
-        //                    filePath = Path.Combine(Server.MapPath("~/UploadFIle"), fileName);
-        //                    file.SaveAs(filePath);
-
-        //                    resopnseModel = _uploadService.UploadFileAgainCargo(filePath, _currentUser.UserId);
-        //                }
-        //            }
-        //        }
-        //        else
-        //        {
-        //            resopnseModel.status = Status.error;
-        //            resopnseModel.msg = "未選擇檔案";
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        resopnseModel.status = Status.error;
-        //        resopnseModel.msg = ex.Message;
-        //    }
-
-        //    return Json(resopnseModel);
-        //}
-
     }
 }

@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Extensions;
 using Service.Models;
@@ -13,6 +14,8 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
 {
     public class ShipmentOutboundBatchImportRevokeService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public ShipmentOutboundBatchImportRevokeService(
@@ -70,6 +73,7 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量取消貨件出庫時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

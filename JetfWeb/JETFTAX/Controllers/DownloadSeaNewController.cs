@@ -1,3 +1,4 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
@@ -5,13 +6,15 @@ using Service.Models;
 using Service.Models.DownloadSeaNew;
 using Service.Services.DownloadSeaNew;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class DownloadSeaNewController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DownloadSeaNewService _downloadSeaNewService;
 
@@ -105,6 +108,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "將匯出檔案暫存並回傳下載識別碼時發生錯誤");
                 exportResult.msg = ex.Message;
             }
 

@@ -1,9 +1,9 @@
 ﻿using JETFTAX.Controllers;
+using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Web.Mvc;
 
 namespace JETFTAX.Tests.Support
 {
@@ -11,7 +11,7 @@ namespace JETFTAX.Tests.Support
     internal static class SiteActions
     {
         public static readonly Type[] Controllers = typeof(AccountController).Assembly.GetTypes()
-            .Where(type => typeof(IController).IsAssignableFrom(type) && type.IsPublic && !type.IsAbstract)
+            .Where(type => typeof(ControllerBase).IsAssignableFrom(type) && type.IsPublic && !type.IsAbstract)
             .OrderBy(type => type.Name, StringComparer.Ordinal).ToArray();
 
         /// <summary>全部有參數的 Action。</summary>

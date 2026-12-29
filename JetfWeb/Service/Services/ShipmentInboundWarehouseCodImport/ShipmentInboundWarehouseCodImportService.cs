@@ -1,3 +1,4 @@
+using NLog;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
@@ -17,6 +18,8 @@ namespace Service.Services.ShipmentInboundWarehouseCodImport
     /// </summary>
     public sealed class ShipmentInboundWarehouseCodImportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private const string WarehouseDataType = "倉庫";
 
         private static readonly string[] RequiredHeaders =
@@ -163,6 +166,7 @@ namespace Service.Services.ShipmentInboundWarehouseCodImport
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "讀取 Excel、檢查重複資料並批次寫入 FEE_MASTER_COD時發生錯誤");
                 return new ResponseModel($"倉庫代收上傳失敗：{ex.Message}");
             }
         }

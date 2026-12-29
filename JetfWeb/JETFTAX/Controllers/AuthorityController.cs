@@ -1,11 +1,11 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Models;
 using Service.Services.Authority;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using JETFTAX.Models.Authority;
 using static JETFTAX.Controllers.AccountController;
 
@@ -13,6 +13,8 @@ namespace JETFTAX.Controllers
 {
     public class AuthorityController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly AuthorityService _authorityService;
 
         public AuthorityController(AuthorityService authorityService)
@@ -40,6 +42,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有權限清單時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -64,6 +67,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得單一權限資料時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -83,6 +87,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得權限分類選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -118,6 +123,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增權限時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -153,6 +159,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "修改權限時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

@@ -2,7 +2,7 @@ using Service.EnumTax;
 using Service.Services.SeaTaxCheck;
 using System;
 using System.Globalization;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers

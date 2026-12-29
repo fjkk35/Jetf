@@ -1,14 +1,12 @@
-﻿using System.Web;
-using System.Web.Mvc;
-using JETFTAX.Infrastructure;
+﻿using JETFTAX.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace JETFTAX
 {
-    public class FilterConfig
+    internal static class FilterConfig
     {
-        public static void RegisterGlobalFilters(GlobalFilterCollection filters)
+        public static void RegisterGlobalFilters(FilterCollection filters)
         {
-            filters.Add(new HandleErrorAttribute());
             filters.Add(new SessionAuthorizeFilter());
             filters.Add(new RequestTraceFilter());
         }

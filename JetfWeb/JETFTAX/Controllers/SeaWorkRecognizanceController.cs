@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using Service.EnumTax;
 using Service.Services.SeaWorkErrorOrderReport;
 using Service.Services.SeaWorkRecognizance;
@@ -6,14 +7,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class SeaWorkRecognizanceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaWorkRecognizanceService _seaWorkRecognizanceService;
 
@@ -51,6 +53,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "SeaWorkRecognizanceController.Download 發生錯誤");
                 msg = ex.Message;
             }
 

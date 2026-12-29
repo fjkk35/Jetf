@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Models;
@@ -6,8 +7,8 @@ using Service.Services;
 using Service.Services.FlightArrivalUpload;
 using System;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -18,6 +19,8 @@ namespace JETFTAX.Controllers
     [UserAuthorize(Authority.UploadFlightArrival)]
     public sealed class FlightArrivalUploadController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
         private readonly FlightArrivalUploadService _service;
@@ -51,7 +54,7 @@ namespace JETFTAX.Controllers
         /// <param name="file">上傳的 xlsx 檔案。</param>
         /// <returns>匯入結果。</returns>
         [HttpPost]
-        public JsonResult UploadFile(HttpPostedFileBase file)
+        public JsonResult UploadFile(IFormFile file)
         {
             var response = new ResponseModel();
             try
@@ -74,6 +77,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "保存並匯入 A03、B6F 與班機派件送達資料時發生錯誤");
                 response.IsSuccess = false;
                 response.status = Status.error;
                 response.msg = ex.Message;

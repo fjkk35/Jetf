@@ -1,16 +1,19 @@
+using NLog;
 using Service.Files;
 using JETFTAX.Models;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.DownloadNoIncludeTax;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class DownloadNoIncludeTaxController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly DownloadNoIncludeTaxService _downloadNoIncludeTaxService;
 
@@ -63,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "DownloadNoIncludeTaxController.NoIncludeTaxExcel 發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

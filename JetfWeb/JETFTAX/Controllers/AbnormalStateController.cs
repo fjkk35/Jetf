@@ -1,4 +1,5 @@
-﻿using Service.EnumTax;
+﻿using NLog;
+using Service.EnumTax;
 using Service.Helpers;
 using Service.Models;
 using Service.Models.AbnormalState;
@@ -7,14 +8,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class AbnormalStateController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly AbnormalStateService _abnormalStateService;
 
         public AbnormalStateController(AbnormalStateService abnormalStateService)
@@ -43,6 +45,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -63,6 +66,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得所有異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -82,6 +86,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "根據ID取得異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -105,6 +110,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -128,6 +134,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -151,6 +158,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除異常狀態時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -174,6 +182,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新異常狀態排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -193,6 +202,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得異常狀態的所有詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -215,6 +225,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增異常狀態詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -237,6 +248,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新異常狀態詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -260,6 +272,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "刪除異常狀態詳細時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -283,6 +296,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量更新異常狀態詳細排序時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

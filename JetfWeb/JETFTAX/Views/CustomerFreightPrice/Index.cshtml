@@ -1,0 +1,828 @@
+﻿@{
+    ViewBag.Title = "客戶運價建檔(應收費用)";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var feeModals = new[]
+    {
+        new { Scope = "serviceFee", ModalId = "customerServiceFeeModal", Name = "作業服務費", Content = "{{item.Rate}}%", Label = "作業服務費", Field = "Rate", Unit = "%", Max = (int?)100 },
+        new { Scope = "codFee", ModalId = "customerCodFeeModal", Name = "代收手續費", Content = "{{describeCodFee(item)}}", Label = "", Field = "", Unit = "", Max = (int?)null },
+        new { Scope = "containerFee", ModalId = "customerContainerFeeModal", Name = "櫃務費", Content = "每櫃 {{item.FeePerContainer | number}} 元", Label = "每櫃", Field = "FeePerContainer", Unit = "元", Max = (int?)null }
+    };
+}
+
+<style>
+    /* 網站共用樣式的輸入框寬度是 auto，查詢區與彈窗改為填滿欄位。 */
+    .customer-freight-price .card .form-control,
+    .customer-freight-price .modal .form-control {
+        width: 100%;
+    }
+
+    /* 輸入框後面有單位時，留位置給單位，不可換行。 */
+    .customer-freight-price .modal .input-group > .form-control {
+        width: 1%;
+    }
+
+    /* 代收手續費的金額照句子由左到右輸入。 */
+    .customer-freight-price .cod-fee-sentence {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .customer-freight-price .cod-fee-sentence label {
+            margin: 0;
+        }
+
+        .customer-freight-price .modal .cod-fee-sentence .form-control {
+            width: 110px;
+        }
+
+    .customer-freight-price .form-control:disabled {
+        background-color: #eaecf4;
+    }
+
+    #customerFreightPriceModal .modal-dialog {
+        width: 90%;
+        max-width: 1500px;
+    }
+
+    .customer-freight-price-table-container {
+        max-height: 620px;
+        overflow: auto;
+        border: 1px solid #dee2e6;
+    }
+
+        .customer-freight-price-table-container.in-modal {
+            max-height: 420px;
+        }
+
+        /* 多一層選擇器，蓋過共用樣式替彈窗表格加上的黑框。 */
+        .customer-freight-price .customer-freight-price-table-container table {
+            margin: 0;
+            border: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .customer-freight-price-table-container thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            vertical-align: middle;
+            background-color: #343a40;
+            color: #fff;
+        }
+
+        .customer-freight-price-table-container td,
+        .customer-freight-price-table-container th {
+            padding: 8px;
+            vertical-align: middle;
+            border: 1px solid #dee2e6;
+            white-space: nowrap;
+        }
+
+        .customer-freight-price-table-container tbody tr {
+            background-color: #fff;
+        }
+
+        .customer-freight-price-table-container tbody tr:nth-of-type(odd) {
+            background-color: #f7f7f7;
+        }
+
+        .customer-freight-price-table-container tbody tr:hover {
+            background-color: #eef5ff;
+        }
+
+        /* 需要左右捲動時，各項費用與運價資訊欄固定在右側。 */
+        .customer-freight-price-table-container .service-fee-column,
+        .customer-freight-price-table-container .cod-fee-column,
+        .customer-freight-price-table-container .container-fee-column,
+        .customer-freight-price-table-container .action-column {
+            position: sticky;
+            right: 0;
+            min-width: 230px;
+        }
+
+        .customer-freight-price-table-container .container-fee-column {
+            right: 230px;
+            min-width: 125px;
+        }
+
+        .customer-freight-price-table-container .cod-fee-column {
+            right: 355px;
+            min-width: 205px;
+        }
+
+            /* 內容較長時在按鈕內換行，不撐開欄位，固定位置才不會重疊。 */
+            .customer-freight-price-table-container .cod-fee-column .btn,
+            .customer-freight-price-table-container .container-fee-column .btn {
+                max-width: 187px;
+                line-height: 1.3;
+                text-align: left;
+                white-space: normal;
+            }
+
+            .customer-freight-price-table-container .container-fee-column .btn {
+                max-width: 107px;
+            }
+
+        .customer-freight-price-table-container .service-fee-column {
+            right: 560px;
+            min-width: 100px;
+        }
+
+        .customer-freight-price-table-container thead .service-fee-column,
+        .customer-freight-price-table-container thead .cod-fee-column,
+        .customer-freight-price-table-container thead .container-fee-column,
+        .customer-freight-price-table-container thead .action-column {
+            z-index: 11;
+        }
+
+        .customer-freight-price-table-container tbody .service-fee-column,
+        .customer-freight-price-table-container tbody .cod-fee-column,
+        .customer-freight-price-table-container tbody .container-fee-column,
+        .customer-freight-price-table-container tbody .action-column {
+            background-color: inherit;
+        }
+
+        /* 畫面較窄時只固定運價資訊欄，留出空間給其他欄位。 */
+        @@media (max-width: 1199px) {
+            .customer-freight-price-table-container .service-fee-column,
+            .customer-freight-price-table-container .cod-fee-column,
+            .customer-freight-price-table-container .container-fee-column {
+                right: auto;
+            }
+        }
+
+    /* 複製彈窗的清單可以點整列勾選，內容較長時換行。 */
+    #customerCopyModal tbody tr {
+        cursor: pointer;
+    }
+
+    #customerCopyModal .copy-check {
+        width: 40px;
+        text-align: center;
+    }
+
+    #customerCopyModal .copy-content {
+        white-space: normal;
+    }
+
+    #customerCopyModal .copy-selected {
+        max-height: 75px;
+        overflow-y: auto;
+    }
+
+    .customer-freight-price-result {
+        padding: 0 18px 18px;
+        box-sizing: border-box;
+    }
+</style>
+
+<div class="customer-freight-price" ng-controller="CustomerFreightPriceController" ng-init="init()" ng-cloak>
+    <span class="headtype">客戶運價建檔(應收費用)</span>
+    <hr />
+
+    <form class="card bg-light rounded border-0 p-4 mb-4" ng-submit="search()">
+        <div class="row mb-3 align-items-center">
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="searchCustType" class="col-lg-4 col-form-label text-right">客戶類型</label>
+                <div class="col-lg-8">
+                    <select id="searchCustType" class="form-control" ng-model="searchForm.CustType" ng-change="searchForm.CustCode = null">
+                        <option value="">全部</option>
+                        <option value="SEA">海運</option>
+                        <option value="AIR">空運</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="searchCustCode" class="col-lg-4 col-form-label text-right">客戶</label>
+                <div class="col-lg-8">
+                    <select id="searchCustCode" class="form-control" ng-model="searchForm.CustCode" ng-disabled="!searchForm.CustType"
+                            ng-options="c.CustCode as (c.CustCode + ' - ' + c.CustName) for c in options.Customers | filter:{Type: searchForm.CustType}:true">
+                        <option value="">{{searchForm.CustType ? '全部' : '請先選擇客戶類型'}}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="searchSupplier" class="col-lg-4 col-form-label text-right">供應商名稱</label>
+                <div class="col-lg-8">
+                    <select id="searchSupplier" class="form-control" ng-model="searchForm.Supplier"
+                            ng-options="o.Value as o.Text for o in options.Suppliers">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group row col-lg-3 mb-0">
+                <label for="searchJobType" class="col-lg-4 col-form-label text-right">作業類型</label>
+                <div class="col-lg-8">
+                    <select id="searchJobType" class="form-control" ng-model="searchForm.JobType"
+                            ng-options="o.Value as o.Text for o in options.JobTypes">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-12 text-right">
+                <button type="submit" class="btn btn-primary" ng-disabled="loading">
+                    <i class="fa fa-search"></i> 查詢
+                </button>
+                <button type="button" class="btn btn-secondary ml-2" ng-click="clearSearch()" ng-disabled="loading">
+                    <i class="fa fa-eraser"></i> 清除
+                </button>
+                <button type="button" class="btn btn-info ml-2" ng-click="openCreateModal()" ng-disabled="loading || !options">
+                    <i class="fa fa-plus"></i> 新增客戶運價
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <hr />
+
+    <div ng-show="loading" class="text-center">
+        <i class="fa fa-spinner fa-spin fa-3x"></i>
+        <p>載入中...</p>
+    </div>
+
+    <div class="customer-freight-price-result" ng-show="isSearched && !loading">
+        <div class="row mb-2">
+            <div class="col-lg-6">
+                <div class="form-inline">
+                    <label class="mr-2" for="pageSize">每頁顯示</label>
+                    <select id="pageSize" class="form-control" ng-model="pageSize" ng-change="changePage(1)">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    <label class="ml-2">筆</label>
+                </div>
+            </div>
+            <div class="col-lg-6 text-right">
+                <span>{{getRecordsInfo()}}</span>
+            </div>
+        </div>
+
+        <div class="customer-freight-price-table-container mt-3">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>運價編號</th>
+                        <th>客戶類型</th>
+                        <th>客戶</th>
+                        <th>供應商名稱</th>
+                        <th>作業類型</th>
+                        <th>計費類型</th>
+                        <th>重量進位方式</th>
+                        <th>重量小數位數</th>
+                        <th>運價開始日期</th>
+                        <th>運價結束日期</th>
+                        <th class="service-fee-column">作業服務費</th>
+                        <th class="cod-fee-column">代收手續費</th>
+                        <th class="container-fee-column">櫃務費</th>
+                        <th class="action-column">運價資訊</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-if="rows.length === 0">
+                        <td colspan="14" class="text-center">查無資料</td>
+                    </tr>
+                    <tr ng-repeat="row in rows | limitTo:parsePageSize():(page - 1) * parsePageSize() track by row.Id">
+                        <td>{{row.Id}}</td>
+                        <td>{{row.CustTypeName}}</td>
+                        <td>{{row.CustCode}}<br />{{row.CustName}}</td>
+                        <td>{{row.SupplierName}}</td>
+                        <td>{{row.JobTypeName}}</td>
+                        <td>{{row.BillingTypeName}}</td>
+                        <td>{{row.WeightRoundingName}}</td>
+                        <td>{{row.WeightDecimals}}</td>
+                        <td>{{row.StartDate}}</td>
+                        <td>{{row.EndDate}}</td>
+                        <td class="service-fee-column">
+                            <button type="button" class="btn btn-sm" title="今天適用的 %，點選可新增與查詢"
+                                    ng-class="row.ServiceFeeRate === null ? 'btn-outline-secondary' : 'btn-success'" ng-click="serviceFee.open(row)">
+                                {{row.ServiceFeeRate === null ? '未設定' : row.ServiceFeeRate + '%'}}
+                            </button>
+                        </td>
+                        <td class="cod-fee-column">
+                            <button type="button" class="btn btn-sm" title="{{row.CodFee ? describeCodFee(row.CodFee) : '點選可新增與查詢'}}"
+                                    ng-class="row.CodFee ? 'btn-primary' : 'btn-outline-secondary'" ng-click="codFee.open(row)">
+                                <span ng-if="!row.CodFee">未設定</span>
+                                <span ng-if="row.CodFee">
+                                    {{row.CodFee.BaseAmount | number}} 元內 {{row.CodFee.BaseFee | number}} 元
+                                    <span ng-if="row.CodFee.ExtraFee > 0"><br />每加 {{row.CodFee.ExtraAmount | number}} 元另加 {{row.CodFee.ExtraFee | number}} 元</span>
+                                </span>
+                            </button>
+                        </td>
+                        <td class="container-fee-column">
+                            <button type="button" class="btn btn-sm" title="今天適用的櫃務費，點選可新增與查詢"
+                                    ng-class="row.FeePerContainer === null ? 'btn-outline-secondary' : 'btn-info'" ng-click="containerFee.open(row)">
+                                <span ng-if="row.FeePerContainer === null">未設定</span>
+                                <span ng-if="row.FeePerContainer !== null">每櫃 {{row.FeePerContainer | number}} 元</span>
+                            </button>
+                        </td>
+                        <td class="action-column">
+                            <button type="button" class="btn btn-sm btn-warning" ng-click="openEditModal(row.Id)" ng-disabled="modal.loading || deleting || !options">
+                                <i class="fa fa-edit"></i> 修改
+                            </button>
+                            <button type="button" class="btn btn-sm btn-secondary ml-1" title="將這個客戶的運價與費用複製給其他客戶" ng-click="copyModal.open(row)" ng-disabled="deleting || !options">
+                                <i class="fa fa-copy"></i> 複製
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger ml-1" ng-click="deletePrice(row)" ng-disabled="modal.loading || deleting">
+                                <i class="fa fa-trash"></i> 刪除
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-3" ng-show="getTotalPages() > 1">
+            <div class="col-lg-12">
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" ng-class="{disabled: page === 1}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(1)">第一頁</a>
+                        </li>
+                        <li class="page-item" ng-class="{disabled: page === 1}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(page - 1)">上一頁</a>
+                        </li>
+                        <li class="page-item" ng-repeat="number in getPages()" ng-class="{active: number === page}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(number)">{{number}}</a>
+                        </li>
+                        <li class="page-item" ng-class="{disabled: page === getTotalPages()}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(page + 1)">下一頁</a>
+                        </li>
+                        <li class="page-item" ng-class="{disabled: page === getTotalPages()}">
+                            <a class="page-link" href="javascript:void(0)" ng-click="changePage(getTotalPages())">最後一頁</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    @* 依客戶設定的費用彈窗，版面相同，只有輸入內容不同。 *@
+    @foreach (var fee in feeModals)
+    {
+        <div class="modal fade" id="@fee.ModalId" tabindex="-1" role="dialog" data-backdrop="static">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">@fee.Name - {{@(fee.Scope).row.CustCode}} {{@(fee.Scope).row.CustName}}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="關閉" ng-disabled="@(fee.Scope).saving">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <fieldset ng-disabled="@(fee.Scope).loading || @(fee.Scope).saving">
+                            <div class="row">
+                                <div class="form-group row col-lg-4">
+                                    <label for="@(fee.Scope)StartDate" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 運價開始日期</label>
+                                    <div class="col-sm-8">
+                                        <input type="text"
+                                               id="@(fee.Scope)StartDate"
+                                               class="datepicker-input form-control"
+                                               ng-model="@(fee.Scope).form.StartDate"
+                                               uib-datepicker-popup="yyyy-MM-dd"
+                                               datepicker-options="dateOptions"
+                                               is-open="datePopups.@(fee.Scope)Start"
+                                               ng-click="datePopups.@(fee.Scope)Start = true"
+                                               close-text="關閉"
+                                               current-text="今天"
+                                               show-button-bar="false"
+                                               readonly />
+                                    </div>
+                                </div>
+                                <div class="form-group row col-lg-4">
+                                    <label for="@(fee.Scope)EndDate" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 運價結束日期</label>
+                                    <div class="col-sm-8">
+                                        <input type="text"
+                                               id="@(fee.Scope)EndDate"
+                                               class="datepicker-input form-control"
+                                               ng-model="@(fee.Scope).form.EndDate"
+                                               uib-datepicker-popup="yyyy-MM-dd"
+                                               datepicker-options="dateOptions"
+                                               is-open="datePopups.@(fee.Scope)End"
+                                               ng-click="datePopups.@(fee.Scope)End = true"
+                                               close-text="關閉"
+                                               current-text="今天"
+                                               show-button-bar="false"
+                                               readonly />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                @if (fee.Scope == "codFee")
+                                {
+                                    <div class="form-group col-lg-9 cod-fee-sentence">
+                                        <label for="codFeeBaseAmount"><span class="text-danger">*</span> 代收貨款</label>
+                                        <input type="number" id="codFeeBaseAmount" class="form-control" ng-model="codFee.form.BaseAmount" min="0" step="any" aria-label="代收貨款金額" />
+                                        <span>元內</span>
+                                        <input type="number" id="codFeeBaseFee" class="form-control" ng-model="codFee.form.BaseFee" min="0" step="any" aria-label="手續費" />
+                                        <span>元，每加</span>
+                                        <input type="number" id="codFeeExtraAmount" class="form-control" ng-model="codFee.form.ExtraAmount" min="0" step="any" aria-label="每加金額" />
+                                        <span>元另加</span>
+                                        <input type="number" id="codFeeExtraFee" class="form-control" ng-model="codFee.form.ExtraFee" min="0" step="any" aria-label="另加金額" />
+                                        <span>元</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="form-group row col-lg-4">
+                                        <label for="@(fee.Scope)@(fee.Field)" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> @fee.Label</label>
+                                        <div class="col-sm-8">
+                                            <div class="input-group">
+                                                <input type="number" id="@(fee.Scope)@(fee.Field)" class="form-control" ng-model="@(fee.Scope).form.@(fee.Field)" min="0" max="@fee.Max" step="any" />
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text">@fee.Unit</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="form-group col-lg-3 ml-auto text-right">
+                                    <button type="button" class="btn btn-secondary" ng-if="@(fee.Scope).form.Id" ng-click="@(fee.Scope).cancel()">取消修改</button>
+                                    <button type="button" class="btn btn-primary ml-2" ng-click="@(fee.Scope).save()">
+                                        <i class="fa" ng-class="@(fee.Scope).saving ? 'fa-spinner fa-spin' : @(fee.Scope).form.Id ? 'fa-check' : 'fa-plus'"></i> {{@(fee.Scope).form.Id ? '更新' : '新增'}}
+                                    </button>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <div class="customer-freight-price-table-container in-modal">
+                            <table class="table table-bordered table-hover">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>運價開始日期</th>
+                                        <th>運價結束日期</th>
+                                        <th>@fee.Name</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr ng-if="@(fee.Scope).fees.length === 0">
+                                        <td colspan="4" class="text-center">{{@(fee.Scope).loading ? '載入中...' : '尚未設定'}}</td>
+                                    </tr>
+                                    <tr ng-repeat="item in @(fee.Scope).fees track by item.Id" ng-class="{'table-warning': item.Id === @(fee.Scope).form.Id}">
+                                        <td>{{item.StartDate}}</td>
+                                        <td>{{item.EndDate}}</td>
+                                        <td>@fee.Content</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm btn-warning" ng-click="@(fee.Scope).edit(item)" ng-disabled="@(fee.Scope).loading || @(fee.Scope).saving">
+                                                <i class="fa fa-edit"></i> 修改
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger ml-1" ng-click="@(fee.Scope).remove(item)" ng-disabled="@(fee.Scope).loading || @(fee.Scope).saving">
+                                                <i class="fa fa-trash"></i> 刪除
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" ng-disabled="@(fee.Scope).saving">關閉</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="modal fade" id="customerCopyModal" tabindex="-1" role="dialog" data-backdrop="static">
+        <div class="modal-dialog modal-xl" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">複製 - {{copyModal.row.CustCode}} {{copyModal.row.CustName}}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="關閉" ng-disabled="copyModal.saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" ng-if="!copyModal.result">
+                    <fieldset ng-disabled="copyModal.loading || copyModal.saving">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="col-form-label mb-2"><span class="text-danger">*</span> 要複製的資料</div>
+                                <div class="customer-freight-price-table-container in-modal">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="thead-dark">
+                                            <tr>
+                                                <th class="copy-check">
+                                                    <input type="checkbox" aria-label="全選資料" ng-checked="copyModal.isAllSelected(copyModal.items)" ng-click="copyModal.toggleAll(copyModal.items)" />
+                                                </th>
+                                                <th>資料</th>
+                                                <th>內容</th>
+                                                <th>日期</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-if="copyModal.items.length === 0">
+                                                <td colspan="4" class="text-center">{{copyModal.loading ? '載入中...' : '沒有可以複製的資料'}}</td>
+                                            </tr>
+                                            <tr ng-repeat="item in copyModal.items" ng-click="item.Selected = !item.Selected">
+                                                <td class="copy-check"><input type="checkbox" aria-label="選擇資料" ng-model="item.Selected" ng-click="$event.stopPropagation()" /></td>
+                                                <td>{{item.Name}}</td>
+                                                <td class="copy-content">{{item.Content}}</td>
+                                                <td>{{item.StartDate}} ~ {{item.EndDate}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="d-flex mb-2">
+                                    <label for="copyCustType" class="col-form-label text-nowrap mr-2 mb-0"><span class="text-danger">*</span> 複製到</label>
+                                    <div class="mr-2">
+                                        <select id="copyCustType" class="form-control" ng-model="copyModal.custType" ng-change="copyModal.filterCustomers()">
+                                            <option value="SEA">海運</option>
+                                            <option value="AIR">空運</option>
+                                        </select>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <input type="text" id="copyKeyword" class="form-control" ng-model="copyModal.keyword" ng-change="copyModal.filterCustomers()" placeholder="搜尋客戶代號或名稱" autocomplete="off" />
+                                    </div>
+                                </div>
+                                <div class="customer-freight-price-table-container in-modal">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="thead-dark">
+                                            <tr>
+                                                <th class="copy-check">
+                                                    <input type="checkbox" aria-label="全選客戶" ng-checked="copyModal.isAllSelected(copyModal.visibleCustomers)" ng-click="copyModal.toggleAll(copyModal.visibleCustomers)" />
+                                                </th>
+                                                <th>客戶</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr ng-if="copyModal.visibleCustomers.length === 0">
+                                                <td colspan="2" class="text-center">查無客戶</td>
+                                            </tr>
+                                            <tr ng-repeat="customer in copyModal.visibleCustomers" ng-click="customer.Selected = !customer.Selected">
+                                                <td class="copy-check"><input type="checkbox" aria-label="選擇客戶" ng-model="customer.Selected" ng-click="$event.stopPropagation()" /></td>
+                                                <td class="copy-content">{{::customer.CustCode}} {{::customer.CustName}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="copy-selected mt-3" ng-if="copyModal.getSelected(copyModal.customers).length > 0">
+                            已選 {{copyModal.getSelected(copyModal.customers).length}} 個客戶：{{copyModal.getSelectedCodes()}}
+                        </div>
+                    </fieldset>
+                </div>
+                <div class="modal-body" ng-if="copyModal.result">
+                    <p>已複製 {{copyModal.result.CopiedCount}} 筆。以下 {{copyModal.result.Skipped.length}} 筆與客戶已設定的日期重疊，沒有複製：</p>
+                    <div class="customer-freight-price-table-container in-modal">
+                        <table class="table table-bordered table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>客戶</th>
+                                    <th>沒有複製的資料</th>
+                                    <th>日期</th>
+                                    <th>已設定的日期</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="item in copyModal.result.Skipped">
+                                    <td class="copy-content">{{::item.CustCode}} {{::item.CustName}}</td>
+                                    <td class="copy-content">{{::item.Content}}</td>
+                                    <td>{{::item.Period}}</td>
+                                    <td>{{::item.ExistingPeriod}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" ng-disabled="copyModal.saving">關閉</button>
+                    <button type="button" class="btn btn-primary" ng-if="!copyModal.result" ng-click="copyModal.save()" ng-disabled="copyModal.loading || copyModal.saving">
+                        <i class="fa" ng-class="copyModal.saving ? 'fa-spinner fa-spin' : 'fa-copy'"></i>
+                        複製{{copyModal.getSelected(copyModal.customers).length ? '給 ' + copyModal.getSelected(copyModal.customers).length + ' 個客戶' : ''}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="customerFreightPriceModal" tabindex="-1" role="dialog" data-backdrop="static">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">{{modal.form.Id ? '修改客戶運價 - ' + modal.form.Id : '新增客戶運價'}}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="關閉" ng-disabled="modal.saving">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="form-group row col-lg-4">
+                            <label for="priceCustType" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 客戶類型</label>
+                            <div class="col-sm-8">
+                                <select id="priceCustType" class="form-control" ng-model="modal.form.CustType" ng-change="modal.form.CustCode = null">
+                                    <option value="">請選擇</option>
+                                    <option value="SEA">海運</option>
+                                    <option value="AIR">空運</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceCustCode" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 客戶</label>
+                            <div class="col-sm-8">
+                                <select id="priceCustCode" class="form-control" ng-model="modal.form.CustCode" ng-disabled="!modal.form.CustType"
+                                        ng-options="c.CustCode as (c.CustCode + ' - ' + c.CustName) for c in options.Customers | filter:{Type: modal.form.CustType}:true">
+                                    <option value="">{{modal.form.CustType ? '請選擇' : '請先選擇客戶類型'}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceSupplier" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 供應商名稱</label>
+                            <div class="col-sm-8">
+                                <select id="priceSupplier" class="form-control" ng-model="modal.form.Supplier"
+                                        ng-options="o.Value as o.Text for o in options.Suppliers">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceJobType" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 作業類型</label>
+                            <div class="col-sm-8">
+                                <select id="priceJobType" class="form-control" ng-model="modal.form.JobType"
+                                        ng-options="o.Value as o.Text for o in options.JobTypes">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceStartDate" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 運價開始日期</label>
+                            <div class="col-sm-8">
+                                <input type="text"
+                                   id="priceStartDate"
+                                   class="datepicker-input form-control"
+                                   ng-model="modal.form.StartDate"
+                                   uib-datepicker-popup="yyyy-MM-dd"
+                                   datepicker-options="dateOptions"
+                                   is-open="datePopups.start"
+                                   ng-click="datePopups.start = true"
+                                   close-text="關閉"
+                                   current-text="今天"
+                                   show-button-bar="false"
+                                   readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceEndDate" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 運價結束日期</label>
+                            <div class="col-sm-8">
+                                <input type="text"
+                                   id="priceEndDate"
+                                   class="datepicker-input form-control"
+                                   ng-model="modal.form.EndDate"
+                                   uib-datepicker-popup="yyyy-MM-dd"
+                                   datepicker-options="dateOptions"
+                                   is-open="datePopups.end"
+                                   ng-click="datePopups.end = true"
+                                   close-text="關閉"
+                                   current-text="今天"
+                                   show-button-bar="false"
+                                   readonly />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceBillingType" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 計費類型</label>
+                            <div class="col-sm-8">
+                                <select id="priceBillingType" class="form-control" ng-model="modal.form.BillingType"
+                                        ng-options="o.Value as o.Text for o in options.BillingTypes">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceWeightRounding" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 重量進位方式</label>
+                            <div class="col-sm-8">
+                                <select id="priceWeightRounding" class="form-control" ng-model="modal.form.WeightRounding"
+                                        ng-options="o.Value as o.Text for o in options.WeightRoundings">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-4">
+                            <label for="priceWeightDecimals" class="col-sm-4 px-0 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 重量小數位數</label>
+                            <div class="col-sm-8">
+                                <select id="priceWeightDecimals" class="form-control" ng-model="modal.form.WeightDecimals" ng-change="arrangeDetails()"
+                                        ng-options="n for n in options.WeightDecimals">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="mt-0" />
+
+                    <div class="row">
+                        <div class="form-group row col-lg-3">
+                            <label for="detailArea" class="col-sm-5 col-form-label text-right text-nowrap">地區</label>
+                            <div class="col-sm-7">
+                                <select id="detailArea" class="form-control" ng-model="modal.detail.Area"
+                                        ng-options="o.Value as o.Text for o in options.Areas">
+                                    <option value="">請選擇</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailWeightFrom" class="col-sm-5 col-form-label text-right text-nowrap">重量段起</label>
+                            <div class="col-sm-7">
+                                <input type="text" id="detailWeightFrom" class="form-control" value="{{getWeightFrom()}}" title="依同地區前一段的重量段止自動帶入" disabled />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailWeightTo" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 重量段止</label>
+                            <div class="col-sm-7">
+                                <input type="number" id="detailWeightTo" class="form-control" ng-model="modal.detail.WeightTo" min="0" step="any" />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailExtraWeightFrom" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 續重起</label>
+                            <div class="col-sm-7">
+                                <input type="number" id="detailExtraWeightFrom" class="form-control" ng-model="modal.detail.ExtraWeightFrom" min="0" step="any" />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailBaseFee" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 基本運費</label>
+                            <div class="col-sm-7">
+                                <input type="number" id="detailBaseFee" class="form-control" ng-model="modal.detail.BaseFee" min="0" step="any" />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailExtraWeightUnit" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 續重KG</label>
+                            <div class="col-sm-7">
+                                <input type="number" id="detailExtraWeightUnit" class="form-control" ng-model="modal.detail.ExtraWeightUnit" min="0" step="any" />
+                            </div>
+                        </div>
+                        <div class="form-group row col-lg-3">
+                            <label for="detailExtraFee" class="col-sm-5 col-form-label text-right text-nowrap"><span class="text-danger">*</span> 加價</label>
+                            <div class="col-sm-7">
+                                <input type="number" id="detailExtraFee" class="form-control" ng-model="modal.detail.ExtraFee" min="0" step="any" />
+                            </div>
+                        </div>
+                        <div class="form-group col-lg-3 text-right">
+                            <button type="button" class="btn btn-secondary" ng-if="modal.editing" ng-click="cancelDetail()">取消修改明細</button>
+                            <button type="button" class="btn btn-info ml-2" ng-click="saveDetail()">
+                                <i class="fa" ng-class="modal.editing ? 'fa-check' : 'fa-plus'"></i> {{modal.editing ? '更新明細' : '新增明細'}}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="customer-freight-price-table-container in-modal">
+                        <table class="table table-bordered table-hover">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>序號</th>
+                                    <th>地區</th>
+                                    <th>重量段起</th>
+                                    <th>重量段止</th>
+                                    <th>續重起</th>
+                                    <th>基本運費</th>
+                                    <th>續重KG</th>
+                                    <th>加價</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-if="modal.details.length === 0">
+                                    <td colspan="9" class="text-center">尚無資料</td>
+                                </tr>
+                                <tr ng-repeat="detail in modal.details" ng-class="{'table-warning': detail === modal.editing}">
+                                    <td>{{$index + 1}}</td>
+                                    <td>{{getAreaName(detail.Area)}}</td>
+                                    <td>{{detail.WeightFrom}}</td>
+                                    <td>{{detail.WeightTo}}</td>
+                                    <td>{{detail.ExtraWeightFrom}}</td>
+                                    <td>{{detail.BaseFee}}</td>
+                                    <td>{{detail.ExtraWeightUnit}}</td>
+                                    <td>{{detail.ExtraFee}}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-warning" ng-click="editDetail(detail)">
+                                            <i class="fa fa-edit"></i> 修改
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger ml-1" ng-click="removeDetail(detail)">
+                                            <i class="fa fa-trash"></i> 刪除
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" ng-disabled="modal.saving">取消</button>
+                    <button type="button" class="btn btn-primary" ng-click="save()" ng-disabled="modal.saving">
+                        <i class="fa fa-spinner fa-spin" ng-show="modal.saving"></i>
+                        {{modal.saving ? '儲存中...' : '儲存'}}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Extensions;
@@ -14,6 +15,8 @@ namespace Service.Services.BatchSearchTax
 {
     public class BatchSearchTaxService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public BatchSearchTaxService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -113,6 +116,7 @@ namespace Service.Services.BatchSearchTax
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量查詢稅金資料時發生錯誤");
                 return new ResponseModel($"查詢失敗：{ex.Message}");
             }
         }

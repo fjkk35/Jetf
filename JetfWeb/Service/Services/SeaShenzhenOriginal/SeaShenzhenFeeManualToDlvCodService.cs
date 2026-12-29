@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.EnumTax;
@@ -20,6 +21,8 @@ namespace Service.Services.SeaShenzhenOriginal
     /// </summary>
     public class SeaShenzhenFeeManualToDlvCodService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private const string DlvInvHeader = "託運單號(條碼號)";
 
@@ -99,6 +102,7 @@ namespace Service.Services.SeaShenzhenOriginal
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳金額人工調整資料時發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

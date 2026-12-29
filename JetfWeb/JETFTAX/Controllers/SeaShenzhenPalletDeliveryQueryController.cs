@@ -1,9 +1,10 @@
+using NLog;
 using Service.Files;
 using Service.EnumTax;
 using Service.Services.SeaShenzhenOriginal;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -13,6 +14,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SeaShenzhenPalletDeliveryQueryController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly SeaShenzhenPalletDeliveryService _seaShenzhenPalletDeliveryService;
 
@@ -49,6 +52,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依多筆託運單號查詢貨件轉棧板配送資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -79,6 +83,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出貨件轉棧板配送查詢結果時發生錯誤");
                 return Json(new
                 {
                     fileGuid = string.Empty,

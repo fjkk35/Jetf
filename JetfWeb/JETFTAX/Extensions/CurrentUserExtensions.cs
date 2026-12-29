@@ -1,7 +1,8 @@
 ﻿using JETFTAX.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Service.Services;
 using System;
-using System.Web;
 
 namespace JETFTAX.Extensions
 {
@@ -10,20 +11,23 @@ namespace JETFTAX.Extensions
     /// </summary>
     public static class CurrentUserExtensions
     {
-        public static ICurrentUser GetCurrentUser(this HttpContextBase context)
+        public static ICurrentUser GetCurrentUser(this HttpContext context)
         {
             return new MvcCurrentUser(context);
         }
 
+        /// <summary>沒有網站要求或尚未啟用 Session 時為 null。</summary>
+        internal static ISession GetSession(this HttpContext context) => context?.Features.Get<ISessionFeature>()?.Session;
+
         /// <summary>在要求尚未取得 Session 或正在處理錯誤時，記錄仍可使用預設帳號。</summary>
-        public static string GetLogUserId(this HttpContextBase context)
+        public static string GetLogUserId(this HttpContext context)
         {
             try
             {
                 var userId = context.GetCurrentUser().UserId;
                 return string.IsNullOrWhiteSpace(userId) ? "Unknown" : userId.Trim();
             }
-            catch (Exception ex) when (ex is HttpException || ex is InvalidOperationException)
+            catch (InvalidOperationException)
             {
                 return "Unknown";
             }

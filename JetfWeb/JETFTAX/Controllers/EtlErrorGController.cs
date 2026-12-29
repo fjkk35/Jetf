@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Models.EtlErrorG;
 using NPOI.SS.UserModel;
 using Service.EnumTax;
@@ -8,14 +9,15 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class EtlErrorGController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
 
         private readonly EtlErrorGService _etlErrorGService;
@@ -59,6 +61,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "空快B6F錯單G報表-Excel時發生錯誤");
                 msg = ex.Message;
             }
             return Json(new { fileGuid = handle, fileName = fileName, msg = msg });

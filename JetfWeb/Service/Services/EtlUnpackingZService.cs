@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models;
 using Service.Models.CptTradeVan;
@@ -16,6 +17,8 @@ namespace Service.Services
 {
     public class EtlUnpackingZService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CptPortalApi _cptPortalApi;
         private readonly SqlConnection conn;
 
@@ -135,6 +138,7 @@ namespace Service.Services
                 }
                 catch (Exception ex)
                 {
+                    Logger.Error(ex, "新增資料時發生錯誤");
                     resopnseModel.status = Status.error;
                     resopnseModel.msg = ex.Message;
                     //取消寫入

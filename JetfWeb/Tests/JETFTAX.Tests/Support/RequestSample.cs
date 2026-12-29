@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using Microsoft.AspNetCore.Http;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,7 +7,6 @@ using System.Collections.Specialized;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
-using System.Web;
 
 namespace JETFTAX.Tests.Support
 {
@@ -76,7 +76,7 @@ namespace JETFTAX.Tests.Support
         private static JToken Create(Type type, string name, int depth)
         {
             var target = Nullable.GetUnderlyingType(type) ?? type;
-            if (typeof(HttpPostedFileBase).IsAssignableFrom(target)) return $"{name}.xlsx";
+            if (target == typeof(IFormFile)) return $"{name}.xlsx";
             // 每個欄位使用不同的值，才能發現欄位對錯。
             var number = name.Aggregate(7, (sum, character) => (sum * 31 + character) % 9973) + 1;
             if (target == typeof(string) || target == typeof(object)) return $"{name} 測試";
@@ -116,13 +116,13 @@ namespace JETFTAX.Tests.Support
 
         private static string Text(object value)
         {
-            if (value is HttpPostedFileBase file) return file.FileName;
+            if (value is IFormFile file) return file.FileName;
             if (value is DateTime date) return date.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
             if (value is Enum) value = Convert.ToInt64(value, CultureInfo.InvariantCulture);
             return Convert.ToString(value, CultureInfo.InvariantCulture);
         }
 
-        private static bool IsFile(Type type) => typeof(HttpPostedFileBase).IsAssignableFrom(ElementType(type) ?? type);
+        private static bool IsFile(Type type) => (ElementType(type) ?? type) == typeof(IFormFile);
 
         private static bool IsValue(Type type)
         {

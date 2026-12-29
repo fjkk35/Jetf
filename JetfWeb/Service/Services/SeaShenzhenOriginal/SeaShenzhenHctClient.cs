@@ -129,16 +129,19 @@ namespace Service.Services.SeaShenzhenOriginal
                     }
                 }
             }
-            catch (OperationCanceledException)
+            catch (OperationCanceledException ex)
             {
+                Logger.Error(ex, "傳送單筆託運資料時發生錯誤");
                 log.ErrMsg = "新竹物流傳送逾時，請先確認物流端是否已收到資料";
             }
             catch (HttpRequestException ex)
             {
+                Logger.Error(ex, "傳送單筆託運資料時發生錯誤");
                 log.ErrMsg = "新竹物流連線失敗：" + ex.Message;
             }
             catch (JsonException ex)
             {
+                Logger.Error(ex, "傳送單筆託運資料時發生錯誤");
                 log.ErrMsg = "HCT API 回應 JSON 解析失敗：" + ex.Message;
             }
             catch (Exception ex)

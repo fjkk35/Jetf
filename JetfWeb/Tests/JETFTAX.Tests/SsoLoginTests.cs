@@ -2,8 +2,6 @@
 using JETFTAX.Tests.Support;
 using System;
 using System.Reflection;
-using System.Web.Mvc;
-using System.Web.Routing;
 using Xunit;
 
 namespace JETFTAX.Tests
@@ -36,14 +34,12 @@ namespace JETFTAX.Tests
 
         private static void AssertError(string userId, string timestamp, string sign, int status, string code, string message)
         {
-            var http = new FakeHttpContext();
-            var controller = new AccountController(null, null);
-            controller.ControllerContext = new ControllerContext(http, new RouteData(), controller);
+            var controller = new AccountController(null, null) { ControllerContext = EmptyController.Context(FakeHttp.Create()) };
 
-            controller.SsoLogin(userId, timestamp, sign).ExecuteResult(controller.ControllerContext);
+            var output = controller.SsoLogin(userId, timestamp, sign).Execute(controller.ControllerContext);
 
-            Assert.Equal(status, http.Response.StatusCode);
-            Assert.Equal($"{{\"code\":\"{code}\",\"message\":\"{message}\"}}", http.Output);
+            Assert.Equal(status, controller.Response.StatusCode);
+            Assert.Equal($"{{\"code\":\"{code}\",\"message\":\"{message}\"}}", output);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using JETFTAX.Models.PostClearance;
 using NPOI.SS.UserModel;
@@ -10,14 +11,16 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
 {
     public class PostClearanceController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -51,7 +54,7 @@ namespace JETFTAX.Controllers
         [HttpPost]
         //[UserAuthorize("1", "2", "3", "4", "6")]
         [UserAuthorize(Authority.UploadPostClearance)]
-        public JsonResult UploadFile(HttpPostedFileBase file, PostClearanceViewModel vm)
+        public JsonResult UploadFile(IFormFile file, PostClearanceViewModel vm)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -80,6 +83,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳後段報關費用時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -108,6 +112,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "上傳後段報關費用Excel時發生錯誤");
                 msg = ex.Message;
             }
 

@@ -528,6 +528,7 @@ namespace Service.Services.SeaTaxGUpload
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "依原 G 類寫入流程將上傳 Model 寫入費用主檔時發生錯誤");
                         transaction.Rollback();
                         response.status = Status.error;
                         response.msg = ex.Message;

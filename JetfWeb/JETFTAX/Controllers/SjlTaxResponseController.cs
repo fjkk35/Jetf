@@ -1,10 +1,11 @@
+using NLog;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services.SjlTaxResponse;
 using Service.Services.SjlTaxResponse.Domain;
 using System;
 using System.Threading.Tasks;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -14,6 +15,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class SjlTaxResponseController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SjlTaxResponseService _sjlTaxResponseService;
 
         /// <summary>
@@ -51,6 +54,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依物流貨號手動回傳捷利稅金時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }

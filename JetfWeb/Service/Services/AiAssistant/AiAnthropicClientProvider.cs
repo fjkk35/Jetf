@@ -3,7 +3,6 @@ using Dapper;
 using NLog;
 using Service.Data;
 using System;
-using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -93,10 +92,6 @@ namespace Service.Services.AiAssistant
 
         private static AnthropicClient CreateClient(string apiKey)
         {
-            // 網站的 httpRuntime 目標為 4.6.1，不一定預設啟用 TLS 1.2；Claude API 需要 TLS 1.2 以上。
-            // 只加入 TLS 1.2，不移除既有的通訊協定設定。
-            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-
             return new AnthropicClient
             {
                 ApiKey = apiKey,

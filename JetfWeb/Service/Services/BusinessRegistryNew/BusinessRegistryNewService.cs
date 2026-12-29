@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models;
 using System;
@@ -12,6 +13,8 @@ namespace Service.Services.BusinessRegistryNew
 {
     public class BusinessRegistryNewService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly CompanyRegistration _companyRegistration;
 
         public BusinessRegistryNewService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext, CompanyRegistration companyRegistration)
@@ -73,6 +76,7 @@ namespace Service.Services.BusinessRegistryNew
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "BusinessRegistryNewService.GetExecl 發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

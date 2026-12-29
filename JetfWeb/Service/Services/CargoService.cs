@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
@@ -20,6 +21,8 @@ namespace Service.Services
 {
     public partial class CargoService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly SqlConnection conn;
         private readonly GlobalService _globalService;
         private readonly JetfDbContext _jetfDb;
@@ -33,44 +36,6 @@ namespace Service.Services
             _jetfDb = jetfDb;
             _dataCenterDb = dataCenterDb;
             conn = connection ?? throw new ArgumentNullException(nameof(connection));
-        }
-
-        /// <summary>
-        /// 新增貨況查詢記錄
-        /// </summary>
-        /// <param name="model"></param>
-        /// <returns></returns>
-        public ResponseModel InsertLog_Cargo_Status(LogCargoStatusModel model)
-        {
-            ResponseModel resopnseModel = new ResponseModel();
-            resopnseModel.status = Status.success;
-
-            StringBuilder sb = new StringBuilder();
-            sb.Append("insert [jetf].[dbo].[LOG_CARGO_STATUS]([DLV_INV],[SEARCH_TIME],[REMARK],[USER_ID],[USER_IP]) ");
-            sb.Append("values(@DLV_INV,@SEARCH_TIME,@REMARK,@USER_ID,@USER_IP) ");
-            using (SqlCommand cmd = new SqlCommand(sb.ToString(), conn))
-            {
-                try
-                {
-                    conn.Open();
-                    cmd.Parameters.Add("@DLV_INV", SqlDbType.NVarChar).Value = model.Dlv_Inv;
-                    cmd.Parameters.Add("@SEARCH_TIME", SqlDbType.NVarChar).Value = model.Search_Time;
-                    cmd.Parameters.Add("@REMARK", SqlDbType.NVarChar).Value = model.Remark;
-                    cmd.Parameters.Add("@USER_ID", SqlDbType.NVarChar).Value = model.User_Id;
-                    cmd.Parameters.Add("@USER_IP", SqlDbType.NVarChar).Value = model.User_Ip;
-                    cmd.ExecuteNonQuery();
-                }
-                catch (Exception ex)
-                {
-                    resopnseModel.status = Status.error;
-                    resopnseModel.msg = ex.Message;
-                }
-                finally
-                {
-                    conn.Close();
-                }
-            }
-            return resopnseModel;
         }
 
         /// <summary>
@@ -113,6 +78,7 @@ namespace Service.Services
                     }
                     catch (Exception ex)
                     {
+                        Logger.Error(ex, "新增批量貨況查詢明細表時發生錯誤");
                         resopnseModel.status = Status.error;
                         resopnseModel.msg = ex.Message;
                         //取消寫入
@@ -150,6 +116,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得批量貨況查詢明細表時發生錯誤");
                 dataTableModel.status = Status.error;
                 dataTableModel.msg = ex.Message;
             }
@@ -246,6 +213,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依日期、客戶、處置類型與結案狀態查詢資料時發生錯誤");
                 result.status = Status.error;
                 result.msg = ex.Message;
             }
@@ -535,9 +503,9 @@ namespace Service.Services
                 if (sheet.GetRow(i) != null)
                 {
                     //分提單號
-                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToString().Trim();
+                    trackingno = sheet.GetRow(i).GetCell(0) == null ? "" : sheet.GetRow(i).GetCell(0).ToCellText().Trim();
                     //讀到表頭 下一行開始讀取資料
-                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToString().Trim() == "分提單號")
+                    if (sheet.GetRow(i).GetCell(0) != null && sheet.GetRow(i).GetCell(0).ToCellText().Trim() == "分提單號")
                     {
                         read = true;
                         continue;

@@ -1,4 +1,5 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using Service.EnumTax;
 using Service.Extensions;
@@ -8,8 +9,8 @@ using Service.Services.ShipmentInboundProcess.Domain;
 using System;
 using System.IO;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 using JETFTAX.Hubs;
 
@@ -20,8 +21,11 @@ namespace JETFTAX.Controllers
     /// </summary>
     public class ShipmentInboundProcessController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
+        private readonly MainHubNotifier _notifier;
         private readonly ShipmentInboundProcessService _shipmentInboundProcessService;
 
         /// <summary>
@@ -30,11 +34,14 @@ namespace JETFTAX.Controllers
         /// <param name="shipmentInboundProcessService">貨件回倉處理服務。</param>
         /// <param name="downloads">一次性下載服務。</param>
         /// <param name="storage">上傳檔案與範例檔案管理。</param>
+        /// <param name="notifier">通知其他使用者更新畫面。</param>
         public ShipmentInboundProcessController(
             ShipmentInboundProcessService shipmentInboundProcessService,
             FileDownloadService downloads,
-            FileStorageService storage)
+            FileStorageService storage,
+            MainHubNotifier notifier)
         {
+            _notifier = notifier;
             _downloads = downloads;
             _storage = storage;
             _shipmentInboundProcessService = shipmentInboundProcessService;
@@ -70,6 +77,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "依條件查詢貨件回倉處理資料時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -100,6 +108,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "匯出貨件回倉處理查詢結果為 Excel時發生錯誤");
                 return Json(new { fileGuid = "", fileName = "", msg = ex.Message });
             }
         }
@@ -179,7 +188,7 @@ namespace JETFTAX.Controllers
             {
                 _shipmentInboundProcessService.UpdateProcessType(request);
                 var row = _shipmentInboundProcessService.GetRowById(request.Id);
-                MainHubNotifier.BroadcastRowUpdated(row);
+                _notifier.BroadcastRowUpdated(row);
 
                 return Json(new ResponseModel
                 {
@@ -188,6 +197,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新指定貨件的處理方式並廣播最新資料時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = "error",
@@ -208,7 +218,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _shipmentInboundProcessService.BeginProcessEdit(id);
-                MainHubNotifier.BroadcastRowUpdated(result);
+                _notifier.BroadcastRowUpdated(result);
                 return Json(new ResponseModel
                 {
                     ReturnObject = result
@@ -216,6 +226,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "開始編輯指定貨件並建立處理鎖定時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -236,7 +247,7 @@ namespace JETFTAX.Controllers
             try
             {
                 var result = _shipmentInboundProcessService.ReleaseProcessEdit(id);
-                MainHubNotifier.BroadcastRowUpdated(result);
+                _notifier.BroadcastRowUpdated(result);
                 return Json(new ResponseModel
                 {
                     ReturnObject = result
@@ -244,6 +255,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "釋放指定貨件的處理鎖定時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -268,6 +280,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得指定貨件的處理明細時發生錯誤");
                 return Json(new
                 {
                     error = ex.Message
@@ -290,6 +303,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得貨物來源清單時發生錯誤");
                 return Json(new { error = ex.Message });
             }
         }
@@ -302,7 +316,7 @@ namespace JETFTAX.Controllers
         /// <returns>批次處理結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundProcess)]
-        public JsonResult BatchUpload(HttpPostedFileBase file)
+        public JsonResult BatchUpload(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -328,6 +342,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量上傳時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -352,6 +367,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新退件原因時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -374,7 +390,7 @@ namespace JETFTAX.Controllers
             {
                 _shipmentInboundProcessService.UpdateRemark(id, remark);
                 var row = _shipmentInboundProcessService.GetRowById(id);
-                MainHubNotifier.BroadcastRowUpdated(row);
+                _notifier.BroadcastRowUpdated(row);
 
                 return Json(new ResponseModel
                 {
@@ -383,6 +399,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新備註時發生錯誤");
                 return Json(new ResponseModel
                 {
                     status = Status.error,
@@ -399,7 +416,7 @@ namespace JETFTAX.Controllers
         /// <returns>批次處理結果。</returns>
         [HttpPost]
         [UserAuthorize(Authority.ShipmentInboundProcess)]
-        public JsonResult BatchUploadReturnReason(HttpPostedFileBase file)
+        public JsonResult BatchUploadReturnReason(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             try
@@ -425,6 +442,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "批量上傳退件原因 Excel 欄位：單號、退件原因時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

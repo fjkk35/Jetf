@@ -1,11 +1,11 @@
-﻿using Newtonsoft.Json;
+﻿using NLog;
+using Newtonsoft.Json;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Models.TpctContainer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading;
@@ -15,6 +15,8 @@ namespace Service.Services
 {
     public class TpctContainerService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// 查詢資料
         /// </summary>
@@ -139,7 +141,6 @@ namespace Service.Services
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                     client.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36");
                     //var formData = new FormUrlEncodedContent(parameters).ReadAsStringAsync().Result;
                     //var content = new StringContent(formData, Encoding.UTF8, "application/json;charset=UTF-8");
@@ -164,6 +165,7 @@ namespace Service.Services
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "主號時發生錯誤");
                 result.msg = ex.Message;
             }
 

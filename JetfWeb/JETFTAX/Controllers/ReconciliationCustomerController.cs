@@ -1,3 +1,4 @@
+using NLog;
 using Service.EnumTax;
 using Service.Models;
 using Service.Services;
@@ -5,7 +6,7 @@ using Service.Services.ReconciliationCustomer;
 using Service.Services.ReconciliationCustomer.Domain;
 using System;
 using System.Threading;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using static JETFTAX.Controllers.AccountController;
 
 namespace JETFTAX.Controllers
@@ -15,6 +16,8 @@ namespace JETFTAX.Controllers
     /// </summary>
     public sealed class ReconciliationCustomerController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
         private readonly ReconciliationCustomerService _service;
         private static readonly SemaphoreSlim ConfirmSemaphore =
@@ -57,6 +60,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "查詢客戶應收金額時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -76,6 +80,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得客戶及客戶群組選項時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
         }
@@ -105,6 +110,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "確認客戶銷帳時發生錯誤");
                 return Json(new ResponseModel(ex.Message));
             }
             finally

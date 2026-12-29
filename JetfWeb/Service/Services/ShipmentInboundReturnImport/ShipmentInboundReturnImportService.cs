@@ -1,3 +1,4 @@
+using NLog;
 using Service.EnumTax;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
@@ -14,6 +15,8 @@ namespace Service.Services.ShipmentInboundReturnImport
 {
     public class ShipmentInboundReturnImportService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly ICurrentUser _currentUser;
 
         public ShipmentInboundReturnImportService(
@@ -91,6 +94,7 @@ namespace Service.Services.ShipmentInboundReturnImport
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "ShipmentInboundReturnImportService.UploadShipmentInbound 發生錯誤");
                 return new ResponseModel($"上傳失敗：{ex.Message}");
             }
         }

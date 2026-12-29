@@ -32,6 +32,17 @@ namespace Service.Tests.Uploads
         }
 
         [Fact]
+        public void 公式算出的金額有小數誤差時仍視為整數()
+        {
+            var rows = Read(ReconciliationLogisticsCompany.Hct, "HctRemittance", Workbooks.Xlsx("工作表1",
+                new object[] { "出貨單號", "宅配單號", "收件人", "現金金額" },
+                new object[] { "T1", "D1", "甲", 1233.9999999999998 },
+                new object[] { "T2", "D2", "乙", 1233.5 }));
+
+            Assert.Equal(new int?[] { 1234, null }, rows.Select(row => row.ReceivedAmount));
+        }
+
+        [Fact]
         public void 新竹匯款格式略過頁尾彙總()
         {
             var rows = Read(ReconciliationLogisticsCompany.Hct, "HctRemittance", Workbooks.Xlsx("工作表1",

@@ -1,4 +1,5 @@
-﻿using Dapper;
+﻿using NLog;
+using Dapper;
 using NPOI.SS.UserModel;
 using NPOI.SS.Util;
 using NPOI.XSSF.UserModel;
@@ -16,6 +17,8 @@ namespace Service.Services.EtlErrorWork
 {
     public class EtlErrorWorkService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public EtlErrorWorkService(Service.Data.JetfDbContext jetfDbContext, Service.Data.DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
@@ -59,6 +62,7 @@ namespace Service.Services.EtlErrorWork
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得空快錯單統計報表資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -106,6 +110,7 @@ namespace Service.Services.EtlErrorWork
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得空快錯單統計報表傳輸筆數時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }
@@ -147,6 +152,7 @@ namespace Service.Services.EtlErrorWork
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "取得空快錯單明細資料時發生錯誤");
                 return new ResponseModel(ex.Message);
             }
         }

@@ -1,10 +1,11 @@
-﻿using Service.Files;
+﻿using NLog;
+using Service.Files;
 using JETFTAX.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Service.Services.InvoiceNew;
 using Service.Models;
 using Service.Services;
@@ -17,6 +18,8 @@ namespace JETFTAX.Controllers
 {
     public class InvoiceNewController : BaseController
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         private readonly FileDownloadService _downloads;
         private readonly FileStorageService _storage;
         private readonly ICurrentUser _currentUser;
@@ -51,7 +54,7 @@ namespace JETFTAX.Controllers
         /// <returns></returns>
         [HttpPost]
         [UserAuthorize(Authority.InvoiceProcessing)]
-        public JsonResult InvoiceWorkNew(HttpPostedFileBase file)
+        public JsonResult InvoiceWorkNew(IFormFile file)
         {
             ResponseModel resopnseModel = new ResponseModel();
             string handle = "";
@@ -104,6 +107,7 @@ namespace JETFTAX.Controllers
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "開立電子發票作業New上傳並匯出時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

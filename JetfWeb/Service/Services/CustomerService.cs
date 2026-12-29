@@ -1,4 +1,5 @@
-﻿using NPOI.SS.UserModel;
+﻿using NLog;
+using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
 using Service.Data;
 using Service.Extensions;
@@ -18,6 +19,8 @@ namespace Service.Services
 {
     public class CustomerService : _BaseService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// 建構式
         /// </summary>
@@ -531,6 +534,7 @@ ORDER BY COMPANY_NO";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "更新客戶資料時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }
@@ -583,6 +587,7 @@ ORDER BY COMPANY_NO";
             }
             catch (Exception ex)
             {
+                Logger.Error(ex, "新增客戶資料時發生錯誤");
                 resopnseModel.status = Status.error;
                 resopnseModel.msg = ex.Message;
             }

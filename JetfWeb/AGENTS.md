@@ -2,14 +2,31 @@
 
 ## 網站端
 
-目標是升級到 .NET 10，新程式避免使用只有 MVC 5 才有的寫法。
+網站使用 ASP.NET Core（.NET 10）。`Lib/` 另有 .NET Framework 專案使用，修改時要能同時編譯兩個版本。
 
 - Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。
 - Controller 只負責接收參數、檢查登入與上傳檔案、呼叫服務、回傳結果。產生 Excel／PDF、計算、業務規則與外部連線寫在該 Controller 對應的 Service（例如 `IncomeController` 對應 `IncomeService`）；內容較多時用 partial 分檔，例如 `IncomeService.Excel.cs`。
 - 需要其他服務時由建構式注入，不要用 `new` 建立。
+- 讀取 Excel 儲存格文字用 `GetCellData()` 或 `ToCellText()`，`double` 轉文字用 `ToNumberText()`，不要直接 `ToString()`；否則公式算出的 `1234` 會變成 `1233.9999999999998`。判斷日期用 `IsDateCell()`，不要用 `DateUtil.IsCellDateFormatted` 或 `DataFormatter`：NPOI 2.5.6 使用全站共用的暫存，多人同時處理 Excel 時會讀錯。
+- Action 參數不需要標示 `[FromBody]`，JSON、表單與網址參數都由 `JetfModelBinder` 轉換；上傳檔案使用 `IFormFile` 或 `IFormFile[]`。
+- 檢視中只有標籤的 `href`、`src`、`action` 可寫 `~/`，其他屬性（例如 `ng-href`）用 `@Url.Content("~/...")`。
+- 可由網址直接讀取的只有 `Scripts`、`Content`、`fonts`、`img`。範例檔放在 `Download`，用 `Download/DownloadExample?filePath=檔名` 下載。
+- 建置組態：Debug 為本機開發，Test 為測試站，Release 為正式站。三者分別以 `appsettings.Development.json`、`appsettings.Test.json`、`appsettings.Production.json` 覆寫 `appsettings.json`。
+- 是否執行排程只由設定檔的 `HangfireEnabled` 決定；正式站在 `appsettings.Production.json` 設為 `true`，本機與測試站保持 `false`，不要用 `#if` 判斷。不要在本機以 Release 組態執行網站，否則會執行正式排程。
 - Session 只存文字，不存物件。外部系統的登入狀態使用 `IExternalSessionStore`。
 - 新增或調整排程只改 `App_Start/HangfireJobs.cs`。
 - 前端網址用 `Router.action('Controller', 'Action')` 組成，不要寫死 `/Controller/Action`，網站放在子目錄時才不會失效。
+
+## 紀錄檔（LOG）
+
+- 每個 `catch` 沒有往外丟時，第一行寫 `Logger.Error(ex, "上傳海運稅金時發生錯誤");`，用中文說明正在做什麼；會往外丟的不寫，由最外層記錄，避免重複。`Logger` 為 `private static readonly Logger Logger = LogManager.GetCurrentClassLogger();`。
+  - 預期中的情況可以不寫，例如檢查未通過、登入逾時、檔案不存在、版本衝突；在 `catch` 內註解原因。
+  - 訊息不要放姓名、電話、地址、密碼或金鑰。
+- 除了原本的文字檔，操作、登入、排程、警告與錯誤也會寫成 `Log/日期/日期_System.jsonl`（每行一筆 JSON），供有 `AiAssistantLog` 權限的帳號透過 AI 助手查詢。所有 LOG 保留 30 天（`SystemLogOptions.KeepDays`），網站啟動時清除更早的資料夾。排程執行期間的錯誤寫在 `Log/日期/Error/日期_Job.log`，寫法相同，由 `NLog.config` 分檔。欄位見 `Service/Models/SystemLog/SystemLogEntry.cs`。
+- 參數名稱含 `password`、`token`、`secret`、`captcha` 等字，或為 `sign`、`AcctPw`、`UserPd` 時自動記成 `***`（`Service/Services/SystemLog/LogMasking.cs`）。名稱看不出來的密碼、驗證碼、金鑰，要加上 `[LogMask]`。
+- 新增查詢參數時，確定不是個資的（日期、客戶代號、單號、狀態）加入 `SystemLogParameters.PublicNames`，AI 才看得到內容；沒有加入的只會告訴 AI「有填寫」。
+
+- AI 助手查系統紀錄時，由 `Service/Services/SystemLog/SystemPageNames.cs` 依 `Scripts/_Layout.js` 的選單把路徑換成功能名稱。選單每個功能寫在同一行；新增不在選單、名稱看不出屬於哪個頁面，或由其他功能的頁面呼叫的 Action 時，補在 `SystemPageNames`。
 
 ## 測試
 
@@ -35,7 +52,7 @@
   - 修改後把文件中的「依 yyyy-MM-dd 的程式整理」改成當天日期。
 - 新增選單功能時：
   - 能歸到既有文件就寫進去；不能就新增一份，格式比照既有文件（`## 功能概要` 第一行是摘要，AI 助手用它挑文件，要寫出涵蓋的選單名稱）。
-  - 新檔案要 UTF-8 with BOM，並在 `JETFTAX/JETFTAX.csproj` 加上 `<Content Include="App_Data\AiKnowledge\檔名.md" />`，否則部署不會帶上。
+  - 新檔案要 UTF-8 with BOM。放在 `App_Data/AiKnowledge` 就會一起發行，不用修改 `JETFTAX.csproj`。
 - 每份知識文件的標題下方要有「AI權限」區塊，決定哪些帳號可以問這份文件、可以查哪些資料表。沒有區塊的文件不會開放給任何人：
   ```
   <!-- AI權限
