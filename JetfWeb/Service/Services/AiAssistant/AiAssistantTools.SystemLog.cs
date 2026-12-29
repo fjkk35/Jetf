@@ -149,7 +149,7 @@ namespace Service.Services.AiAssistant
                     _tables.Add(new AiResultTable { Columns = new List<string> { "時間", "帳號", "功能", "路徑", "查詢或送出的條件" }, Rows = fullRows });
                 }
 
-                builder.AppendLine($"標示「{SystemLogParameters.HiddenText}」的條件可能是個資，完整內容已直接以表格顯示給使用者，不要猜測。");
+                builder.AppendLine($"標示「{SystemLogParameters.HiddenText}」的條件是個資，完整內容已直接以表格顯示給使用者，不要猜測。");
             }
 
             return builder.ToString();

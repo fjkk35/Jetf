@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Service.EnumTax;
+using Service.Services.AiAssistant;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,10 +10,10 @@ using System.Text.Json.Nodes;
 
 namespace Service.Services.SystemLog
 {
-    /// <summary>整理畫面送出的參數：寫入時限制大小，提供給 AI 時只保留確定不是個資的欄位。</summary>
+    /// <summary>整理畫面送出的參數：寫入時限制大小，提供給 AI 時不含姓名、電話、地址與證號。</summary>
     public static class SystemLogParameters
     {
-        /// <summary>提供給 AI 時，代替不在允許清單的內容。</summary>
+        /// <summary>提供給 AI 時，代替個資的內容。</summary>
         public const string HiddenText = "（有填寫，內容不提供）";
 
         private const string CountKey = "筆數";
@@ -21,30 +23,17 @@ namespace Service.Services.SystemLog
         private const int MaxTotalLength = 4000;
 
         /// <summary>
-        /// 可以提供給 AI 的文字欄位：日期、客戶代號、單號、倉儲、狀態與種類。
-        /// 不在清單的文字只告訴 AI「有填寫」，因此新增欄位時不會誤送個資；確定不是個資才加入。
+        /// 內容是姓名、電話、地址、證號的參數。資料表也有的個資欄位（例如 Recipient、ImporterPhone）列在 AiPersonalData，這裡只補畫面參數才有的名稱。
         /// </summary>
-        private static readonly HashSet<string> PublicNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        private static readonly HashSet<string> PersonalNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "IdNo", "TelNo", "phoneOrId", "UserName" };
+
+        /// <summary>內容是不是個資，要看同一次操作的另一個參數：Values 列出屬於個資的選項。</summary>
+        private static readonly Dictionary<string, (string Name, string[] Values)> PersonalWhen = new Dictionary<string, (string Name, string[] Values)>(StringComparer.OrdinalIgnoreCase)
         {
-            // 日期
-            "sDate", "eDate", "Date", "StartDate", "EndDate", "DataDate", "DataDateStart", "DataDateEnd", "startTime", "endTime", "sTime", "eTime",
-            "InboundDateStart", "InboundDateEnd", "OutDateStart", "OutDateEnd", "OutboundDateStart", "OutboundDateEnd", "ShipDateStart", "ShipDateEnd",
-            "CreatedDateStart", "CreatedDateEnd", "CreatedTimeStart", "CreatedTimeEnd", "ProcessTimeStart", "ProcessTimeEnd",
-            "SignOutDateStart", "SignOutDateEnd", "MatchTimieStart", "MatchTimieEnd", "ImportDate", "selectedDate", "PickupTime", "upload_time", "timeBetween",
-
-            // 客戶、倉儲與派件公司
-            "CustCode", "CustCodes", "Cust_Code", "CustomerCode", "CustomerCodes", "SelectedCustCodes", "CustId", "CustIds", "custTypeId",
-            "CustType", "TransNo", "TransName", "StoreCode", "LocationCode", "NewLocationCode", "PortArea", "Platform",
-
-            // 單號
-            "TrackingNo", "TrackingNoList", "NewTrackingNo", "OutboundTrackingNo", "ReturnTrackingNo", "cargoNumber", "DlvInv", "dlv_inv", "DlvInvList",
-            "DeliveryNumbers", "MainNumber", "MainNumbers", "MainNumberList", "MawbNo", "HawbNo", "Mwb", "BlNo", "HwbNoList", "HwbqList",
-            "bagNumber", "BagNoList", "DeclNo", "OrderNo", "OrderNoList", "JetfSerial", "JetfSerialList",
-
-            // 狀態與種類
-            "source", "SourceType", "type", "dataType", "PdtDataType", "TranType", "taxType", "IncludeTax", "ProcessType", "process_type",
-            "WarehouseProcessType", "SearchType", "rdoSearchType", "Status", "HctSendStatus", "AuthorizeStatus", "IsSend", "QueryApiType",
-            "Supplier", "JobType", "DeclType", "NotificationFlag", "Category", "CategoryName", "StepName", "PartnerId", "Id", "Ids", "SeqNo"
+            // 貨況查詢V2：以手機查詢。
+            ["SearchValue"] = ("SearchType", new[] { "phone" }),
+            // 海快後段報關系統：修改申報人、統一編號、聯繫人資料。
+            ["newValue"] = ("field", new[] { nameof(SeaClearanceEditField.Importer), nameof(SeaClearanceEditField.Importer_Id), nameof(SeaClearanceEditField.ContactChangeData) })
         };
 
         /// <summary>轉成寫入紀錄檔的格式。清單只留前幾筆與總數，過長的文字截斷。</summary>
@@ -59,22 +48,22 @@ namespace Service.Services.SystemLog
                 : new JsonObject { ["欄位過多"] = string.Join("、", values.Keys) };
         }
 
-        /// <summary>轉成提供給 AI 的文字，代號附上畫面上的名稱；hidden 表示有內容沒有提供。</summary>
+        /// <summary>轉成提供給 AI 的文字，代號附上畫面上的名稱；hidden 表示有個資沒有提供。</summary>
         /// <param name="parameters">紀錄中的參數。</param>
         /// <param name="path">紀錄的路徑，同名欄位在不同功能的意思可能不同。</param>
-        /// <param name="hidden">是否有內容沒有提供。</param>
+        /// <param name="hidden">是否有個資沒有提供。</param>
         public static string DescribeForAi(JsonObject parameters, string path, out bool hidden)
         {
             var parts = new List<string>();
             var hasHidden = false;
-            foreach (var (name, value) in Leaves(parameters))
+            var leaves = Leaves(parameters).ToList();
+            foreach (var (name, value) in leaves)
             {
-                // 固定選項的值一定不是個資，不必列在允許清單。
                 if (SystemLogValueNames.Find(path, name, value.ToString()) is string text)
                 {
                     parts.Add($"{name}={value}（{text}）");
                 }
-                else if (IsPublic(name, value))
+                else if (!IsPersonal(name, value, leaves))
                 {
                     parts.Add($"{name}={value}");
                 }
@@ -97,19 +86,21 @@ namespace Service.Services.SystemLog
         public static IEnumerable<string> FindLookups(JsonObject parameters, string path)
             => Leaves(parameters).Select(item => SystemLogValueNames.FindLookup(path, item.Name)).Where(text => text != null);
 
-        private static bool IsPublic(string name, JsonValue value)
+        /// <summary>依名稱判斷參數的內容是否可能是個資。</summary>
+        public static bool IsPersonal(string name) => name != null && (PersonalNames.Contains(name) || PersonalWhen.ContainsKey(name) || AiPersonalData.IsPersonalColumn(name));
+
+        private static bool IsPersonal(string name, JsonValue value, List<(string Name, JsonValue Value)> leaves)
         {
-            switch (value.GetValueKind())
-            {
-                case JsonValueKind.True:
-                case JsonValueKind.False:
-                    return true;
-                case JsonValueKind.Number:
-                    // 八位以上的數字可能是電話或統編，仍依名稱判斷。
-                    return PublicNames.Contains(name) || value.ToString().Length < 8;
-                default:
-                    return PublicNames.Contains(name) || value.ToString() == LogMasking.Secret;
-            }
+            // 勾選欄位與已遮蔽的內容沒有個資。
+            if (!IsPersonal(name) || value.GetValueKind() is JsonValueKind.True or JsonValueKind.False || value.ToString() == LogMasking.Secret) return false;
+            if (!PersonalWhen.TryGetValue(name, out var condition)) return true;
+
+            // 數字是金額，例如入庫紀錄修改金額的 NewValue。
+            if (value.GetValueKind() == JsonValueKind.Number) return false;
+
+            // 找不到要對照的參數時無法判斷，當作個資。
+            var options = leaves.Where(item => string.Equals(item.Name, condition.Name, StringComparison.OrdinalIgnoreCase)).Select(item => item.Value.ToString()).ToList();
+            return options.Count == 0 || options.Any(option => condition.Values.Contains(option, StringComparer.OrdinalIgnoreCase));
         }
 
         /// <summary>展開成「欄位名稱、值」，巢狀物件與清單使用最內層的欄位名稱；空白的欄位略過。</summary>

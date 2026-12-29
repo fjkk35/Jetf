@@ -24,6 +24,9 @@ namespace JETFTAX.Tests
             "authorityGroupId", "AuthorityGroupIds", "CodFeeIds", "ContainerFeeIds", "PriceIds", "ServiceFeeIds", "ShipmentInboundLocationTransfer/Ids"
         };
 
+        /// <summary>名稱像個資，但內容不是姓名、電話、地址或證號的參數。</summary>
+        private static readonly string[] NotPersonal = Array.Empty<string>();
+
         /// <summary>新增列舉參數時，補在 SystemLogValueNames。</summary>
         [Fact]
         public void 列舉參數都有中文名稱()
@@ -68,6 +71,17 @@ namespace JETFTAX.Tests
             var documents = string.Join("\n", Directory.GetFiles(Path.Combine(TestSite.Root, "App_Data", "AiKnowledge"), "*.md").Select(File.ReadAllText));
 
             Assert.Empty(SystemLogValueNames.LookupTables.Where(table => !Regex.IsMatch(documents, $@"{Regex.Escape(table)}(?!\w)")));
+        }
+
+        /// <summary>姓名、電話、地址、證號的參數不可提供給 AI；名稱相似但不是個資的才加入 NotPersonal。</summary>
+        [Fact]
+        public void 個資參數都不提供給AI()
+        {
+            var missing = Parameters().Where(item => item.Type == typeof(string) && Regex.IsMatch(item.Name, "phone|tel|mobile|addr|importer|recipient|receiver|consignee|sender|contact|person|payer|idno|recid|certid|username|displayname", RegexOptions.IgnoreCase))
+                .Where(item => !SystemLogParameters.IsPersonal(item.Name) && !NotPersonal.Contains(item.Name, StringComparer.OrdinalIgnoreCase))
+                .Select(item => $"{item.Path} {item.Name}").Distinct().ToList();
+
+            Assert.Empty(missing);
         }
 
         private static bool IsExpected(string actual, Enum option) => actual != null && (option.ToDescription() == option.ToString() || actual == option.ToDescription());

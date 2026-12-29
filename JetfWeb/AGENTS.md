@@ -43,7 +43,7 @@
   - 訊息不要放姓名、電話、地址、密碼或金鑰。
 - 除了原本的文字檔，操作、登入、排程、警告與錯誤也會寫成 `Log/日期/日期_System.jsonl`（每行一筆 JSON），供有 `AiAssistantLog` 權限的帳號透過 AI 助手查詢。所有 LOG 保留 30 天（`SystemLogOptions.KeepDays`），網站啟動時清除更早的資料夾。排程執行期間的錯誤寫在 `Log/日期/Error/日期_Job.log`，寫法相同，由 `NLog.config` 分檔。欄位見 `Service/Models/SystemLog/SystemLogEntry.cs`。
 - 參數名稱含 `password`、`token`、`secret`、`captcha` 等字，或為 `sign`、`AcctPw`、`UserPd` 時自動記成 `***`（`Service/Services/SystemLog/LogMasking.cs`）。名稱看不出來的密碼、驗證碼、金鑰，要加上 `[LogMask]`。
-- 新增查詢參數時，確定不是個資的（日期、客戶代號、單號、狀態）加入 `SystemLogParameters.PublicNames`，AI 才看得到內容；沒有加入的只會告訴 AI「有填寫」。
+- AI 助手查系統紀錄時看得到畫面送出的條件，只有姓名、電話、地址、身分證號不提供，改以表格直接顯示給使用者。新增這類參數時，資料表也有的欄位名稱加入 `AiPersonalData`，只有畫面參數才有的加入 `SystemLogParameters.PersonalNames`；是不是個資要看另一個參數時（例如查詢類型選手機）加入 `PersonalWhen`。
 
 - AI 助手查系統紀錄時，由 `Service/Services/SystemLog/SystemLogValueNames.cs` 把參數中的代號換成畫面上的名稱。新增列舉、固定選項或資料庫選項的參數時補在這裡：固定選項寫中文名稱，資料庫選項寫資料表與名稱欄位（要是 AI 可以查詢的資料表）。
 - AI 助手查系統紀錄時，由 `Service/Services/SystemLog/SystemPageNames.cs` 依 `Scripts/_Layout.js` 的選單把路徑換成功能名稱。選單每個功能寫在同一行；新增不在選單、名稱看不出屬於哪個頁面，或由其他功能的頁面呼叫的 Action 時，補在 `SystemPageNames`。

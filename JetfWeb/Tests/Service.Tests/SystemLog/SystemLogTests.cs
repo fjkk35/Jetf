@@ -47,23 +47,53 @@ namespace Service.Tests.SystemLog
         public void 過長的訊息會截斷() => Assert.Equal("12345…", LogMasking.MaskText("1234567890", 5));
 
         [Fact]
-        public void 不在允許清單的參數不提供給AI()
+        public void 個資參數不提供給AI()
         {
             var parameters = SystemLogParameters.Build(new Dictionary<string, object>
             {
                 ["request"] = new Dictionary<string, object>
                 {
-                    ["StartDate"] = new DateTime(2026, 12, 1), ["CustCode"] = "CN00102", ["Recipient"] = "測試姓名", ["Remark"] = "", ["Empty"] = null,
+                    ["StartDate"] = new DateTime(2026, 12, 1), ["CustCode"] = "CN00102", ["Recipient"] = "測試姓名", ["Remark"] = "測試備註", ["Empty"] = null,
                     ["IsSend"] = true, ["Page"] = 2, ["Tel"] = 27000000L, ["Password"] = "***"
                 },
                 ["TrackingNoList"] = Enumerable.Range(1, 7).Select(number => (object)$"T{number}").ToList()
             });
 
-            Assert.Equal("StartDate=2026-12-01; CustCode=CN00102; Recipient=（有填寫，內容不提供）; IsSend=true; Page=2; Tel=（有填寫，內容不提供）; Password=***; TrackingNoList筆數=7; TrackingNoList=T1; TrackingNoList=T2; TrackingNoList=T3; TrackingNoList=T4; TrackingNoList=T5",
+            Assert.Equal("StartDate=2026-12-01; CustCode=CN00102; Recipient=（有填寫，內容不提供）; Remark=測試備註; IsSend=true; Page=2; Tel=（有填寫，內容不提供）; Password=***; TrackingNoList筆數=7; TrackingNoList=T1; TrackingNoList=T2; TrackingNoList=T3; TrackingNoList=T4; TrackingNoList=T5",
                 SystemLogParameters.DescribeForAi(parameters, "/Test/Index", out var hidden));
             Assert.True(hidden);
             Assert.Contains("Recipient=測試姓名", SystemLogParameters.Describe(parameters, "/Test/Index"));
             Assert.Equal(string.Empty, SystemLogParameters.DescribeForAi(null, null, out hidden));
+            Assert.False(hidden);
+        }
+
+        /// <summary>同一個參數，依查詢類型或修改的欄位決定是不是個資。</summary>
+        [Theory]
+        [InlineData("SearchType", "phone", "SearchValue", true)]
+        [InlineData("SearchType", "trackingNo", "SearchValue", false)]
+        [InlineData("Other", "trackingNo", "SearchValue", true)]
+        [InlineData("field", "Importer", "newValue", true)]
+        [InlineData("field", "Importer_Id", "newValue", true)]
+        [InlineData("field", "ContactChangeData", "newValue", true)]
+        [InlineData("field", "Remark", "newValue", false)]
+        [InlineData("source", "SeaMainNumber", "Data", false)]
+        [InlineData("source", "CargoManifest", "file", false)]
+        [InlineData("AuthorizeStatus", "1", "IdNo", true)]
+        [InlineData("AuthorizeStatus", "1", "UserName", true)]
+        public void 依其他參數判斷個資(string optionName, string option, string name, bool expected)
+        {
+            var parameters = SystemLogParameters.Build(new Dictionary<string, object> { [optionName] = option, [name] = "內容A" });
+
+            Assert.Equal(!expected, SystemLogParameters.DescribeForAi(parameters, "/Test/Index", out var hidden).Contains("內容A"));
+            Assert.Equal(expected, hidden);
+        }
+
+        [Fact]
+        public void 修改金額不是個資()
+        {
+            var parameters = SystemLogParameters.Build(new Dictionary<string, object> { ["FieldName"] = "Cod", ["NewValue"] = 1200 });
+
+            Assert.Equal("FieldName=Cod; NewValue=1200", SystemLogParameters.DescribeForAi(parameters, "/ShipmentInboundRecord/UpdateAmount", out var hidden));
             Assert.False(hidden);
         }
 
