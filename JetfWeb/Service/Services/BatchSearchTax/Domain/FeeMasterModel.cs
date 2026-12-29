@@ -111,5 +111,10 @@ namespace Service.Services.BatchSearchTax.Domain
         /// 客戶
         /// </summary>
         public string Customer { get; set; }
+
+        /// <summary>
+        /// 出倉日期（含時間）
+        /// </summary>
+        public DateTime? Out_DateTime { get; set; }
     }
 }

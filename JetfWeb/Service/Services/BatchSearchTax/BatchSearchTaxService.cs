@@ -89,7 +89,8 @@ namespace Service.Services.BatchSearchTax
                         Dlv_Com = item.DlvCom,
                         To_Dlv_Cod = ToDecimal(item.ToDlvCod),
                         Trans_Name = customerMaster?.TransName ?? item.DlvCom,
-                        Customer = customerMaster?.Customer
+                        Customer = customerMaster?.Customer,
+                        Out_DateTime = item.OutDateTime
                     };
                 }).ToList();
 
@@ -145,6 +146,7 @@ namespace Service.Services.BatchSearchTax
             ICellStyle headerStyle = NpoiStyle.CreateHeaderStyle(workbook);
             ICellStyle dataStyle = NpoiStyle.CreateDataStyle(workbook);
             ICellStyle numberStyle = NpoiStyle.CreateDataStyle(workbook, HorizontalAlignment.Right);
+            ICellStyle dateTimeStyle = NpoiStyle.CreateDateTimeStyle(workbook);
 
             // 建立標題列
             IRow headerRow = sheet.CreateRow(0);
@@ -152,7 +154,7 @@ namespace Service.Services.BatchSearchTax
             {
                 "物流貨號", "客戶", "清關袋號", "分提單號", "主號", "報單號碼", "稅單號碼",
                 "稅基", "稅金1", "稅金2", "報關費", "到付款", "手續費",
-                "跟派件收", "跟廠商收", "是否包稅", "派件公司", "物流代收貨款金額"
+                "跟派件收", "跟廠商收", "是否包稅", "派件公司", "物流代收貨款金額", "出倉日期"
             };
 
             NpoiCell.CreateHeaderCells(headerRow, headers, headerStyle);
@@ -188,6 +190,9 @@ namespace Service.Services.BatchSearchTax
 
                 // 數值欄位
                 NpoiCell.CreateDoubleCell(row, 17, (double?)item.To_Dlv_Cod, numberStyle);  // 物流代收貨款金額
+
+                // 日期時間欄位
+                NpoiCell.CreateDateTimeCell(row, 18, item.Out_DateTime, dateTimeStyle); // 出倉日期
             }
 
             // 自動調整欄寬
