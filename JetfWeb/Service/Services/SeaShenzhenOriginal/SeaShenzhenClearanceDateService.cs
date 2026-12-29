@@ -5,8 +5,7 @@ using Service.Extensions;
 using Service.Models;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 

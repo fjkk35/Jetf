@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using System;
 
 namespace JETFTAX.Infrastructure
@@ -45,8 +46,17 @@ namespace JETFTAX.Infrastructure
             }
         }
 
-        private static string Connection(string name) =>
-            EnvironmentValue(name) ?? NonBlank(_configuration?.GetConnectionString(name));
+        private static string Connection(string name)
+        {
+            var value = EnvironmentValue(name) ?? NonBlank(_configuration?.GetConnectionString(name));
+            if (value == null) return null;
+
+            // Microsoft.Data.SqlClient 預設要求加密並驗證憑證，內部 SQL Server 沒有受信任的憑證會連不上。
+            // 連線字串沒有寫 Encrypt 時維持原本不加密的行為；有寫時以設定為準。
+            var builder = new SqlConnectionStringBuilder(value);
+            if (!builder.ShouldSerialize("Encrypt")) builder.Encrypt = SqlConnectionEncryptOption.Optional;
+            return builder.ConnectionString;
+        }
 
         private static string Setting(string name) =>
             EnvironmentValue(name) ?? NonBlank(_configuration?[name]);

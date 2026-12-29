@@ -84,7 +84,7 @@ namespace Service.Tests.Reports
         [Fact]
         public void 掃貨上車簽收單依派件公司與每頁一百筆分頁()
         {
-            var content = new CCLWorkService(null, new System.Data.SqlClient.SqlConnection()).GetPdf(ReportSamples.Table("GetScanCargoDetailsPdf"), "2026/01/02");
+            var content = new CCLWorkService(null, new Microsoft.Data.SqlClient.SqlConnection()).GetPdf(ReportSamples.Table("GetScanCargoDetailsPdf"), "2026/01/02");
 
             using (var reader = new PdfReader(content))
             {

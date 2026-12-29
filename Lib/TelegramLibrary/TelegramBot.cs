@@ -8,7 +8,11 @@ using System.Text;
 using System.Threading.Tasks;
 using TelegramLibrary.Model;
 using Newtonsoft.Json;
+#if NETFRAMEWORK
 using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
 using System.Data;
 using System.Net;
 using System.Net.Sockets;

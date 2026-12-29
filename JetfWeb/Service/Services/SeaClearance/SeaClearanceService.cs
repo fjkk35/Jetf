@@ -21,8 +21,8 @@ using Service.Services.SeaClearanceDetailEditHistory;
 using Service.Services.ShipmentInboundProcess.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Runtime.Caching;
@@ -785,6 +785,8 @@ namespace Service.Services.SeaClearance
                     return new List<SeaClearanceDetailQueryModel>();
                 }
 
+                // 先存成變數以參數傳入；直接寫在查詢中會變成日期文字，無法轉換成 datetime。
+                var emptyDateTime = DateTime.MinValue;
                 var list = detailQuery
                     .OrderBy(x => x.Id)
                     .Select(x => new SeaClearanceDetailQueryModel
@@ -798,7 +800,7 @@ namespace Service.Services.SeaClearance
                         ImportDate = x.ImportDate,
                         DeclNo = x.DeclNo,
                         ProDateTime = x.ProDateTime,
-                        CrtDateTime = x.CrtDateTime ?? DateTime.MinValue,
+                        CrtDateTime = x.CrtDateTime ?? emptyDateTime,
                         IsSeaOrderOriginal = x.IsSeaOrderOriginal ?? false,
                         Tax = x.Tax,
                         CustomsBrokerId = x.CustomsBrokerId,
@@ -865,8 +867,10 @@ namespace Service.Services.SeaClearance
                 var feeMap = JetfDb.SeaClearanceFees
                     .AsNoTracking()
                     .Where(x => feeCustCodes.Contains(x.CustCode))
-                    .GroupBy(x => x.CustCode)
-                    .ToDictionary(g => g.Key, g => g.FirstOrDefault());
+                    // 取回後才分組，原因與 _BaseService.GetAirCustomerNames 相同。
+                    .AsEnumerable()
+                    .GroupBy(x => x.CustCode, DatabaseTextComparer.Instance)
+                    .ToDictionary(g => g.Key, g => g.FirstOrDefault(), DatabaseTextComparer.Instance);
 
                 var originalsByDetailId = originalRows
                     .Select(x =>

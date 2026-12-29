@@ -10,7 +10,7 @@ using Service.Services.CptTradeVan;
 using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;

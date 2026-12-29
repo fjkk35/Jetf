@@ -6,7 +6,7 @@ using Service.Services.ShipmentInboundExceptionRecord.Domain;
 using Service.Services.ShipmentInboundProcess.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;

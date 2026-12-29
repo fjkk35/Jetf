@@ -6,8 +6,8 @@ using Service.Services.BatchSearchCargo2.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 
 namespace Service.Services.BatchSearchCargo2
@@ -51,13 +51,13 @@ namespace Service.Services.BatchSearchCargo2
 
         private void SaveBatchTrackingNos(IReadOnlyCollection<string> trackingNos, DateTime uploadTime, string userId)
         {
-            var originalAutoDetectChanges = JetfDb.Configuration.AutoDetectChangesEnabled;
+            var originalAutoDetectChanges = JetfDb.ChangeTracker.AutoDetectChangesEnabled;
 
             using (var transaction = JetfDb.Database.BeginTransaction())
             {
                 try
                 {
-                    JetfDb.Configuration.AutoDetectChangesEnabled = false;
+                    JetfDb.ChangeTracker.AutoDetectChangesEnabled = false;
                     JetfDb.BatchSearchCargo2s.AddRange(trackingNos.Select(trackingNo => new BatchSearchCargo2Entity
                     {
                         TrackingNo = trackingNo,
@@ -74,7 +74,7 @@ namespace Service.Services.BatchSearchCargo2
                 }
                 finally
                 {
-                    JetfDb.Configuration.AutoDetectChangesEnabled = originalAutoDetectChanges;
+                    JetfDb.ChangeTracker.AutoDetectChangesEnabled = originalAutoDetectChanges;
                 }
             }
         }

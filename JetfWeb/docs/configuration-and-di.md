@@ -15,6 +15,8 @@
 
 `DataCenterDbContext` 固定沿用 `DefaultConnection` 的伺服器、驗證方式及其他連線選項，僅將 `Initial Catalog` 改為 `DATA_CENTER`。既有跨資料庫 SQL 使用 `[jetf].[dbo]` 和 `[DATA_CENTER].[dbo]` 等完整名稱，更換主連線時請確認該連線能存取這兩個資料庫。
 
+連線字串沒有寫 `Encrypt` 時不加密，由 `JetfSettings` 補上；`Microsoft.Data.SqlClient` 預設要求加密並驗證憑證，內部 SQL Server 沒有受信任的憑證會連不上。要加密時在連線字串寫 `Encrypt=True`，並安裝憑證或加上 `TrustServerCertificate=True`。
+
 ## 建置組態與部署
 
 | 組態 | 用途 | 排程 | 設定檔 |
@@ -45,7 +47,7 @@
 
 ## 連線生命週期
 
-每次 HTTP 要求或背景工作都有獨立作用域。同一作用域共用各自的 JetfDbContext 與 DataCenterDbContext（位於 `Lib/JetfData.EF6`），交由容器釋放。注入服務的 `SqlConnection` 每次解析都會建立新物件，由容器釋放。
+每次 HTTP 要求或背景工作都有獨立作用域。同一作用域共用各自的 JetfDbContext 與 DataCenterDbContext（位於 `Lib/JetfData.EFCore`，由 `ServiceRegistration.AddDatabase` 註冊），交由容器釋放。注入服務的 `SqlConnection` 每次解析都會建立新物件，由容器釋放。
 
 `_BaseService` 的 `conn` 在第一次使用時建立，僅供該服務使用。並行操作或獨立交易請透過 `CreateConnection()` 建立另一條連線，並用 `using` 在操作完成後釋放。不要將連線或 DbContext 存入靜態欄位。
 

@@ -31,11 +31,6 @@ namespace JETFTAX
 
         private static void RegisterDatabase(ContainerBuilder builder)
         {
-            builder.RegisterInstance(new JetfConnectionFactory(JetfSettings.DefaultConnection));
-
-            builder.RegisterType<JetfDbContext>().InstancePerLifetimeScope();
-            builder.RegisterType<DataCenterDbContext>().InstancePerLifetimeScope();
-
             // 直接使用 ADO.NET 或 Dapper 的服務各自持有連線，避免不同交易互相影響。
             builder.Register(scope => scope.Resolve<JetfConnectionFactory>().CreateConnection())
                    .InstancePerDependency();
@@ -50,6 +45,9 @@ namespace JETFTAX
                 Path.Combine(root, "Excel")));
             builder.RegisterInstance(new DownloadFileStore(Path.Combine(root, "ExportTemp")));
         }
+
+        /// <summary>註冊 jetf、DATA_CENTER 的連線設定與 DbContext，每次網站要求或排程執行各有一份 DbContext。</summary>
+        public static void AddDatabase(IServiceCollection services) => services.AddJetfData(JetfSettings.DefaultConnection);
 
         /// <summary>註冊呼叫外部網站使用的 HTTP 連線。</summary>
         public static void AddHttpClients(IServiceCollection services)

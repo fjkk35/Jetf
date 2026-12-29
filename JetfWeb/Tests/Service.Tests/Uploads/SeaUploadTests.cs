@@ -46,6 +46,23 @@ namespace Service.Tests.Uploads
             Assert.Equal((2, "S1", new DateTime(2026, 1, 2), 1200, 2, 3m, 1.5m), (row.RowNo, row.JetfSerial, row.TransTime, row.Cc, row.Quantity, row.Volume, row.Gw));
         }
 
+        [Theory]
+        [InlineData("1.239", "1.23")]
+        [InlineData("1.235", "1.23")]
+        [InlineData("2.999", "2.99")]
+        [InlineData("1.5", "1.5")]
+        [InlineData("1,000.129", "1000.12")]
+        public void 新遞託運資料的材積與重量保留兩位小數且不進位(string text, string expected)
+        {
+            var values = Shenzhen("S1");
+            values["材積"] = text;
+            values["重量"] = text;
+
+            var row = Assert.Single(ReadShenzhen(values));
+
+            Assert.Equal((decimal.Parse(expected), decimal.Parse(expected)), (row.Volume, row.Gw));
+        }
+
         [Fact]
         public void 新遞託運資料正確時轉換稅金支付方式與報關行()
         {

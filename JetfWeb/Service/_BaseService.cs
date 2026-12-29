@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using NLog;
 using Service.Data;
+using Service.Extensions;
 
 namespace Service
 {
@@ -27,7 +28,7 @@ namespace Service
         protected SqlConnection CreateConnection()
         {
             if (_disposed) throw new ObjectDisposedException(GetType().Name);
-            return _jetfDbContext.Connections.CreateConnection();
+            return new SqlConnection(_jetfDbContext.Database.GetConnectionString());
         }
 
         /// <summary>
@@ -66,8 +67,11 @@ namespace Service
             return DataCenterDb.SysCusts
                 .AsNoTracking()
                 .Where(x => x.CustType == "AIR" && !string.IsNullOrEmpty(x.OldCode) && codes.Contains(x.OldCode))
-                .GroupBy(x => x.OldCode)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.CustName).FirstOrDefault() ?? string.Empty);
+                // EF Core 不會像 EF6 在資料庫內分組，因此取回後以相同規則分組，避免只有大小寫不同的代碼重複出現。
+                .Select(x => new { x.OldCode, x.CustName })
+                .AsEnumerable()
+                .GroupBy(x => x.OldCode, DatabaseTextComparer.Instance)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.CustName).FirstOrDefault() ?? string.Empty, DatabaseTextComparer.Instance);
         }
 
         protected Dictionary<string, string> GetSeaCustomerNames(IEnumerable<string> custCodes)
@@ -86,8 +90,10 @@ namespace Service
             return DataCenterDb.SysCusts
                 .AsNoTracking()
                 .Where(x => x.CustType == "SEA" && codes.Contains(x.CustCode))
-                .GroupBy(x => x.CustCode)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.CustName).FirstOrDefault() ?? string.Empty);
+                .Select(x => new { x.CustCode, x.CustName })
+                .AsEnumerable()
+                .GroupBy(x => x.CustCode, DatabaseTextComparer.Instance)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.CustName).FirstOrDefault() ?? string.Empty, DatabaseTextComparer.Instance);
         }
 
         /// <summary>
@@ -99,8 +105,10 @@ namespace Service
             return JetfDb.CustomerMasters
                 .AsNoTracking()
                 .Where(x => x.TranType == "空運" && !string.IsNullOrEmpty(x.TransNo))
-                .GroupBy(x => x.TransNo)
-                .ToDictionary(g => g.Key, g => g.Select(x => x.TransName).FirstOrDefault() ?? string.Empty);
+                .Select(x => new { x.TransNo, x.TransName })
+                .AsEnumerable()
+                .GroupBy(x => x.TransNo, DatabaseTextComparer.Instance)
+                .ToDictionary(g => g.Key, g => g.Select(x => x.TransName).FirstOrDefault() ?? string.Empty, DatabaseTextComparer.Instance);
         }
 
         public void Dispose()

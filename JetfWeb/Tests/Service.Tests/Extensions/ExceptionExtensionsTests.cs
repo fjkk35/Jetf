@@ -1,7 +1,7 @@
-﻿using Service.Extensions;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Service.Extensions;
 using System;
-using System.Data.Entity.Core;
-using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
 using Xunit;
@@ -11,7 +11,7 @@ namespace Service.Tests.Extensions
     /// <summary>顯示給使用者的錯誤訊息。</summary>
     public sealed class ExceptionExtensionsTests
     {
-        private const string WrapperMessage = "An error occurred while executing the command definition. See the inner exception for details.";
+        private const string WrapperMessage = "An error occurred while saving the entity changes. See the inner exception for details.";
 
         [Fact]
         public void 資料庫逾時顯示固定訊息()
@@ -19,7 +19,7 @@ namespace Service.Tests.Extensions
             var timeout = CreateSqlException(-2, "Timeout expired.");
 
             Assert.Equal("資料庫忙碌，請稍後再試", timeout.GetUserMessage());
-            Assert.Equal("資料庫忙碌，請稍後再試", new EntityCommandExecutionException(WrapperMessage, timeout).GetUserMessage());
+            Assert.Equal("資料庫忙碌，請稍後再試", new DbUpdateException(WrapperMessage, timeout).GetUserMessage());
         }
 
         [Fact]
@@ -27,7 +27,7 @@ namespace Service.Tests.Extensions
         {
             var error = CreateSqlException(208, "Invalid object name 'x'.");
 
-            Assert.Equal("Invalid object name 'x'.", new EntityCommandExecutionException(WrapperMessage, error).GetUserMessage());
+            Assert.Equal("Invalid object name 'x'.", new DbUpdateException(WrapperMessage, error).GetUserMessage());
         }
 
         [Fact]

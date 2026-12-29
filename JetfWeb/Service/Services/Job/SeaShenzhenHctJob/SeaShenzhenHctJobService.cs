@@ -1,8 +1,7 @@
 ﻿using Service.Data;
 using Service.Services.SeaShenzhenOriginal;
 using System;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 

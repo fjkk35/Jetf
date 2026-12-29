@@ -1,4 +1,5 @@
-﻿using Service.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using Service.EnumTax;
 using Service.Extensions;
 using System;

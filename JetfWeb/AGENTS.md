@@ -11,11 +11,16 @@
 | 專案 | 內容 |
 | --- | --- |
 | `JetfCommon` | 與資料庫無關的共用列舉、擴充方法、商業規則（例如 `ShipmentInboundFeePolicy`） |
-| `JetfData` | jetf 與 DATA_CENTER 的資料表類別。只用 `DataAnnotations`，不可引用 EF6 或 EF Core |
-| `JetfData.EF6` | EF6 的 `JetfDbContext`、`DataCenterDbContext`，由 JetfWeb 使用 |
-| `JetfData.EFCore` | EF Core 的 `JetfDbContext`、`DataCenterDbContext`，由 TaxPortalApi 使用，以 `AddJetfData` 註冊 |
+| `JetfData.EFCore` | jetf 與 DATA_CENTER 的資料表類別（`Jetf`、`DataCenter` 資料夾），以及 EF Core 的 `JetfDbContext`、`DataCenterDbContext` 與 `JetfConnectionFactory`，兩個網站都以 `AddJetfData` 註冊 |
 
-- 新增或修改資料表欄位只改 `JetfData`。新增資料表時，在要使用的 DbContext 加上 `DbSet`；`JetfData.EFCore` 的複合主鍵另外在 `OnModelCreating` 以 `HasKey` 設定。
+- 新增或修改資料表欄位只改 `JetfData.EFCore` 的資料表類別。新增資料表時，在 DbContext 加上 `DbSet`；複合主鍵另外在 `OnModelCreating` 以 `HasKey` 設定。
+- 主鍵欄位在資料庫中不可有 NULL，EF Core 讀到時會讓整個查詢失敗。只供批次寫入與查詢、沒有主鍵的資料表使用 `HasNoKey()`，例如 `SeaTaxUploadEntity`。
+- 只有 TaxPortalApi 需要的對應寫在 `TaxPortalJetfDbContext`，例如更新貨件時檢查出庫日期。
+- 資料庫連線一律使用 `Microsoft.Data.SqlClient`，不要使用 `System.Data.SqlClient`。
+- EF Core 查詢以 `GroupBy` 分組後直接 `ToDictionary` 時，先用 `AsEnumerable()` 取回，再以 `DatabaseTextComparer.Instance` 分組。直接分組時，只有大小寫或尾端空白不同的代碼可能重複出現而發生例外。
+- EF Core 查詢條件或 `??` 不要直接寫 `DateTime.MinValue`、`new DateTime(...)`，先存成區域變數。直接寫會變成日期文字，遇到 `datetime` 欄位會轉換失敗。
+- 不支援延遲載入，用到關聯資料時要先 `Include`。
+- `join` 的兩邊都是 NULL 時不會配對，與 EF6 不同。
 - 兩個網站都會用到的列舉與規則放在 `JetfCommon`，不要各寫一份；只有 JetfWeb 使用的留在 `Service`。
 
 - Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。

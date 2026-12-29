@@ -7,7 +7,7 @@ using Service.Models;
 using Service.Models.SeaCustomerShippingDetails;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;

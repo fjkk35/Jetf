@@ -17,12 +17,8 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Net.Http" />
   </ItemGroup>
-  <!-- .NET Framework 使用內建的 System.Data，.NET 10 改用同名套件。 -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <!-- System.Data.SqlClient 仍可使用，只提示已有後續套件。 -->
-    <NoWarn>$(NoWarn);CS0618</NoWarn>
-  </PropertyGroup>
+  <!-- .NET Framework 使用內建的 System.Data.SqlClient，.NET 10 使用和 EF Core 相同版本的 Microsoft.Data.SqlClient。 -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
   </ItemGroup>
 </Project>

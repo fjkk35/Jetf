@@ -6,7 +6,7 @@ using Service.Models.SeaClearance;
 using Service.Services.SeaClearanceDetailEditHistory;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 
 namespace Service.Services.SeaClearance

@@ -3,7 +3,7 @@ using Service.Services.CustomerFreightPrice.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
 namespace Service.Services.CustomerFreightPrice

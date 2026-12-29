@@ -585,7 +585,7 @@ namespace Service.Services.AbnormalState
         /// </summary>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private int GetNextAbnormalStateSort(System.Data.SqlClient.SqlTransaction transaction)
+        private int GetNextAbnormalStateSort(Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var sql = @"
                 SELECT ISNULL(MAX(Sort), 0) + 1 
@@ -601,7 +601,7 @@ namespace Service.Services.AbnormalState
         /// <param name="abnormalStateId"></param>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private int GetNextAbnormalStateDetailSort(int abnormalStateId, System.Data.SqlClient.SqlTransaction transaction)
+        private int GetNextAbnormalStateDetailSort(int abnormalStateId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var sql = @"
                 SELECT ISNULL(MAX(Sort), 0) + 1 
@@ -619,7 +619,7 @@ namespace Service.Services.AbnormalState
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsAbnormalStateNameExists(string abnormalStateName, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsAbnormalStateNameExists(string abnormalStateName, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 
@@ -648,7 +648,7 @@ namespace Service.Services.AbnormalState
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsAbnormalStateDetailNameExists(int abnormalStateId, string abnormalStateDetailName, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsAbnormalStateDetailNameExists(int abnormalStateId, string abnormalStateDetailName, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 
@@ -676,7 +676,7 @@ namespace Service.Services.AbnormalState
         /// <param name="abnormalStateId">異常狀態ID</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsAbnormalStateExists(int abnormalStateId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsAbnormalStateExists(int abnormalStateId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Service;
@@ -64,6 +65,28 @@ namespace JETFTAX.Tests
             finally
             {
                 Environment.SetEnvironmentVariable("JETF_HangfireEnabled", "false");
+            }
+        }
+
+        /// <summary>內部 SQL Server 沒有受信任的憑證，預設加密會連不上。</summary>
+        [Theory]
+        [InlineData("", "Optional")]
+        [InlineData(";Encrypt=False", "Optional")]
+        [InlineData(";Encrypt=True;TrustServerCertificate=True", "Mandatory")]
+        public void 連線字串沒有指定時不加密(string option, string expected)
+        {
+            _ = TestSite.Services; // 先完成網站啟動，避免啟動時讀到這裡暫時改變的設定。
+            Environment.SetEnvironmentVariable("JETF_AiReadOnlyConnection", $"Server=unit-test.invalid;Database=jetf{option}");
+            try
+            {
+                var connection = new SqlConnectionStringBuilder(JetfSettings.AiReadOnlyConnection);
+
+                Assert.Equal(expected == "Optional" ? SqlConnectionEncryptOption.Optional : SqlConnectionEncryptOption.Mandatory, connection.Encrypt);
+                Assert.Equal("unit-test.invalid", connection.DataSource);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("JETF_AiReadOnlyConnection", null);
             }
         }
 

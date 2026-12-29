@@ -7,7 +7,7 @@ using Service.Services.SeaTaxUpload;
 using Service.Services.TaxTransferGuard;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 
@@ -114,8 +114,8 @@ namespace Service.Services.DownloadEtlNew
         /// </summary>
         private void ConfigureCommandTimeout()
         {
-            JetfDb.Database.CommandTimeout = CommandTimeoutSeconds;
-            DataCenterDb.Database.CommandTimeout = CommandTimeoutSeconds;
+            JetfDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
+            DataCenterDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
         }
 
         /// <summary>
@@ -134,8 +134,8 @@ namespace Service.Services.DownloadEtlNew
 
             try
             {
-                JetfDb.Database.CommandTimeout = CommandTimeoutSeconds;
-                DataCenterDb.Database.CommandTimeout = CommandTimeoutSeconds;
+                JetfDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
+                DataCenterDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
                 if (!TryBuildDateRange(date, timeBetween, sTime, eTime, out var startDate, out var endDate, out _, out var errorMessage))
                 {
                     result.status = Status.error;
@@ -245,7 +245,7 @@ namespace Service.Services.DownloadEtlNew
             var response = new ResponseModel();
 
             // 沿用既有 stored procedure，但直接用 EF 的 typed query 取回結果，不再透過 DataTable。
-            var queryResult = JetfDb.Database.SqlQuery<StoredProcedureStatusRow>("EXEC [jetf].[dbo].[USP_Update_CainiaoTaxEdit]").FirstOrDefault();
+            var queryResult = JetfDb.Database.SqlQueryRaw<StoredProcedureStatusRow>("EXEC [jetf].[dbo].[USP_Update_CainiaoTaxEdit]").AsEnumerable().FirstOrDefault();
             if (queryResult == null)
             {
                 response.status = Status.error;

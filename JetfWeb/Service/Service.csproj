@@ -6,7 +6,7 @@
     <ProjectGuid>{6FD04CA2-9661-4544-9BFE-BF2DC6720C80}</ProjectGuid>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <SatelliteResourceLanguages>zh-Hant</SatelliteResourceLanguages>
-    <!-- CS0618：System.Data.SqlClient 仍可使用，只提示已有後續套件。CA1416：只在 Windows 主機執行。
+    <!-- CS0618：NPOI、NLog 的舊寫法仍可使用。CA1416：只在 Windows 主機執行。
          NU1701：iTextSharp、ChineseConverter 只有 .NET Framework 版本，已確認可在 .NET 10 使用。 -->
     <NoWarn>$(NoWarn);CS0618;CA1416;NU1701</NoWarn>
   </PropertyGroup>
@@ -22,7 +22,6 @@
     <PackageReference Include="Anthropic" Version="13.23.0" />
     <PackageReference Include="ChineseConverter" Version="1.0.0" />
     <PackageReference Include="Dapper" Version="2.1.35" />
-    <PackageReference Include="EntityFramework" Version="6.5.2" />
     <PackageReference Include="FluentFTP" Version="52.0.0" />
     <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
     <!-- 沿用現有版本；相依的 BouncyCastle 1.8.9 由內容相同的 Portable.BouncyCastle 提供。 -->
@@ -38,7 +37,6 @@
     <PackageReference Include="SkiaSharp" Version="3.119.2" />
     <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.2" />
     <PackageReference Include="SSH.NET" Version="2024.0.0" />
-    <PackageReference Include="System.Data.SqlClient" Version="4.9.0" />
     <!-- NPOI 相依的 4.5.0 有已知弱點，指定較新的版本。 -->
     <PackageReference Include="System.Drawing.Common" Version="10.0.0" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.1.2" />
@@ -47,7 +45,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Lib\CompanyRegistrationLibrary\CompanyRegistrationLibrary.csproj" />
-    <ProjectReference Include="..\..\Lib\JetfData.EF6\JetfData.EF6.csproj" />
+    <ProjectReference Include="..\..\Lib\JetfData.EFCore\JetfData.EFCore.csproj" />
     <ProjectReference Include="..\..\Lib\TelegramLibrary\TelegramLibrary.csproj" />
   </ItemGroup>
 </Project>

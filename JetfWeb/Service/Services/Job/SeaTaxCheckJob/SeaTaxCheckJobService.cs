@@ -2,7 +2,7 @@ using Service.Data;
 using Service.EnumTax;
 using Service.Extensions;
 using System;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 using System.Net;

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Service.Tests.AiAssistant
 {
-    /// <summary>AI 助手從 JetfData.xml 讀取資料表類別的註解；資料表類別或 XML 檔搬移後讀不到時，會在此失敗。</summary>
+    /// <summary>AI 助手從 JetfData.EFCore.xml 讀取資料表類別的註解；資料表類別或 XML 檔搬移後讀不到時，會在此失敗。</summary>
     public sealed class AiEntityDocumentationTests
     {
         [Theory]

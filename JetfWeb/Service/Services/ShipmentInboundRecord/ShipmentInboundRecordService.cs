@@ -10,7 +10,7 @@ using Service.Services.ShipmentInboundProcess.Domain;
 using Service.Services.ShipmentInboundRecord.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 
@@ -102,57 +102,44 @@ namespace Service.Services.ShipmentInboundRecord
                 FillCustomerAndTransNames(new List<ShipmentInboundRecordModel> { data });
                 FillCargoSignReceiptFlags(new List<ShipmentInboundRecordModel> { data });
 
-                var lazyLoadingEnabled = JetfDb.Configuration.LazyLoadingEnabled;
-                var proxyCreationEnabled = JetfDb.Configuration.ProxyCreationEnabled;
+                var exceptions = JetfDb.ShipmentInboundExceptions
+                    .Include(x => x.ExceptionReason)
+                    .Where(x => x.ShipmentInboundId == id)
+                    .OrderByDescending(x => x.CreatedTime)
+                    .ThenByDescending(x => x.Id)
+                    .ToList();
 
-                try
+                var latestExceptionTime = exceptions
+                    .Select(x => (DateTime?)x.CreatedTime)
+                    .FirstOrDefault();
+
+                var latestExceptions = exceptions;
+                if (latestExceptionTime.HasValue)
                 {
-                    JetfDb.Configuration.LazyLoadingEnabled = true;
-                    JetfDb.Configuration.ProxyCreationEnabled = true;
-
-                    var exceptions = JetfDb.ShipmentInboundExceptions
-                        .Where(x => x.ShipmentInboundId == id)
-                        .OrderByDescending(x => x.CreatedTime)
-                        .ThenByDescending(x => x.Id)
-                        .ToList();
-
-                    var latestExceptionTime = exceptions
-                        .Select(x => (DateTime?)x.CreatedTime)
-                        .FirstOrDefault();
-
-                    var latestExceptions = exceptions;
-                    if (latestExceptionTime.HasValue)
-                    {
-                        latestExceptions = exceptions
-                            .Where(x => x.CreatedTime == latestExceptionTime.Value)
-                            .ToList();
-                    }
-                    else
-                    {
-                        latestExceptions = exceptions.Take(0).ToList();
-                    }
-
-                    data.ExceptionReason = latestExceptions
-                        .Select(x => x.ExceptionReason == null ? null : x.ExceptionReason.Reason)
-                        .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
-                    data.ExceptionFilePaths = exceptions
-                        .Select(x => x.FilePath)
-                        .Where(x => !string.IsNullOrWhiteSpace(x))
-                        .ToList();
-                    data.ExceptionImages = exceptions
-                        .Where(x => !string.IsNullOrWhiteSpace(x.FilePath))
-                        .Select(x => new ShipmentInboundExceptionImageModel
-                        {
-                            FilePath = x.FilePath,
-                            CreatedTime = x.CreatedTime
-                        })
+                    latestExceptions = exceptions
+                        .Where(x => x.CreatedTime == latestExceptionTime.Value)
                         .ToList();
                 }
-                finally
+                else
                 {
-                    JetfDb.Configuration.LazyLoadingEnabled = lazyLoadingEnabled;
-                    JetfDb.Configuration.ProxyCreationEnabled = proxyCreationEnabled;
+                    latestExceptions = exceptions.Take(0).ToList();
                 }
+
+                data.ExceptionReason = latestExceptions
+                    .Select(x => x.ExceptionReason == null ? null : x.ExceptionReason.Reason)
+                    .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x));
+                data.ExceptionFilePaths = exceptions
+                    .Select(x => x.FilePath)
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .ToList();
+                data.ExceptionImages = exceptions
+                    .Where(x => !string.IsNullOrWhiteSpace(x.FilePath))
+                    .Select(x => new ShipmentInboundExceptionImageModel
+                    {
+                        FilePath = x.FilePath,
+                        CreatedTime = x.CreatedTime
+                    })
+                    .ToList();
 
                 return data;
             }

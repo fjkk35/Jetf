@@ -15,7 +15,7 @@ namespace Service.Data
         public int Id { get; set; }
 
         /// <summary>
-        /// 物流貨號，對應託運原檔的託運單號。資料表中不可重複；EF6 的導航屬性只能關聯到主鍵，因此以此欄位作為實體主鍵。
+        /// 物流貨號，對應託運原檔的託運單號。資料表中不可重複；導航屬性只能關聯到主鍵，因此以此欄位作為實體主鍵。
         /// </summary>
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.None)]

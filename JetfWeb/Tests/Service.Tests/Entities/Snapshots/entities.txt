@@ -1695,19 +1695,19 @@ Service.Data.SeaShenzhenTrackingNoRangeEntity -> dbo.SeaShenzhenTrackingNoRange
   StartTrackingNo =  Int64
 
 Service.Data.SeaTaxUploadEntity -> dbo.SEA_TAX_UPLOAD
-  BlNo = BL_NO String 順序:2 主鍵
-  ClearanceNumber = CLEARANCE_NUMBER String 順序:1 主鍵
+  BlNo = BL_NO String 順序:2
+  ClearanceNumber = CLEARANCE_NUMBER String 順序:1
   ClearanceType = CLEARANCE_TYPE String
-  MainNumber = MAIN_NUMBER String 順序:0 主鍵
+  MainNumber = MAIN_NUMBER String 順序:0
   Mainfest = MAINFEST String
   PrtTime = PRT_TIME DateTime?
   RegNo = REG_NO String
-  Tax = TAX String 順序:4 主鍵
-  TaxNumber = TAX_NUMBER String 順序:3 主鍵
+  Tax = TAX String 順序:4
+  TaxNumber = TAX_NUMBER String 順序:3
   TaxPayer = TAX_PAYER String
   TaxRecId = TAX_RECID String
-  UploadOpe = UPLOAD_OPE String 順序:6 主鍵
-  UploadTime = UPLOAD_TIME DateTime 順序:5 主鍵
+  UploadOpe = UPLOAD_OPE String 順序:6
+  UploadTime = UPLOAD_TIME DateTime 順序:5
 
 Service.Data.SeaUnboxingRecordEntity -> dbo.SeaUnboxingRecord
   CrtDateTime = CrtDateTime DateTime?

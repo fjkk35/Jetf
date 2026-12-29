@@ -85,7 +85,7 @@ builder.Services
     .Bind(builder.Configuration.GetSection(TaxDocumentFtpOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddJetfData(connectionString);
+builder.Services.AddJetfData<TaxPortalJetfDbContext>(connectionString);
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<ITaxDocumentService, TaxDocumentService>();

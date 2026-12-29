@@ -3,7 +3,7 @@ using Service.Extensions;
 using Service.Services.ShipmentInboundBatchImport.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 

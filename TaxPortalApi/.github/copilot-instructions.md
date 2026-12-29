@@ -30,7 +30,7 @@
 - 應用層（Use Cases）：`TaxPortalApi/Services/`、`TaxPortalApi/Models/`、`TaxPortalApi/Utilities/`
 
 ### 共用程式庫（與 JetfWeb 共用）
-- 資料表類別放在 `Lib/JetfData`，DbContext 與 `AddJetfData` 放在 `Lib/JetfData.EFCore`，不要在 TaxPortalApi 另外建立
+- 資料表類別、DbContext 與 `AddJetfData` 都放在 `Lib/JetfData.EFCore`，不要在 TaxPortalApi 另外建立；只有 TaxPortalApi 需要的對應寫在 `TaxPortalJetfDbContext`
 - 共用的列舉、擴充方法、商業規則放在 `Lib/JetfCommon`
 
 ### 檔案位置對應

@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Data;
-using System.Data.Entity;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Service.Data
 {
     /// <summary>
-    /// 提供 EF6 使用 SQL Server 工作階段應用程式鎖的擴充方法。
+    /// 提供 EF Core 使用 SQL Server 工作階段應用程式鎖的擴充方法。
     /// </summary>
     public static class EntityFrameworkAppLockExtensions
     {
@@ -35,7 +36,7 @@ namespace Service.Data
             }
 
             // Session 鎖需在同一條連線取得與釋放，避免 EF 在兩次 SQL 指令之間自動關閉連線。
-            var connection = context.Database.Connection;
+            var connection = context.Database.GetDbConnection();
             var shouldClose = connection.State == ConnectionState.Closed;
             if (shouldClose)
             {
@@ -44,12 +45,12 @@ namespace Service.Data
 
             try
             {
-                var result = await context.Database.SqlQuery<int>(@"
+                var results = await context.Database.SqlQueryRaw<int>(@"
                     DECLARE @result int;
-                    EXEC @result = sys.sp_getapplock @Resource = @p0, @LockMode = 'Exclusive',
+                    EXEC @result = sys.sp_getapplock @Resource = {0}, @LockMode = 'Exclusive',
                         @LockOwner = 'Session', @LockTimeout = 0;
-                    SELECT @result;", resource).SingleAsync();
-                if (result < 0)
+                    SELECT @result AS Value;", resource).ToListAsync();
+                if (results.Single() < 0)
                 {
                     return false;
                 }
@@ -61,8 +62,8 @@ namespace Service.Data
                 }
                 finally
                 {
-                    await context.Database.ExecuteSqlCommandAsync(TransactionalBehavior.DoNotEnsureTransaction,
-                        "EXEC sys.sp_releaseapplock @Resource = @p0, @LockOwner = 'Session'", resource);
+                    await context.Database.ExecuteSqlRawAsync(
+                        "EXEC sys.sp_releaseapplock @Resource = {0}, @LockOwner = 'Session'", resource);
                 }
             }
             finally

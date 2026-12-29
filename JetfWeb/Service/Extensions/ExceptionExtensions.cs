@@ -1,6 +1,6 @@
-﻿using System;
-using System.Data.Entity.Core;
-using System.Data.SqlClient;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace Service.Extensions
 {
@@ -14,7 +14,7 @@ namespace Service.Extensions
         private const int TimeoutNumber = -2;
 
         /// <summary>
-        /// 資料庫逾時顯示固定的中文訊息；Entity Framework 的外層訊息只有「請參閱內部例外」，改用實際原因；其他維持原訊息。
+        /// 資料庫逾時顯示固定的中文訊息；Entity Framework 儲存失敗的外層訊息只有「請參閱內部例外」，改用實際原因；其他維持原訊息。
         /// </summary>
         public static string GetUserMessage(this Exception exception)
         {
@@ -23,7 +23,7 @@ namespace Service.Extensions
                 if (current is SqlException { Number: TimeoutNumber }) return DatabaseBusyMessage;
             }
 
-            return exception is EntityException ? exception.GetBaseException().Message : exception.Message;
+            return exception is DbUpdateException ? exception.GetBaseException().Message : exception.Message;
         }
     }
 }

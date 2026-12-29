@@ -10,7 +10,7 @@ using Service.Services.ReconciliationIncludeTaxFormat;
 using Service.Services.ReconciliationIncludeTaxFormat.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;

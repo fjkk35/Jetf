@@ -4,7 +4,7 @@ using Service.Extensions;
 using Service.Services.ReconciliationIncludeTaxFormat.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 
 namespace Service.Services.ReconciliationIncludeTaxFormat

@@ -6,7 +6,7 @@ using Service.Models.SeaClearance;
 using Service.Models.SeaClearanceCreate;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -302,7 +302,7 @@ namespace Service.Services.SeaClearance
         /// <param name="selectedStepDetailIds"></param>
         /// <param name="transaction"></param>
         /// <returns>如果可以跳到下一步，返回下一步驟ID；否則返回null</returns>
-        private int CalculateNextAvailableStep(int seaClearanceDetailId, int currentStepId, List<int> selectedStepDetailIds, System.Data.SqlClient.SqlTransaction transaction, out string failureMessage)
+        private int CalculateNextAvailableStep(int seaClearanceDetailId, int currentStepId, List<int> selectedStepDetailIds, Microsoft.Data.SqlClient.SqlTransaction transaction, out string failureMessage)
         {
             failureMessage = null;
 

@@ -7,7 +7,7 @@ using Service.Models;
 using Service.Services.SjlBatchImport.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Linq;

@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Data;
 using System.Data.Common;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace Service.Data
 {
     /// <summary>
-    /// 提供 EF6 不等待其他作業鎖定的查詢方式。
+    /// 提供 EF Core 不等待其他作業鎖定的查詢方式。
     /// </summary>
     public static class EntityFrameworkReadUncommittedExtensions
     {
@@ -29,7 +29,7 @@ namespace Service.Data
                 throw new InvalidOperationException("交易期間不可改為讀取未認可的資料。");
             }
 
-            return RunReadUncommitted(context.Database.Connection, query);
+            return RunReadUncommitted(context.Database.GetDbConnection(), query);
         }
 
         /// <summary>

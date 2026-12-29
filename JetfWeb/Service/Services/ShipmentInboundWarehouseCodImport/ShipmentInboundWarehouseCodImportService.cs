@@ -7,7 +7,7 @@ using Service.Models;
 using Service.Services.ShipmentInboundWarehouseCodImport.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 

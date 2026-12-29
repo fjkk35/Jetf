@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/Lib/">
     <Project Path="../Lib/JetfCommon/JetfCommon.csproj" />
-    <Project Path="../Lib/JetfData/JetfData.csproj" />
     <Project Path="../Lib/JetfData.EFCore/JetfData.EFCore.csproj" />
   </Folder>
   <Project Path="TaxPortalApi/TaxPortalApi.csproj" />

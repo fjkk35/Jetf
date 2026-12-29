@@ -4,7 +4,7 @@ using Service.Models.AiAssistant;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -14,7 +14,7 @@ using System.Xml.Linq;
 namespace Service.Services.AiAssistant
 {
     /// <summary>
-    /// 從 JetfData.xml（編譯時產生的 XML 文件）讀取 EF 實體類別的註解，
+    /// 從 JetfData.EFCore.xml（編譯時產生的 XML 文件）讀取 EF 實體類別的註解，
     /// 補足資料庫中沒有 MS_Description 的資料表與欄位說明。
     /// </summary>
     public static class AiEntityDocumentation
@@ -132,7 +132,7 @@ namespace Service.Services.AiAssistant
             var xmlPath = FindXmlPath();
             if (xmlPath == null)
             {
-                Logger.Warn("找不到 JetfData.xml，AI 助手將無法使用實體類別註解");
+                Logger.Warn("找不到 JetfData.EFCore.xml，AI 助手將無法使用實體類別註解");
                 return result;
             }
 

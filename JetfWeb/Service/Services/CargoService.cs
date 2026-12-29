@@ -9,8 +9,8 @@ using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
@@ -137,12 +137,12 @@ namespace Service.Services
         public ProcessReportResultModel ProcessReport(string custId, string sdate, string edate, string processType, string finish)
         {
             var result = new ProcessReportResultModel();
-            var jetfTimeout = _jetfDb.Database.CommandTimeout;
-            var dataCenterTimeout = _dataCenterDb.Database.CommandTimeout;
+            var jetfTimeout = _jetfDb.Database.GetCommandTimeout();
+            var dataCenterTimeout = _dataCenterDb.Database.GetCommandTimeout();
             try
             {
-                _jetfDb.Database.CommandTimeout = 600;
-                _dataCenterDb.Database.CommandTimeout = 600;
+                _jetfDb.Database.SetCommandTimeout(600);
+                _dataCenterDb.Database.SetCommandTimeout(600);
 
                 // 取得處置紀錄，保留原本的日期與建立時間排序。
                 var report = _jetfDb.Processes.AsNoTracking()
@@ -219,8 +219,8 @@ namespace Service.Services
             }
             finally
             {
-                _jetfDb.Database.CommandTimeout = jetfTimeout;
-                _dataCenterDb.Database.CommandTimeout = dataCenterTimeout;
+                _jetfDb.Database.SetCommandTimeout(jetfTimeout);
+                _dataCenterDb.Database.SetCommandTimeout(dataCenterTimeout);
             }
             return result;
         }

@@ -57,7 +57,7 @@ namespace Service.Services.AuthorizationForm
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsFormNameExists(string formName, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsFormNameExists(string formName, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 
@@ -201,7 +201,7 @@ namespace Service.Services.AuthorizationForm
         /// <param name="newSort">新的排序號碼</param>
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
-        private void AdjustSortOrder(int newSort, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private void AdjustSortOrder(int newSort, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             // 將排序號碼大於等於newSort的項目都加1
             var adjustSql = @"

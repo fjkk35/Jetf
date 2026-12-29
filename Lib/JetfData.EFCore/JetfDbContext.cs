@@ -11,6 +11,11 @@ namespace Service.Data
         {
         }
 
+        /// <summary>供衍生類別使用自己的設定建立。</summary>
+        protected JetfDbContext(DbContextOptions options) : base(options)
+        {
+        }
+
         public DbSet<ShipmentInboundEntity> ShipmentInbounds { get; set; }
 
         public DbSet<ShipmentInboundProcessStageEntity> ShipmentInboundProcessStages { get; set; }
@@ -240,10 +245,10 @@ namespace Service.Data
             modelBuilder.Entity<ProcessEntity>().HasKey(item => new { item.DlvInv, item.ProcessType });
             modelBuilder.Entity<SeaClearanceDetailOriginalMappingEntity>().HasKey(item => new { item.SeaClearanceDetailId, item.SeaOrderOriginalId });
             modelBuilder.Entity<SeaManifestUploadEntity>().HasKey(item => new { item.MainNumber, item.BlNo });
-            modelBuilder.Entity<SeaTaxUploadEntity>().HasKey(item => new { item.MainNumber, item.ClearanceNumber, item.BlNo, item.TaxNumber, item.Tax, item.UploadTime, item.UploadOpe });
+            // 資料表沒有主鍵，報單號碼可能是空的；設成主鍵時 EF Core 讀到空值會讓整批查詢失敗。
+            modelBuilder.Entity<SeaTaxUploadEntity>().HasNoKey();
 
-            // 儲存時檢查出庫日期是否和讀取時相同，避免更新到剛出庫的貨件。
-            modelBuilder.Entity<ShipmentInboundEntity>().Property(item => item.OutboundDate).IsConcurrencyToken();
+            modelBuilder.ApplyExistingTableRules();
         }
     }
 }

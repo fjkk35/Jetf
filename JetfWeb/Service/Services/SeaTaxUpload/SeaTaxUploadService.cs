@@ -12,8 +12,8 @@ using Service.Services.TaxTransferGuard;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -199,8 +199,8 @@ namespace Service.Services.SeaTaxUpload
         /// </summary>
         private void ConfigureCommandTimeout()
         {
-            JetfDb.Database.CommandTimeout = CommandTimeoutSeconds;
-            DataCenterDb.Database.CommandTimeout = CommandTimeoutSeconds;
+            JetfDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
+            DataCenterDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
         }
 
         /// <summary>
@@ -263,7 +263,7 @@ and not exists (
     and a.MAIN_NUMBER = b.MAIN_NUMBER)
 ";
 
-            return jetfDb.Database.SqlQuery<SeaTaxModifyRow>(
+            return jetfDb.Database.SqlQueryRaw<SeaTaxModifyRow>(
                     sql,
                     new SqlParameter("@DATA_TYPE", taxType),
                     new SqlParameter("@SDate", startDate),

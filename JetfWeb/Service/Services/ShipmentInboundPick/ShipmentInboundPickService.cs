@@ -5,7 +5,7 @@ using Service.Extensions;
 using Service.Services.ShipmentInboundPick.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 

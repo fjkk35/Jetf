@@ -8,7 +8,7 @@ using Service.Services.ShipmentInboundBatchImport.Domain;
 using Service.Services.ShipmentInboundCommon;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.IO;
 using System.Linq;
 using Service.Services.ShipmentInboundProcessStage.Domain;

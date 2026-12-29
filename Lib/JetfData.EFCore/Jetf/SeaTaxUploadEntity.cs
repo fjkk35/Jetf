@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Service.Data
@@ -13,14 +12,12 @@ namespace Service.Data
         /// <summary>
         /// 主號。
         /// </summary>
-        [Key]
         [Column("MAIN_NUMBER", Order = 0)]
         public string MainNumber { get; set; }
 
         /// <summary>
         /// 清關單號。
         /// </summary>
-        [Key]
         [Column("CLEARANCE_NUMBER", Order = 1)]
         public string ClearanceNumber { get; set; }
 
@@ -33,7 +30,6 @@ namespace Service.Data
         /// <summary>
         /// 分提單號。
         /// </summary>
-        [Key]
         [Column("BL_NO", Order = 2)]
         public string BlNo { get; set; }
 
@@ -52,14 +48,12 @@ namespace Service.Data
         /// <summary>
         /// 稅單號碼。
         /// </summary>
-        [Key]
         [Column("TAX_NUMBER", Order = 3)]
         public string TaxNumber { get; set; }
 
         /// <summary>
         /// 稅金金額。
         /// </summary>
-        [Key]
         [Column("TAX", Order = 4)]
         public string Tax { get; set; }
 
@@ -72,14 +66,12 @@ namespace Service.Data
         /// <summary>
         /// 上傳時間。
         /// </summary>
-        [Key]
         [Column("UPLOAD_TIME", Order = 5)]
         public DateTime UploadTime { get; set; }
 
         /// <summary>
         /// 上傳人員。
         /// </summary>
-        [Key]
         [Column("UPLOAD_OPE", Order = 6)]
         public string UploadOpe { get; set; }
 

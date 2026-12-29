@@ -7,7 +7,7 @@ using Service.Services.ReconciliationCustomerSelection;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 
@@ -183,7 +183,7 @@ namespace Service.Services.CustomerFreightPrice
                 CreatedUser = _currentUser.UserId,
                 CreatedTime = DateTime.Now,
                 Details = new List<CustomerFreightPriceDetailEntity>()
-            });
+            }).Entity;
         }
 
         /// <summary>

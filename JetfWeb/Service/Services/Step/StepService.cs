@@ -588,7 +588,7 @@ namespace Service.Services.Step
         /// </summary>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private int GetNextStepSort(System.Data.SqlClient.SqlTransaction transaction)
+        private int GetNextStepSort(Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var sql = @"
                 SELECT ISNULL(MAX(Sort), 0) + 1 
@@ -604,7 +604,7 @@ namespace Service.Services.Step
         /// <param name="stepId"></param>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private int GetNextStepDetailSort(int stepId, System.Data.SqlClient.SqlTransaction transaction)
+        private int GetNextStepDetailSort(int stepId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var sql = @"
                 SELECT ISNULL(MAX(Sort), 0) + 1 
@@ -622,7 +622,7 @@ namespace Service.Services.Step
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsStepNameExists(string stepName, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsStepNameExists(string stepName, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 
@@ -651,7 +651,7 @@ namespace Service.Services.Step
         /// <param name="excludeId">要排除的ID（更新時使用）</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsStepDetailNameExists(int stepId, string stepDetailName, int? excludeId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsStepDetailNameExists(int stepId, string stepDetailName, int? excludeId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 
@@ -679,7 +679,7 @@ namespace Service.Services.Step
         /// <param name="stepId">步驟ID</param>
         /// <param name="transaction">交易</param>
         /// <returns></returns>
-        private bool IsStepExists(int stepId, System.Data.SqlClient.SqlTransaction transaction)
+        private bool IsStepExists(int stepId, Microsoft.Data.SqlClient.SqlTransaction transaction)
         {
             var checkSql = @"
                 SELECT COUNT(*) 

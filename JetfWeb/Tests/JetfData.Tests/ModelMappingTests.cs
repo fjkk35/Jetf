@@ -42,7 +42,16 @@ namespace JetfData.Tests
 
             var keys = properties.Where(property => property.GetCustomAttribute<KeyAttribute>() != null)
                 .OrderBy(property => property.GetCustomAttribute<ColumnAttribute>()?.Order ?? 0).Select(property => property.Name);
-            Assert.Equal(keys, entity.FindPrimaryKey().Properties.Select(property => property.Name));
+            Assert.Equal(keys, entity.FindPrimaryKey()?.Properties.Select(property => property.Name) ?? []);
+        }
+
+        [Fact]
+        public void 海運稅金上傳資料的文字欄位可讀取空值()
+        {
+            var entity = Find(typeof(SeaTaxUploadEntity));
+
+            Assert.Null(entity.FindPrimaryKey());
+            Assert.All(entity.GetProperties().Where(property => property.ClrType == typeof(string)), property => Assert.True(property.IsNullable, property.Name));
         }
 
         [Fact]
@@ -69,11 +78,28 @@ namespace JetfData.Tests
         }
 
         [Fact]
-        public void 貨件回倉儲存時檢查出庫日期()
+        public void 只有TaxPortalApi更新貨件回倉時檢查出庫日期()
         {
-            var tokens = Find(typeof(ShipmentInboundEntity)).GetProperties().Where(property => property.IsConcurrencyToken).Select(property => property.Name);
+            using var taxPortal = new TaxPortalJetfDbContext(new DbContextOptionsBuilder<TaxPortalJetfDbContext>().UseSqlServer(Connection).Options);
 
-            Assert.Equal([nameof(ShipmentInboundEntity.OutboundDate)], tokens);
+            Assert.Empty(ConcurrencyTokens(Jetf));
+            Assert.Equal([nameof(ShipmentInboundEntity.OutboundDate)], ConcurrencyTokens(taxPortal));
+        }
+
+        private static IEnumerable<string> ConcurrencyTokens(JetfDbContext context) =>
+            context.Model.FindEntityType(typeof(ShipmentInboundEntity)).GetProperties().Where(property => property.IsConcurrencyToken).Select(property => property.Name);
+
+        [Fact]
+        public void 儲存時不使用觸發程序不允許的OUTPUT子句() =>
+            Assert.All(new DbContext[] { Jetf, DataCenter }.SelectMany(context => context.Model.GetEntityTypes()), entity => Assert.False(entity.IsSqlOutputClauseUsed()));
+
+        [Fact]
+        public void 標示必填的文字欄位可以讀取資料庫中的空值()
+        {
+            var texts = new DbContext[] { Jetf, DataCenter }.SelectMany(context => context.Model.GetEntityTypes())
+                .SelectMany(entity => entity.GetProperties()).Where(property => property.ClrType == typeof(string) && !property.IsKey());
+
+            Assert.All(texts, property => Assert.True(property.IsNullable, $"{property.DeclaringType.Name}.{property.Name}"));
         }
     }
 }

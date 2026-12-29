@@ -82,6 +82,8 @@ namespace Service.Data
         {
             // EF Core 的複合主鍵不能只用 [Key] 標示，順序與類別的 Column Order 相同。
             modelBuilder.Entity<EtlPlinkErrorCodeEntity>().HasKey(item => new { item.Remark, item.Reason });
+
+            modelBuilder.ApplyExistingTableRules();
         }
     }
 }

@@ -1,11 +1,12 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Core.Objects;
-using System.Data.SqlClient;
+using System.Data.Common;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -13,7 +14,7 @@ using System.Reflection;
 namespace Service.Data
 {
     /// <summary>
-    /// 專案內使用的 EF6 bulk helper，避免依賴需授權的第三方 bulk methods。
+    /// 專案內使用的 EF Core bulk helper，避免依賴需授權的第三方 bulk methods。
     /// </summary>
     public static class EntityFrameworkBulkExtensions
     {
@@ -39,7 +40,7 @@ namespace Service.Data
             var options = new BulkOperationOptions();
             optionsAction?.Invoke(options);
 
-            if (!(context.Database.Connection is SqlConnection connection))
+            if (!(context.Database.GetDbConnection() is SqlConnection connection))
             {
                 context.Set<TEntity>().AddRange(rows);
                 context.SaveChanges();
@@ -61,7 +62,7 @@ namespace Service.Data
             }
 
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
 
             if (shouldClose)
             {
@@ -77,7 +78,7 @@ namespace Service.Data
                 {
                     bulkCopy.DestinationTableName = GetTableName(typeof(TEntity));
                     bulkCopy.BatchSize = options.BatchSize;
-                    bulkCopy.BulkCopyTimeout = context.Database.CommandTimeout ?? options.TimeoutSeconds;
+                    bulkCopy.BulkCopyTimeout = context.Database.GetCommandTimeout() ?? options.TimeoutSeconds;
 
                     foreach (var map in maps)
                     {
@@ -115,8 +116,8 @@ namespace Service.Data
             var table = CreateOrderedDataTable(rows, maps);
             var tempTableName = "#BulkInsert_" + Guid.NewGuid().ToString("N");
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
-            var timeout = context.Database.CommandTimeout ?? options.TimeoutSeconds;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
+            var timeout = context.Database.GetCommandTimeout() ?? options.TimeoutSeconds;
 
             if (shouldClose)
             {
@@ -184,7 +185,7 @@ namespace Service.Data
                 return;
             }
 
-            if (context.Database.Connection is SqlConnection connection)
+            if (context.Database.GetDbConnection() is SqlConnection connection)
             {
                 BulkUpdateWithTempTable(context, connection, rows);
                 return;
@@ -223,7 +224,7 @@ namespace Service.Data
                 return 0;
             }
 
-            if (!(context.Database.Connection is SqlConnection connection))
+            if (!(context.Database.GetDbConnection() is SqlConnection connection))
             {
                 throw new NotSupportedException("DeleteByColumnValues only supports SQL Server connections.");
             }
@@ -233,7 +234,7 @@ namespace Service.Data
             var valueColumnName = "Value";
             var tempTableName = "#DeleteByColumnValues_" + Guid.NewGuid().ToString("N");
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
 
             if (shouldClose)
             {
@@ -244,7 +245,7 @@ namespace Service.Data
             {
                 using (var command = new SqlCommand(CreateDeleteTempTableSql<TValue>(tempTableName, valueColumnName), connection, transaction))
                 {
-                    command.CommandTimeout = context.Database.CommandTimeout ?? 600;
+                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 600;
                     command.ExecuteNonQuery();
                 }
 
@@ -253,14 +254,14 @@ namespace Service.Data
                 {
                     bulkCopy.DestinationTableName = tempTableName;
                     bulkCopy.BatchSize = batchSize;
-                    bulkCopy.BulkCopyTimeout = context.Database.CommandTimeout ?? 600;
+                    bulkCopy.BulkCopyTimeout = context.Database.GetCommandTimeout() ?? 600;
                     bulkCopy.ColumnMappings.Add(valueColumnName, valueColumnName);
                     bulkCopy.WriteToServer(table);
                 }
 
                 using (var command = new SqlCommand(CreateDeleteByColumnValuesSql(tableName, columnName, tempTableName, valueColumnName), connection, transaction))
                 {
-                    command.CommandTimeout = context.Database.CommandTimeout ?? 600;
+                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 600;
                     return command.ExecuteNonQuery();
                 }
             }
@@ -288,20 +289,14 @@ namespace Service.Data
                 throw new ArgumentNullException(nameof(source));
             }
 
-            if (!(context.Database.Connection is SqlConnection connection))
+            if (!(context.Database.GetDbConnection() is SqlConnection connection))
             {
                 throw new NotSupportedException("DeleteWhere only supports SQL Server connections.");
             }
 
-            var objectQuery = GetObjectQuery(source);
-            if (objectQuery == null)
-            {
-                throw new InvalidOperationException("DeleteWhere only supports Entity Framework queries.");
-            }
-
             var keyMaps = GetKeyPropertyMaps(typeof(TEntity));
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
 
             if (shouldClose)
             {
@@ -310,10 +305,11 @@ namespace Service.Data
 
             try
             {
-                using (var command = new SqlCommand(CreateDeleteWhereSql(typeof(TEntity), objectQuery, keyMaps), connection, transaction))
+                using (var sourceCommand = source.CreateDbCommand())
+                using (var command = new SqlCommand(CreateDeleteWhereSql(typeof(TEntity), sourceCommand.CommandText, keyMaps), connection, transaction))
                 {
-                    command.CommandTimeout = context.Database.CommandTimeout ?? 600;
-                    command.Parameters.AddRange(CreateSqlParameters(objectQuery).ToArray());
+                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 600;
+                    command.Parameters.AddRange(TakeSqlParameters(sourceCommand));
                     return command.ExecuteNonQuery();
                 }
             }
@@ -342,7 +338,7 @@ namespace Service.Data
             var table = CreateDataTable(rows, maps);
             var tempTableName = "#BulkUpdate_" + Guid.NewGuid().ToString("N");
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
 
             if (shouldClose)
             {
@@ -353,7 +349,7 @@ namespace Service.Data
             {
                 using (var command = new SqlCommand(CreateBulkUpdateTempTableSql(tempTableName, maps), connection, transaction))
                 {
-                    command.CommandTimeout = context.Database.CommandTimeout ?? 600;
+                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 600;
                     command.ExecuteNonQuery();
                 }
 
@@ -361,7 +357,7 @@ namespace Service.Data
                 {
                     bulkCopy.DestinationTableName = tempTableName;
                     bulkCopy.BatchSize = 5000;
-                    bulkCopy.BulkCopyTimeout = context.Database.CommandTimeout ?? 600;
+                    bulkCopy.BulkCopyTimeout = context.Database.GetCommandTimeout() ?? 600;
 
                     foreach (var map in maps)
                     {
@@ -373,7 +369,7 @@ namespace Service.Data
 
                 using (var command = new SqlCommand(CreateBulkUpdateSql(entityType, tempTableName, keyMaps, updateMaps), connection, transaction))
                 {
-                    command.CommandTimeout = context.Database.CommandTimeout ?? 600;
+                    command.CommandTimeout = context.Database.GetCommandTimeout() ?? 600;
                     command.ExecuteNonQuery();
                 }
 
@@ -382,6 +378,8 @@ namespace Service.Data
                     var entry = context.Entry(row);
                     if (entry.State != EntityState.Detached)
                     {
+                        // 已寫入資料庫，把目前的值當成原始值，避免之後 SaveChanges 再更新一次。
+                        entry.OriginalValues.SetValues(entry.CurrentValues);
                         entry.State = EntityState.Unchanged;
                     }
                 }
@@ -401,8 +399,8 @@ namespace Service.Data
             where TEntity : class
         {
             var set = context.Set<TEntity>();
-            var autoDetectChangesEnabled = context.Configuration.AutoDetectChangesEnabled;
-            context.Configuration.AutoDetectChangesEnabled = false;
+            var autoDetectChangesEnabled = context.ChangeTracker.AutoDetectChangesEnabled;
+            context.ChangeTracker.AutoDetectChangesEnabled = false;
 
             try
             {
@@ -421,7 +419,7 @@ namespace Service.Data
             }
             finally
             {
-                context.Configuration.AutoDetectChangesEnabled = autoDetectChangesEnabled;
+                context.ChangeTracker.AutoDetectChangesEnabled = autoDetectChangesEnabled;
             }
         }
 
@@ -434,16 +432,25 @@ namespace Service.Data
             Action<BulkContainsOptions> optionsAction = null)
             where TEntity : class
         {
+            var selectMaps = GetSelectablePropertyMaps(typeof(TEntity)).Where(map => map.Property.CanWrite).ToList();
+            var projector = CreateEntityProjector<TEntity>(selectMaps);
+
             return WhereBulkContainsCore(
                 source,
                 context,
                 containsItems,
                 entityKeyExpression,
                 containsKeyExpression,
-                GetSelectablePropertyMaps(typeof(TEntity)),
+                selectMaps,
                 optionsAction,
-                (connection, transaction, sql, parameters, timeout) =>
-                    context.Database.SqlQuery<TEntity>(sql, parameters).ToList());
+                (connection, transaction, sql, parameters, timeout) => ExecuteBulkContainsProjectionQuery(
+                    connection,
+                    transaction,
+                    sql,
+                    parameters,
+                    timeout,
+                    selectMaps,
+                    projector));
         }
 
         /// <summary>
@@ -546,16 +553,19 @@ namespace Service.Data
                 return new List<TResult>();
             }
 
-            var objectQuery = GetObjectQuery(source);
-            if (objectQuery == null)
+            var tempTableName = "#BulkContains_" + Guid.NewGuid().ToString("N");
+            string sql;
+            SqlParameter[] parameters;
+            // 開啟連線前先轉成 SQL，無法轉換的查詢可以立即發現。
+            using (var sourceCommand = source.CreateDbCommand())
             {
-                throw new InvalidOperationException("WhereBulkContains only supports Entity Framework queries.");
+                sql = CreateBulkContainsQuerySql(sourceCommand.CommandText, tempTableName, maps, selectMaps);
+                parameters = TakeSqlParameters(sourceCommand);
             }
 
-            var tempTableName = "#BulkContains_" + Guid.NewGuid().ToString("N");
-            var connection = (SqlConnection)context.Database.Connection;
+            var connection = (SqlConnection)context.Database.GetDbConnection();
             var shouldClose = connection.State == ConnectionState.Closed;
-            var transaction = context.Database.CurrentTransaction?.UnderlyingTransaction as SqlTransaction;
+            var transaction = context.Database.CurrentTransaction?.GetDbTransaction() as SqlTransaction;
 
             if (shouldClose)
             {
@@ -573,7 +583,7 @@ namespace Service.Data
                 {
                     bulkCopy.DestinationTableName = tempTableName;
                     bulkCopy.BatchSize = options.BatchSize;
-                    bulkCopy.BulkCopyTimeout = context.Database.CommandTimeout ?? options.TimeoutSeconds;
+                    bulkCopy.BulkCopyTimeout = context.Database.GetCommandTimeout() ?? options.TimeoutSeconds;
 
                     foreach (var map in maps)
                     {
@@ -583,14 +593,12 @@ namespace Service.Data
                     bulkCopy.WriteToServer(table);
                 }
 
-                var sql = CreateBulkContainsQuerySql(objectQuery, tempTableName, maps, selectMaps);
-                var parameters = CreateSqlParameters(objectQuery).ToArray();
                 return queryExecutor(
                     connection,
                     transaction,
                     sql,
                     parameters,
-                    context.Database.CommandTimeout ?? options.TimeoutSeconds);
+                    context.Database.GetCommandTimeout() ?? options.TimeoutSeconds);
             }
             finally
             {
@@ -629,9 +637,12 @@ namespace Service.Data
                         var values = new object[selectMaps.Count];
                         for (var index = 0; index < selectMaps.Count; index++)
                         {
-                            values[index] = ConvertBulkContainsValue(
-                                reader.IsDBNull(index) ? null : reader.GetValue(index),
-                                selectMaps[index].Property.PropertyType);
+                            var property = selectMaps[index].Property;
+                            values[index] = ConvertBulkContainsValue(reader.IsDBNull(index) ? null : reader.GetValue(index), property.PropertyType);
+                            if (values[index] == null && property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) == null)
+                            {
+                                throw new InvalidOperationException($"{property.DeclaringType.Name}.{property.Name} 不允許空值，但資料庫中的資料是 NULL。");
+                            }
                         }
 
                         results.Add(projector(values));
@@ -791,6 +802,18 @@ namespace Service.Data
             return Expression.Lambda<Func<object[], TResult>>(projectionBody, valuesParameter).Compile();
         }
 
+        /// <summary>建立把查詢結果各欄位填入實體的方法，欄位順序與 selectMaps 相同。</summary>
+        private static Func<object[], TEntity> CreateEntityProjector<TEntity>(List<PropertyMap> selectMaps)
+        {
+            var valuesParameter = Expression.Parameter(typeof(object[]), "values");
+            var bindings = selectMaps.Select((map, index) => Expression.Bind(
+                map.Property,
+                Expression.Convert(Expression.ArrayIndex(valuesParameter, Expression.Constant(index)), map.Property.PropertyType)));
+
+            return Expression.Lambda<Func<object[], TEntity>>(
+                Expression.MemberInit(Expression.New(typeof(TEntity)), bindings), valuesParameter).Compile();
+        }
+
         private static object ConvertBulkContainsValue(object value, Type targetType)
         {
             if (value == null || value == DBNull.Value)
@@ -857,45 +880,6 @@ namespace Service.Data
             }
 
             return memberExpression;
-        }
-
-        private static ObjectQuery<TEntity> GetObjectQuery<TEntity>(IQueryable<TEntity> source)
-            where TEntity : class
-        {
-            var objectQuery = source as ObjectQuery<TEntity>;
-            if (objectQuery != null)
-            {
-                return objectQuery;
-            }
-
-            var internalQuery = GetPrivateFieldValue(source, "_internalQuery");
-            objectQuery = GetPrivateFieldValue(internalQuery, "_objectQuery") as ObjectQuery<TEntity>;
-            if (objectQuery != null)
-            {
-                return objectQuery;
-            }
-
-            internalQuery = GetPrivateFieldValue(source.Provider, "_internalQuery");
-            return GetPrivateFieldValue(internalQuery, "_objectQuery") as ObjectQuery<TEntity>;
-        }
-
-        private static object GetPrivateFieldValue(object source, string fieldName)
-        {
-            if (source == null)
-            {
-                return null;
-            }
-
-            for (var type = source.GetType(); type != null; type = type.BaseType)
-            {
-                var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-                if (field != null)
-                {
-                    return field.GetValue(source);
-                }
-            }
-
-            return null;
         }
 
         private static string GetColumnName<TEntity, TValue>(Expression<Func<TEntity, TValue>> columnExpression)
@@ -1006,13 +990,12 @@ inner join {QuoteIdentifier(tempTableName)} as [Source]
             return $"create table {QuoteIdentifier(tempTableName)} ({string.Join(", ", columns)})";
         }
 
-        private static string CreateBulkContainsQuerySql<TEntity, TContains>(
-            ObjectQuery<TEntity> objectQuery,
+        private static string CreateBulkContainsQuerySql<TContains>(
+            string sourceSql,
             string tempTableName,
             IEnumerable<BulkContainsKeyMap<TContains>> maps,
             IEnumerable<PropertyMap> selectMaps)
         {
-            var sourceSql = objectQuery.ToTraceString();
             var selectColumns = selectMaps
                 .Select(map => $"[BulkSource].{QuoteIdentifier(map.ColumnName)} as {QuoteIdentifier(map.Property.Name)}")
                 .DefaultIfEmpty("cast(1 as bit) as [__BulkProjection]");
@@ -1028,12 +1011,12 @@ inner join {QuoteIdentifier(tempTableName)} as [BulkKeys]
     on {string.Join(" and ", joinConditions)}";
         }
 
-        private static IEnumerable<SqlParameter> CreateSqlParameters<TEntity>(ObjectQuery<TEntity> objectQuery)
+        /// <summary>取出查詢的參數。參數一次只能屬於一個指令，因此先從原指令移除。</summary>
+        private static SqlParameter[] TakeSqlParameters(DbCommand sourceCommand)
         {
-            foreach (var parameter in objectQuery.Parameters)
-            {
-                yield return new SqlParameter("@" + parameter.Name, parameter.Value ?? DBNull.Value);
-            }
+            var parameters = sourceCommand.Parameters.Cast<SqlParameter>().ToArray();
+            sourceCommand.Parameters.Clear();
+            return parameters;
         }
 
         private static string CreateDropTempTableSql(string tempTableName)
@@ -1090,12 +1073,11 @@ where exists (
 )";
         }
 
-        private static string CreateDeleteWhereSql<TEntity>(
+        private static string CreateDeleteWhereSql(
             Type entityType,
-            ObjectQuery<TEntity> objectQuery,
+            string sourceSql,
             IEnumerable<PropertyMap> keyMaps)
         {
-            var sourceSql = objectQuery.ToTraceString();
             var joinConditions = keyMaps.Select(map =>
                 $"[Target].{QuoteIdentifier(map.ColumnName)} = [BulkSource].{QuoteIdentifier(map.ColumnName)}");
 

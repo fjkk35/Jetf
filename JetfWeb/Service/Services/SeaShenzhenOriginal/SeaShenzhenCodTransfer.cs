@@ -1,4 +1,5 @@
-﻿using Service.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using Service.Extensions;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;

@@ -3,8 +3,8 @@ using Service.Services.FlightArrivalUpload.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 
 namespace Service.Services.FlightArrivalUpload
@@ -19,10 +19,10 @@ namespace Service.Services.FlightArrivalUpload
         /// <param name="today">供處理紀錄資料日期使用的上傳時間。</param>
         private void SaveUpload(FlightArrivalUploadData data, string userId, DateTime today)
         {
-            var originalCommandTimeout = _jetfDb.Database.CommandTimeout;
+            var originalCommandTimeout = _jetfDb.Database.GetCommandTimeout();
             try
             {
-                _jetfDb.Database.CommandTimeout = 600;
+                _jetfDb.Database.SetCommandTimeout(600);
                 using (var transaction = _jetfDb.Database.BeginTransaction(IsolationLevel.Serializable))
                 {
                     SaveClearanceRows(data.ClearanceRows, userId);
@@ -33,7 +33,7 @@ namespace Service.Services.FlightArrivalUpload
             }
             finally
             {
-                _jetfDb.Database.CommandTimeout = originalCommandTimeout;
+                _jetfDb.Database.SetCommandTimeout(originalCommandTimeout);
             }
         }
 
@@ -60,7 +60,7 @@ namespace Service.Services.FlightArrivalUpload
                 UploadOpe = userId
             }).ToList();
 
-            _jetfDb.Database.ExecuteSqlCommand("TRUNCATE TABLE [dbo].[A03_B6F_UPLOAD]");
+            _jetfDb.Database.ExecuteSqlRaw("TRUNCATE TABLE [dbo].[A03_B6F_UPLOAD]");
             _jetfDb.BulkInsert(entities);
         }
 
@@ -116,7 +116,7 @@ namespace Service.Services.FlightArrivalUpload
                 UploadOpe = userId
             }).ToList();
 
-            _jetfDb.Database.ExecuteSqlCommand(
+            _jetfDb.Database.ExecuteSqlRaw(
                 "DELETE FROM [dbo].[ARRIVE_UPLOAD] WHERE MM = @MM",
                 UploadParameter("@MM", rows[0].Month));
             _jetfDb.BulkInsert(entities);

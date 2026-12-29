@@ -87,6 +87,8 @@ namespace JETFTAX
             logging.ClearProviders().AddNLog(new NLogProviderOptions { RemoveLoggerFactoryFilter = false })
                 .SetMinimumLevel(LogLevel.Warning)
                 .AddFilter("Hangfire", LogLevel.Information)
+                // 資料庫錯誤由各服務的 catch 記錄，不重複寫入。
+                .AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None)
                 .AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);
         }
 
@@ -133,6 +135,7 @@ namespace JETFTAX
                 .AddSessionStateTempDataProvider();
             services.AddSingleton<MainHubNotifier>();
             services.AddSignalR().AddJsonProtocol(options => options.PayloadSerializerOptions.PropertyNamingPolicy = null);
+            ServiceRegistration.AddDatabase(services);
             ServiceRegistration.AddHttpClients(services);
 
             if (JetfSettings.HangfireEnabled)

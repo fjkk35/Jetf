@@ -3,8 +3,8 @@ using Service.Services.SearchTax.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.Linq;
 
 namespace Service.Services.SearchTax
@@ -188,7 +188,7 @@ namespace Service.Services.SearchTax
                 ORDER BY SEARCH_TIME DESC";
 
             return JetfDb.Database
-                .SqlQuery<SearchTaxLog>(
+                .SqlQueryRaw<SearchTaxLog>(
                     sql,
                     new SqlParameter("@DlvInv", SqlDbType.NVarChar) { Value = dlvInv },
                     new SqlParameter("@Remark", SqlDbType.NVarChar) { Value = CargoStatusLogService.CargoSearch })

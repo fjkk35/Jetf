@@ -8,8 +8,8 @@ using Service.EnumTax;
 using Service.Extensions;
 using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
-using System.Data.Entity;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Text;
 

@@ -8,7 +8,7 @@ using Service.Models;
 using Service.Services.DeliveryAssistant.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -105,7 +105,7 @@ namespace Service.Services.DeliveryAssistant
                 uploadQuery = uploadQuery.Where(x => orderNoList.Contains(x.Data));
             }
 
-            JetfDb.Database.CommandTimeout = ExportQueryCommandTimeoutSeconds;
+            JetfDb.Database.SetCommandTimeout(ExportQueryCommandTimeoutSeconds);
 
             var query =
                 from upload in uploadQuery

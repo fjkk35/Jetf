@@ -1,7 +1,7 @@
 using Service.Data;
 using Service.Models;
 using System;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 

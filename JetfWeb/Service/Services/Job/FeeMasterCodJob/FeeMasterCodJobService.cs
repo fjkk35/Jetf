@@ -4,7 +4,7 @@ using Service.Data;
 using Service.Services.Job.FeeMasterCodJob.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -29,7 +29,7 @@ namespace Service.Services.Job.FeeMasterCodJob
         public FeeMasterCodJobService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
-            JetfDb.Database.CommandTimeout = CommandTimeoutSeconds;
+            JetfDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
         }
 
         /// <summary>

@@ -11,7 +11,7 @@ using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -616,7 +616,7 @@ namespace Service.Services.SeaShenzhenOriginal
                         ItemName = GetCellValue(row, headerMap, "商品名稱"),
                         CcText = GetCellValue(row, headerMap, "*代收金額"),
                         QuantityText = GetCellValue(row, headerMap, "數量"),
-                        Volume = ParseNullableDecimal(volumeText),
+                        Volume = KeepTwoDecimals(ParseNullableDecimal(volumeText)),
                         GwText = GetCellValue(row, headerMap, "重量"),
                         Memo = GetCellValue(row, headerMap, "備註"),
                         Claimant = GetCellValue(row, headerMap, "認領人"),
@@ -635,7 +635,7 @@ namespace Service.Services.SeaShenzhenOriginal
                     model.TransTime = ParseNullableDate(row, headerMap["廠商交易時間"], model.TransTimeText);
                     model.Cc = ParseNullableInt(model.CcText);
                     model.Quantity = ParseNullableInt(model.QuantityText);
-                    model.Gw = ParseNullableDecimal(model.GwText);
+                    model.Gw = KeepTwoDecimals(ParseNullableDecimal(model.GwText));
 
                     result.Add(model);
                 }
@@ -1099,6 +1099,14 @@ namespace Service.Services.SeaShenzhenOriginal
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// 材積與重量保留兩位小數，第三位以後直接捨去，不進位。
+        /// </summary>
+        private static decimal? KeepTwoDecimals(decimal? value)
+        {
+            return value.HasValue ? decimal.Round(value.Value, 2, MidpointRounding.ToZero) : (decimal?)null;
         }
 
         /// <summary>

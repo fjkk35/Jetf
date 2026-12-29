@@ -7,7 +7,7 @@ using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -24,7 +24,7 @@ namespace Service.Services.SeaShenzhenOriginal
         public SeaShenzhenFeeDownloadService(JetfDbContext jetfDbContext, DataCenterDbContext dataCenterDbContext)
             : base(jetfDbContext, dataCenterDbContext)
         {
-            JetfDb.Database.CommandTimeout = CommandTimeoutSeconds;
+            JetfDb.Database.SetCommandTimeout(CommandTimeoutSeconds);
         }
 
         /// <summary>

@@ -1,10 +1,11 @@
-﻿using NLog;
+﻿using Microsoft.EntityFrameworkCore.Storage;
+using NLog;
 using Service.Models.Shenzhen;
 using Service.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity.Infrastructure;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -329,7 +330,7 @@ namespace Service.Services.SeaUnboxingRecord
             {
                 try
                 {
-                    var dbTransaction = transaction.UnderlyingTransaction;
+                    var dbTransaction = transaction.GetDbTransaction();
                     InsertSeaUnboxingRecord(seaUnboxingRecordList, userId, dbTransaction);
                     UpdateSeaShenzhenClearanceDate(seaUnboxingRecordList, userId);
                     InsertSeaSiteCargo(seaSiteCargoList, userId, dbTransaction);

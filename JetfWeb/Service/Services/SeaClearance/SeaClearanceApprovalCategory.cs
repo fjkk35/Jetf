@@ -158,7 +158,7 @@ namespace Service.Services.SeaClearance
         /// <param name="categoryIds"></param>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private List<string> GetCategoryNamesByIds(List<int> categoryIds, System.Data.SqlClient.SqlTransaction transaction = null)
+        private List<string> GetCategoryNamesByIds(List<int> categoryIds, Microsoft.Data.SqlClient.SqlTransaction transaction = null)
         {
             if (categoryIds == null || !categoryIds.Any())
                 return new List<string>();
@@ -280,7 +280,7 @@ namespace Service.Services.SeaClearance
         /// <param name="formIds"></param>
         /// <param name="transaction"></param>
         /// <returns></returns>
-        private List<string> GetAuthorizationFormNamesByIds(List<int> formIds, System.Data.SqlClient.SqlTransaction transaction = null)
+        private List<string> GetAuthorizationFormNamesByIds(List<int> formIds, Microsoft.Data.SqlClient.SqlTransaction transaction = null)
         {
             if (formIds == null || !formIds.Any())
                 return new List<string>();

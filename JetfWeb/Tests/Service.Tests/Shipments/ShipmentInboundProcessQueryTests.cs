@@ -1,4 +1,5 @@
-﻿using Service.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using Service.Services.ShipmentInboundProcess;
 using Service.Services.ShipmentInboundProcess.Domain;
 using Service.Tests.Support;
@@ -27,7 +28,8 @@ namespace Service.Tests.Shipments
         private static string Sql(ShipmentInboundProcessRequest request)
         {
             using var db = TestDatabase.Jetf();
-            return Target.Call<ShipmentInboundProcessService>("BuildWhereConditions", db.ShipmentInbounds.AsQueryable(), request).ToString();
+            var query = (IQueryable<ShipmentInboundEntity>)Target.Call<ShipmentInboundProcessService>("BuildWhereConditions", db.ShipmentInbounds.AsQueryable(), request);
+            return query.ToQueryString();
         }
     }
 }

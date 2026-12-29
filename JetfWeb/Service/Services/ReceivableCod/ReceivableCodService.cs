@@ -8,7 +8,7 @@ using Service.Services.ReconciliationCustomerSelection;
 using Service.Services.ReconciliationCustomerSelection.Domain;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -363,7 +363,8 @@ namespace Service.Services.ReceivableCod
                 NpoiCell.CreateDoubleCell(
                     row,
                     column,
-                    Convert.ToDouble(item.UnreceivedAmount),
+                    // 兩個金額相減為零時可能帶負號，直接轉換會在 Excel 寫成 -0。
+                    item.UnreceivedAmount == 0 ? 0 : Convert.ToDouble(item.UnreceivedAmount),
                     numberStyle);
             }
 

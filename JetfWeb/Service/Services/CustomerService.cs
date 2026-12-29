@@ -8,8 +8,8 @@ using Service.Services.Customer.Domain;
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.Entity;
-using System.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -248,7 +248,7 @@ SELECT DISTINCT
 FROM [jetf].[dbo].[CompanyList]
 ORDER BY COMPANY_NO";
 
-            return JetfDb.Database.SqlQuery<CustomerPageOption>(sql).ToList();
+            return JetfDb.Database.SqlQueryRaw<CustomerPageOption>(sql).ToList();
         }
 
         private IQueryable<CustomerMasterEntity> BuildCustomerQuery(CustomerQueryRequest request)

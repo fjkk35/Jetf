@@ -4,7 +4,7 @@ using Service.Models;
 using Service.Services.SeaShenzhenOriginal.Domain;
 using System;
 using System.Data;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
