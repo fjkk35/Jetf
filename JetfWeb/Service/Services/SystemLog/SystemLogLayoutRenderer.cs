@@ -114,7 +114,7 @@ namespace Service.Services.SystemLog
         private static bool IsOwnCode(Type type)
         {
             var name = type?.Assembly.GetName().Name;
-            return name != null && (name.StartsWith("Service", StringComparison.Ordinal) || name.StartsWith("JETFTAX", StringComparison.Ordinal) || name == "TelegramLibrary" || name == "CompanyRegistrationLibrary");
+            return name != null && (name.StartsWith("Service", StringComparison.Ordinal) || name.StartsWith("JETFTAX", StringComparison.Ordinal) || name == "JetfCommon" || name.StartsWith("JetfData", StringComparison.Ordinal) || name == "TelegramLibrary" || name == "CompanyRegistrationLibrary");
         }
 
         /// <summary>非同步方法與 Lambda 編譯後的名稱類似 &lt;Upload&gt;d__5，還原成原本的方法名稱。</summary>

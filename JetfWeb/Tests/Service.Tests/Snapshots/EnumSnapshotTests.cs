@@ -18,7 +18,8 @@ namespace Service.Tests.Snapshots
         [Fact]
         public void 列舉數值與中文說明不變()
         {
-            var lines = typeof(DateType).Assembly.GetTypes()
+            var lines = new[] { typeof(DateType).Assembly, typeof(ShipmentInboundProcessType).Assembly }
+                .SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type.IsEnum && type.IsPublic)
                 .OrderBy(type => type.FullName, StringComparer.Ordinal)
                 .SelectMany(type => new[] { $"[{type.FullName}]" }.Concat(type.GetFields(BindingFlags.Public | BindingFlags.Static)

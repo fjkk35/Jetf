@@ -1,22 +1,14 @@
-﻿using System.Data.Entity;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace Service.Data
 {
+    /// <summary>
+    /// jetf 資料庫。
+    /// </summary>
     public class JetfDbContext : DbContext
     {
-        static JetfDbContext()
+        public JetfDbContext(DbContextOptions<JetfDbContext> options) : base(options)
         {
-            Database.SetInitializer<JetfDbContext>(null);
-        }
-
-        internal JetfConnectionFactory Connections { get; }
-
-        public JetfDbContext(JetfConnectionFactory connections)
-            : base(connections.CreateConnection(), contextOwnsConnection: true)
-        {
-            Connections = connections;
-            Configuration.ProxyCreationEnabled = false;
-            Configuration.LazyLoadingEnabled = false;
         }
 
         public DbSet<ShipmentInboundEntity> ShipmentInbounds { get; set; }
@@ -218,5 +210,40 @@ namespace Service.Data
 
         /// <summary>客戶的櫃務費。</summary>
         public DbSet<CustomerContainerFeeEntity> CustomerContainerFees { get; set; }
+
+        /// <summary>捷利通知新竹物流收退貨資料。</summary>
+        public DbSet<SjlReturnNoticeEntity> SjlReturnNotices { get; set; }
+
+        /// <summary>TaxPortalApi 登入帳號。</summary>
+        public DbSet<TaxPortalUserEntity> TaxPortalUsers { get; set; }
+
+        /// <summary>TaxPortalApi 帳號可查詢的客戶。</summary>
+        public DbSet<TaxPortalCustomerEntity> TaxPortalCustomers { get; set; }
+
+        /// <summary>稅單 PDF 在 FTP 的位置。</summary>
+        public DbSet<ClearanceTaxPdfEntity> ClearanceTaxPdfs { get; set; }
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            // 與 EF6 的預設相同。資料表類別有標示精確度時以類別為準。
+            configurationBuilder.Properties<decimal>().HavePrecision(18, 2);
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // EF Core 的複合主鍵不能只用 [Key] 標示，順序與類別的 Column Order 相同。
+            modelBuilder.Entity<AuthorityGroupDetailEntity>().HasKey(item => new { item.AuthorityGroupId, item.AuthorityId });
+            modelBuilder.Entity<BatchSearchCargo2Entity>().HasKey(item => new { item.TrackingNo, item.UploadTime, item.UploadOpe });
+            modelBuilder.Entity<CustomerSpecialEntity>().HasKey(item => new { item.TranType, item.CustName, item.Phone });
+            modelBuilder.Entity<FeeMasterLogEntity>().HasKey(item => new { item.Id, item.InsTime });
+            modelBuilder.Entity<FeeMasterModifyEntity>().HasKey(item => new { item.ModifyDataDate, item.Id });
+            modelBuilder.Entity<ProcessEntity>().HasKey(item => new { item.DlvInv, item.ProcessType });
+            modelBuilder.Entity<SeaClearanceDetailOriginalMappingEntity>().HasKey(item => new { item.SeaClearanceDetailId, item.SeaOrderOriginalId });
+            modelBuilder.Entity<SeaManifestUploadEntity>().HasKey(item => new { item.MainNumber, item.BlNo });
+            modelBuilder.Entity<SeaTaxUploadEntity>().HasKey(item => new { item.MainNumber, item.ClearanceNumber, item.BlNo, item.TaxNumber, item.Tax, item.UploadTime, item.UploadOpe });
+
+            // 儲存時檢查出庫日期是否和讀取時相同，避免更新到剛出庫的貨件。
+            modelBuilder.Entity<ShipmentInboundEntity>().Property(item => item.OutboundDate).IsConcurrencyToken();
+        }
     }
 }

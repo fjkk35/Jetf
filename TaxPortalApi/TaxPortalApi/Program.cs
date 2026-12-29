@@ -7,14 +7,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using NLog.Config;
 using NLog.Web;
+using Service.Data;
 using TaxPortalApi.Infrastructure.Logging;
 using TaxPortalApi.Infrastructure.OpenApi;
 using TaxPortalApi.Infrastructure.Options;
-using TaxPortalApi.Infrastructure.Persistence;
 using TaxPortalApi.Middleware;
 using TaxPortalApi.Models.Common;
 using TaxPortalApi.Services;
@@ -47,12 +46,6 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException("ConnectionStrings:DefaultConnection 尚未設定，請檢查 appsettings 設定檔或環境變數。");
-}
-
-var dataCenterConnectionString = builder.Configuration.GetConnectionString("DataCenterConnection") ?? string.Empty;
-if (string.IsNullOrWhiteSpace(dataCenterConnectionString))
-{
-    throw new InvalidOperationException("ConnectionStrings:DataCenterConnection 尚未設定，請檢查 appsettings 設定檔或環境變數。");
 }
 
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
@@ -92,8 +85,7 @@ builder.Services
     .Bind(builder.Configuration.GetSection(TaxDocumentFtpOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
-builder.Services.AddDbContext<JetfDbContext>(options => options.UseSqlServer(connectionString));
-builder.Services.AddDbContext<DataCenterDbContext>(options => options.UseSqlServer(dataCenterConnectionString));
+builder.Services.AddJetfData(connectionString);
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<ITaxDocumentService, TaxDocumentService>();

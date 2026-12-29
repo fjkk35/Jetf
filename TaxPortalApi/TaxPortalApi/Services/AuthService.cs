@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using TaxPortalApi.Infrastructure.Exceptions;
-using TaxPortalApi.Infrastructure.Persistence;
 using TaxPortalApi.Models.Auth;
 using TaxPortalApi.Services.Interfaces;
 

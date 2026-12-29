@@ -1,9 +1,9 @@
 using FluentFTP;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Service.Data;
 using TaxPortalApi.Infrastructure.Exceptions;
 using TaxPortalApi.Infrastructure.Options;
-using TaxPortalApi.Infrastructure.Persistence;
 using TaxPortalApi.Models.TaxDocuments;
 using TaxPortalApi.Services.Interfaces;
 
@@ -108,14 +108,14 @@ public sealed class TaxDocumentService(
             return await dataCenterDbContext.OriginalLists
                 .AsNoTracking()
                 .Where(item => item.DeliveryNo == mergeNumber)
-                .Select(item => item.CustCode)
+                .Select(item => item.DespatchNo)
                 .FirstOrDefaultAsync();
         }
 
         return await dataCenterDbContext.SeaOrderOriginals
             .AsNoTracking()
             .Where(item => item.JetfSerial == mergeNumber)
-            .Select(item => item.CustCode)
+            .Select(item => item.DespatchName)
             .FirstOrDefaultAsync();
     }
 

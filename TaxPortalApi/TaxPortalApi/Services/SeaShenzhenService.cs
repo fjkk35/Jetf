@@ -4,9 +4,9 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using TaxPortalApi.Infrastructure.Exceptions;
 using TaxPortalApi.Infrastructure.Options;
-using TaxPortalApi.Infrastructure.Persistence;
 using TaxPortalApi.Models.SeaShenzhen;
 using TaxPortalApi.Services.Interfaces;
 
@@ -76,6 +76,7 @@ public sealed class SeaShenzhenService(
             .Where(item => item.JetfSerial == jetfSerial)
             .OrderByDescending(item => item.DataDate)
             .ThenByDescending(item => item.Id)
+            .Select(item => new { item.JetfSerial, item.Cc, item.TaxPayment })
             .FirstOrDefaultAsync();
 
         if (original is null)
@@ -88,6 +89,7 @@ public sealed class SeaShenzhenService(
             .Where(item => item.DlvInv == original.JetfSerial)
             .OrderByDescending(item => item.DataDate)
             .ThenByDescending(item => item.Id)
+            .Select(item => new { item.Cod, item.Tax, item.Fee })
             .FirstOrDefaultAsync();
 
         // 比照 SeaShenzhenOriginalQuery：有轉檔資料取 Cod；否則取原單 Cc。
@@ -133,6 +135,7 @@ public sealed class SeaShenzhenService(
             .AsNoTracking()
             .Where(item => item.JetfSerial == jetfSerial)
             .OrderBy(item => item.Id)
+            .Select(item => new { item.FilePath, item.FileName })
             .ToListAsync();
         var images = new List<SeaShenzhenSignReceiptImage>();
         var contentTypeProvider = new FileExtensionContentTypeProvider();

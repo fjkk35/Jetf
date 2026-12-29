@@ -2,7 +2,21 @@
 
 ## 網站端
 
-網站使用 ASP.NET Core（.NET 10）。`Lib/` 另有 .NET Framework 專案使用，修改時要能同時編譯兩個版本。
+網站使用 ASP.NET Core（.NET 10）。`Lib/TelegramLibrary`、`Lib/CompanyRegistrationLibrary` 另有 .NET Framework 專案使用，修改時要能同時編譯兩個版本。
+
+## 共用程式庫
+
+`Lib/` 的下列專案由 JetfWeb 與 TaxPortalApi 共用，修改後兩個方案（`JETFTAX.sln`、`TaxPortalApi.slnx`）都要能編譯。命名空間沿用 `Service.Data`、`Service.EnumTax`、`Service.Extensions`。
+
+| 專案 | 內容 |
+| --- | --- |
+| `JetfCommon` | 與資料庫無關的共用列舉、擴充方法、商業規則（例如 `ShipmentInboundFeePolicy`） |
+| `JetfData` | jetf 與 DATA_CENTER 的資料表類別。只用 `DataAnnotations`，不可引用 EF6 或 EF Core |
+| `JetfData.EF6` | EF6 的 `JetfDbContext`、`DataCenterDbContext`，由 JetfWeb 使用 |
+| `JetfData.EFCore` | EF Core 的 `JetfDbContext`、`DataCenterDbContext`，由 TaxPortalApi 使用，以 `AddJetfData` 註冊 |
+
+- 新增或修改資料表欄位只改 `JetfData`。新增資料表時，在要使用的 DbContext 加上 `DbSet`；`JetfData.EFCore` 的複合主鍵另外在 `OnModelCreating` 以 `HasKey` 設定。
+- 兩個網站都會用到的列舉與規則放在 `JetfCommon`，不要各寫一份；只有 JetfWeb 使用的留在 `Service`。
 
 - Controller 一律繼承 `BaseController`。回傳 JSON 直接寫 `Json(data)`，不要使用 `JsonRequestBehavior`、`new JsonResult` 或 `MaxJsonLength`；在瀏覽器開啟 PDF 用 `InlinePdf`，回傳錯誤狀態碼與文字用 `ErrorContent`。
 - Controller 只負責接收參數、檢查登入與上傳檔案、呼叫服務、回傳結果。產生 Excel／PDF、計算、業務規則與外部連線寫在該 Controller 對應的 Service（例如 `IncomeController` 對應 `IncomeService`）；內容較多時用 partial 分檔，例如 `IncomeService.Excel.cs`。

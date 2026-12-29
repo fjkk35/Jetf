@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- JetfData.EFCore 與 Service 有同名的 DbContext，因此和 Service.Tests 分開。 -->
+  <PropertyGroup>
+    <RootNamespace>JetfData.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Lib\JetfData.EFCore\JetfData.EFCore.csproj" />
+  </ItemGroup>
+</Project>

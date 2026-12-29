@@ -45,7 +45,7 @@
 
 ## 連線生命週期
 
-每次 HTTP 要求或背景工作都有獨立作用域。同一作用域共用各自的 JetfDbContext 與 DataCenterDbContext，交由容器釋放。注入服務的 `SqlConnection` 每次解析都會建立新物件，由容器釋放。
+每次 HTTP 要求或背景工作都有獨立作用域。同一作用域共用各自的 JetfDbContext 與 DataCenterDbContext（位於 `Lib/JetfData.EF6`），交由容器釋放。注入服務的 `SqlConnection` 每次解析都會建立新物件，由容器釋放。
 
 `_BaseService` 的 `conn` 在第一次使用時建立，僅供該服務使用。並行操作或獨立交易請透過 `CreateConnection()` 建立另一條連線，並用 `using` 在操作完成後釋放。不要將連線或 DbContext 存入靜態欄位。
 

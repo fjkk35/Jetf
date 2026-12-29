@@ -9,6 +9,11 @@ namespace Service.Services.ShipmentInboundCommon
     /// </summary>
     public static class ShipmentInboundFeePolicy
     {
+        /// <summary>
+        /// 開新單號重出（新竹物流）的運費由收件人支付時的金額。
+        /// </summary>
+        public const int ConsigneeFreightFee = 120;
+
         private const int FreeStorageDays = 15;
 
         /// <summary>

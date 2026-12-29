@@ -17,7 +17,7 @@ namespace Service.Tests.Entities
         [Fact]
         public void 資料表欄位主鍵與型別對應不變()
         {
-            var tables = from type in typeof(JetfDbContext).Assembly.GetTypes()
+            var tables = from type in typeof(ShipmentInboundEntity).Assembly.GetTypes()
                          let table = type.GetCustomAttribute<TableAttribute>()
                          where table != null
                          orderby type.FullName

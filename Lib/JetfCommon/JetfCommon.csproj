@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 與資料庫無關、JetfWeb 與 TaxPortalApi 共用的列舉、擴充方法與商業規則。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Configurations>Debug;Release;Test</Configurations>
+    <!-- 沿用搬移前的命名空間，使用的程式不用修改。 -->
+    <RootNamespace>Service</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+</Project>

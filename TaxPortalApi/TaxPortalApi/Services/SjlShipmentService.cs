@@ -1,11 +1,12 @@
 ﻿using System.Globalization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using TaxPortalApi.Extensions;
+using Service.Data;
+using Service.EnumTax;
+using Service.Extensions;
+using Service.Services.ShipmentInboundCommon;
 using TaxPortalApi.Infrastructure.Exceptions;
-using TaxPortalApi.Infrastructure.Persistence;
 using TaxPortalApi.Models.SjlShipment;
-using TaxPortalApi.Models.SjlShipment.Entities;
 using TaxPortalApi.Services.Interfaces;
 
 namespace TaxPortalApi.Services;
@@ -67,7 +68,7 @@ public sealed class SjlShipmentService(
             throw new ApiException(StatusCodes.Status409Conflict, DuplicateReturnNoticeMessage);
         }
 
-        jetfDbContext.SjlReturnNotices.Add(new SjlReturnNotice
+        jetfDbContext.SjlReturnNotices.Add(new SjlReturnNoticeEntity
         {
             DispatchUnit = request.DispatchUnit.Trim(),
             OriginalTrackingNo = request.OriginalTrackingNo.Trim(),
@@ -108,11 +109,11 @@ public sealed class SjlShipmentService(
         return UpdateProcessAsync(request.TrackingNo, request.Remark, shipment =>
         {
             shipment.ProcessType = ShipmentInboundProcessType.NewTrackingNo;
-            shipment.ProcessTransNo = ShipmentInboundProcessTransNo.Hct;
+            shipment.ProcessTransNo = (byte)ShipmentInboundProcessTransNo.Hct;
             shipment.ProcessImporter = request.ReceiverName.Trim();
             shipment.ProcessImporterPhone = request.ReceiverPhone.Trim();
             shipment.ProcessImporterAddr = request.ReceiverAddr.Trim();
-            shipment.FreightPayerNo = freightPayerNo;
+            shipment.FreightPayerNo = (byte)freightPayerNo;
             shipment.FreightFee = freightPayerNo == ShipmentInboundFreightPayerNo.Consignee
                 ? ShipmentInboundFeePolicy.ConsigneeFreightFee
                 : 0;
@@ -146,7 +147,7 @@ public sealed class SjlShipmentService(
     /// <param name="trackingNo">單號。</param>
     /// <param name="remark">備註，null 表示保留原值。</param>
     /// <param name="applyProcess">套用處理方式專屬欄位。</param>
-    private async Task UpdateProcessAsync(string trackingNo, string? remark, Action<ShipmentInbound> applyProcess)
+    private async Task UpdateProcessAsync(string trackingNo, string? remark, Action<ShipmentInboundEntity> applyProcess)
     {
         await using var transaction = await jetfDbContext.Database.BeginTransactionAsync();
         var now = timeProvider.GetLocalNow().DateTime;
@@ -164,7 +165,8 @@ public sealed class SjlShipmentService(
         shipment.Ccfee ??= 0;
         shipment.Cod ??= 0;
         shipment.Fee = ShipmentInboundFeePolicy.CalculateProcessFee(
-            shipment.CustCode, shipment.FreightFee, shipment.Tax, shipment.Ccfee);
+            shipment.CustCode, shipment.ProcessType, shipment.ProcessTransNo, shipment.FreightPayerNo,
+            shipment.FreightFee, shipment.Tax, shipment.Ccfee);
         if (remark is not null)
         {
             shipment.Remark = string.IsNullOrWhiteSpace(remark) ? null : remark.Trim();
@@ -180,7 +182,7 @@ public sealed class SjlShipmentService(
                 continue;
             }
 
-            jetfDbContext.ShipmentInboundEditHistories.Add(new ShipmentInboundEditHistory
+            jetfDbContext.ShipmentInboundEditHistories.Add(new ShipmentInboundEditHistoryEntity
             {
                 ShipmentInboundId = shipment.Id,
                 FieldName = newValue.FieldName,
@@ -221,7 +223,7 @@ public sealed class SjlShipmentService(
     /// <param name="trackingNo">單號。</param>
     /// <returns>取得鎖之後讀取的貨件資料。</returns>
     /// <exception cref="ApiException">查無資料、已出庫、有多筆未出庫資料或等待鎖逾時。</exception>
-    private async Task<ShipmentInbound> GetUpdatableShipmentAsync(string trackingNo)
+    private async Task<ShipmentInboundEntity> GetUpdatableShipmentAsync(string trackingNo)
     {
         // 非捷利的貨件和尚未入庫一律回覆找不到，不透露其他客戶的貨件是否存在。
         // 同單號出庫後可能再次入庫，優先取未出庫的資料。
@@ -286,16 +288,16 @@ public sealed class SjlShipmentService(
     /// </summary>
     /// <param name="shipment">貨件資料。</param>
     /// <returns>固定順序的欄位名稱與文字，沒有值時為空字串。</returns>
-    private static (string FieldName, string Value)[] GetHistoryValues(ShipmentInbound shipment) =>
+    private static (string FieldName, string Value)[] GetHistoryValues(ShipmentInboundEntity shipment) =>
     [
         ("處理方式", shipment.ProcessType?.ToDescription() ?? string.Empty),
-        ("重出派件公司", shipment.ProcessTransNo?.ToDescription() ?? string.Empty),
+        ("重出派件公司", ((ShipmentInboundProcessTransNo?)shipment.ProcessTransNo)?.ToDescription() ?? string.Empty),
         ("收件人", shipment.ProcessImporter ?? string.Empty),
         ("電話", shipment.ProcessImporterPhone ?? string.Empty),
         ("宅配地址", shipment.ProcessImporterAddr ?? string.Empty),
         ("門市店號", shipment.StoreCode ?? string.Empty),
         ("門市名稱", shipment.StoreName ?? string.Empty),
-        ("運費支付方", shipment.FreightPayerNo?.ToDescription() ?? string.Empty),
+        ("運費支付方", ((ShipmentInboundFreightPayerNo?)shipment.FreightPayerNo)?.ToDescription() ?? string.Empty),
         ("運費", ToText(shipment.FreightFee)),
         ("稅金", ToText(shipment.Tax)),
         ("報關費", ToText(shipment.Ccfee)),

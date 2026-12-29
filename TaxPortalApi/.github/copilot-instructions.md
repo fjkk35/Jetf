@@ -29,6 +29,10 @@
 - 表現層（API）：`TaxPortalApi/Controllers/`、`TaxPortalApi/Core/`、`TaxPortalApi/Extensions/`、`TaxPortalApi/Infrastructure/`、`TaxPortalApi/Middleware/`
 - 應用層（Use Cases）：`TaxPortalApi/Services/`、`TaxPortalApi/Models/`、`TaxPortalApi/Utilities/`
 
+### 共用程式庫（與 JetfWeb 共用）
+- 資料表類別放在 `Lib/JetfData`，DbContext 與 `AddJetfData` 放在 `Lib/JetfData.EFCore`，不要在 TaxPortalApi 另外建立
+- 共用的列舉、擴充方法、商業規則放在 `Lib/JetfCommon`
+
 ### 檔案位置對應
 - API 控制器放在 `TaxPortalApi/Controllers/`
 - 業務服務放在 `TaxPortalApi/Services/`

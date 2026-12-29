@@ -260,6 +260,13 @@ Service.Data.ClearanceTaxEntity -> dbo.CLEARANCE_TAX
   TaxBase = TAX_BASE Int32?
   TaxNumber = TAX_NUMBER String
 
+Service.Data.ClearanceTaxPdfEntity -> dbo.Clearance_Tax_Pdf
+  CreatedAt = CrtDateTime DateTime?
+  FileName = FileName String
+  FilePath = FilePath String
+  Id = Id Int32 主鍵
+  TaxNumber = TaxNumber String
+
 Service.Data.CustomerCodFeeEntity -> dbo.CustomerCodFee
   BaseAmount =  Decimal
   BaseFee =  Decimal
@@ -1857,6 +1864,24 @@ Service.Data.ShipmentInboundProcessStageEntity -> dbo.ShipmentInboundProcessStag
   UpdatedOpe = UpdatedOpe String
   UpdatedTime = UpdatedTime DateTime?
 
+Service.Data.SjlReturnNoticeEntity -> dbo.SjlReturnNotice
+  BillingCustCode =  String
+  BillingStation =  String
+  CreatedTime =  DateTime
+  DispatchUnit =  String
+  Id =  Int32 主鍵
+  OriginalTrackingNo =  String
+  PickupDate =  DateOnly?
+  Pieces =  Int32
+  ReceiverAddr =  String
+  ReceiverName =  String
+  ReceiverPhone =  String
+  ReturnTrackingNo =  String
+  ReturnerAddr =  String
+  ReturnerName =  String
+  ReturnerPhone =  String
+  ReturnerStationNo =  String
+
 Service.Data.SjlShippingDataEntity -> dbo.SjlShippingData
   Cod = Cod Int32?
   Gw = Gw Decimal?
@@ -1941,6 +1966,16 @@ Service.Data.SysParamEntity -> dbo.SYS_PARAM
   Status = STATUS String
   Type = TYPE String
   Value = VALUE Int32?
+
+Service.Data.TaxPortalCustomerEntity -> dbo.TaxPortalCustomer
+  CustCode = CustCode String
+  Id = Id Int32 主鍵
+  TaxPortalUserId = TaxPortalUserId Int32
+
+Service.Data.TaxPortalUserEntity -> dbo.TaxPortalUser
+  Id = Id Int64 主鍵
+  Password = Password String 必填
+  UserName = UserName String 必填
 
 Service.Data.TelegramGroupEntity -> dbo.TelegramGroup
   ChatId = ChatId String

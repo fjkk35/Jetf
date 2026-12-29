@@ -19,7 +19,7 @@ namespace Service.Tests.Sampled
         [MemberData(nameof(Services))]
         public void Output_matches_the_baseline(string service)
         {
-            var type = typeof(Service.Data.JetfDbContext).Assembly.GetType(service, true);
+            var type = typeof(_BaseService).Assembly.GetType(service) ?? typeof(Service.EnumTax.ShipmentInboundProcessType).Assembly.GetType(service, true);
             Snapshot.Match($"{type.Name}.txt", SampledRun.Describe(type, SampledMethods.ByService[service]), SourceDirectory());
         }
 

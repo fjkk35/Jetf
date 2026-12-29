@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- EF Core 的 DbContext 與註冊方法，目前由 TaxPortalApi 使用。
+       JetfWeb 仍使用 JetfData.EF6；類別名稱與命名空間刻意相同，改用 EF Core 時不用修改各服務的建構式，因此兩者不可在同一專案引用。新增資料表時兩邊都要加上 DbSet。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Configurations>Debug;Release;Test</Configurations>
+    <RootNamespace>Service.Data</RootNamespace>
+    <SatelliteResourceLanguages>zh-Hant</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\JetfData\JetfData.csproj" />
+  </ItemGroup>
+</Project>

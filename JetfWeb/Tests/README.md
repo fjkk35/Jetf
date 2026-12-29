@@ -6,6 +6,7 @@
 | --- | --- |
 | `Service.Tests` | 商業邏輯：稅金與手續費、清關與回倉、銷帳、上傳檔解析、匯出報表、排程判斷、外部資料格式、AI 助手、資料表對應 |
 | `JETFTAX.Tests` | 網站端：JSON 輸出、JSON／表單／網址參數與上傳檔案的接收、登入與權限、SSO、驗證碼、要求紀錄、路由、依賴注入、全部 Action 清單、全部排程時間、頁面呼叫的網址是否存在，以及啟動網站後開啟全部頁面、下載、上傳與即時通知 |
+| `JetfData.Tests` | `Lib/JetfData.EFCore`（TaxPortalApi 使用的 EF Core DbContext）：資料表、欄位、主鍵對應與連線註冊。和 `Service` 有同名的 DbContext，因此分開 |
 
 ## 執行
 

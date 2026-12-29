@@ -6,11 +6,9 @@
     <ProjectGuid>{6FD04CA2-9661-4544-9BFE-BF2DC6720C80}</ProjectGuid>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <SatelliteResourceLanguages>zh-Hant</SatelliteResourceLanguages>
-    <!-- 產生 XML 文件供 AI 助手讀取實體類別註解；未寫註解的成員不另外警告。 -->
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- 1591、1570、1572、1573、1587：XML 註解未寫或格式不完整。CS0618：System.Data.SqlClient 仍可使用，只提示已有後續套件。CA1416：只在 Windows 主機執行。
+    <!-- CS0618：System.Data.SqlClient 仍可使用，只提示已有後續套件。CA1416：只在 Windows 主機執行。
          NU1701：iTextSharp、ChineseConverter 只有 .NET Framework 版本，已確認可在 .NET 10 使用。 -->
-    <NoWarn>$(NoWarn);1591;1570;1572;1573;1587;CS0618;CA1416;NU1701</NoWarn>
+    <NoWarn>$(NoWarn);CS0618;CA1416;NU1701</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Test'">
     <Optimize>true</Optimize>
@@ -49,6 +47,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\Lib\CompanyRegistrationLibrary\CompanyRegistrationLibrary.csproj" />
+    <ProjectReference Include="..\..\Lib\JetfData.EF6\JetfData.EF6.csproj" />
     <ProjectReference Include="..\..\Lib\TelegramLibrary\TelegramLibrary.csproj" />
   </ItemGroup>
 </Project>

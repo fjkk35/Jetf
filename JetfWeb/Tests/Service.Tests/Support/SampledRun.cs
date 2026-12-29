@@ -92,13 +92,16 @@ namespace Service.Tests.Support
             catch (Exception exception)
             {
                 // .NET 內建的例外訊息會隨語系與版本改變，只比對由 Service 拋出的訊息。
-                output = !IsRuntimeError(exception) && exception.TargetSite?.DeclaringType?.Assembly == typeof(Data.JetfDbContext).Assembly
+                output = !IsRuntimeError(exception) && IsOwnCode(exception.TargetSite?.DeclaringType)
                     ? Dump.Text(exception)
                     : exception.GetType().Name;
             }
             if (ConnectionErrors.Any(output.Contains)) throw new InvalidOperationException($"{type.Name}.{method.Name} 會連線資料庫，不可列入範例測試。");
             return $"{input} => {output.TrimEnd('\n')}";
         }
+
+        /// <summary>Service 或共用的 JetfCommon。</summary>
+        private static bool IsOwnCode(Type type) => type?.Assembly == typeof(_BaseService).Assembly || type?.Assembly == typeof(EnumTax.ShipmentInboundProcessType).Assembly;
 
         /// <summary>由執行環境引發的錯誤，訊息同樣會隨語系改變。</summary>
         private static bool IsRuntimeError(Exception exception) =>
