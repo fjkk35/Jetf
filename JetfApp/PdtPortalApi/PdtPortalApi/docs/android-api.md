@@ -324,8 +324,9 @@ API 文件頁面:
 
 ### 寫入規則
 
+- 相同 `TrackingNo` 或相同 `SeqNo` 的請求處理期間不得重複送出，處理完成後才能再送
 - 先檢查重複資料
-- 相同 `TrackingNo` 的寫入請求於 10 秒內不得重複送出
+- 若 `SeqNo` 已存在，且除 `InboundDate` 外的內容皆與已寫入且尚未出庫的資料相同，視為逾時後重送，回傳成功但不會再寫入
 - 若 `ShipmentInbound` 中已存在相同 `TrackingNo`，且 `OutboundDate < 現在時間 - 3天`，則視為重複
 - 會優先查海運原單，海運查無才查空運原單
 - 若海運有資料，`dataType = 海運`
@@ -352,6 +353,8 @@ API 文件頁面:
 | --- | --- | --- |
 | 400 | VALIDATION_ERROR | request body 缺欄位 |
 | 401 | INVALID_SIGNATURE | 簽章錯誤或 timestamp 過期 |
+| 409 | TRACKING_NO_PROCESSING | 相同單號正在處理中 |
+| 409 | SEQ_NO_PROCESSING | 相同流水編號正在處理中 |
 | 409 | DUPLICATE_SEQ_NO | 流水編號重複 |
 | 409 | DUPLICATE_TRACKING_NO | 入庫資料重複 |
 | 500 | INTERNAL_SERVER_ERROR | 系統錯誤 |

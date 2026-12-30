@@ -1,7 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using PdtPortalApi.Data;
 using PdtPortalApi.Models.Dtos;
@@ -16,17 +15,15 @@ namespace PdtPortalApi.Services;
 public sealed class PortalService(
     JetfDbContext jetfDbContext,
     DataCenterDbContext dataCenterDbContext,
-    IMemoryCache memoryCache,
     IOptions<ShipmentInboundPhotoSftpOptions> shipmentInboundPhotoSftpOptions,
     ILogger<PortalService> logger) : IPortalService
 {
     private const string LocationFieldName = "儲位";
-    private const string ShipmentInboundTrackingNoCacheKeyPrefix = "ShipmentInbound:TrackingNo:";
-    private static readonly TimeSpan ShipmentInboundTrackingNoCacheDuration = TimeSpan.FromSeconds(10);
-    private static readonly object ShipmentInboundTrackingNoCacheLock = new();
+    private static readonly object ProcessingShipmentInboundLock = new();
+    private static readonly HashSet<string> ProcessingShipmentInboundTrackingNos = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> ProcessingShipmentInboundSeqNos = new(StringComparer.OrdinalIgnoreCase);
     private readonly JetfDbContext _jetfDbContext = jetfDbContext;
     private readonly DataCenterDbContext _dataCenterDbContext = dataCenterDbContext;
-    private readonly IMemoryCache _memoryCache = memoryCache;
     private readonly ShipmentInboundPhotoSftpOptions _shipmentInboundPhotoSftpOptions = shipmentInboundPhotoSftpOptions.Value;
     private readonly ILogger<PortalService> _logger = logger;
 
@@ -156,34 +153,56 @@ public sealed class PortalService(
     /// <returns>處理結果。</returns>
     public async Task<ServiceResult> CreateShipmentInboundAsync(CreateShipmentInboundRequest request)
     {
+        var seqNo = request.SeqNo ?? string.Empty;
+        var trackingNo = request.TrackingNo.Trim();
+        if (string.IsNullOrEmpty(seqNo))
+        {
+            return ServiceResult.Fail(
+                "SEQ_NO_REQUIRED",
+                "流水編號必填",
+                StatusCodes.Status400BadRequest);
+        }
+
+        // 資料庫卡住時 PDT 會先逾時並重送，須在查詢資料庫前保留到處理完成，否則兩筆都會通過重複檢查。
+        var reserveFailure = TryReserveShipmentInbound(trackingNo, seqNo);
+        if (reserveFailure is not null)
+        {
+            _logger.LogDebug(
+                "入庫資料處理中收到重複請求 TrackingNo: {TrackingNo}, SeqNo: {SeqNo}, ErrorCode: {ErrorCode}",
+                trackingNo,
+                seqNo,
+                reserveFailure.ErrorCode);
+            return reserveFailure;
+        }
+
         try
         {
-            var seqNo = request.SeqNo ?? string.Empty;
-            var trackingNo = request.TrackingNo.Trim();
-            if (string.IsNullOrEmpty(seqNo))
+            var entity = new ShipmentInboundEntity
             {
-                return ServiceResult.Fail(
-                    "SEQ_NO_REQUIRED",
-                    "流水編號必填",
-                    StatusCodes.Status400BadRequest);
-            }
+                InboundDate = request.InboundDate.LocalDateTime,
+                TrackingNo = trackingNo,
+                SeqNo = seqNo,
+                LocationCode = request.LocationCode,
+                SourceType = request.SourceType,
+                ReturnTrackingNo = request.ReturnTrackingNo ?? string.Empty,
+                Size = string.IsNullOrWhiteSpace(request.Size) ? "小" : request.Size.Trim(),
+                UploadOpe = request.UploadOpe ?? string.Empty
+            };
 
             var isDuplicateSeqNo = await IsDuplicateShipmentInboundSeqNoAsync(seqNo);
             if (isDuplicateSeqNo)
             {
+                // PDT 逾時但資料已寫入時，重送同一筆要回傳成功，App 才會跳下一個流水號。
+                if (await IsSameShipmentInboundAsync(entity))
+                {
+                    _logger.LogDebug("重送已寫入的入庫資料 TrackingNo: {TrackingNo}, SeqNo: {SeqNo}", trackingNo, seqNo);
+                    return ServiceResult.Success("入庫資料已寫入");
+                }
+
                 _logger.LogDebug("入庫流水編號重複 SeqNo: {SeqNo}", seqNo);
                 return ServiceResult.Fail(
                     "DUPLICATE_SEQ_NO",
                     "流水編號已存在，請確認後再寫入",
-                    StatusCodes.Status409Conflict);
-            }
-
-            if (!TryReserveShipmentInboundTrackingNo(trackingNo))
-            {
-                _logger.LogDebug("10 秒內收到重複 TrackingNo: {TrackingNo}", request.TrackingNo);
-                return ServiceResult.Fail(
-                    "DUPLICATE_TRACKING_NO",
-                    "相同 TrackingNo 於 10 秒內不可重複送出",
                     StatusCodes.Status409Conflict);
             }
 
@@ -196,18 +215,6 @@ public sealed class PortalService(
                     "入庫資料重複，該單號已有符合條件的資料",
                     StatusCodes.Status409Conflict);
             }
-
-            var entity = new ShipmentInboundEntity
-            {
-                InboundDate = request.InboundDate.LocalDateTime,
-                TrackingNo = trackingNo,
-                SeqNo = seqNo,
-                LocationCode = request.LocationCode,
-                SourceType = request.SourceType,
-                ReturnTrackingNo = request.ReturnTrackingNo ?? string.Empty,
-                Size = string.IsNullOrWhiteSpace(request.Size) ? "小" : request.Size.Trim(),
-                UploadOpe = request.UploadOpe ?? string.Empty
-            };
 
             // 依單號區間選擇資料來源，各流程負責填入託運資料與費用。
             if (await IsSeaShenzhenTrackingNoAsync(trackingNo))
@@ -234,6 +241,10 @@ public sealed class PortalService(
                 "INTERNAL_SERVER_ERROR",
                 "入庫資料寫入時發生未預期錯誤",
                 StatusCodes.Status500InternalServerError);
+        }
+        finally
+        {
+            ReleaseShipmentInbound(trackingNo, seqNo);
         }
     }
 
@@ -963,24 +974,80 @@ public sealed class PortalService(
     }
 
     /// <summary>
-    /// 嘗試保留 TrackingNo 十秒，避免同一執行個體同時處理重複請求。
+    /// 保留單號與流水編號，直到 <see cref="ReleaseShipmentInbound"/> 放開為止，避免同一執行個體同時處理重複請求。
     /// </summary>
     /// <param name="trackingNo">單號。</param>
-    /// <returns>保留成功時回傳 true；十秒內已有相同單號時回傳 false。</returns>
-    private bool TryReserveShipmentInboundTrackingNo(string trackingNo)
+    /// <param name="seqNo">流水編號。</param>
+    /// <returns>保留成功時回傳 null；單號或流水編號正在處理中時回傳失敗結果。</returns>
+    private static ServiceResult? TryReserveShipmentInbound(string trackingNo, string seqNo)
     {
-        var normalizedTrackingNo = trackingNo.Trim().ToUpperInvariant();
-        var cacheKey = $"{ShipmentInboundTrackingNoCacheKeyPrefix}{normalizedTrackingNo}";
-
-        lock (ShipmentInboundTrackingNoCacheLock)
+        lock (ProcessingShipmentInboundLock)
         {
-            if (_memoryCache.TryGetValue(cacheKey, out _))
+            if (ProcessingShipmentInboundTrackingNos.Contains(trackingNo))
             {
-                return false;
+                return ServiceResult.Fail(
+                    "TRACKING_NO_PROCESSING",
+                    "此單號正在處理中，請稍候再送出",
+                    StatusCodes.Status409Conflict);
             }
 
-            _memoryCache.Set(cacheKey, true, ShipmentInboundTrackingNoCacheDuration);
-            return true;
+            if (ProcessingShipmentInboundSeqNos.Contains(seqNo))
+            {
+                return ServiceResult.Fail(
+                    "SEQ_NO_PROCESSING",
+                    "此流水編號正在處理中，請稍候再送出",
+                    StatusCodes.Status409Conflict);
+            }
+
+            ProcessingShipmentInboundTrackingNos.Add(trackingNo);
+            ProcessingShipmentInboundSeqNos.Add(seqNo);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 放開已保留的單號與流水編號。
+    /// </summary>
+    /// <param name="trackingNo">單號。</param>
+    /// <param name="seqNo">流水編號。</param>
+    private static void ReleaseShipmentInbound(string trackingNo, string seqNo)
+    {
+        lock (ProcessingShipmentInboundLock)
+        {
+            ProcessingShipmentInboundTrackingNos.Remove(trackingNo);
+            ProcessingShipmentInboundSeqNos.Remove(seqNo);
+        }
+    }
+
+    /// <summary>
+    /// 檢查是否已寫入內容完全相同且尚未出庫的入庫資料，用於判斷 PDT 逾時後的重送。
+    /// </summary>
+    /// <param name="inbound">本次請求的入庫資料。</param>
+    /// <returns>除入庫時間外內容皆相同時回傳 true，否則回傳 false。</returns>
+    private async Task<bool> IsSameShipmentInboundAsync(ShipmentInboundEntity inbound)
+    {
+        try
+        {
+            return await _jetfDbContext.ShipmentInbounds
+                .AsNoTracking()
+                .AnyAsync(entity =>
+                    entity.SeqNo == inbound.SeqNo
+                    && entity.TrackingNo == inbound.TrackingNo
+                    && entity.LocationCode == inbound.LocationCode
+                    && entity.SourceType == inbound.SourceType
+                    && (entity.ReturnTrackingNo ?? string.Empty) == inbound.ReturnTrackingNo
+                    && entity.Size == inbound.Size
+                    && entity.UploadOpe == inbound.UploadOpe
+                    && !entity.OutboundDate.HasValue);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "檢查重送入庫資料失敗，TrackingNo: {TrackingNo}, SeqNo: {SeqNo}",
+                inbound.TrackingNo,
+                inbound.SeqNo);
+            throw;
         }
     }
 

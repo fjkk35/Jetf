@@ -67,7 +67,6 @@ builder.Services.AddDbContext<JetfDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddDbContext<DataCenterDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DataCenterConnection")));
-builder.Services.AddMemoryCache();
 
 builder.Services.Configure<AppVersionOptions>(builder.Configuration.GetSection(AppVersionOptions.SectionName));
 builder.Services.Configure<HmacOptions>(builder.Configuration.GetSection(HmacOptions.SectionName));
