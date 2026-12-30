@@ -29,6 +29,20 @@ namespace Service.Tests.Fees
         public void 每日倉租依尺寸(string size, int? expected) => Assert.Equal(expected, ShipmentInboundFeePolicy.GetDailyStorageFee(size));
 
         [Theory]
+        [InlineData(15, "大", 0)]
+        [InlineData(15, null, 0)]
+        [InlineData(16, "大", 20)]
+        [InlineData(25, " 中 ", 100)]
+        [InlineData(40, "小", 125)]
+        [InlineData(16, null, null)]
+        [InlineData(16, "特大", null)]
+        public void 累計倉租費(int elapsedDays, string size, int? expected)
+        {
+            var inbound = new DateTime(2026, 1, 1, 23, 59, 0);
+            Assert.Equal(expected, ShipmentInboundFeePolicy.CalculateStorageFee(inbound, size, inbound.Date.AddDays(elapsedDays).AddHours(8)));
+        }
+
+        [Theory]
         [InlineData("00001", 100, null, null, 30)]
         [InlineData("00001", null, 1, null, 30)]
         [InlineData("00001", null, null, 1, 30)]

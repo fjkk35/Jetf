@@ -841,6 +841,15 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- 所有處理方式共用，儲存時由後端以相同規則計算到當天 -->
+                    <div class="form-group row" ng-if="processForm.processType">
+                        <label class="col-sm-3 col-form-label">倉租費</label>
+                        <div class="col-sm-9">
+                            <input type="text" class="form-control" readonly
+                                   value="{{currentItem.TotalStorageFee != null ? currentItem.TotalStorageFee : '無法計算（沒有貨件尺寸）'}}" />
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">取消</button>

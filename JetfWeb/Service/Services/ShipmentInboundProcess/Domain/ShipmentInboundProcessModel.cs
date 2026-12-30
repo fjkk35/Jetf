@@ -38,7 +38,7 @@ namespace Service.Services.ShipmentInboundProcess.Domain
         /// <summary>
         /// 截至今日累計倉租。
         /// </summary>
-        public int? TotalStorageFee => StorageChargeDays == 0 ? 0 : StorageChargeDays * DailyStorageFee;
+        public int? TotalStorageFee { get; set; }
 
         /// <summary>
         /// 進口方式(例如海運、空運)

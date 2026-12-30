@@ -169,6 +169,12 @@ namespace Service.Data
         public int? Fee { get; set; }
 
         /// <summary>
+        /// 倉租費，儲存處理方式時計算到當天；尚未計算，或超過免費寄存期限但尺寸不明時為 0。
+        /// </summary>
+        [Column("StorageFee")]
+        public int StorageFee { get; set; }
+
+        /// <summary>
         /// 退件原因。
         /// </summary>
         [Column("ReturnReason")]

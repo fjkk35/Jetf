@@ -567,11 +567,12 @@
                                     <th ng-show="visibleColumns.tax">稅金</th>
                                     <th ng-show="visibleColumns.ccfee">報關費</th>
                                     <th ng-show="visibleColumns.fee">代收手續費</th>
+                                    <th ng-show="visibleColumns.storageFee">倉租費</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr ng-if="data.length === 0">
-                                    <td colspan="36" class="text-center">查無資料</td>
+                                    <td colspan="37" class="text-center">查無資料</td>
                                 </tr>
                                 <tr ng-repeat="item in data">
                                     <td class="col-seq" ng-show="visibleColumns.seq">{{(currentPage - 1) * pageSize + $index + 1}}</td>
@@ -655,6 +656,7 @@
                                     <td ng-show="visibleColumns.tax">{{item.Tax | number}}</td>
                                     <td ng-show="visibleColumns.ccfee">{{item.Ccfee | number}}</td>
                                     <td ng-show="visibleColumns.fee">{{item.Fee | number}}</td>
+                                    <td ng-show="visibleColumns.storageFee">{{item.StorageFee | number}}</td>
                                 </tr>
                             </tbody>
                         </table>

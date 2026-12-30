@@ -1802,6 +1802,7 @@ Service.Data.ShipmentInboundEntity -> dbo.ShipmentInbound
   SeqNo = SeqNo String
   Size = Size String
   SourceType = SourceType Byte?
+  StorageFee = StorageFee Int32
   StoreCode = StoreCode String
   StoreName = StoreName String
   Tax = Tax Int32?

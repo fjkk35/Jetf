@@ -135,6 +135,7 @@ namespace Service.Services.ShipmentInboundProcess
                         var oldCcfee = existing.Ccfee;
                         var oldCod = existing.Cod;
                         var oldFee = existing.Fee;
+                        var oldStorageFee = existing.StorageFee;
                         var oldRemark = existing.Remark;
                         var newProcessType = (ShipmentInboundProcessType)request.ProcessType;
 
@@ -160,6 +161,7 @@ namespace Service.Services.ShipmentInboundProcess
                         existing.FreightPayerNo = request.FreightPayerNo;
                         existing.FreightFee = request.FreightFee;
                         existing.Fee = newFee;
+                        existing.StorageFee = ShipmentInboundFeePolicy.CalculateStorageFee(existing.InboundDate, existing.Size, DateTime.Today) ?? 0;
                         existing.CarNo = request.CarNo;
                         existing.PickupTime = DateTime.TryParse(request.PickupTime, out var pickupTime)
                             ? pickupTime
@@ -243,6 +245,7 @@ namespace Service.Services.ShipmentInboundProcess
                             });
                         }
 
+                        AddEditHistoryIfOldValueExists(request.Id, "倉租費", oldStorageFee.ToString(), existing.StorageFee.ToString(), userId);
                         AddEditHistoryIfOldValueExists(request.Id, "備註", oldRemark, request.Remark, userId);
 
                         JetfDb.SaveChanges();
@@ -645,6 +648,7 @@ namespace Service.Services.ShipmentInboundProcess
             item.IsSpecialFeeCustomer = ShipmentInboundFeePolicy.IsSpecialFeeCustomer(item.CustCode);
             item.StorageChargeDays = ShipmentInboundFeePolicy.CalculateStorageDays(item.InboundDate, today);
             item.DailyStorageFee = ShipmentInboundFeePolicy.GetDailyStorageFee(item.Size);
+            item.TotalStorageFee = ShipmentInboundFeePolicy.CalculateStorageFee(item.InboundDate, item.Size, today);
         }
 
         /// <summary>
@@ -933,10 +937,12 @@ namespace Service.Services.ShipmentInboundProcess
                                 var oldProcessType = existing.ProcessType;
                                 var oldReturnReason = existing.ReturnReason;
                                 var oldRemark = existing.Remark;
+                                var oldStorageFee = existing.StorageFee;
                                 var shipmentInboundId = existing.Id;
                                 var targetProcessType = (ShipmentInboundProcessType)newProcessType.Value;
 
                                 existing.ProcessType = targetProcessType;
+                                existing.StorageFee = ShipmentInboundFeePolicy.CalculateStorageFee(existing.InboundDate, existing.Size, DateTime.Today) ?? 0;
                                 if (row.ReturnReason != null)
                                 {
                                     existing.ReturnReason = row.ReturnReason;
@@ -967,6 +973,8 @@ namespace Service.Services.ShipmentInboundProcess
                                         EditUser = userId
                                     });
                                 }
+
+                                AddEditHistoryIfOldValueExists(shipmentInboundId, "倉租費", oldStorageFee.ToString(), existing.StorageFee.ToString(), userId);
 
                                 if (row.ReturnReason != null)
                                 {

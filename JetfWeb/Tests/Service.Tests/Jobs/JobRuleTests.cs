@@ -44,6 +44,20 @@ namespace Service.Tests.Jobs
                 (shipment.ProcessType, shipment.Fee, shipment.CarNo, shipment.ProcessTime, shipment.ProcessOpe));
         }
 
+        [Theory]
+        [InlineData(true, 100)]
+        [InlineData(false, 7)]
+        public void 預先登記轉正式時有處理方式才計算倉租費(bool hasProcessType, int expected)
+        {
+            var stage = Sample.Of<ShipmentInboundProcessStageEntity>(1);
+            if (!hasProcessType) stage.ProcessType = null;
+            var shipment = new ShipmentInboundEntity { InboundDate = new DateTime(2026, 1, 1), Size = "大", StorageFee = 7 };
+
+            Target.Call<ShipmentInboundProcessStageTransferJobService>("ApplyStageValues", stage, shipment, new DateTime(2026, 1, 21, 8, 0, 0), "tester");
+
+            Assert.Equal(expected, shipment.StorageFee);
+        }
+
         [Fact]
         public void 電話查詢涵蓋常見的國碼與連字號寫法()
         {

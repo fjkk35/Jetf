@@ -102,7 +102,8 @@ public sealed class SjlShipmentService(
     /// 將貨件回倉資料的處理方式更新為開新單號重出（新竹物流）。
     /// </summary>
     /// <param name="request">單號與重出資料。</param>
-    public Task ReissueAsync(SjlReissueRequest request)
+    /// <returns>更新後的倉租費。</returns>
+    public Task<SjlProcessResponse> ReissueAsync(SjlReissueRequest request)
     {
         var freightPayerNo = (ShipmentInboundFreightPayerNo)request.FreightPayerNo!.Value;
 
@@ -127,7 +128,8 @@ public sealed class SjlShipmentService(
     /// 將貨件回倉資料的處理方式更新為銷毀，並清除重出資料。
     /// </summary>
     /// <param name="request">單號與備註。</param>
-    public Task DestroyAsync(SjlDestroyRequest request)
+    /// <returns>更新後的倉租費。</returns>
+    public Task<SjlProcessResponse> DestroyAsync(SjlDestroyRequest request)
     {
         return UpdateProcessAsync(request.TrackingNo, request.Remark, shipment =>
         {
@@ -142,12 +144,13 @@ public sealed class SjlShipmentService(
     }
 
     /// <summary>
-    /// 鎖定並檢查貨件後套用處理方式，重算手續費並記錄有異動的欄位。
+    /// 鎖定並檢查貨件後套用處理方式，重算手續費與倉租費並記錄有異動的欄位。
     /// </summary>
     /// <param name="trackingNo">單號。</param>
     /// <param name="remark">備註，null 表示保留原值。</param>
     /// <param name="applyProcess">套用處理方式專屬欄位。</param>
-    private async Task UpdateProcessAsync(string trackingNo, string? remark, Action<ShipmentInboundEntity> applyProcess)
+    /// <returns>更新後的倉租費。</returns>
+    private async Task<SjlProcessResponse> UpdateProcessAsync(string trackingNo, string? remark, Action<ShipmentInboundEntity> applyProcess)
     {
         await using var transaction = await jetfDbContext.Database.BeginTransactionAsync();
         var now = timeProvider.GetLocalNow().DateTime;
@@ -167,6 +170,8 @@ public sealed class SjlShipmentService(
         shipment.Fee = ShipmentInboundFeePolicy.CalculateProcessFee(
             shipment.CustCode, shipment.ProcessType, shipment.ProcessTransNo, shipment.FreightPayerNo,
             shipment.FreightFee, shipment.Tax, shipment.Ccfee);
+        var storageFee = ShipmentInboundFeePolicy.CalculateStorageFee(shipment.InboundDate, shipment.Size, now);
+        shipment.StorageFee = storageFee ?? 0;
         if (remark is not null)
         {
             shipment.Remark = string.IsNullOrWhiteSpace(remark) ? null : remark.Trim();
@@ -214,6 +219,7 @@ public sealed class SjlShipmentService(
         }
 
         await transaction.CommitAsync();
+        return new SjlProcessResponse { StorageFee = storageFee };
     }
 
     /// <summary>
@@ -303,6 +309,7 @@ public sealed class SjlShipmentService(
         ("報關費", ToText(shipment.Ccfee)),
         ("到付款", ToText(shipment.Cod)),
         ("手續費", ToText(shipment.Fee)),
+        ("倉租費", ToText(shipment.StorageFee)),
         ("車牌號碼", shipment.CarNo ?? string.Empty),
         ("預計自取日期", shipment.PickupTime?.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture) ?? string.Empty),
         ("備註", shipment.Remark ?? string.Empty)

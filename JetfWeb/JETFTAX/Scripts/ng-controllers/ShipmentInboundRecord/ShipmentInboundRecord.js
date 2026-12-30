@@ -50,7 +50,8 @@
         { key: 'freightFee', title: '運費', locked: false },
         { key: 'tax', title: '稅金', locked: false },
         { key: 'ccfee', title: '報關費', locked: false },
-        { key: 'fee', title: '代收手續費', locked: false }
+        { key: 'fee', title: '代收手續費', locked: false },
+        { key: 'storageFee', title: '倉租費', locked: false }
     ];
 
     function getDefaultVisibleColumns() {

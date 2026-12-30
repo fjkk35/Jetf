@@ -201,6 +201,7 @@ namespace Service.Services.ShipmentInboundRecord
                         FreightPayerNo = x.FreightPayerNo.HasValue ? (ShipmentInboundFreightPayerNo?)x.FreightPayerNo.Value : null,
                         Tax = x.Tax ?? 0,
                         Fee = x.Fee ?? 0,
+                        StorageFee = x.StorageFee,
                         Ccfee = x.Ccfee ?? 0,
                         Cod = x.Cod ?? 0,
                         FreightFee = (int)(x.FreightFee ?? 0),
@@ -571,8 +572,16 @@ namespace Service.Services.ShipmentInboundRecord
             };
 
             var dataResult = GetData(exportRequest);
-            var data = dataResult?.Data ?? new List<ShipmentInboundRecordModel>();
+            return CreateExportExcel(dataResult?.Data ?? new List<ShipmentInboundRecordModel>());
+        }
 
+        /// <summary>
+        /// 建立內部使用的貨件紀錄 Excel。
+        /// </summary>
+        /// <param name="data">匯出資料。</param>
+        /// <returns>檔名與檔案內容。</returns>
+        private ShipmentInboundRecordExportExcelResult CreateExportExcel(List<ShipmentInboundRecordModel> data)
+        {
             var workbook = new XSSFWorkbook();
             var sheet = workbook.CreateSheet("報表");
 
@@ -620,7 +629,8 @@ namespace Service.Services.ShipmentInboundRecord
                 "運費",
                 "稅金",
                 "報關費",
-                "代收手續費"
+                "代收手續費",
+                "倉租費"
             };
 
             var headerRow = sheet.CreateRow(0);
@@ -677,6 +687,7 @@ namespace Service.Services.ShipmentInboundRecord
                 NpoiCell.CreateIntCell(row, c++, item.Tax, numberStyle);
                 NpoiCell.CreateIntCell(row, c++, item.Ccfee, numberStyle);
                 NpoiCell.CreateIntCell(row, c++, item.Fee, numberStyle);
+                NpoiCell.CreateIntCell(row, c++, item.StorageFee, numberStyle);
             }
 
             sheet.AutoSizeColumns(headers.Count, scale: 1.15, minWidth: 10);
@@ -733,8 +744,16 @@ namespace Service.Services.ShipmentInboundRecord
             };
 
             var dataResult = GetData(exportRequest);
-            var data = dataResult?.Data ?? new List<ShipmentInboundRecordModel>();
+            return CreateCustomerExportExcel(dataResult?.Data ?? new List<ShipmentInboundRecordModel>());
+        }
 
+        /// <summary>
+        /// 建立客戶版 Excel，不含倉租費。
+        /// </summary>
+        /// <param name="data">匯出資料。</param>
+        /// <returns>檔名與檔案內容。</returns>
+        private ShipmentInboundRecordExportExcelResult CreateCustomerExportExcel(List<ShipmentInboundRecordModel> data)
+        {
             var workbook = new XSSFWorkbook();
             var sheet = workbook.CreateSheet("客戶Excel");
 

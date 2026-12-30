@@ -161,6 +161,11 @@ namespace Service.Services.ShipmentInboundRecord.Domain
         public int Fee { get; set; }
 
         /// <summary>
+        /// 最近一次儲存處理方式時計算的倉租費；尚未計算或尺寸不明時為 0。
+        /// </summary>
+        public int StorageFee { get; set; }
+
+        /// <summary>
         /// 報關費
         /// </summary>
         public int Ccfee { get; set; }

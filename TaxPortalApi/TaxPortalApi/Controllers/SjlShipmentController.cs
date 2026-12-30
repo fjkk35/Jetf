@@ -48,16 +48,17 @@ public sealed class SjlShipmentController(ISjlShipmentService sjlShipmentService
     /// </summary>
     /// <remarks>
     /// 簽章原文為 {X-Timestamp}\n/api/SjlShipment/reissue\n{原始 Request Body}。
-    /// 直接更新貨件回倉處理資料；尚未入庫或不是捷利的貨件回傳 404，已出庫時回傳 409。客服正在編輯時仍會更新。重出運費與手續費由系統計算。
+    /// 直接更新貨件回倉處理資料；尚未入庫或不是捷利的貨件回傳 404，已出庫時回傳 409。客服正在編輯時仍會更新。重出運費、手續費與倉租費由系統計算。
     /// </remarks>
     /// <param name="request">單號與重出資料。</param>
-    /// <returns>處理結果。</returns>
+    /// <returns>更新後的倉租費。</returns>
     [HttpPost("reissue")]
+    [ProducesResponseType(typeof(ApiResponse<SjlProcessResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse>> Reissue([FromBody] SjlReissueRequest request)
+    public async Task<ActionResult<ApiResponse<SjlProcessResponse>>> Reissue([FromBody] SjlReissueRequest request)
     {
-        await sjlShipmentService.ReissueAsync(request);
-        return Ok(ApiResponse.Ok());
+        var result = await sjlShipmentService.ReissueAsync(request);
+        return Ok(ApiResponse<SjlProcessResponse>.Ok(result));
     }
 
     /// <summary>
@@ -68,12 +69,13 @@ public sealed class SjlShipmentController(ISjlShipmentService sjlShipmentService
     /// 直接更新貨件回倉處理資料；尚未入庫或不是捷利的貨件回傳 404，已出庫時回傳 409。客服正在編輯時仍會更新。
     /// </remarks>
     /// <param name="request">單號與備註。</param>
-    /// <returns>處理結果。</returns>
+    /// <returns>更新後的倉租費。</returns>
     [HttpPost("destroy")]
+    [ProducesResponseType(typeof(ApiResponse<SjlProcessResponse>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse>> Destroy([FromBody] SjlDestroyRequest request)
+    public async Task<ActionResult<ApiResponse<SjlProcessResponse>>> Destroy([FromBody] SjlDestroyRequest request)
     {
-        await sjlShipmentService.DestroyAsync(request);
-        return Ok(ApiResponse.Ok());
+        var result = await sjlShipmentService.DestroyAsync(request);
+        return Ok(ApiResponse<SjlProcessResponse>.Ok(result));
     }
 }

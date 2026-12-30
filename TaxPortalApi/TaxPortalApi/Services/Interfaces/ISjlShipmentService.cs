@@ -17,11 +17,13 @@ public interface ISjlShipmentService
     /// 將貨件回倉資料的處理方式更新為開新單號重出（新竹物流）。
     /// </summary>
     /// <param name="request">單號與重出資料。</param>
-    Task ReissueAsync(SjlReissueRequest request);
+    /// <returns>更新後的倉租費。</returns>
+    Task<SjlProcessResponse> ReissueAsync(SjlReissueRequest request);
 
     /// <summary>
     /// 將貨件回倉資料的處理方式更新為銷毀。
     /// </summary>
     /// <param name="request">單號與備註。</param>
-    Task DestroyAsync(SjlDestroyRequest request);
+    /// <returns>更新後的倉租費。</returns>
+    Task<SjlProcessResponse> DestroyAsync(SjlDestroyRequest request);
 }

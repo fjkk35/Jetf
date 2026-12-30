@@ -119,6 +119,7 @@ namespace Service.Services.Job.ShipmentInboundProcessStageTransferJob
             }
 
             shipment.Fee = stage.Fee;
+            shipment.StorageFee = ShipmentInboundFeePolicy.CalculateStorageFee(shipment.InboundDate, shipment.Size, processTime) ?? 0;
             shipment.Tax = stage.Tax;
             shipment.Ccfee = stage.CcFee;
             shipment.Cod = stage.Cod;
@@ -186,6 +187,7 @@ namespace Service.Services.Job.ShipmentInboundProcessStageTransferJob
             }
 
             AddEditHistoryIfChanged(db, shipment.Id, "手續費", shipment.Fee, stage.Fee, editTime, processOpe, value => value?.ToString());
+            AddEditHistoryIfChanged(db, shipment.Id, "倉租費", shipment.StorageFee, ShipmentInboundFeePolicy.CalculateStorageFee(shipment.InboundDate, shipment.Size, editTime) ?? 0, editTime, processOpe, value => value.ToString());
             AddEditHistoryIfChanged(db, shipment.Id, "稅金", shipment.Tax, stage.Tax, editTime, processOpe, value => value?.ToString());
             AddEditHistoryIfChanged(db, shipment.Id, "報關費", shipment.Ccfee, stage.CcFee, editTime, processOpe, value => value?.ToString());
             AddEditHistoryIfChanged(db, shipment.Id, "到付款", shipment.Cod, stage.Cod, editTime, processOpe, value => value?.ToString());

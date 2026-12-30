@@ -43,6 +43,19 @@ namespace Service.Services.ShipmentInboundCommon
         }
 
         /// <summary>
+        /// 計算累計倉租費。
+        /// </summary>
+        /// <param name="inboundDate">入庫日期。</param>
+        /// <param name="size">貨件尺寸。</param>
+        /// <param name="asOfDate">計算到哪一天，含當天。</param>
+        /// <returns>倉租費；免費寄存期內為 0，超過期限但尺寸不明時為 null。</returns>
+        public static int? CalculateStorageFee(DateTime inboundDate, string size, DateTime asOfDate)
+        {
+            var days = CalculateStorageDays(inboundDate, asOfDate);
+            return days == 0 ? 0 : days * GetDailyStorageFee(size);
+        }
+
+        /// <summary>
         /// 特殊手續費規則的客戶代號。
         /// </summary>
         private static readonly HashSet<string> SpecialFeeCustomerCodes =
