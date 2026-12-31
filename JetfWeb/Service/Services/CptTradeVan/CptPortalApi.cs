@@ -709,7 +709,7 @@ namespace Service.Services.CptTradeVan
         /// <param name="status">API 回傳狀態。</param>
         /// <param name="message">API 回傳訊息。</param>
         /// <returns>成功或查無資料時回傳 true，其餘回傳 false。</returns>
-        private static bool IsSuccessfulResponse(string status, string message)
+        internal static bool IsSuccessfulResponse(string status, string message)
         {
             // 成功判斷同時提供重試與錯誤紀錄使用，避免兩處採用不同規則。
             if (message?.Contains("查無資料") == true)

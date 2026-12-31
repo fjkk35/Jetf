@@ -16,9 +16,9 @@
         public double? WEIGHT { get; set; }
 
         /// <summary>
-        /// 袋數。
+        /// 袋數，關貿可能回傳空值。
         /// </summary>
-        public int QTY { get; set; }
+        public int? QTY { get; set; }
 
         /// <summary>
         /// 備註。

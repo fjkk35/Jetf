@@ -1,4 +1,6 @@
-﻿using Service.Models.SeaClearanceCreate;
+﻿using Service.Data;
+using Service.Models.CptTradeVan;
+using Service.Models.SeaClearanceCreate;
 using Service.Services.SeaClearance;
 using Service.Tests.Support;
 using System;
@@ -64,6 +66,46 @@ namespace Service.Tests.Clearance
             Assert.Equal(false, Target.Call<SeaClearanceService>("CanUpdateSignInOutTime", completed));
             Assert.Equal(false, Target.Call<SeaClearanceService>("CanUpdateSignInOutTime", missing));
             Assert.Equal(true, Target.Call<SeaClearanceService>("CanUpdateSignInOutTime", partial));
+        }
+
+        [Theory]
+        [InlineData(null, "An error occurred while sending the request.", "關貿查詢失敗，請稍後重新查詢")]
+        [InlineData(null, null, "關貿查詢失敗，請稍後重新查詢")]
+        [InlineData("fail", "查無資料", "查無艙單到港日")]
+        [InlineData("ok", "查詢成功", "查無艙單到港日")]
+        public void 沒有艙單到港日時區分查詢失敗與查無資料(string status, string message, string expected) =>
+            Assert.Equal(expected, SeaClearanceService.GetNoImportDateMessage(new Gb326Model { Status = status, Msg = message }));
+
+        [Theory]
+        [InlineData(null, "備註內容不可為空")]
+        [InlineData(" \n ", "備註內容不可為空")]
+        [InlineData("聯繫客戶", null)]
+        public void 備註不可空白(string remark, string expected) => Assert.Equal(expected, SeaClearanceService.GetRemarkError(remark));
+
+        [Fact]
+        public void 備註最多兩百字且不計前後空白()
+        {
+            Assert.Null(SeaClearanceService.GetRemarkError($" {new string('字', 200)}\n"));
+            Assert.Equal("備註最多 200 字，目前 201 字", SeaClearanceService.GetRemarkError(new string('字', 201)));
+        }
+
+        [Fact]
+        public void 簽審類別依排序合併名稱()
+        {
+            SeaClearanceDetailApprovalCategoryEntity Row(int detailId, int categoryId) =>
+                new SeaClearanceDetailApprovalCategoryEntity { SeaClearanceDetailId = detailId, ApprovalCategoryId = categoryId };
+            var categories = new List<ApprovalCategoryEntity>
+            {
+                new ApprovalCategoryEntity { Id = 1, CategoryName = "乙", Sort = 2 },
+                new ApprovalCategoryEntity { Id = 2, CategoryName = "甲", Sort = 1 }
+            };
+
+            // 明細 12 的類別已不存在，不列出。
+            var names = SeaClearanceService.JoinApprovalCategoryNames(
+                new List<SeaClearanceDetailApprovalCategoryEntity> { Row(10, 1), Row(10, 2), Row(11, 1), Row(12, 9) }, categories);
+
+            Assert.Equal(new Dictionary<int, string> { [10] = "甲, 乙", [11] = "乙" }, names);
+            Assert.Empty(SeaClearanceService.JoinApprovalCategoryNames(new List<SeaClearanceDetailApprovalCategoryEntity>(), categories));
         }
 
         private static SeaClearanceDetailQueryModel Detail(string postEntry) => new SeaClearanceDetailQueryModel

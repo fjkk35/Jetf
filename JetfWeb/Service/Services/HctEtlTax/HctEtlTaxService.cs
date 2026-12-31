@@ -73,17 +73,23 @@ namespace Service.Services.HctEtlTax
 
         List<HctEtlTaxDetail> GetData(string custCode, string startDate, string endDate)
         {
+            // 先以索引查出符合條件的原單主鍵，再依主鍵取明細。
             var sql = @"
-                        select a.MAIN_NUMBER,a.BAG_NUMBER,b.TRACKINGNO,
+                        with Original as (
+                            select b.ID
+                            from DATA_CENTER.dbo.CLEARANCE_INFO a
+                            join DATA_CENTER.dbo.ORIGINALLIST b on a.MAIN_NUMBER=b.MAINNUMBER and a.MERGE_NUMBER=b.TRACKINGNO
+                            where a.SIGN_OUT_TIME between @startDate and @endDate
+                            and a.DATA_TYPE in ('tact','ftz') and b.DESPATCHNO = @custCode
+                        )
+                        select b.TRACKINGNO,
                         b.RECIPIENT,b.RECPHONE,b.RECADDRESS,b.REMARK,b.QUANTITY,b.WEIGHT,b.DELIVERYNO,b.DESPATCHNO,
                         c.TO_DLV_COD,
                         d.TRANS_NAME,d.COMPANY
-                        from DATA_CENTER.dbo.CLEARANCE_INFO a
-                        left join DATA_CENTER.dbo.ORIGINALLIST b on a.MAIN_NUMBER=b.MAINNUMBER and a.MERGE_NUMBER=b.TRACKINGNO
+                        from Original a
+                        join DATA_CENTER.dbo.ORIGINALLIST b on a.ID=b.ID
                         left join jetf.dbo.FEE_MASTER c on b.DELIVERYNO = c.DLV_INV
                         left join [dbo].[View_EtlCustomerTrans] d on b.TRANS_TAXPAYMENT = d.TRANS_NO
-                        where a.SIGN_OUT_TIME between @startDate and @endDate
-                        and DATA_TYPE in ('tact','ftz') and DESPATCHNO = @custCode 
                       ";
 
             var query = conn.Query<HctEtlTaxDetail>(sql, new { custCode, startDate, endDate }).ToList();

@@ -545,6 +545,17 @@ namespace Service.Services.SeaClearance
         }
 
         /// <summary>
+        /// 沒有取得艙單到港日時的訊息，區分關貿查詢失敗與確實查無資料。
+        /// </summary>
+        /// <param name="result">GB326查詢結果。</param>
+        internal static string GetNoImportDateMessage(Gb326Model result)
+        {
+            return CptPortalApi.IsSuccessfulResponse(result?.Status, result?.Msg)
+                ? "查無艙單到港日"
+                : "關貿查詢失敗，請稍後重新查詢";
+        }
+
+        /// <summary>
         ///更新報關資料到港日
         /// </summary>
         /// <param name="seaClearanceDetailId"></param>
@@ -584,7 +595,7 @@ namespace Service.Services.SeaClearance
 
                 if (string.IsNullOrEmpty(importDate))
                 {
-                    return new ResponseModel("查無艙單到港日");
+                    return new ResponseModel(GetNoImportDateMessage(result));
                 }
 
                 // 艙單到港日相同時不重複更新，只回傳目前畫面需要的資料。

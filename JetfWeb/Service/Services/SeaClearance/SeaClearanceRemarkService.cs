@@ -14,6 +14,29 @@ namespace Service.Services.SeaClearance
     public partial class SeaClearanceService
     {
         /// <summary>
+        /// 備註字數上限，與資料表 SeaClearanceRemark.Remark 的長度相同。
+        /// </summary>
+        private const int RemarkMaxLength = 200;
+
+        /// <summary>
+        /// 檢查備註內容，前後空白不計入字數。
+        /// </summary>
+        /// <param name="remark">畫面輸入的備註。</param>
+        /// <returns>錯誤訊息，可以儲存時回傳 null。</returns>
+        internal static string GetRemarkError(string remark)
+        {
+            if (string.IsNullOrWhiteSpace(remark))
+            {
+                return "備註內容不可為空";
+            }
+
+            var length = remark.Trim().Length;
+            return length > RemarkMaxLength
+                ? $"備註最多 {RemarkMaxLength} 字，目前 {length} 字"
+                : null;
+        }
+
+        /// <summary>
         /// 新增海運通關備註
         /// </summary>
         /// <param name="seaClearanceDetailId"></param>
@@ -22,9 +45,10 @@ namespace Service.Services.SeaClearance
         /// <returns></returns>
         public ResponseModel AddSeaClearanceRemark(int seaClearanceDetailId, string remark)
         {
-            if (string.IsNullOrWhiteSpace(remark))
+            var error = GetRemarkError(remark);
+            if (error != null)
             {
-                return new ResponseModel("備註內容不可為空");
+                return new ResponseModel(error);
             }
 
             conn.Open();

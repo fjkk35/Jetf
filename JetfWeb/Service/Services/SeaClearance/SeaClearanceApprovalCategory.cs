@@ -1,5 +1,7 @@
 ﻿using NLog;
 using Dapper;
+using Microsoft.EntityFrameworkCore;
+using Service.Data;
 using Service.EnumTax;
 using Service.Models;
 using Service.Models.SeaClearance;
@@ -36,24 +38,29 @@ namespace Service.Services.SeaClearance
         /// <returns></returns>
         public Dictionary<int, string> GetDetailApprovalCategories(List<int> seaClearanceDetailIds)
         {
-            var sql = @"
-                select a.SeaClearanceDetailId,b.CategoryName,b.Sort from jetf.dbo.SeaClearanceDetailApprovalCategory a
-                join jetf.dbo.ApprovalCategory b on a.ApprovalCategoryId=b.Id
-                WHERE a.SeaClearanceDetailId in @SeaClearanceDetailIds
-            ";
+            var detailCategories = JetfDb.SeaClearanceDetailApprovalCategories
+                .AsNoTracking()
+                .WhereBulkContains(JetfDb, seaClearanceDetailIds, row => row.SeaClearanceDetailId, id => id);
+            var categories = JetfDb.ApprovalCategories.AsNoTracking().ToList();
 
-            // 查詢結果：每筆包含 DetailId、CategoryName、Sort
-            var result = conn.Query<(int SeaClearanceDetailId, string CategoryName, int Sort)>(
-                sql,
-                new { SeaClearanceDetailIds = seaClearanceDetailIds }
-            ).ToList();
+            return JoinApprovalCategoryNames(detailCategories, categories);
+        }
 
-
-            var dic = result
-                .GroupBy(r => r.SeaClearanceDetailId)
-                .ToDictionary(g => g.Key, g => string.Join(", ", g.OrderBy(x => x.Sort).Select(x => x.CategoryName)));
-
-            return dic;
+        /// <summary>
+        /// 依簽審類別的排序，合併每筆明細的類別名稱。
+        /// </summary>
+        /// <param name="detailCategories">明細勾選的簽審類別。</param>
+        /// <param name="categories">全部簽審類別。</param>
+        /// <returns>有簽審類別的明細主鍵與類別名稱。</returns>
+        internal static Dictionary<int, string> JoinApprovalCategoryNames(
+            List<SeaClearanceDetailApprovalCategoryEntity> detailCategories,
+            List<ApprovalCategoryEntity> categories)
+        {
+            return detailCategories
+                .Join(categories, detail => detail.ApprovalCategoryId, category => category.Id,
+                    (detail, category) => new { detail.SeaClearanceDetailId, category.CategoryName, category.Sort })
+                .GroupBy(row => row.SeaClearanceDetailId)
+                .ToDictionary(group => group.Key, group => string.Join(", ", group.OrderBy(row => row.Sort).Select(row => row.CategoryName)));
         }
 
         /// <summary>

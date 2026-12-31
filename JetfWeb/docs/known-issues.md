@@ -91,7 +91,7 @@
 - `Service/Services/CptTradeVan/CptTradeVanService.cs` 的 `GetCptSeaMainNumberDetails`：海快作業錯單上傳檔案中的分號。
 - `Service/Services/SeaClearanceCreate/SeaClearanceCreateService.cs:278`、`:350`、`:453`：海快後段建檔上傳檔案中的主提單號、分提單號。
 - `Service/Services/BatchUploadProcess/BatchUploadProcessService.cs:229`：處置說明批次上傳「已結案」的物流貨號（來自上傳的 Excel）。
-- `Service/Services/CptTradeVan/CptTradeVanService.cs:1583`：CPT單一入口網站查詢「海運-收單查詢 / 錯單查詢(海快作業)」輸入的分提單號。
+- `Service/Services/CptTradeVan/CptTradeVanService.cs:1612`：CPT單一入口網站查詢「海運-收單查詢 / 錯單查詢(海快作業)」輸入的分提單號。
 
 **影響**：輸入含單引號（'）時查詢失敗；也可能被用來執行任意 SQL。
 **建議**：改用參數化查詢，例如 Dapper 的 `IN @List`（筆數多時配合分批），或專案既有的 `WhereBulkContains`。

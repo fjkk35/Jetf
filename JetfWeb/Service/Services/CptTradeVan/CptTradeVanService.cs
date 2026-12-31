@@ -85,9 +85,10 @@ namespace Service.Services
                         if (resopnseModel.status == Status.success)
                         {
                             //執行查詢Gb321、Gb353
-                            await RunCptSeaMainNumberJobAsync(uploadTime, userId);
+                            var failed = await RunCptSeaMainNumberJobAsync(uploadTime, userId);
 
                             var cptSeaMainNumberDetailList = GetCptSeaMainNumberDetails(uploadTime, userId);
+                            ShowFailedQueries(cptSeaMainNumberDetailList, failed.Gb321, failed.Gb353);
                             workbook = GetCptSeaMainNumberDetailExcel(cptSeaMainNumberDetailList);
                         }
                         break;
@@ -1497,18 +1498,46 @@ namespace Service.Services
         /// </summary>
         /// <param name="uploadTime">上傳時間。</param>
         /// <param name="uploadOpe">上傳人員。</param>
-        /// <returns>代表所有查詢完成的工作。</returns>
-        public async Task RunCptSeaMainNumberJobAsync(string uploadTime, string uploadOpe)
+        /// <returns>GB321、GB353 查詢失敗的明細。</returns>
+        public async Task<(List<CptSeaMainNumberDetailModel> Gb321, List<CptSeaMainNumberDetailModel> Gb353)> RunCptSeaMainNumberJobAsync(string uploadTime, string uploadOpe)
         {
             // 等待每一組查詢完成後再處理下一組，保留更新與匯出的原有順序。
             var gb321List = GetGb321CptSeaMainNumberDetails(uploadTime, uploadOpe);
-            await SearchGb321Async(gb321List);
+            var gb321Failed = await SearchGb321Async(gb321List);
 
             var gb353List = GetGb353CptSeaMainNumberDetails(uploadTime, uploadOpe);
-            await SearchGb353Async(gb353List);
+            var gb353Failed = await SearchGb353Async(gb353List);
 
             var gb326List = GetGb326CptSeaMainNumberDetails(uploadTime, uploadOpe);
             await SearchGb326Async(gb326List);
+
+            return (gb321Failed, gb353Failed);
+        }
+
+        /// <summary>
+        /// 查詢失敗的明細在資料庫保留上次結果，匯出時改顯示這次的失敗訊息，避免誤認為已重新查詢。
+        /// </summary>
+        /// <param name="details">從資料庫讀取、準備匯出的明細。</param>
+        /// <param name="gb321Failed">這次 GB321 查詢失敗的明細。</param>
+        /// <param name="gb353Failed">這次 GB353 查詢失敗的明細。</param>
+        internal static void ShowFailedQueries(List<CptSeaMainNumberDetailModel> details, List<CptSeaMainNumberDetailModel> gb321Failed, List<CptSeaMainNumberDetailModel> gb353Failed)
+        {
+            var gb321 = gb321Failed.ToDictionary(r => r.Id);
+            var gb353 = gb353Failed.ToDictionary(r => r.Id);
+            foreach (var detail in details)
+            {
+                if (gb321.TryGetValue(detail.Id, out var failed))
+                {
+                    detail.Gb321Status = failed.Gb321Status;
+                    detail.Gb321Msg = failed.Gb321Msg;
+                }
+
+                if (gb353.TryGetValue(detail.Id, out failed))
+                {
+                    detail.Gb353Status = failed.Gb353Status;
+                    detail.Gb353Msg = failed.Gb353Msg;
+                }
+            }
         }
 
         public List<string> GetGb326CptSeaMainNumberDetails(string uploadTime, string uploadOpe)
@@ -1596,14 +1625,22 @@ namespace Service.Services
         }
 
         /// <summary>
-        /// 查詢GB321
+        /// 查詢GB321。查詢失敗時不更新資料庫，保留上次查到的收單狀態。
         /// </summary>
         /// <param name="gb321List">待查詢的海運主號明細。</param>
-        /// <returns>代表查詢及資料更新完成的工作。</returns>
-        public async Task SearchGb321Async(List<CptSeaMainNumberDetailModel> gb321List)
+        /// <returns>查詢失敗的明細。</returns>
+        public async Task<List<CptSeaMainNumberDetailModel>> SearchGb321Async(List<CptSeaMainNumberDetailModel> gb321List)
         {
+            var failed = new List<CptSeaMainNumberDetailModel>();
             foreach (var item in gb321List)
             {
+                // 輸入的分提單號沒有登記過主號時，只標示該筆，其餘繼續查詢。
+                if (string.IsNullOrWhiteSpace(item.MainNumber))
+                {
+                    item.Gb321Msg = "查無此分提單號的主號資料";
+                    continue;
+                }
+
                 var mainNumber = item.MainNumber.Replace("溢卸","");
                 var parameters = new Dictionary<string, string>
                     {
@@ -1613,32 +1650,52 @@ namespace Service.Services
                     };
                 var result = await _cptPortalApi.GetGb321Async(parameters);
 
-                item.Gb321Status = result.Status;
-                item.Gb321Msg = result.Msg;
-
-                //是否收單
-                item.IsReceiveOrder = result.GridModel?.FirstOrDefault(x => x.ProType.Contains("連線收單建檔")) != null ? true : false;
-
-                //最新的一筆資料
-                if (result.GridModel != null)
-                {
-                    var last = result.GridModel.OrderByDescending(x => x.ProDate).ThenByDescending(x => x.ProTime).FirstOrDefault();
-                    item.Gb321ProDateTime = DateTime.TryParseExact($"{last.ProDate.Trim()}{last.ProTime.Trim()}", "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTime) ? dateTime.ToString("yyyy-MM-dd HH:mm:ss") : null;
-                    item.Gb321ProType = last.ProType;
-                }
-
                 //更新資料
-                UpdateGb321Result(item);
+                if (ApplyGb321Result(item, result))
+                    UpdateGb321Result(item);
+                else
+                    failed.Add(item);
             }
 
+            return failed;
         }
 
         /// <summary>
-        /// 查詢GB353
+        /// 將GB321查詢結果填入明細。
         /// </summary>
-        /// <param name="gb353List"></param>
-        public async Task SearchGb353Async(List<CptSeaMainNumberDetailModel> gb353List)
+        /// <param name="item">海運主號明細。</param>
+        /// <param name="result">GB321查詢結果。</param>
+        /// <returns>查詢成功或查無資料時回傳 true；查詢失敗時只填入狀態與訊息並回傳 false，不可寫入資料庫。</returns>
+        internal static bool ApplyGb321Result(CptSeaMainNumberDetailModel item, Gb321Model result)
         {
+            item.Gb321Status = result?.Status;
+            item.Gb321Msg = result?.Msg;
+
+            if (!CptPortalApi.IsSuccessfulResponse(item.Gb321Status, item.Gb321Msg))
+                return false;
+
+            //是否收單
+            item.IsReceiveOrder = result.GridModel?.Any(x => x.ProType?.Contains("連線收單建檔") == true) == true;
+
+            //最新的一筆資料
+            var last = result.GridModel?.OrderByDescending(x => x.ProDate).ThenByDescending(x => x.ProTime).FirstOrDefault();
+            if (last != null)
+            {
+                item.Gb321ProDateTime = DateTime.TryParseExact($"{last.ProDate?.Trim()}{last.ProTime?.Trim()}", "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTime) ? dateTime.ToString("yyyy-MM-dd HH:mm:ss") : null;
+                item.Gb321ProType = last.ProType;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// 查詢GB353。查詢失敗時不更新資料庫，保留上次查到的錯單原因。
+        /// </summary>
+        /// <param name="gb353List">待查詢的海運主號明細。</param>
+        /// <returns>查詢失敗的明細。</returns>
+        public async Task<List<CptSeaMainNumberDetailModel>> SearchGb353Async(List<CptSeaMainNumberDetailModel> gb353List)
+        {
+            var failed = new List<CptSeaMainNumberDetailModel>();
             foreach (var item in gb353List)
             {
                 var parameters = new Dictionary<string, string>
@@ -1654,34 +1711,55 @@ namespace Service.Services
                         };
 
                 var result = await _cptPortalApi.GetGb353Async(parameters);
-                item.Gb353Status = result.Status;
-                item.Gb353Msg = result.Msg;
 
-                if (result.Data != null)
-                {
-                    var data = result.Data.OrderByDescending(x => x.IssueDate).ThenByDescending(x => x.IssueTime);
-                    var rejReason = data.Select(r => new
-                    {
-                        RejReasonCode = r.RejReasonCode,
-                        IssueDateTime = DateTime.TryParseExact($"{r.IssueDate.Trim()}{r.IssueTime.Trim()}", "yyyyMMddHH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTime) ? dateTime.ToString("yyyy-MM-dd HH:mm:ss") : null,
-                    }).ToList();
-
-                    item.Gb353RejReason = JsonConvert.SerializeObject(rejReason);
-                    item.Gb353IssueDateTime = rejReason.
-                        OrderByDescending(r => r.IssueDateTime).
-                        Select(r => r.IssueDateTime).FirstOrDefault();
-                    item.Gb353RejReasonCode = string.Join("\r\n", data.Select(r => r.RejReasonCode).ToList());
-                    item.Gb353RejReasonDesc = string.Join("\r\n", data.Select(r => r.RejReasonDesc).ToList()).Truncate(200);
-                }
                 //更新資料
-                UpdateGb353Result(item);
+                if (ApplyGb353Result(item, result))
+                    UpdateGb353Result(item);
+                else
+                    failed.Add(item);
             }
+
+            return failed;
         }
 
         /// <summary>
-        /// 查詢GB326
+        /// 將GB353查詢結果填入明細。
         /// </summary>
-        /// <param name="gb353List"></param>
+        /// <param name="item">海運主號明細。</param>
+        /// <param name="result">GB353查詢結果。</param>
+        /// <returns>查詢成功或查無資料時回傳 true；查詢失敗時只填入狀態與訊息並回傳 false，不可寫入資料庫。</returns>
+        internal static bool ApplyGb353Result(CptSeaMainNumberDetailModel item, Gb353Model result)
+        {
+            item.Gb353Status = result?.Status;
+            item.Gb353Msg = result?.Msg;
+
+            if (!CptPortalApi.IsSuccessfulResponse(item.Gb353Status, item.Gb353Msg))
+                return false;
+
+            if (result.Data != null)
+            {
+                var data = result.Data.OrderByDescending(x => x.IssueDate).ThenByDescending(x => x.IssueTime);
+                var rejReason = data.Select(r => new
+                {
+                    RejReasonCode = r.RejReasonCode,
+                    IssueDateTime = DateTime.TryParseExact($"{r.IssueDate.Trim()}{r.IssueTime.Trim()}", "yyyyMMddHH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dateTime) ? dateTime.ToString("yyyy-MM-dd HH:mm:ss") : null,
+                }).ToList();
+
+                item.Gb353RejReason = JsonConvert.SerializeObject(rejReason);
+                item.Gb353IssueDateTime = rejReason.
+                    OrderByDescending(r => r.IssueDateTime).
+                    Select(r => r.IssueDateTime).FirstOrDefault();
+                item.Gb353RejReasonCode = string.Join("\r\n", data.Select(r => r.RejReasonCode).ToList());
+                item.Gb353RejReasonDesc = string.Join("\r\n", data.Select(r => r.RejReasonDesc).ToList()).Truncate(200);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// 查詢GB326。查詢失敗時不更新資料庫，保留同主號已有的進口日期。
+        /// </summary>
+        /// <param name="gb326List">待查詢的海運主號。</param>
         public async Task SearchGb326Async(List<string> gb326List)
         {
             var seaMainNumberFieldA = GetSeaMainNumberFieldA(gb326List);
@@ -1705,8 +1783,8 @@ namespace Service.Services
                 var result = await _cptPortalApi.GetGb326Async(parameters);
 
                 //更新資料
-                if(result != null)
-                    UpdateGb326Result(mainNumber, result?.ImportDate);
+                if (CptPortalApi.IsSuccessfulResponse(result?.Status, result?.Msg))
+                    UpdateGb326Result(mainNumber, result.ImportDate);
             }
         }
 

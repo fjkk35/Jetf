@@ -344,7 +344,15 @@ namespace Service.Services
             {
                 row = sheet.CreateRow(iRow);
                 row.CreateCell(0).SetCellValue(item.Detail.POUCH_NO);
-                row.CreateCell(1).SetCellValue(item.Detail.QTY);
+                var quantityCell = row.CreateCell(1);
+                if (item.Detail.QTY.HasValue)
+                {
+                    quantityCell.SetCellValue(item.Detail.QTY.Value);
+                }
+                else
+                {
+                    quantityCell.SetCellValue(string.Empty);
+                }
                 var weightCell = row.CreateCell(2);
                 if (item.Detail.WEIGHT.HasValue)
                 {
