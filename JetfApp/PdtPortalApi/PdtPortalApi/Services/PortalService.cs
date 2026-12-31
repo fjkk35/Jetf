@@ -9,6 +9,7 @@ using PdtPortalApi.Models.Enums;
 using PdtPortalApi.Models.Requests;
 using PdtPortalApi.Options;
 using Renci.SshNet;
+using static Service.Data.SjlWarehouseNoticeExtensions;
 
 namespace PdtPortalApi.Services;
 
@@ -227,12 +228,20 @@ public sealed class PortalService(
             }
 
             entity.CreatedTime = DateTime.Now;
-			await _jetfDbContext.ShipmentInbounds.AddAsync(entity);
-			var affectedRows = await _jetfDbContext.SaveChangesAsync();
+            await using var transaction = await _jetfDbContext.Database.BeginTransactionAsync();
+            await _jetfDbContext.ShipmentInbounds.AddAsync(entity);
+            var affectedRows = await _jetfDbContext.SaveChangesAsync();
+            if (affectedRows <= 0)
+            {
+                return ServiceResult.Fail("INSERT_FAILED", "入庫資料寫入失敗");
+            }
 
-			return affectedRows > 0
-				? ServiceResult.Success("入庫資料寫入成功")
-				: ServiceResult.Fail("INSERT_FAILED", "入庫資料寫入失敗");
+            // 捷利的貨件要通知捷利入庫，與入庫資料一起成功或一起失敗。
+            _jetfDbContext.AddSjlInboundNotices(ToSharedEntity(entity));
+            await _jetfDbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return ServiceResult.Success("入庫資料寫入成功");
         }
         catch (Exception exception)
         {
@@ -247,6 +256,24 @@ public sealed class PortalService(
             ReleaseShipmentInbound(trackingNo, seqNo);
         }
     }
+
+    /// <summary>
+    /// 轉成共用程式庫的貨件類別，只帶入捷利入庫通知需要的欄位。
+    /// </summary>
+    /// <param name="entity">已存檔的入庫資料。</param>
+    /// <returns>共用程式庫的貨件入庫資料。</returns>
+    private static Service.Data.ShipmentInboundEntity ToSharedEntity(ShipmentInboundEntity entity) => new()
+    {
+        Id = entity.Id,
+        DataType = entity.DataType,
+        CustCode = entity.CustCode,
+        InboundDate = entity.InboundDate,
+        OutboundDate = entity.OutboundDate,
+        TrackingNo = entity.TrackingNo,
+        ReturnTrackingNo = entity.ReturnTrackingNo,
+        Size = entity.Size,
+        CreatedTime = entity.CreatedTime
+    };
 
     /// <summary>
     /// 取得異常原因清單。

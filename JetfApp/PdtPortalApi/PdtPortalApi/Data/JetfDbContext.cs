@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PdtPortalApi.Models.Entities;
+using SjlWarehouseNoticeEntity = Service.Data.SjlWarehouseNoticeEntity;
 
 namespace PdtPortalApi.Data;
 
@@ -10,6 +11,9 @@ public sealed class JetfDbContext(DbContextOptions<JetfDbContext> options) : DbC
 	public DbSet<ShipmentInboundSourceTypeEntity> ShipmentInboundSourceTypes => Set<ShipmentInboundSourceTypeEntity>();
 
 	public DbSet<ShipmentInboundEntity> ShipmentInbounds => Set<ShipmentInboundEntity>();
+
+    /// <summary>要通知捷利的倉庫作業，資料表類別與 JetfWeb 共用。</summary>
+    public DbSet<SjlWarehouseNoticeEntity> SjlWarehouseNotices => Set<SjlWarehouseNoticeEntity>();
 
     public DbSet<ShipmentInboundExceptionEntity> ShipmentInboundExceptions => Set<ShipmentInboundExceptionEntity>();
 

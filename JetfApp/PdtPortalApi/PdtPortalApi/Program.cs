@@ -12,6 +12,7 @@ using PdtPortalApi.Models.Responses;
 using PdtPortalApi.Options;
 using PdtPortalApi.Services;
 using Scalar.AspNetCore;
+using static Service.Data.JetfDataServiceCollectionExtensions;
 
 var builder = WebApplication.CreateBuilder(args);
 var logDirectory = ResolveLogDirectory(builder.Configuration["FileLogging:Path"]);
@@ -50,7 +51,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost;
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 builder.Services.AddSwaggerGen(options =>
@@ -64,9 +65,9 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddDbContext<JetfDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddDbContext<DataCenterDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DataCenterConnection")));
+    options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DataCenterConnection")));
 
 builder.Services.Configure<AppVersionOptions>(builder.Configuration.GetSection(AppVersionOptions.SectionName));
 builder.Services.Configure<HmacOptions>(builder.Configuration.GetSection(HmacOptions.SectionName));

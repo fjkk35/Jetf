@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -9,12 +9,16 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.15" />
     <PackageReference Include="NLog" Version="6.2.0" />
     <PackageReference Include="NLog.Web.AspNetCore" Version="6.2.0" />
-    <PackageReference Include="SSH.NET" Version="2025.1.0" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.13.21" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 捷利倉庫通知與資料庫查詢設定，和 JetfWeb 共用。 -->
+    <ProjectReference Include="..\..\..\Lib\JetfData.EFCore\JetfData.EFCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>
