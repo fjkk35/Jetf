@@ -1,5 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-  <!-- 與資料庫無關、JetfWeb 與 TaxPortalApi 共用的列舉、擴充方法與商業規則。 -->
+  <!-- 與資料庫無關、JetfWeb、TaxPortalApi 與 PdtPortalApi 共用的列舉、擴充方法與商業規則。 -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Configurations>Debug;Release;Test</Configurations>

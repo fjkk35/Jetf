@@ -219,6 +219,9 @@ namespace Service.Data
         /// <summary>捷利通知新竹物流收退貨資料。</summary>
         public DbSet<SjlReturnNoticeEntity> SjlReturnNotices { get; set; }
 
+        /// <summary>回傳給捷利的入庫、出庫與取消出庫通知。</summary>
+        public DbSet<SjlWarehouseNoticeEntity> SjlWarehouseNotices { get; set; }
+
         /// <summary>TaxPortalApi 登入帳號。</summary>
         public DbSet<TaxPortalUserEntity> TaxPortalUsers { get; set; }
 
