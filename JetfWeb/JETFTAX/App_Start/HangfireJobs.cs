@@ -12,6 +12,7 @@ using Service.Services.Job.SeaShenzhenHctTrackingJob;
 using Service.Services.Job.SeaTaxCheckJob;
 using Service.Services.Job.ShipmentInboundProcessStageTransferJob;
 using Service.Services.Job.SjlJob;
+using Service.Services.Job.SjlWarehouseNoticeJob;
 using Service.Services.Job.TactWebClientJob;
 using System;
 
@@ -102,6 +103,11 @@ namespace JETFTAX.App_Start
             jobs.AddOrUpdate<ShipmentInboundProcessStageTransferJobService>("預先登記處理轉檔",
                 service => service.RunShipmentInboundProcessStageTransferJobAsync(),
                 "*/10 8-19 * * *",
+                timeZoneOptions);
+
+            jobs.AddOrUpdate<SjlWarehouseNoticeJobService>("捷利倉庫通知傳送",
+                service => service.RunSjlWarehouseNoticeJobAsync(),
+                "*/10 8-21 * * *", // 每 10 分鐘執行一次 (08:00 ~ 21:50)
                 timeZoneOptions);
         }
     }

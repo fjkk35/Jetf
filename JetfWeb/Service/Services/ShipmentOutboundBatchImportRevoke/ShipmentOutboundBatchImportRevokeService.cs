@@ -1,6 +1,7 @@
 ﻿using NLog;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
+using Service.Data;
 using Service.Extensions;
 using Service.Models;
 using Service.Services.ShipmentOutboundBatchImportRevoke.Domain;
@@ -196,6 +197,9 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
                         var entities = JetfDb.ShipmentInbounds
                             .Where(x => ids.Contains(x.Id))
                             .ToDictionary(x => x.Id, x => x);
+
+                        // 通知要帶被取消的重出單號，須在清除出庫資料之前加入。
+                        JetfDb.AddSjlCancelOutboundNotices(entities.Values.Where(x => x.OutboundDate.HasValue));
 
                         foreach (var item in successList)
                         {

@@ -1050,6 +1050,7 @@ namespace Service.Services.ShipmentInboundRecord
                     editUser,
                     entity.SourceType != targetSourceType);
 
+                var wasSjlCustomer = SjlCustomerPolicy.IsSjlCustomer(entity.DataType, entity.CustCode);
                 entity.DataType = targetDataType;
 
                 if (hasCustCodeInput || isDataTypeChanged)
@@ -1066,6 +1067,12 @@ namespace Service.Services.ShipmentInboundRecord
                 if (hasSourceTypeInput)
                 {
                     entity.SourceType = targetSourceType;
+                }
+
+                if (!wasSjlCustomer)
+                {
+                    // 不明貨件入庫時還不知道客戶，補上捷利客戶時才通知入庫。
+                    JetfDb.AddSjlInboundNotices(entity);
                 }
 
                 JetfDb.SaveChanges();
@@ -1169,6 +1176,8 @@ namespace Service.Services.ShipmentInboundRecord
                     EditUser = _currentUser.UserId
                 });
 
+                // 捷利以單號辨識貨件，不明貨件更正單號後以新單號通知入庫。
+                JetfDb.AddSjlInboundNotices(entity);
                 JetfDb.SaveChanges();
             }
         }

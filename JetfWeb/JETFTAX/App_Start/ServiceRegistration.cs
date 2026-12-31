@@ -9,6 +9,7 @@ using Service.Models.SystemLog;
 using Service.Services;
 using Service.Services.AiAssistant;
 using Service.Services.CptTradeVan;
+using Service.Services.Job.SjlWarehouseNoticeJob.Domain;
 using Service.Services.SeaShenzhenOriginal;
 using System;
 using System.IO;
@@ -73,6 +74,8 @@ namespace JETFTAX
 
             // 人工調整與背景排程共用新竹物流用戶端。
             builder.RegisterType<SeaShenzhenHctClient>().SingleInstance();
+
+            builder.RegisterInstance(new SjlWarehouseNoticeOptions { ApiKey = JetfSettings.SjlWarehouseApiKey });
 
             // 經濟部公司登記查詢，由共用程式庫提供。
             builder.RegisterType<CompanyRegistration>().InstancePerLifetimeScope();

@@ -418,6 +418,14 @@ ShopeeSite=11|蝦皮現場帶回
 [Service.EnumTax.ShortOverUnloadDataSource]
 TaichungShortUnload=1|台中-短卸
 TaichungOverUnload=2|台中-溢卸
+[Service.EnumTax.SjlWarehouseNoticeStatus]
+Pending=0|待傳送
+Success=1|已接收
+Failed=2|失敗
+[Service.EnumTax.SjlWarehouseNoticeType]
+Inbound=1|入庫通知
+Outbound=2|出庫通知
+CancelOutbound=3|取消出庫通知
 [Service.EnumTax.TactReptileUrl]
 Hwb=1|分號
 Bagno=2|併袋號

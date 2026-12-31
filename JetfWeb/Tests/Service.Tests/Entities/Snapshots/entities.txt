@@ -1892,6 +1892,19 @@ Service.Data.SjlShippingDataEntity -> dbo.SjlShippingData
   ImporterPhone = ImporterPhone String
   JetfSerial = JetfSerial String
 
+Service.Data.SjlWarehouseNoticeEntity -> dbo.SjlWarehouseNotice
+  CreatedTime =  DateTime
+  HttpStatus =  Int32?
+  Id =  Int32 主鍵
+  NoticeType =  SjlWarehouseNoticeType
+  OperatedAt =  DateTime
+  RequestJson =  String
+  ResultMessage =  String
+  SendCount =  Int32
+  SentTime =  DateTime?
+  ShipmentInboundId =  Int32
+  Status =  SjlWarehouseNoticeStatus
+
 Service.Data.StepConditionEntity -> dbo.StepCondition
   Id = Id Int32 主鍵
   RequiredStepDetailId = RequiredStepDetailId Int32?

@@ -34,6 +34,9 @@ namespace JETFTAX.Infrastructure
         /// <summary>AI 助手的思考強度（low、medium、high、xhigh、max）。</summary>
         public static string AiAssistantEffort => Setting(nameof(AiAssistantEffort)) ?? "medium";
 
+        /// <summary>呼叫捷利倉庫通知 API 的金鑰，由捷利提供；空白時不傳送。</summary>
+        public static string SjlWarehouseApiKey => Setting(nameof(SjlWarehouseApiKey));
+
         public static string AttachmentDirectory
         {
             get

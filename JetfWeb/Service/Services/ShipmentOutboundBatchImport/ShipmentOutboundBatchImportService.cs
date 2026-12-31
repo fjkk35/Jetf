@@ -312,6 +312,7 @@ namespace Service.Services.ShipmentOutboundBatchImport
 
                         UpdateFeeMasterOutboundTrackingNos(feeMasterOutboundCandidates);
                         AddShipmentInboundFeeMasterCods(feeMasterCodCandidates);
+                        JetfDb.AddSjlOutboundNotices(shipmentInboundIds.Values.Where(x => x.OutboundDate.HasValue));
                         JetfDb.SaveChanges();
                         transaction.Commit();
                     }

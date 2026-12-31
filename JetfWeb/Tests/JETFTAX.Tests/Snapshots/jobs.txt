@@ -15,3 +15,4 @@
 新遞HCT託運資料傳送 | */10 * * * * | Taipei Standard Time | Strict | SeaShenzhenHctJobService.RunSeaShenzhenHctJobAsync
 新遞HCT貨況查詢 | 0 6-22/2 * * * | Taipei Standard Time | Strict | SeaShenzhenHctTrackingJobService.RunSeaShenzhenHctTrackingJobAsync
 預先登記處理轉檔 | */10 8-19 * * * | Taipei Standard Time | Strict | ShipmentInboundProcessStageTransferJobService.RunShipmentInboundProcessStageTransferJobAsync
+捷利倉庫通知傳送 | */10 8-21 * * * | Taipei Standard Time | Strict | SjlWarehouseNoticeJobService.RunSjlWarehouseNoticeJobAsync

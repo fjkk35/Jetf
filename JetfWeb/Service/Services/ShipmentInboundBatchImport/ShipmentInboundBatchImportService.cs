@@ -1,6 +1,7 @@
 ﻿using NLog;
 using NPOI.SS.UserModel;
 using NPOI.XSSF.UserModel;
+using Service.Data;
 using Service.EnumTax;
 using Service.Extensions;
 using Service.Models;
@@ -227,6 +228,8 @@ namespace Service.Services.ShipmentInboundBatchImport
                         }).ToList();
 
                         JetfDb.ShipmentInbounds.AddRange(entities);
+                        JetfDb.SaveChanges();
+                        JetfDb.AddSjlInboundNotices(entities);
                         JetfDb.SaveChanges();
                         transaction.Commit();
                     }
