@@ -43,8 +43,7 @@ namespace Service.Services.SystemLog
             ["Cargo/CargoSignReceipt"] = "查看簽收單（多個功能共用）",
             ["ShipmentInboundRecord/HctTracking"] = "查看新竹物流貨態（多個功能共用）",
             ["EtlClearanceDetails/EtlClearanceDetailsExcel"] = "清關作業 → 空快清關明細表 或 空快清關主號明細表",
-            ["CCLWork/ScanCargoDetailsExcel"] = "清關作業 → 掃貨上車交接派件公司明細表 或 掃貨上車交接客戶派件公司明細表",
-            ["ShipmentInboundReturnImport"] = "貨件導入上傳（未列在選單）"
+            ["CCLWork/ScanCargoDetailsExcel"] = "清關作業 → 掃貨上車交接派件公司明細表 或 掃貨上車交接客戶派件公司明細表"
         };
 
         /// <summary>名稱看不出屬於哪個頁面，或只由其他頁面呼叫的動作，對應到選單上的頁面。</summary>

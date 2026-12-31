@@ -4,8 +4,6 @@ using Service.Services.ShipmentInboundProcess;
 using Service.Services.ShipmentInboundProcess.Domain;
 using Service.Services.ShipmentInboundProcessStage;
 using Service.Services.ShipmentInboundProcessStage.Domain;
-using Service.Services.ShipmentInboundReturnImport;
-using Service.Services.ShipmentInboundReturnImport.Domain;
 using Service.Services.ShipmentOutboundBatchImport;
 using Service.Tests.Support;
 using System;
@@ -153,25 +151,6 @@ namespace Service.Tests.Shipments
             Assert.Equal((true, false), Outbound(freightOnly, ShipmentInboundProcessType.NewTrackingNo));
             Assert.Equal((false, true), Outbound(withTax, ShipmentInboundProcessType.NewTrackingNo));
             Assert.Equal((false, false), Outbound(withTax, ShipmentInboundProcessType.Destroy));
-        }
-
-        [Theory]
-        [InlineData("x", null, "T1", "1", "L1", "清點日期為空或格式錯誤")]
-        [InlineData("2026-01-02", "x", "T1", "1", "L1", "出貨日期格式錯誤")]
-        [InlineData("2026-01-02", null, "", "1", "L1", "單號/袋號為空")]
-        [InlineData("2026-01-02", null, "T1", "", "L1", "流水編號為空")]
-        [InlineData("2026-01-02", null, "T1", "1", "", "板號為空")]
-        [InlineData("2026-01-02", null, "T1", "1", "L1", "貨物來源 '不存在' 不在有效範圍內")]
-        public void 退件匯入的錯誤訊息(string inbound, string outbound, string trackingNo, string seqNo, string location, string message)
-        {
-            var row = new ShipmentInboundReturnImportModel
-            {
-                InboundDateText = inbound, OutboundDateText = outbound, TrackingNo = trackingNo, SeqNo = seqNo, LocationCode = location, SourceType = "不存在"
-            };
-
-            Target.Call<ShipmentInboundReturnImportService>("ValidateData", new List<ShipmentInboundReturnImportModel> { row });
-
-            Assert.Equal(("失敗", message), (row.UploadStatus, row.FailReason));
         }
 
         private static ShipmentInboundProcessStageSaveRequest Stage(ShipmentInboundProcessType? type) => new ShipmentInboundProcessStageSaveRequest

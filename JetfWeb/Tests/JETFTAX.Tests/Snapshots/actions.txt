@@ -527,8 +527,6 @@ ShipmentInboundRecord/UpdateAmount(UpdateAmountRequest request) [HttpPost] UserA
 ShipmentInboundRecord/UpdateSourceType(UpdateSourceTypeRequest request) [HttpPost] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundRecord/UpdateTrackingNo(UpdateTrackingNoRequest request) [HttpPost] UserAuthorize(ShipmentInboundRecord)
 ShipmentInboundRecord/UpdateUnknownShipmentBasicInfo(UpdateUnknownShipmentBasicInfoRequest request) [HttpPost] UserAuthorize(ShipmentInboundRecord)
-ShipmentInboundReturnImport/Index() [Any] UserAuthorize(ShipmentInboundBatchImport)
-ShipmentInboundReturnImport/Upload(IFormFile file, String dataType) [HttpPost] UserAuthorize(ShipmentInboundBatchImport)
 ShipmentInboundWarehouseCodImport/DownloadExample() [HttpGet] UserAuthorize(ShipmentInboundWarehouseCodImport)
 ShipmentInboundWarehouseCodImport/Index() [Any] UserAuthorize(ShipmentInboundWarehouseCodImport)
 ShipmentInboundWarehouseCodImport/Upload(IFormFile file) [HttpPost] UserAuthorize(ShipmentInboundWarehouseCodImport)

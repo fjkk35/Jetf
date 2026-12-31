@@ -4,8 +4,6 @@ using Service.Services.ShipmentInboundBatchImport;
 using Service.Services.ShipmentInboundProcess;
 using Service.Services.ShipmentInboundProcess.Domain;
 using Service.Services.ShipmentInboundProcessStage;
-using Service.Services.ShipmentInboundReturnImport;
-using Service.Services.ShipmentInboundReturnImport.Domain;
 using Service.Services.ShipmentInboundWarehouseCodImport;
 using Service.Services.ShipmentInboundWarehouseCodImport.Domain;
 using Service.Services.ShipmentInboundWarehouseProcess;
@@ -82,18 +80,6 @@ namespace Service.Tests.Uploads
             var text = Dump.Text(Assert.Single(rows.Cast<object>()));
             foreach (var expected in new[] { "InboundDate=2026-01-02 00:00:00", "TrackingNo=\"T1\"", "SeqNo=\"5\"", "ReturnTrackingNo=\"R1\"", "UploadOpe=\"tester\"" })
                 Assert.Contains(expected, text);
-        }
-
-        [Fact]
-        public void 退件匯入依固定欄位順序()
-        {
-            var path = Workbooks.Save(_directory, new object[] { "表頭" }, Enumerable.Range(0, 15).Select(index => (object)$"C{index}").ToArray(), new object[] { " " });
-
-            var row = Assert.Single((List<ShipmentInboundReturnImportModel>)Target.Call<ShipmentInboundReturnImportService>("ReadExcelFile", path, "海運"));
-
-            Assert.Equal(("海運", "C0", "C1", "C2", "C3", "C6", "C7"),
-                (row.DataType, row.InboundDateText, row.VendorName, row.DispatchName, row.TrackingNo, row.SourceType, row.WarehouseProcessTypeText));
-            Assert.Equal(("C8", "C11", "C13", "C14"), (row.OutboundDateText, row.ReturnTrackingNo, row.OutboundTrackingNo, row.UnknownShipmentFlag));
         }
 
         [Fact]

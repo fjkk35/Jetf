@@ -214,8 +214,6 @@ namespace Service.Tests.Sampled
                 "BuildRequestXml ParseResponseXml ParseWorkTime BuildUrl"),
             ["Service.Services.ShipmentInboundRecord.ShipmentInboundRecordService"] = Names(
                 "GetSourceTypeList GetCustomerTypeCode NormalizeDataType GetCustomerDisplayText GetTransDisplayText"),
-            ["Service.Services.ShipmentInboundReturnImport.ShipmentInboundReturnImportService"] = Names(
-                "NormalizeDataType IsEmptyRow TryParseDate ResolveCustomerAndTransCodes ValidateData"),
             ["Service.Services.ShipmentInboundWarehouseCodImport.ShipmentInboundWarehouseCodImportService"] = Names(
                 "TryFindHeaderRow ParseCc IsEmptyRow AppendFailReason"),
             ["Service.Services.ShipmentOutboundBatchImport.ShipmentOutboundBatchImportService"] = Names(
