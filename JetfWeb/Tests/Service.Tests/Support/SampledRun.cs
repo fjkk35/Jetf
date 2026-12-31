@@ -11,9 +11,12 @@ namespace Service.Tests.Support
     {
         private const BindingFlags Declared = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
+        /// <summary>沒有年份的日期文字，解析成日期時會補上執行當年。</summary>
+        private const string DateWithoutYear = "12.5";
+
         private static readonly object[] Texts =
         {
-            null, "", " ", "0", "1", "-1", " 12 ", "12.5", "1,234", "1e3", "abc", "Y", "N", "C", "D", "2026-01-02", "2026/1/2", "20260102",
+            null, "", " ", "0", "1", "-1", " 12 ", DateWithoutYear, "1,234", "1e3", "abc", "Y", "N", "C", "D", "2026-01-02", "2026/1/2", "20260102",
             "2026/01/02 13:45", "2026-02-30", "中文 測試", "全形１２", "TACT", "ftz", "海運", "空運", "0912345678", "a,b\r\nc a", "A/B:C*D", new string('長', 60)
         };
 
@@ -97,6 +100,7 @@ namespace Service.Tests.Support
                     : exception.GetType().Name;
             }
             if (ConnectionErrors.Any(output.Contains)) throw new InvalidOperationException($"{type.Name}.{method.Name} 會連線資料庫，不可列入範例測試。");
+            if (arguments.Contains(DateWithoutYear)) output = output.Replace($"{DateTime.Now.Year}", "今年");
             return $"{input} => {output.TrimEnd('\n')}";
         }
 
