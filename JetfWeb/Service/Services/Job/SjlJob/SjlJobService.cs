@@ -34,20 +34,26 @@ namespace Service.Services.Job.SjlJob
         private const string ReceiveSid = "RECEIVE_JF_TAX";
         private const string TokenRequestBody = "eyJhcHBJZCI6ImppZV9mZW5nIiwicGFzc3dvcmQiOiJKJmYxNzA2MDQyNSEifQ==";
         private const int MaxRetryAttempts = 3;
+
+        /// <summary>往前抓幾天的稅金；沒有傳送成功的資料在這段期間內每天補送。</summary>
+        private const int LookbackDays = 3;
+
+        /// <summary>傳送成功的代碼。查詢以此排除已傳送的資料，失敗時不可寫入。</summary>
+        private const string SuccessCode = "0";
+
         private const int MessageMaxLength = 500;
         private const string AccessTokenCacheKey = "SjlJobService.JhfAccessToken";
         private static readonly TimeSpan TokenCacheDuration = TimeSpan.FromMinutes(18);
 
         /// <summary>
-        /// 執行金祥富稅金資料傳送
+        /// 執行金祥富稅金資料傳送，包含前幾天沒有傳送成功的資料
         /// </summary>
         /// <returns></returns>
         public async Task RunJhfTaxJobAsync()
         {
             try
             {
-                var modifyTime = DateTime.Today.AddDays(-1).AddHours(22);
-                var taxList = GetJhfTaxList(modifyTime);
+                var taxList = GetJhfTaxList(GetModifyTimeStart(DateTime.Today));
 
                 if (!taxList.Any())
                 {
@@ -72,7 +78,14 @@ namespace Service.Services.Job.SjlJob
         }
 
         /// <summary>
-        /// 取得金祥富稅金資料
+        /// 查詢的最後異動時間起點。排程在 22:10 執行，從 22:00 起算，每筆資料至少有 3 個晚上可以傳送
+        /// </summary>
+        /// <param name="today">執行當天</param>
+        /// <returns>最後異動時間起點</returns>
+        internal static DateTime GetModifyTimeStart(DateTime today) => today.Date.AddDays(-LookbackDays).AddHours(22);
+
+        /// <summary>
+        /// 取得尚未傳送成功的金祥富稅金資料
         /// </summary>
         /// <param name="modifyTime">最後異動時間起點</param>
         /// <returns></returns>
@@ -113,12 +126,13 @@ WHERE NOT EXISTS
       AND r.BagNumber = a.BAG_NUMBER
       AND r.TaxNumber = a.TAX_NUMBER
       AND r.TaxAmount = a.TAX_AMOUNT
-      AND r.Code = '0'
+      AND r.Code = @SuccessCode
 )";
 
             return conn.Query<JhfTaxQueryModel>(sql, new
             {
-                MODIFY_TIME = modifyTime
+                MODIFY_TIME = modifyTime,
+                SuccessCode
             }, commandTimeout: 300).ToList();
         }
 
@@ -355,7 +369,7 @@ WHERE NOT EXISTS
                 };
             }
 
-            if (taxResponse.Code != "0")
+            if (taxResponse.Code != SuccessCode)
             {
                 return new JhfTaxExecutionResultModel
                 {
@@ -370,7 +384,7 @@ WHERE NOT EXISTS
                 return new JhfTaxExecutionResultModel
                 {
                     IsSuccess = false,
-                    Code = taxResponse.Code,
+                    Code = null,
                     Message = "稅金 API 未回傳業務結果"
                 };
             }
@@ -381,6 +395,7 @@ WHERE NOT EXISTS
             {
                 // Step2：依業務 code 判斷是否真正成功，並統一整理要回寫的訊息。
                 var isSuccess = businessResponse.Code.Value == 200;
+                var businessCode = businessResponse.Code.Value.ToString();
                 var message = businessResponse.Msg;
 
                 if (string.IsNullOrWhiteSpace(message))
@@ -391,7 +406,7 @@ WHERE NOT EXISTS
                 return new JhfTaxExecutionResultModel
                 {
                     IsSuccess = isSuccess,
-                    Code = taxResponse.Code,
+                    Code = isSuccess ? SuccessCode : businessCode == SuccessCode ? null : businessCode,
                     Message = (isSuccess ? "操作成功" : message).Truncate(MessageMaxLength)
                 };
             }

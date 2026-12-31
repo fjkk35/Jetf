@@ -11,7 +11,7 @@ namespace Service.Services.Job.SjlJob.Domain
         public bool IsSuccess { get; set; }
 
         /// <summary>
-        /// API 回傳代碼
+        /// 寫入 JhfTaxResponse 的代碼；0 表示傳送成功，失敗時為 API 或業務代碼，沒有代碼時為 null
         /// </summary>
         public string Code { get; set; }
 

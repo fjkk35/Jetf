@@ -82,18 +82,32 @@ namespace Service.Tests.Integrations
             Assert.Null(Validate(new SeaShenzhenHctRequestItem { Epino = "1", Ercsig = "2", Ertel1 = "3", Eraddr = "4", Eqamt = "5", Edelno = "6" }));
         }
 
+        /// <summary>saved 為寫入的代碼。0 的資料不會再傳送，因此失敗時不可為 0。</summary>
         [Theory]
-        [InlineData("1", null, "失敗原因", false, "失敗原因")]
-        [InlineData("1", null, null, false, "稅金 API 呼叫失敗")]
-        [InlineData("0", " ", null, false, "稅金 API 未回傳業務結果")]
-        [InlineData("0", "{\"code\":200,\"msg\":\"任意\"}", null, true, "操作成功")]
-        [InlineData("0", "{\"code\":500,\"msg\":\"業務失敗\"}", null, false, "業務失敗")]
-        [InlineData("0", "{\"code\":500}", null, false, "{\"code\":500}")]
-        [InlineData("0", "不是 JSON", null, true, "操作成功")]
-        public void 捷利稅金回應的成功判斷(string code, string data, string message, bool success, string expected)
+        [InlineData("1", null, "失敗原因", false, "1", "失敗原因")]
+        [InlineData("1", null, null, false, "1", "稅金 API 呼叫失敗")]
+        [InlineData("0", " ", null, false, null, "稅金 API 未回傳業務結果")]
+        [InlineData("0", "{\"code\":200,\"msg\":\"任意\"}", null, true, "0", "操作成功")]
+        [InlineData("0", "{\"code\":500,\"msg\":\"業務失敗\"}", null, false, "500", "業務失敗")]
+        [InlineData("0", "{\"code\":500}", null, false, "500", "{\"code\":500}")]
+        [InlineData("0", "{\"code\":0,\"msg\":\"處理中\"}", null, false, null, "處理中")]
+        [InlineData("0", "不是 JSON", null, true, "0", "操作成功")]
+        public void 金祥富稅金回應的成功判斷(string code, string data, string message, bool success, string saved, string expected)
         {
             var result = (JhfTaxExecutionResultModel)Target.Call<SjlJobService>("BuildTaxExecutionResult", new JhfTaxResponseModel { Code = code, Data = data, Message = message });
-            Assert.Equal((success, code, expected), (result.IsSuccess, result.Code, result.Message));
+            Assert.Equal((success, saved, expected), (result.IsSuccess, result.Code, result.Message));
+        }
+
+        /// <summary>白天異動的資料，當晚與後兩晚都在查詢範圍內。</summary>
+        [Fact]
+        public void 金祥富稅金沒有傳送成功時後兩晚補送()
+        {
+            var modified = new System.DateTime(2026, 12, 28, 15, 0, 0);
+            bool IsIncluded(int day) => modified >= SjlJobService.GetModifyTimeStart(modified.Date.AddDays(day));
+
+            Assert.Equal(new System.DateTime(2026, 12, 28, 22, 0, 0), SjlJobService.GetModifyTimeStart(new System.DateTime(2026, 12, 31, 22, 10, 0)));
+            Assert.True(IsIncluded(0) && IsIncluded(1) && IsIncluded(2));
+            Assert.False(IsIncluded(3));
         }
 
         [Theory]
