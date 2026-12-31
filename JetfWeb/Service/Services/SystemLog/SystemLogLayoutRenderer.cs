@@ -1,4 +1,5 @@
-﻿using NLog;
+﻿using Microsoft.Data.SqlClient;
+using NLog;
 using NLog.LayoutRenderers;
 using Service.Models.SystemLog;
 using System;
@@ -49,7 +50,8 @@ namespace Service.Services.SystemLog
             {
                 Type = SystemLogTypes.Log,
                 Source = logEvent.LoggerName?.Split('.').Last(),
-                Message = logEvent.FormattedMessage
+                Message = logEvent.FormattedMessage,
+                Target = logEvent.Properties.TryGetValue(SystemLogWriter.TargetProperty, out var target) ? LogMasking.MaskText(target?.ToString(), MaxMessageLength) : null
             };
             if (logEvent.Exception != null)
             {
@@ -58,7 +60,12 @@ namespace Service.Services.SystemLog
                 entry.ErrorType = cause.GetType().Name;
                 entry.Error = LogMasking.MaskText(cause.Message, MaxMessageLength);
                 entry.ErrorDetail = LogMasking.MaskText(DescribeOuter(logEvent.Exception, cause), MaxMessageLength);
-                entry.At = FindLocation(cause) ?? FindLocation(logEvent.Exception);
+                var frame = FindFrame(cause) ?? FindFrame(logEvent.Exception);
+                if (frame != null)
+                {
+                    entry.At = Describe(frame.GetMethod());
+                    entry.Line = frame.GetFileLineNumber() is var line && line > 0 ? line : null;
+                }
             }
 
             return entry;
@@ -72,7 +79,7 @@ namespace Service.Services.SystemLog
         }
 
         /// <summary>
-        /// 外層例外補充的說明，由外到內。JSON 轉換失敗只取欄位位置，因為訊息可能帶有實際內容；
+        /// 外層例外補充的說明，由外到內，最後加上 SQL 錯誤代碼。JSON 轉換失敗只取欄位位置，因為訊息可能帶有實際內容；
         /// 「請參閱內部例外」這類沒有資訊的訊息略過。
         /// </summary>
         private static string DescribeOuter(Exception exception, Exception cause)
@@ -85,8 +92,14 @@ namespace Service.Services.SystemLog
                 else if (path == null && !IsWrapper(current)) details.Add(current.Message);
             }
 
-            return string.Join(" → ", details.Distinct());
+            if (cause is SqlException sql) details.Add(DescribeSql(sql.Number, sql.Procedure, sql.LineNumber));
+
+            return details.Count == 0 ? null : string.Join(" → ", details.Distinct());
         }
+
+        /// <summary>SQL 錯誤代碼，例如 -2 為逾時、1205 為死結；在預存程序內發生時加上名稱與行號。</summary>
+        internal static string DescribeSql(int number, string procedure, int line)
+            => string.IsNullOrEmpty(procedure) ? $"SQL 錯誤 {number}" : $"SQL 錯誤 {number}，{procedure} 第 {line} 行";
 
         /// <summary>JSON 轉換失敗的欄位位置；不是 JSON 例外時為 null，沒有位置時為空字串。</summary>
         private static string GetJsonPath(Exception exception) => exception switch
@@ -101,15 +114,9 @@ namespace Service.Services.SystemLog
             => exception is AggregateException || exception is TargetInvocationException
                 || exception.Message.Contains("inner exception", StringComparison.OrdinalIgnoreCase) || exception.Message.Contains("內部例外", StringComparison.Ordinal);
 
-        /// <summary>找出最接近錯誤發生處的自家程式，格式為「類別.方法」。</summary>
-        private static string FindLocation(Exception exception)
-        {
-            return new StackTrace(exception, false).GetFrames()
-                .Select(frame => frame.GetMethod())
-                .Where(method => IsOwnCode(method?.DeclaringType))
-                .Select(Describe)
-                .FirstOrDefault();
-        }
+        /// <summary>找出最接近錯誤發生處的自家程式。</summary>
+        private static StackFrame FindFrame(Exception exception)
+            => new StackTrace(exception, true).GetFrames().FirstOrDefault(frame => IsOwnCode(frame.GetMethod()?.DeclaringType));
 
         private static bool IsOwnCode(Type type)
         {
@@ -117,7 +124,7 @@ namespace Service.Services.SystemLog
             return name != null && (name.StartsWith("Service", StringComparison.Ordinal) || name.StartsWith("JETFTAX", StringComparison.Ordinal) || name == "JetfCommon" || name.StartsWith("JetfData", StringComparison.Ordinal) || name == "TelegramLibrary" || name == "CompanyRegistrationLibrary");
         }
 
-        /// <summary>非同步方法與 Lambda 編譯後的名稱類似 &lt;Upload&gt;d__5，還原成原本的方法名稱。</summary>
+        /// <summary>「類別.方法」。非同步方法與 Lambda 編譯後的名稱類似 &lt;Upload&gt;d__5，還原成原本的方法名稱。</summary>
         private static string Describe(MethodBase method)
         {
             var type = method.DeclaringType;

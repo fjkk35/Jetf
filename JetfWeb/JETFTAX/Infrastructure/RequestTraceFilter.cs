@@ -84,6 +84,13 @@ namespace JETFTAX.Infrastructure
 
             var parameters = SanitizeParameters(filterContext);
             RequestLogContext.SetParameters(filterContext.HttpContext, parameters);
+            var method = filterContext.HttpContext.Request.Method;
+            RunningOperations.Add(SystemLogWriter.Current, () => new SystemLogEntry
+            {
+                Type = SystemLogTypes.Request,
+                Method = method,
+                Parameters = SystemLogParameters.Build(parameters)
+            });
             filterContext.HttpContext.Items[RequestTraceParamsKey] = BuildParameterText(parameters);
         }
 

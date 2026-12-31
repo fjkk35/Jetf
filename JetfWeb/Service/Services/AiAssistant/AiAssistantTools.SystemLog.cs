@@ -39,7 +39,7 @@ namespace Service.Services.AiAssistant
                     ["to"] = Text("結束時間，格式同上；只有日期時包含當天整天，省略為現在"),
                     ["type"] = Choice(SystemLogTypes.All, "種類"),
                     ["level"] = Choice(new[] { "Info", "Warn", "Error" }, "等級"),
-                    ["result"] = Choice(SystemLogResults.All, $"操作、登入或排程的結果；「{SystemLogResults.SuccessWithErrors}」表示有完成但期間寫入過錯誤，可能是重試後成功，也可能少了部分資料，要用 request_id 查錯誤"),
+                    ["result"] = Choice(SystemLogResults.All, $"操作、登入或排程的結果；「{SystemLogResults.SuccessWithErrors}」表示有完成但期間寫入過錯誤，可能是重試後成功，也可能少了部分資料，要用 request_id 查錯誤；「{SystemLogResults.Unfinished}」表示網站停止時還在執行"),
                     ["user"] = Text("登入帳號，需完全相同"),
                     ["path"] = Text("功能名稱或網址路徑的一部分，例如 海快錯單作業 或 SeaTaxUpload"),
                     ["keyword"] = Text("任何欄位包含的文字，例如單號、客戶代號、排程名稱或錯誤訊息"),
@@ -136,7 +136,7 @@ namespace Service.Services.AiAssistant
                 if (hidden) fullRows.Add(new[] { row.Time, row.User, pages.Find(row.Path), row.Path, SystemLogParameters.Describe(row.Parameters, row.Path) });
                 builder.AppendLine(string.Join("\t", new[]
                 {
-                    row.Time, row.Type, row.Level, row.User, pages.Find(row.Path), row.Job ?? row.Path, row.Result, row.CostMs?.ToString(CultureInfo.InvariantCulture), DescribeLogMessage(row), parameters, row.RequestId
+                    row.Time, row.Type, row.Level, row.User, pages.Find(row.Path), row.Job ?? row.Path, row.Result, row.CostMs?.ToString(CultureInfo.InvariantCulture), DescribeLogRow(row), parameters, row.RequestId
                 }.Select(OneLine)));
             }
 
@@ -191,9 +191,13 @@ namespace Service.Services.AiAssistant
             return builder.ToString();
         }
 
+        /// <summary>明細多列出處理對象；彙總相同錯誤時不列，否則每個單號會各成一組。</summary>
+        private static string DescribeLogRow(SystemLogEntry entry)
+            => entry.Target == null ? DescribeLogMessage(entry) : $"{DescribeLogMessage(entry)}；對象：{entry.Target}";
+
         private static string DescribeLogMessage(SystemLogEntry entry)
         {
-            var error = entry.ErrorType == null ? null : $"{entry.ErrorType}：{entry.Error}{(entry.ErrorDetail == null ? null : $"；{entry.ErrorDetail}")}{(entry.At == null ? null : $"（{entry.At}）")}";
+            var error = entry.ErrorType == null ? null : $"{entry.ErrorType}：{entry.Error}{(entry.ErrorDetail == null ? null : $"；{entry.ErrorDetail}")}{(entry.At == null ? null : $"（{entry.At}{(entry.Line == null ? null : $" 第 {entry.Line} 行")}）")}";
             var login = entry.Type == SystemLogTypes.Login ? string.Join(" ", new[] { entry.Method, entry.Ip }.Where(text => !string.IsNullOrEmpty(text))) : null;
             return string.Join("；", new[] { login, entry.Message, error }.Where(text => !string.IsNullOrEmpty(text)));
         }

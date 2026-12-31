@@ -152,7 +152,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex, "查詢 Ftz 資料時發生錯誤");
+                            Logger.For(hwbq).Error(ex, "查詢 Ftz 資料時發生錯誤");
                             results.Add(new FtzQueryResult
                             {
                                 Hwbq = hwbq,

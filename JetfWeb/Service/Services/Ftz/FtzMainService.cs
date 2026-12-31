@@ -1,6 +1,7 @@
 using NLog;
 using Newtonsoft.Json;
 using NPOI.SS.UserModel;
+using Service.Extensions;
 using Service.Models;
 using Service.Services.AirMainComparison;
 using Service.Services.AirMainComparison.Domain;
@@ -53,7 +54,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex, "主號查詢時發生錯誤");
+                            Logger.For(mwb).Error(ex, "主號查詢時發生錯誤");
                             // 查詢失敗時，建立錯誤記錄。
                             results.Add(new FtzMainQueryViewModel
                             {

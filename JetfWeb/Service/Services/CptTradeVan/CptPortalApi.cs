@@ -9,6 +9,7 @@ using System.Net;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Service.Extensions;
 using Service.Models.CptTradeVan;
 
 namespace Service.Services.CptTradeVan
@@ -19,6 +20,13 @@ namespace Service.Services.CptTradeVan
     public class CptPortalApi
     {
         private static readonly Logger Logger = LogManager.GetLogger("CptPortalApi");
+
+        /// <summary>第幾次查詢，寫入錯誤紀錄時使用。</summary>
+        private const string AttemptProperty = "cptAttempt";
+
+        /// <summary>可以找到該筆資料的參數；其他參數可能含個資，不寫入錯誤紀錄。</summary>
+        private static readonly HashSet<string> TargetParameters = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mawb", "hawb", "declno", "vslRegNo", "mftNo" };
+
         private static readonly SemaphoreSlim RequestIntervalLock = new SemaphoreSlim(1, 1);
         private static readonly Stopwatch RequestIntervalTimer = new Stopwatch();
         private readonly IHttpClientFactory _httpClientFactory;
@@ -61,18 +69,18 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb326Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result = new Gb326Model() { Msg = "(Gb326)進口簡易申報收單作業結果查詢失敗，請重新查詢" };
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb326Model() { Msg = ex.Message };
                 }
                 finally
@@ -112,19 +120,19 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             var responseResult = JsonConvert.DeserializeObject<Gb301Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, responseResult?.Status, responseResult?.Msg);
+                            LogResponseError(apiName, parameters, responseResult?.Status, responseResult?.Msg);
                             return responseResult;
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             return new Gb301Model() { Msg = "(GB301)進口報單通關流程查詢失敗，請重新查詢" };
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb301Model() { Msg = ex.Message };
                 }
                 finally
@@ -164,19 +172,19 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             var responseResult = JsonConvert.DeserializeObject<Gb302Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, responseResult?.Status, responseResult?.Msg);
+                            LogResponseError(apiName, parameters, responseResult?.Status, responseResult?.Msg);
                             return responseResult;
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             return new Gb302Model() { Msg = "(GB302)進口報單不受理報關原因查詢" };
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb302Model() { Msg = ex.Message };
                 }
                 finally
@@ -217,18 +225,18 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb350Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result.Msg = $"(GB350主號)查詢失敗：HTTP {(int)response.StatusCode} ({response.ReasonPhrase})";
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result.Msg = $"(GB350主號)查詢失敗：{ex.GetBaseException().Message}";
                 }
                 finally
@@ -267,18 +275,18 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb350DetailModel>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result.Msg = $"(GB350明細)查詢失敗：HTTP {(int)response.StatusCode} ({response.ReasonPhrase})";
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result.Msg = $"(GB350明細)查詢失敗：{ex.GetBaseException().Message}";
                 }
                 finally
@@ -316,11 +324,11 @@ namespace Service.Services.CptTradeVan
                             {
                                 result = JsonConvert.DeserializeObject<Gb325Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false))
                                     ?? new Gb325Model() { Msg = "(GB325)海運進口艙單表頭及彙整資料查詢回應為空，請重新查詢" };
-                                LogResponseError(apiName, result?.Status, result?.Msg);
+                                LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                             }
                             else
                             {
-                                Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                                Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                                 result = new Gb325Model() { Msg = "(GB325)海運進口艙單表頭及彙整資料查詢失敗，請重新查詢" };
                             }
                         }
@@ -328,7 +336,7 @@ namespace Service.Services.CptTradeVan
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb325Model() { Msg = ex.Message };
                 }
                 finally
@@ -367,19 +375,19 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb330Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
 
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result.Msg = "(GB330)海關通關號碼查詢，請重新查詢";
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result.Msg = ex.Message;
                 }
                 finally
@@ -418,19 +426,19 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb378Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.status, result?.msg);
+                            LogResponseError(apiName, parameters, result?.status, result?.msg);
 
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result.msg = "(GB378)海運貨櫃銷艙比例查詢作業，請重新查詢";
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result.msg = ex.Message;
                 }
                 finally
@@ -471,18 +479,18 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb353Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result = new Gb353Model() { Msg = "(GB353)進口簡易報單錯單查詢，請重新查詢" };
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb353Model() { Msg = ex.Message };
                 }
                 finally
@@ -523,18 +531,18 @@ namespace Service.Services.CptTradeVan
                         if (response.IsSuccessStatusCode)
                         {
                             result = JsonConvert.DeserializeObject<Gb350Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                            LogResponseError(apiName, result?.Status, result?.Msg);
+                            LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                         }
                         else
                         {
-                            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                             result = new Gb350Model() { Msg = "(GB350)空運進口貨物新艙單資料查詢，請重新查詢" };
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb350Model() { Msg = ex.Message };
                 }
                 finally
@@ -572,11 +580,11 @@ namespace Service.Services.CptTradeVan
                             if (response.IsSuccessStatusCode)
                             {
                                 result = JsonConvert.DeserializeObject<Gb321Model>(await response.Content.ReadAsStringAsync().ConfigureAwait(false));
-                                LogResponseError(apiName, result?.Status, result?.Msg);
+                                LogResponseError(apiName, parameters, result?.Status, result?.Msg);
                             }
                             else
                             {
-                                Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
+                                Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | HTTP {(int)response.StatusCode} ({response.ReasonPhrase})");
                                 result = new Gb321Model() { Msg = "(GB321)進口簡易申報收單作業結果查詢失敗，請重新查詢" };
                             }
                         }
@@ -585,7 +593,7 @@ namespace Service.Services.CptTradeVan
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
+                    Logger.For(DescribeTarget(parameters)).Error(ex, $"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName}");
                     result = new Gb321Model() { Msg = ex.Message };
                 }
                 finally
@@ -663,7 +671,8 @@ namespace Service.Services.CptTradeVan
                     await Task.Delay(5000).ConfigureAwait(false);
 
                 // 暫停查詢對外 IP，直接執行 API；需要時可在此重新啟用。
-                result = await request().ConfigureAwait(false);
+                using (ScopeContext.PushProperty(AttemptProperty, retry + 1))
+                    result = await request().ConfigureAwait(false);
                 if (isSuccessful(result))
                     return result;
             }
@@ -734,6 +743,21 @@ namespace Service.Services.CptTradeVan
         }
 
         /// <summary>
+        /// 錯誤紀錄的查詢對象，包含單號與第幾次查詢；第 4 次仍失敗表示重試後沒有成功。
+        /// </summary>
+        /// <param name="parameters">本次查詢參數，名稱可能帶有頁籤，例如 tab1.hawb。</param>
+        /// <returns>例如「hawb=T1，第 2 次查詢」。</returns>
+        internal static string DescribeTarget(Dictionary<string, string> parameters)
+        {
+            var texts = parameters
+                .Where(item => !string.IsNullOrWhiteSpace(item.Value) && TargetParameters.Contains(item.Key.Split('.').Last()))
+                .Select(item => $"{item.Key}={item.Value}")
+                .ToList();
+            if (ScopeContext.TryGetProperty(AttemptProperty, out var attempt)) texts.Add($"第 {attempt} 次查詢");
+            return string.Join("，", texts);
+        }
+
+        /// <summary>
         /// 記錄每次 API 嘗試的代碼與參數，並開始計算耗時。
         /// </summary>
         /// <param name="apiName">關港貿 API 代碼。</param>
@@ -750,15 +774,16 @@ namespace Service.Services.CptTradeVan
         /// 記錄 HTTP 成功回應中的 API 業務錯誤或空白回應。
         /// </summary>
         /// <param name="apiName">關港貿 API 代碼。</param>
+        /// <param name="parameters">本次查詢參數。</param>
         /// <param name="status">API 回傳狀態。</param>
         /// <param name="message">API 回傳訊息。</param>
-        private static void LogResponseError(string apiName, string status, string message)
+        private static void LogResponseError(string apiName, Dictionary<string, string> parameters, string status, string message)
         {
             // 與重試流程共用成功判斷，失敗時仍寫入同一份 CptPortalApi log。
             if (IsSuccessfulResponse(status, message))
                 return;
 
-            Logger.Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | Status={status} | Msg={message ?? "API 回應為空"}");
+            Logger.For(DescribeTarget(parameters)).Error($"Request_Error[Error] - [POST] [{GetLogUserId()}] {apiName} | Status={status} | Msg={message ?? "API 回應為空"}");
         }
 
         /// <summary>

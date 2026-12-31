@@ -324,6 +324,11 @@ namespace Service.Services.WorkLoad
                     }
                 }
             }
+            if (dt_Data.Rows.Count == 0)
+            {
+                Logger.Warn($"海快艙單號碼檔案沒有可以匯入的資料：工作表「{sheet.SheetName}」{(read ? "有表頭，但沒有四個欄位都有值的資料列" : "找不到表頭「主號、分號、艙單號碼、船班」")}");
+            }
+
             return dt_Data;
         }
 

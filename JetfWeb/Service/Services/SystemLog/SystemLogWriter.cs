@@ -18,6 +18,10 @@ namespace Service.Services.SystemLog
         public const string LoggerName = "SystemLog";
 
         internal const string EntryProperty = "systemLogEntry";
+
+        /// <summary>處理對象的屬性名稱，NLog.config 也使用這個名稱。</summary>
+        internal const string TargetProperty = "target";
+
         internal const string TimeFormat = "yyyy-MM-dd HH:mm:ss.fff";
         private const string ScopeProperty = "systemLogScope";
 

@@ -17,6 +17,9 @@ namespace Service.Tests.Support
             _json = json;
         }
 
+        /// <summary>前幾次查詢回應 HTTP 500。</summary>
+        public int FailCount { get; set; }
+
         /// <summary>收到的查詢次數。</summary>
         public int RequestCount { get; private set; }
 
@@ -34,6 +37,8 @@ namespace Service.Tests.Support
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 _factory.RequestCount++;
+                if (_factory.RequestCount <= _factory.FailCount) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
+
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(_factory._json, Encoding.UTF8, "application/json")

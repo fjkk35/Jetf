@@ -495,7 +495,13 @@ namespace Service.Services.Ezway
                             if (!string.IsNullOrWhiteSpace(apiResponse.Data))
                             {
                                 string decryptedJson = DecryptSingleQuery(apiResponse.Data);
-                                queryResults = DeserializeJson<List<EzwayQueryResult>>(decryptedJson) ?? new List<EzwayQueryResult>();
+                                var parsedResults = DeserializeJson<List<EzwayQueryResult>>(decryptedJson);
+                                if (parsedResults == null)
+                                {
+                                    Logger.For(hawbNumber).Warn("Ezway 查詢結果無法解析，視為查無資料");
+                                }
+
+                                queryResults = parsedResults ?? new List<EzwayQueryResult>();
                             }
 
                             if (queryResults.Count == 0)

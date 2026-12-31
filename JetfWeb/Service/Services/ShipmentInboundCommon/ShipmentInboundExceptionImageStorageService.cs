@@ -1,5 +1,6 @@
 using NLog;
 using Renci.SshNet;
+using Service.Extensions;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -103,7 +104,7 @@ namespace Service.Services.ShipmentInboundCommon
                             }
                             catch (Exception ex)
                             {
-                                Logger.Error(ex, "ShipmentInboundExceptionImageStorageService.ReadAllBytes 發生錯誤");
+                                Logger.For(item.RemotePath).Error(ex, "ShipmentInboundExceptionImageStorageService.ReadAllBytes 發生錯誤");
                             }
                         }
 

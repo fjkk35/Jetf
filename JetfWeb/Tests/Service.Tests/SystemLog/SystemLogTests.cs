@@ -145,6 +145,7 @@ namespace Service.Tests.SystemLog
             Assert.Equal(("log", "Error", "tester", "/A/B", "DemoService", "查詢時發生錯誤"), (entry.Type, entry.Level, entry.User, entry.Path, entry.Source, entry.Message));
             Assert.Equal(("InvalidOperationException", "原因 [個資]", "SystemLogTests.ThrowAsync"), (entry.ErrorType, entry.Error, entry.At));
             Assert.Equal((scope.RequestId, 1), (entry.RequestId, scope.ErrorCount));
+            Assert.True(entry.Line > 0);
 
             var json = SystemLogWriter.ToJson(entry);
             Assert.DoesNotContain("\n", json);
@@ -195,6 +196,18 @@ namespace Service.Tests.SystemLog
             Assert.Equal(("原因", "查詢失敗 [個資]"), (CreateError(wrapped).Error, CreateError(wrapped).ErrorDetail));
             Assert.Null(CreateError(cause).ErrorDetail);
             Assert.DoesNotContain("errorDetail", SystemLogWriter.ToJson(CreateError(cause)));
+        }
+
+        /// <summary>逾時的訊息沒有代碼與預存程序名稱，要另外補上。</summary>
+        [Theory]
+        [InlineData(1205, "USP_Demo", 12, "SQL 錯誤 1205，USP_Demo 第 12 行")]
+        [InlineData(-2, "", 0, "SQL 錯誤 -2")]
+        public void 資料庫錯誤記錄代碼與預存程序(int number, string procedure, int line, string expected)
+        {
+            var error = SqlErrors.Create(number, procedure, line);
+
+            Assert.Equal(("SqlException", expected), (CreateError(error).ErrorType, CreateError(error).ErrorDetail));
+            Assert.Equal($"查詢失敗 → {expected}", CreateError(new Exception("查詢失敗", error)).ErrorDetail);
         }
 
         private static SystemLogEntry CreateError(Exception error) => SystemLogLayoutRenderer.Create(LogEventInfo.Create(LogLevel.Error, "Demo", error, null, "失敗"), null);

@@ -47,6 +47,7 @@ namespace JETFTAX.Infrastructure
             }
             finally
             {
+                RunningOperations.Remove(scope);
                 MappedDiagnosticsLogicalContext.Remove("userId");
             }
         }

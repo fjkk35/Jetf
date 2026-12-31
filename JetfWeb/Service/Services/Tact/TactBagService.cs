@@ -52,7 +52,7 @@ namespace Service.Services.Tact
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex, "併袋號查詢時發生錯誤");
+                            Logger.For(bagNo).Error(ex, "併袋號查詢時發生錯誤");
                             results.Add(new TactBagNoModel
                             {
                                 BagNumber = bagNo,

@@ -24,7 +24,10 @@
         /// <summary>使用者在完成前離開頁面；離開前已經失敗的記為失敗。</summary>
         public const string Aborted = "使用者中斷";
 
+        /// <summary>網站停止時還在執行，可能沒有完成。</summary>
+        public const string Unfinished = "未完成";
+
         /// <summary>全部結果。</summary>
-        public static readonly string[] All = { Success, SuccessWithErrors, Failed, Error, NotSignedIn, NoPermission, Aborted };
+        public static readonly string[] All = { Success, SuccessWithErrors, Failed, Error, NotSignedIn, NoPermission, Aborted, Unfinished };
     }
 }

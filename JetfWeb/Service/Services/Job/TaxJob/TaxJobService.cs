@@ -276,13 +276,14 @@ namespace Service.Services
                                     FeeMasterId = request.FeeMasterId,
                                     Message = $"捷利 API HTTP {(int)response.StatusCode} {response.ReasonPhrase}".Truncate(200)
                                 };
+                                Logger.For($"FeeMasterId={request.FeeMasterId}").Warn($"捷利稅金傳送失敗：{taxResponse.Message}");
                             }
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, "呼叫捷利稅金 API時發生錯誤");
+                    Logger.For($"FeeMasterId={request.FeeMasterId}").Error(ex, "呼叫捷利稅金 API時發生錯誤");
                     taxResponse = new TaxResponseModel
                     {
                         FeeMasterId = request.FeeMasterId,

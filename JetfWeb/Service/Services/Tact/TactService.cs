@@ -152,7 +152,7 @@ namespace Service.Services.Tact
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex, "查詢 Tact 資料時發生錯誤");
+                            Logger.For(hwbNo).Error(ex, "查詢 Tact 資料時發生錯誤");
                             results.Add(new TactHwbModel
                             {
                                 TrackingNo = hwbNo,

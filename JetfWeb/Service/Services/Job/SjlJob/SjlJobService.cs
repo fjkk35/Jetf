@@ -57,6 +57,11 @@ namespace Service.Services.Job.SjlJob
                 foreach (var taxItem in taxList)
                 {
                     var executionResult = await SendTaxListWithRetryAsync(taxItem);
+                    if (!executionResult.IsSuccess)
+                    {
+                        Logger.For(taxItem.TaxNumber).Warn($"金祥富稅金傳送失敗：{executionResult.Message}");
+                    }
+
                     await SaveResponseAsync(taxItem, executionResult);
                 }
             }
@@ -146,11 +151,14 @@ WHERE NOT EXISTS
                    // Step2：使用 accessToken 將單筆稅金資料送至 WMS Backend。
                     var taxResponse = await SendTaxAsync(accessToken, taxItem);
                     executionResult = BuildTaxExecutionResult(taxResponse);
-             
+                    if (executionResult.IsSuccess && ParseBusinessResponse(taxResponse.Data)?.Code == null)
+                    {
+                        Logger.For(taxItem.TaxNumber).Warn($"金祥富稅金回應沒有業務代碼，視為傳送成功：{taxResponse.Data.Truncate(200)}");
+                    }
                 }
                 catch (Exception ex)
                 {
-                    Logger.Error(ex, "以重試機制傳送金祥富稅金資料時發生錯誤");
+                    Logger.For(taxItem.TaxNumber).Error(ex, "以重試機制傳送金祥富稅金資料時發生錯誤");
                     executionResult = new JhfTaxExecutionResultModel
                     {
                         IsSuccess = false,
@@ -367,31 +375,25 @@ WHERE NOT EXISTS
                 };
             }
 
-            try
+            // Step1：當外層 code=0 時，繼續解析 data 內的業務結果。
+            var businessResponse = ParseBusinessResponse(taxResponse.Data);
+            if (businessResponse != null && businessResponse.Code.HasValue)
             {
-                // Step1：當外層 code=0 時，繼續解析 data 內的業務結果。
-                var businessResponse = JsonConvert.DeserializeObject<JhfTaxBusinessResponseModel>(taxResponse.Data);
-                if (businessResponse != null && businessResponse.Code.HasValue)
+                // Step2：依業務 code 判斷是否真正成功，並統一整理要回寫的訊息。
+                var isSuccess = businessResponse.Code.Value == 200;
+                var message = businessResponse.Msg;
+
+                if (string.IsNullOrWhiteSpace(message))
                 {
-                    // Step2：依業務 code 判斷是否真正成功，並統一整理要回寫的訊息。
-                    var isSuccess = businessResponse.Code.Value == 200;
-                    var message = businessResponse.Msg;
-
-                    if (string.IsNullOrWhiteSpace(message))
-                    {
-                        message = isSuccess ? "操作成功" : taxResponse.Data;
-                    }
-
-                    return new JhfTaxExecutionResultModel
-                    {
-                        IsSuccess = isSuccess,
-                        Code = taxResponse.Code,
-                        Message = (isSuccess ? "操作成功" : message).Truncate(MessageMaxLength)
-                    };
+                    message = isSuccess ? "操作成功" : taxResponse.Data;
                 }
-            }
-            catch (JsonException)
-            {
+
+                return new JhfTaxExecutionResultModel
+                {
+                    IsSuccess = isSuccess,
+                    Code = taxResponse.Code,
+                    Message = (isSuccess ? "操作成功" : message).Truncate(MessageMaxLength)
+                };
             }
 
             return new JhfTaxExecutionResultModel
@@ -400,6 +402,24 @@ WHERE NOT EXISTS
                 Code = taxResponse.Code,
                 Message = "操作成功"
             };
+        }
+
+        /// <summary>
+        /// 解析 data 內的業務結果
+        /// </summary>
+        /// <param name="data">稅金 API 回傳的 data</param>
+        /// <returns>業務結果；不是 JSON 時為 null</returns>
+        private static JhfTaxBusinessResponseModel ParseBusinessResponse(string data)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<JhfTaxBusinessResponseModel>(data);
+            }
+            catch (JsonException)
+            {
+                // 內容可能不是 JSON，和沒有業務代碼相同處理，由呼叫端記錄警告。
+                return null;
+            }
         }
 
         /// <summary>

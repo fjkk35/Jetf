@@ -14,6 +14,7 @@ namespace JETFTAX.Infrastructure
         public void OnPerforming(PerformingContext context)
         {
             var scope = new SystemLogScope { Job = GetName(context) };
+            RunningOperations.Add(scope, () => new SystemLogEntry { Type = SystemLogTypes.Job });
             context.Items[ItemKey] = (scope, SystemLogWriter.Begin(scope), Stopwatch.StartNew());
         }
 
@@ -22,6 +23,7 @@ namespace JETFTAX.Infrastructure
             if (!(context.Items.TryGetValue(ItemKey, out var item) && item is ValueTuple<SystemLogScope, IDisposable, Stopwatch> state)) return;
 
             var (scope, end, stopwatch) = state;
+            RunningOperations.Remove(scope);
             using (end)
             {
                 // 排程多半自行攔截例外並寫入紀錄，沒有往外丟時以錯誤筆數判斷。

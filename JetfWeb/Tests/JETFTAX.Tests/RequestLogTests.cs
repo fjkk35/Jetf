@@ -12,6 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
+using Service.Extensions;
 using Service.Models;
 using Service.Models.AiAssistant;
 using Service.Models.SystemLog;
@@ -96,6 +97,42 @@ namespace JETFTAX.Tests
             Assert.Equal("***", RequestLogContext.GetParameters(http)["messages"]);
         }
 
+        /// <summary>執行中停止網站時，留下和一般紀錄相同編號與參數；結束後不再出現。</summary>
+        [Fact]
+        public async Task 網站停止時記錄執行中的操作()
+        {
+            var previous = LogManager.Configuration;
+            var target = new MemoryTarget { Layout = new NLog.Layouts.SimpleLayout("${system-log}") };
+            var configuration = new LoggingConfiguration();
+            configuration.AddRule(LogLevel.Info, LogLevel.Fatal, target);
+            LogManager.Configuration = configuration;
+            try
+            {
+                var path = $"/Demo/{Guid.NewGuid():N}";
+                var http = FakeHttp.Create(path, "POST");
+                http.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new ControllerActionDescriptor()), "Demo"));
+
+                await new RequestLogMiddleware(context =>
+                {
+                    var action = EmptyController.Context(context);
+                    action.ActionDescriptor.Parameters = new List<Microsoft.AspNetCore.Mvc.Abstractions.ParameterDescriptor>();
+                    new RequestTraceFilter().OnActionExecuting(new ActionExecutingContext(action, new List<IFilterMetadata>(), new Dictionary<string, object> { ["mainNumber"] = "M1" }, null));
+                    RunningOperations.WriteUnfinished();
+                    return Task.CompletedTask;
+                }).InvokeAsync(http);
+                RunningOperations.WriteUnfinished();
+
+                var entries = target.Logs.Select(line => System.Text.Json.JsonSerializer.Deserialize<SystemLogEntry>(line)).Where(entry => entry.Path == path).ToList();
+                Assert.Equal(new[] { "未完成", "成功" }, entries.Select(entry => entry.Result));
+                Assert.Equal(("request", "POST", "M1"), (entries[0].Type, entries[0].Method, (string)entries[0].Parameters["mainNumber"]));
+                Assert.Equal(entries[1].RequestId, entries[0].RequestId);
+            }
+            finally
+            {
+                LogManager.Configuration = previous;
+            }
+        }
+
         public static TheoryData<object, string> Failures => new TheoryData<object, string>
         {
             { new ResponseModel("檔案格式錯誤"), "檔案格式錯誤" },
@@ -105,12 +142,25 @@ namespace JETFTAX.Tests
             { new { IsSuccess = false }, "" },
             { new { error = "上傳失敗" }, "上傳失敗" },
             { new { fileGuid = "", fileName = "", msg = "匯出失敗" }, "匯出失敗" },
+            { Upload(new { data = new[] { new { RowNo = 2, FailReason = "單號：必填" }, new { RowNo = 5, FailReason = "單號：必填" }, new { RowNo = 3, FailReason = "金額：格式錯誤" } } }), "上傳失敗　原因：單號：必填，2 筆（第 2、5 列）；金額：格式錯誤，1 筆（第 3 列）" },
+            { Upload(new { Errors = new[] { new { RowNo = 4, FieldName = "單號", Reason = "不可為空" } } }), "上傳失敗　原因：單號：不可為空，1 筆（第 4 列）" },
+            { Upload(Enumerable.Range(1, 7).Select(row => new { RowNo = row, Reason = "重複" }).ToList()), "上傳失敗　原因：重複，7 筆（第 1、2、3、4、5 列…）" },
+            { Upload(new List<string> { "A", "B", "C", "D" }), "上傳失敗　原因：A，1 筆；B，1 筆；C，1 筆；另有 1 種原因" },
+            { Upload(new { data = new[] { new { TrackingNo = "T1", Reason = (string)null } } }), "上傳失敗" },
+            { Upload("新密碼"), "上傳失敗" },
             { new ResponseModel(), null },
             { new { status = Status.success, error = "" }, null },
             { new { fileGuid = "1", msg = "完成" }, null },
             { new { error = "" }, null },
             { new List<string> { "A" }, null },
             { "文字", null }
+        };
+
+        private static ResponseModel Upload(object details) => new ResponseModel
+        {
+            status = Status.error,
+            msg = "上傳失敗",
+            ReturnObject = details
         };
 
         [Theory]
@@ -192,6 +242,12 @@ namespace JETFTAX.Tests
                 Assert.Equal(3, jobs.Select(entry => entry.RequestId).Distinct().Count());
                 Assert.Equal(jobs[1].RequestId, Assert.Single(entries, entry => entry.Type == "log" && entry.Message == "處理失敗").RequestId);
                 Assert.Null(SystemLogWriter.Current);
+
+                // 執行中停止時留下紀錄，結束後不再出現。
+                Perform(nameof(DemoJob.StopSite));
+                RunningOperations.WriteUnfinished();
+                var unfinished = Assert.Single(target.Logs.Select(line => System.Text.Json.JsonSerializer.Deserialize<SystemLogEntry>(line)), entry => entry.Job == "測試排程" && entry.Result == "未完成");
+                Assert.Equal(("job", "網站停止時仍在執行", "Warn"), (unfinished.Type, unfinished.Message, unfinished.Level));
             }
             finally
             {
@@ -210,6 +266,7 @@ namespace JETFTAX.Tests
             Perform(nameof(DemoJob.HandleErrorAsync));
             LogManager.GetLogger("Hangfire.Demo").Error($"hangfire-{marker}");
             LogManager.GetLogger("Demo").Error($"web-{marker}");
+            LogManager.GetLogger("Demo").For($"T'{marker}").Error("逐筆處理失敗");
             LogManager.Flush();
 
             var files = Directory.GetFiles(Path.Combine(Program.LogDirectory, $"{DateTime.Now:yyyy-MM-dd}", "Error")).ToDictionary(Path.GetFileName, ReadShared);
@@ -219,6 +276,8 @@ namespace JETFTAX.Tests
             Assert.DoesNotContain($"web-{marker}", files[name]);
             var others = string.Concat(files.Where(file => file.Key != name).Select(file => file.Value));
             Assert.Contains($"web-{marker}", others);
+            Assert.DoesNotContain($"web-{marker} [對象", others);
+            Assert.Contains($"逐筆處理失敗 [對象 T'{marker}]", others);
             Assert.DoesNotContain($"job-{marker}", others);
             Assert.DoesNotContain($"hangfire-{marker}", others);
         }
@@ -268,6 +327,8 @@ namespace JETFTAX.Tests
                 await Task.Yield();
                 Logger.Error(new InvalidOperationException(Reason), "處理失敗");
             }
+
+            public void StopSite() => RunningOperations.WriteUnfinished();
 
             public void Throw() => throw new InvalidOperationException("中斷");
         }

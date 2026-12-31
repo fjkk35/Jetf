@@ -62,6 +62,10 @@ namespace Service.Models.SystemLog
         [JsonPropertyName("message")]
         public string Message { get; set; }
 
+        /// <summary>逐筆處理時發生錯誤的對象，例如單號或檔名。</summary>
+        [JsonPropertyName("target")]
+        public string Target { get; set; }
+
         /// <summary>例外類型。</summary>
         [JsonPropertyName("errorType")]
         public string ErrorType { get; set; }
@@ -70,13 +74,17 @@ namespace Service.Models.SystemLog
         [JsonPropertyName("error")]
         public string Error { get; set; }
 
-        /// <summary>外層例外補充的說明，例如 JSON 轉換失敗的欄位位置；沒有補充時為 null。</summary>
+        /// <summary>補充說明，例如 JSON 轉換失敗的欄位位置、SQL 錯誤代碼與預存程序；沒有補充時為 null。</summary>
         [JsonPropertyName("errorDetail")]
         public string ErrorDetail { get; set; }
 
         /// <summary>例外發生在哪個類別與方法。</summary>
         [JsonPropertyName("at")]
         public string At { get; set; }
+
+        /// <summary>例外發生的行號；網站沒有部署 pdb 時為 null。</summary>
+        [JsonPropertyName("line")]
+        public int? Line { get; set; }
 
         /// <summary>畫面送出的參數，可能含個資；密碼與金鑰已遮蔽。提供給 AI 前要經過 SystemLogParameters.DescribeForAi。</summary>
         [JsonPropertyName("params")]

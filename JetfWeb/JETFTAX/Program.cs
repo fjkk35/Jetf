@@ -53,7 +53,11 @@ namespace JETFTAX
             using var app = Build(args);
             if (JetfSettings.HangfireEnabled) HangfireJobs.Register(app.Services.GetRequiredService<IRecurringJobManager>());
             app.Lifetime.ApplicationStarted.Register(() => SystemLogWriter.Write(new SystemLogEntry { Type = SystemLogTypes.Site, Message = "網站啟動" }));
-            app.Lifetime.ApplicationStopping.Register(() => SystemLogWriter.Write(new SystemLogEntry { Type = SystemLogTypes.Site, Message = "網站停止" }));
+            app.Lifetime.ApplicationStopping.Register(() =>
+            {
+                SystemLogWriter.Write(new SystemLogEntry { Type = SystemLogTypes.Site, Message = "網站停止" });
+                RunningOperations.WriteUnfinished();
+            });
             app.Run();
         }
 

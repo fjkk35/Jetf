@@ -40,7 +40,12 @@
 
 - 每個 `catch` 沒有往外丟時，第一行寫 `Logger.Error(ex, "上傳海運稅金時發生錯誤");`，用中文說明正在做什麼；會往外丟的不寫，由最外層記錄，避免重複。`Logger` 為 `private static readonly Logger Logger = LogManager.GetCurrentClassLogger();`。
   - 預期中的情況可以不寫，例如檢查未通過、登入逾時、檔案不存在、版本衝突；在 `catch` 內註解原因。
-  - 訊息不要放姓名、電話、地址、密碼或金鑰。
+  - 逐筆處理時在迴圈內攔截例外，用 `Logger.For(單號).Error(ex, "查詢主號時發生錯誤");` 標示是哪一筆；訊息維持固定文字，相同錯誤才能彙總。
+  - 沒有例外但結果不正常時寫 `Logger.Warn`，例如外部網站的回應無法解析、檔案讀不到任何資料，內容要看得出原因。
+  - 訊息與 `For` 的對象不要放姓名、電話、地址、身分證號、密碼或金鑰。
+- 上傳檢查未通過時，把失敗清單放在 `ResponseModel.ReturnObject`（清單本身，或其中的 `Errors`、`data`），每筆有 `RowNo` 與 `FailReason` 或 `Reason`，系統紀錄會自動彙總原因與列號。原因不要放姓名、電話、地址或身分證號。
+- 網站停止時還在執行的操作與排程會各寫一筆結果為「未完成」的紀錄（`Service/Services/SystemLog/RunningOperations.cs`）。
+- 錯誤紀錄的行號來自 `.pdb`，發行時要和 `.dll` 一起部署。
 - 除了原本的文字檔，操作、登入、排程、警告與錯誤也會寫成 `Log/日期/日期_System.jsonl`（每行一筆 JSON），供有 `AiAssistantLog` 權限的帳號透過 AI 助手查詢。所有 LOG 保留 30 天（`SystemLogOptions.KeepDays`），網站啟動時清除更早的資料夾。排程執行期間的錯誤寫在 `Log/日期/Error/日期_Job.log`，寫法相同，由 `NLog.config` 分檔。欄位見 `Service/Models/SystemLog/SystemLogEntry.cs`。
 - 參數名稱含 `password`、`token`、`secret`、`captcha` 等字，或為 `sign`、`AcctPw`、`UserPd` 時自動記成 `***`（`Service/Services/SystemLog/LogMasking.cs`）。名稱看不出來的密碼、驗證碼、金鑰，要加上 `[LogMask]`。
 - AI 助手查系統紀錄時看得到畫面送出的條件，只有姓名、電話、地址、身分證號不提供，改以表格直接顯示給使用者。新增這類參數時，資料表也有的欄位名稱加入 `AiPersonalData`，只有畫面參數才有的加入 `SystemLogParameters.PersonalNames`；是不是個資要看另一個參數時（例如查詢類型選手機）加入 `PersonalWhen`。

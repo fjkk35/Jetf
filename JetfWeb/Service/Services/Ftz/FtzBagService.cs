@@ -56,7 +56,7 @@ namespace Service.Services.Ftz
                         }
                         catch (Exception ex)
                         {
-                            Logger.Error(ex, "查詢併袋號時發生錯誤");
+                            Logger.For(bagNo).Error(ex, "查詢併袋號時發生錯誤");
                             // 如果查詢失敗，添加一筆錯誤記錄
                             allResults.Add(new RowItem
                             {

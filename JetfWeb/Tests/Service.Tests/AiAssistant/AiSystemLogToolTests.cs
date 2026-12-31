@@ -35,7 +35,7 @@ namespace Service.Tests.AiAssistant
                     Parameters = new JsonObject { ["CustCode"] = "CN00102", ["Recipient"] = "測試姓名", ["RecPhone"] = "0900000000" }
                 },
                 new SystemLogEntry { Time = "2026-12-27 10:00:00.000", Level = "Warn", Type = "request", User = "bob", Path = "/SearchCargo/Query", Result = "失敗", CostMs = 100, RequestId = "r2", Message = "逾時" },
-                new SystemLogEntry { Time = "2026-12-27 10:00:00.000", Level = "Error", Type = "log", User = "bob", Path = "/SearchCargo/Query", RequestId = "r2", Message = "查詢時發生錯誤", ErrorType = "SqlException", Error = "Timeout", ErrorDetail = "外層說明", At = "SearchCargoService.Query" }
+                new SystemLogEntry { Time = "2026-12-27 10:00:00.000", Level = "Error", Type = "log", User = "bob", Path = "/SearchCargo/Query", RequestId = "r2", Message = "查詢時發生錯誤", ErrorType = "SqlException", Error = "Timeout", ErrorDetail = "外層說明", At = "SearchCargoService.Query", Line = 42, Target = "T1" }
             };
             File.WriteAllLines(Path.Combine(_directory.Root, "2026-12-27", "2026-12-27_System.jsonl"), lines.Select(SystemLogWriter.ToJson));
         }
@@ -92,8 +92,19 @@ namespace Service.Tests.AiAssistant
             var errors = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", group_by = "error" });
             var paths = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", type = "request", group_by = "path" });
 
-            Assert.Contains("Error：查詢時發生錯誤；SqlException：Timeout；外層說明（SearchCargoService.Query）\t1\t", errors);
+            Assert.Contains("Error：查詢時發生錯誤；SqlException：Timeout；外層說明（SearchCargoService.Query 第 42 行）\t1\t", errors);
             Assert.Contains("查詢 → 貨況查詢V2（/SearchCargo/Query）\t2\t1\t2\t500\t900\t2026-12-27 09:00:00.000\t2026-12-27 10:00:00.000", paths);
+        }
+
+        /// <summary>彙總不列處理對象，相同錯誤才會合併。</summary>
+        [Fact]
+        public async Task 明細列出處理對象()
+        {
+            var rows = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", type = "log" });
+            var groups = await Run(Create(true), new { from = "2026-12-27", to = "2026-12-27", group_by = "error" });
+
+            Assert.Contains("第 42 行）；對象：T1", rows);
+            Assert.DoesNotContain("T1", groups);
         }
 
         [Fact]
