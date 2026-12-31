@@ -67,6 +67,16 @@ namespace Service.Services.SeaClearance
         public int? AbnormalStateId { get; set; }
 
         /// <summary>
+        /// 只查步驟有值的資料
+        /// </summary>
+        public bool HasStep { get; set; }
+
+        /// <summary>
+        /// 只查異常狀態空白的資料
+        /// </summary>
+        public bool AbnormalStateIsEmpty { get; set; }
+
+        /// <summary>
         /// 指定的明細 Id 清單。
         /// </summary>
         public List<int> SeaClearanceDetailIds { get; set; }

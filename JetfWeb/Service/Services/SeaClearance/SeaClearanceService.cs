@@ -138,6 +138,8 @@ namespace Service.Services.SeaClearance
             }
 
             query = query.WhereIf(request.AbnormalStateId.HasValue, x => x.CurrentAbnormalStateId == request.AbnormalStateId.Value);
+            query = query.WhereIf(request.HasStep, x => x.CurrentStepId.HasValue);
+            query = query.WhereIf(request.AbnormalStateIsEmpty, x => !x.CurrentAbnormalStateId.HasValue);
 
             return query;
         }

@@ -120,9 +120,35 @@
             </div>
         </div>
 
-        <!-- 按鈕 -->
-        <div class="row">
-            <div class="col-lg-12 text-right pt-2">
+        <div class="row align-items-center">
+            <!-- 步驟有值 -->
+            <div class="form-group row col-lg-3 mb-0">
+                <div class="offset-lg-4 col-lg-8">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               id="hasStep"
+                               ng-model="searchForm.hasStep" />
+                        <label class="custom-control-label" for="hasStep">步驟有值</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 異常狀態空白 -->
+            <div class="form-group row col-lg-3 mb-0">
+                <div class="offset-lg-4 col-lg-8">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox"
+                               class="custom-control-input"
+                               id="abnormalStateIsEmpty"
+                               ng-model="searchForm.abnormalStateIsEmpty" />
+                        <label class="custom-control-label" for="abnormalStateIsEmpty">異常狀態空白</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 按鈕 -->
+            <div class="col-lg-6 ml-auto text-right pt-2">
                 <button type="button" 
                         class="btn btn-primary mr-2" 
                         style="font-size: 1.2rem;" 

@@ -16,6 +16,8 @@ interface SeaClearanceSearchForm {
     postEntry: string;
     stepId: string;
     abnormalStateId: string;
+    hasStep: boolean;
+    abnormalStateIsEmpty: boolean;
     declNo: string;
     importer: string;
 }
@@ -29,6 +31,8 @@ interface SeaClearanceSearchRequest {
     PostEntry: string;
     StepId: string;
     AbnormalStateId: string;
+    HasStep: boolean;
+    AbnormalStateIsEmpty: boolean;
     Page: number;
     PageSize: number;
 }
@@ -83,6 +87,8 @@ mainApp.controller('SeaClearanceController', ['$scope', '$http', function (
             postEntry: '',
             stepId: '',
             abnormalStateId: '',
+            hasStep: false,
+            abnormalStateIsEmpty: false,
             declNo: '',
             importer: ''
         };
@@ -98,6 +104,8 @@ mainApp.controller('SeaClearanceController', ['$scope', '$http', function (
             PostEntry: $scope.searchForm.postEntry,
             StepId: $scope.searchForm.stepId,
             AbnormalStateId: $scope.searchForm.abnormalStateId,
+            HasStep: $scope.searchForm.hasStep,
+            AbnormalStateIsEmpty: $scope.searchForm.abnormalStateIsEmpty,
             Page: $scope.currentPage,
             PageSize: parseInt($scope.pageSize, 10)
         };

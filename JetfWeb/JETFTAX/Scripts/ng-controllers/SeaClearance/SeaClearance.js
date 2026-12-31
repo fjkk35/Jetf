@@ -8,6 +8,8 @@ mainApp.controller('SeaClearanceController', ['$scope', '$http', function ($scop
                 postEntry: '',
                 stepId: '',
                 abnormalStateId: '',
+                hasStep: false,
+                abnormalStateIsEmpty: false,
                 declNo: '',
                 importer: ''
             };
@@ -22,6 +24,8 @@ mainApp.controller('SeaClearanceController', ['$scope', '$http', function ($scop
                 PostEntry: $scope.searchForm.postEntry,
                 StepId: $scope.searchForm.stepId,
                 AbnormalStateId: $scope.searchForm.abnormalStateId,
+                HasStep: $scope.searchForm.hasStep,
+                AbnormalStateIsEmpty: $scope.searchForm.abnormalStateIsEmpty,
                 Page: $scope.currentPage,
                 PageSize: parseInt($scope.pageSize, 10)
             };
