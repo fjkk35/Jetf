@@ -34,28 +34,6 @@ public sealed class SjlShipmentService(
     private static readonly TimeSpan ShipmentLockTimeout = TimeSpan.FromSeconds(10);
 
     /// <summary>
-    /// 開放捷利更新的空運客戶代號，對應客戶主檔 SYS_CUST 的 OLD_CODE。
-    /// </summary>
-    private static readonly HashSet<string> AirCustCodes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "00002", // 上海捷利
-        "00019", // 廣東捷利
-        "00064", // 菜鳥(捷利海轉空)
-        "00017"  // 韓國捷利
-    };
-
-    /// <summary>
-    /// 開放捷利更新的海運客戶代號，對應客戶主檔 SYS_CUST 的 CUST_CODE。
-    /// </summary>
-    private static readonly HashSet<string> SeaCustCodes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "CN00027", // 上海捷利
-        "CN00032", // 廣東捷利
-        "CN00060", // 捷利
-        "CN00063"  // 捷利菜鳥
-    };
-
-    /// <summary>
     /// 新增新竹物流收退貨通知。
     /// </summary>
     /// <param name="request">收退貨資料。</param>
@@ -238,7 +216,7 @@ public sealed class SjlShipmentService(
                 .Where(item => item.TrackingNo == trackingNo)
                 .Select(item => new { item.Id, item.DataType, item.CustCode, item.OutboundDate })
                 .ToListAsync())
-            .Where(item => IsSjlCustomer(item.DataType, item.CustCode))
+            .Where(item => SjlCustomerPolicy.IsSjlCustomer(item.DataType, item.CustCode))
             .OrderBy(item => item.OutboundDate.HasValue)
             .ThenByDescending(item => item.OutboundDate)
             .ToList();
@@ -271,23 +249,6 @@ public sealed class SjlShipmentService(
 
     private static ApiException CreateOutboundException(DateTime outboundDate) =>
         new(StatusCodes.Status409Conflict, $"重出日期 {outboundDate:yyyy/MM/dd}，無法更新資料");
-
-    /// <summary>
-    /// 判斷貨件是否屬於開放捷利更新的客戶。空運與海運的客戶代號分開比對。
-    /// </summary>
-    /// <param name="dataType">進口方式。</param>
-    /// <param name="custCode">貨件的客戶代號。</param>
-    /// <returns>屬於開放客戶時回傳 true；不明貨件回傳 false。</returns>
-    private static bool IsSjlCustomer(string? dataType, string? custCode)
-    {
-        var code = custCode?.Trim() ?? string.Empty;
-        return dataType switch
-        {
-            "空運" => AirCustCodes.Contains(code),
-            "海運" => SeaCustCodes.Contains(code),
-            _ => false
-        };
-    }
 
     /// <summary>
     /// 取得需要記錄異動的欄位與顯示文字，欄位名稱比照貨件回倉處理與預先登記轉檔的編輯紀錄。
