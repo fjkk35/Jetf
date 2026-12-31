@@ -74,6 +74,7 @@ namespace Service.Services.HctEtlTax
         List<HctEtlTaxDetail> GetData(string custCode, string startDate, string endDate)
         {
             // 先以索引查出符合條件的原單主鍵，再依主鍵取明細。
+            // 各客戶資料量差異很大，recompile 讓每次都依實際的客戶與區間決定執行方式。
             var sql = @"
                         with Original as (
                             select b.ID
@@ -90,6 +91,7 @@ namespace Service.Services.HctEtlTax
                         join DATA_CENTER.dbo.ORIGINALLIST b on a.ID=b.ID
                         left join jetf.dbo.FEE_MASTER c on b.DELIVERYNO = c.DLV_INV
                         left join [dbo].[View_EtlCustomerTrans] d on b.TRANS_TAXPAYMENT = d.TRANS_NO
+                        option (recompile)
                       ";
 
             var query = conn.Query<HctEtlTaxDetail>(sql, new { custCode, startDate, endDate }).ToList();
