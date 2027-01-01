@@ -42,6 +42,12 @@ namespace Service.Data
         public int? AuthorityGroupId { get; set; }
 
         /// <summary>
+        /// 帳號設定的 PDT 作業地區。
+        /// </summary>
+        [Column("PdtDataType")]
+        public string PdtDataType { get; set; }
+
+        /// <summary>
         /// 最後更新人員。
         /// </summary>
         [Column("UPD_OPE")]

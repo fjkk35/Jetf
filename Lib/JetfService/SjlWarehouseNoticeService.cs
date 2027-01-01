@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Service.Data;
+﻿using Service.Data;
 using Service.EnumTax;
 using Service.Services.ShipmentInboundCommon;
 using System;
@@ -11,20 +10,20 @@ namespace Service.Services
     /// <summary>
     /// 倉庫入庫、出庫與取消出庫時，寫入要通知捷利的資料，由 JetfWeb 的排程傳送。
     /// 只加入 DbContext，由呼叫端與倉庫作業在同一個交易存檔；不是捷利的貨件會略過。
-    /// 以 <see cref="JetfServiceCollectionExtensions.AddSjlWarehouseNotice{TDbContext}"/> 註冊。
+    /// 各網站以 AddScoped 註冊，與同一次要求的倉庫作業使用同一個 DbContext。
     /// </summary>
     public sealed class SjlWarehouseNoticeService
     {
         /// <summary>單號欄位的長度，比捷利的上限 50 個字元長，過長的單號仍可存檔，由排程檢查後記為失敗。</summary>
         private const int TrackingNoColumnLength = 100;
 
-        private readonly DbContext _db;
+        private readonly JetfDbContext _db;
 
         /// <summary>
         /// 初始化捷利倉庫通知的寫入服務。
         /// </summary>
-        /// <param name="db">包含 <see cref="SjlWarehouseNoticeEntity"/> 的 DbContext，須與倉庫作業使用同一個。</param>
-        public SjlWarehouseNoticeService(DbContext db)
+        /// <param name="db">jetf 資料庫，須與倉庫作業使用同一個 DbContext。</param>
+        public SjlWarehouseNoticeService(JetfDbContext db)
         {
             _db = db;
         }
@@ -60,7 +59,7 @@ namespace Service.Services
         /// <param name="create">建立通知的方法。</param>
         private void AddNotices(IEnumerable<ShipmentInboundEntity> shipments, Func<ShipmentInboundEntity, SjlWarehouseNoticeEntity> create)
         {
-            _db.Set<SjlWarehouseNoticeEntity>().AddRange(shipments
+            _db.SjlWarehouseNotices.AddRange(shipments
                 .Where(shipment => SjlCustomerPolicy.IsSjlCustomer(shipment.DataType, shipment.CustCode))
                 .Select(create));
         }

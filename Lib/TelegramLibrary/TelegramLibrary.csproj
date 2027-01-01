@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- net472 供 JETFWebAPI、PDTWebAPI、TelegramPortalApi 使用；net10.0 供升級後的 JetfWeb 使用。 -->
+  <!-- net472 供 JETFWebAPI、PDTWebAPI、TelegramPortalApi 使用；net10.0 供 JetfWeb 與 PdtPortalApi 使用。 -->
   <PropertyGroup>
     <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <ProjectGuid>{032C4F4D-E742-46B2-ABD7-FBA58D2F52B3}</ProjectGuid>

@@ -78,6 +78,9 @@ namespace Service.Data
 
         public DbSet<ShipmentInboundEditHistoryEntity> ShipmentInboundEditHistories { get; set; }
 
+        /// <summary>貨件來源主檔。</summary>
+        public DbSet<ShipmentInboundSourceTypeEntity> ShipmentInboundSourceTypes { get; set; }
+
         public DbSet<FeeMasterTestEntity> FeeMasterTests { get; set; }
 
         public DbSet<ShipmentInboundLocationHistoryEntity> ShipmentInboundLocationHistories { get; set; }
@@ -85,6 +88,12 @@ namespace Service.Data
         public DbSet<FeeMasterEntity> FeeMasters { get; set; }
 
         public DbSet<PdtScanCargoUploadEntity> PdtScanCargoUploads { get; set; }
+
+        /// <summary>空運申請拆袋資料。</summary>
+        public DbSet<B6fUnpackingUploadEntity> B6fUnpackingUploads { get; set; }
+
+        /// <summary>PDT 拆袋掃描紀錄。</summary>
+        public DbSet<PdtUnpackingEntity> PdtUnpackings { get; set; }
 
         public DbSet<SjlShippingDataEntity> SjlShippingDatas { get; set; }
 
@@ -241,10 +250,12 @@ namespace Service.Data
         {
             // EF Core 的複合主鍵不能只用 [Key] 標示，順序與類別的 Column Order 相同。
             modelBuilder.Entity<AuthorityGroupDetailEntity>().HasKey(item => new { item.AuthorityGroupId, item.AuthorityId });
+            modelBuilder.Entity<B6fUnpackingUploadEntity>().HasKey(item => new { item.MainNumber, item.BagNo, item.TrackingNo });
             modelBuilder.Entity<BatchSearchCargo2Entity>().HasKey(item => new { item.TrackingNo, item.UploadTime, item.UploadOpe });
             modelBuilder.Entity<CustomerSpecialEntity>().HasKey(item => new { item.TranType, item.CustName, item.Phone });
             modelBuilder.Entity<FeeMasterLogEntity>().HasKey(item => new { item.Id, item.InsTime });
             modelBuilder.Entity<FeeMasterModifyEntity>().HasKey(item => new { item.ModifyDataDate, item.Id });
+            modelBuilder.Entity<PdtUnpackingEntity>().HasKey(item => new { item.Api, item.BagNo, item.UploadOpe, item.UploadTime });
             modelBuilder.Entity<ProcessEntity>().HasKey(item => new { item.DlvInv, item.ProcessType });
             modelBuilder.Entity<SeaClearanceDetailOriginalMappingEntity>().HasKey(item => new { item.SeaClearanceDetailId, item.SeaOrderOriginalId });
             modelBuilder.Entity<SeaManifestUploadEntity>().HasKey(item => new { item.MainNumber, item.BlNo });

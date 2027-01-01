@@ -95,12 +95,20 @@ namespace TelegramLibrary
 
             return await ExecuteWithRetryAsync(async () =>
             {
-                string url = $"https://api.telegram.org/bot{GetBotToken()}/sendMessage?chat_id={chatId}&text={Uri.EscapeDataString(message)}";
+                string url = $"https://api.telegram.org/bot{GetBotToken()}/sendMessage";
+                var fields = new Dictionary<string, string>
+                {
+                    ["chat_id"] = chatId,
+                    ["text"] = message
+                };
                 if (!string.IsNullOrEmpty(parseMode))
                 {
-                    url += "&parse_mode=" + Uri.EscapeDataString(parseMode);
+                    fields["parse_mode"] = parseMode;
                 }
-                using (HttpResponseMessage response = await httpClient.GetAsync(url))
+
+                // 中文編碼後長度為 9 倍，放在網址時較長的訊息會超出網址長度上限，所以放在表單內容。
+                using (var content = new FormUrlEncodedContent(fields))
+                using (HttpResponseMessage response = await httpClient.PostAsync(url, content))
                 {
                     string result = await response.Content.ReadAsStringAsync();
                     EnsureTransientStatus(response, result);
