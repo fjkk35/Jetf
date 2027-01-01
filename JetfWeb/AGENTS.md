@@ -11,8 +11,8 @@
 | 專案 | 內容 |
 | --- | --- |
 | `JetfCommon` | 與資料庫無關的共用列舉、擴充方法、商業規則（例如 `ShipmentInboundFeePolicy`） |
-| `JetfData.EFCore` | jetf 與 DATA_CENTER 的資料表類別（`Jetf`、`DataCenter` 資料夾），以及 EF Core 的 `JetfDbContext`、`DataCenterDbContext` 與 `JetfConnectionFactory`，JetfWeb 與 TaxPortalApi 以 `AddJetfData` 註冊。PdtPortalApi 有自己的資料表類別與 DbContext，只使用 `UseJetfSqlServer` 與捷利倉庫通知的資料表類別 |
-| `JetfService` | JetfWeb 與 PdtPortalApi 共用、會讀寫資料庫的商業邏輯服務（例如 `SjlWarehouseNoticeService`），在 `JetfServiceCollectionExtensions` 註冊，並指定各網站使用的 DbContext |
+| `JetfData.EFCore` | jetf 與 DATA_CENTER 的資料表類別（`Jetf`、`DataCenter` 資料夾），以及 EF Core 的 `JetfDbContext`、`DataCenterDbContext` 與 `JetfConnectionFactory`，各網站以 `AddJetfData` 註冊 |
+| `JetfService` | JetfWeb 與 PdtPortalApi 共用、會讀寫資料庫的商業邏輯服務（例如 `SjlWarehouseNoticeService`），由各網站以 `AddScoped` 註冊，與同一次要求的其他服務共用 `JetfDbContext` |
 
 - 新增或修改資料表欄位只改 `JetfData.EFCore` 的資料表類別。新增資料表時，在 DbContext 加上 `DbSet`；複合主鍵另外在 `OnModelCreating` 以 `HasKey` 設定。
 - 主鍵欄位在資料庫中不可有 NULL，EF Core 讀到時會讓整個查詢失敗。只供批次寫入與查詢、沒有主鍵的資料表使用 `HasNoKey()`，例如 `SeaTaxUploadEntity`。

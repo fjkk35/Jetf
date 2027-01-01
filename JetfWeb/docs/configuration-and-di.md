@@ -52,7 +52,7 @@
 
 `_BaseService` 的 `conn` 在第一次使用時建立，僅供該服務使用。並行操作或獨立交易請透過 `CreateConnection()` 建立另一條連線，並用 `using` 在操作完成後釋放。不要將連線或 DbContext 存入靜態欄位。
 
-`TelegramBot` 由主機提供連線工廠。JetfWeb 的 MVC 和 Hangfire 都使用 `JetfConnectionFactory.CreateConnection`，套用相同的 `JETF_DefaultConnection` 覆寫規則。PDTWebAPI 和 TelegramPortalApi 各自沿用其 `Web.config` 的 `DefaultConnection`。每次查詢群組或 Bot Token 都會建立獨立連線，查詢結束後立即釋放。
+`TelegramBot` 由主機提供連線工廠。JetfWeb 的 MVC 和 Hangfire 都使用 `JetfConnectionFactory.CreateConnection`，套用相同的 `JETF_DefaultConnection` 覆寫規則。PdtPortalApi（手機 API）也使用 `JetfConnectionFactory.CreateConnection`，在背景發送，不讓掃描人員等待重試。PDTWebAPI 和 TelegramPortalApi 各自沿用其 `Web.config` 的 `DefaultConnection`。每次查詢群組或 Bot Token 都會建立獨立連線，查詢結束後立即釋放。
 
 ## Session
 

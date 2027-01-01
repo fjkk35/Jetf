@@ -143,6 +143,16 @@ Service.Data.AuthorizationFormEntity -> dbo.AuthorizationForm
   Id = Id Int32 主鍵
   Sort = Sort Int32?
 
+Service.Data.B6fUnpackingUploadEntity -> dbo.B6F_UNPACKING_UPLOAD
+  BagNo = BAGNO String 順序:1 主鍵 長度:100
+  MainNumber = MAINNUMBER String 順序:0 主鍵 長度:100
+  Remark = REMARK String 長度:200
+  ScanUploadOpe = SCAN_UPLOAD_OPE String 長度:10
+  ScanUploadOpe2 = SCAN_UPLOAD_OPE2 String 長度:10
+  ScanUploadTime = SCAN_UPLOAD_TIME DateTime? datetime
+  ScanUploadTime2 = SCAN_UPLOAD_TIME2 DateTime? datetime
+  TrackingNo = TRACKINGNO String 順序:2 主鍵 長度:100
+
 Service.Data.BatchSearchCargo2Entity -> dbo.BatchSearchCargo2
   TrackingNo = TrackingNo String 順序:0 主鍵
   UploadOpe = Upload_Ope String 順序:2 主鍵
@@ -1152,6 +1162,14 @@ Service.Data.PdtScanCargoUploadEntity -> dbo.PdtScanCargoUpload
   TransNo = TransNo String
   UploadTime = UploadTime String
 
+Service.Data.PdtUnpackingEntity -> dbo.PdtUnpacking
+  Api = API String 順序:0 主鍵 長度:30
+  BagNo = BagNo String 順序:1 主鍵 長度:100
+  DataType = DataType String 長度:100
+  TrackingNo = TrackingNo String 長度:100
+  UploadOpe = UploadOpe String 順序:2 主鍵 長度:10
+  UploadTime = UploadTime DateTime datetime 順序:3 主鍵
+
 Service.Data.ProcessEntity -> dbo.Process
   CreateDateTime = CRTDATETIME DateTime?
   DataDate = DATADATE String
@@ -1865,6 +1883,10 @@ Service.Data.ShipmentInboundProcessStageEntity -> dbo.ShipmentInboundProcessStag
   UpdatedOpe = UpdatedOpe String
   UpdatedTime = UpdatedTime DateTime?
 
+Service.Data.ShipmentInboundSourceTypeEntity -> dbo.ShipmentInboundSourceType
+  Id = Id Int32 主鍵
+  SourceType = SourceType String
+
 Service.Data.SjlReturnNoticeEntity -> dbo.SjlReturnNotice
   BillingCustCode =  String
   BillingStation =  String
@@ -2012,6 +2034,7 @@ Service.Data.UserAuthorityGroupEntity -> dbo.UserAuthorityGroup
 
 Service.Data.UserMasterEntity -> dbo.USER_MASTER
   AuthorityGroupId = AuthorityGroupId Int32?
+  PdtDataType = PdtDataType String
   UpdateOperator = UPD_OPE String
   UpdateTime = UPD_TIME DateTime?
   UserId = USER_ID String 主鍵

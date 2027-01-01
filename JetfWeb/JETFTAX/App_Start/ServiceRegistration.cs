@@ -50,7 +50,7 @@ namespace JETFTAX
         /// <summary>註冊 jetf、DATA_CENTER 的連線設定與 DbContext，以及寫入 jetf 的共用服務，每次網站要求或排程執行各有一份。</summary>
         public static void AddDatabase(IServiceCollection services) => services
             .AddJetfData(JetfSettings.DefaultConnection)
-            .AddSjlWarehouseNotice<JetfDbContext>();
+            .AddScoped<SjlWarehouseNoticeService>();
 
         /// <summary>註冊呼叫外部網站使用的 HTTP 連線。</summary>
         public static void AddHttpClients(IServiceCollection services)
