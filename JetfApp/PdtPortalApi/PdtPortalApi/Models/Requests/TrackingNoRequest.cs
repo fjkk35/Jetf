@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using PdtPortalApi.Models.Enums;
+using Service.EnumTax;
 
 namespace PdtPortalApi.Models.Requests;
 

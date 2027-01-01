@@ -1,11 +1,11 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using PdtPortalApi.Data;
 using PdtPortalApi.Models.Dtos;
-using PdtPortalApi.Models.Entities;
 using PdtPortalApi.Models.Requests;
 using PdtPortalApi.Options;
+using Service.Data;
+using TelegramLibrary;
 
 namespace PdtPortalApi.Services;
 
@@ -14,14 +14,12 @@ namespace PdtPortalApi.Services;
 /// </summary>
 public sealed class UnpackingService(
     JetfDbContext jetfDbContext,
-    IHttpClientFactory httpClientFactory,
+    TelegramBot telegramBot,
     IOptions<UnpackingOptions> unpackingOptions,
     ILogger<UnpackingService> logger) : IUnpackingService
 {
-    public const string TelegramHttpClientName = "Telegram";
-
     private readonly JetfDbContext _jetfDbContext = jetfDbContext;
-    private readonly IHttpClientFactory _httpClientFactory = httpClientFactory;
+    private readonly TelegramBot _telegramBot = telegramBot;
     private readonly UnpackingOptions _unpackingOptions = unpackingOptions.Value;
     private readonly ILogger<UnpackingService> _logger = logger;
 
@@ -65,7 +63,9 @@ public sealed class UnpackingService(
                     sb.AppendLine(remark.Remark?.Trim());
                 }
 
-                await SendTelegramAsync(sb.ToString());
+                // 在背景發送，掃描人員不用等待 Telegram 的回應與失敗重試。
+                var message = sb.ToString();
+                _ = Task.Run(() => SendTelegramAsync(message));
             }
 
             // 更新袋號掃描人員與時間
@@ -240,8 +240,8 @@ public sealed class UnpackingService(
     }
 
     /// <summary>
-    /// 發送 Telegram 訊息至拆袋通知群組，Bot Token 取自 TelegramBotConfig。
-    /// 失敗時僅記錄日誌，不影響拆袋作業。
+    /// 發送 Telegram 訊息至拆袋通知群組，失敗時僅記錄日誌，不影響拆袋作業。
+    /// 在背景執行，這次要求可能已經結束，不可使用 DbContext。
     /// </summary>
     /// <param name="message">訊息內容。</param>
     private async Task SendTelegramAsync(string message)
@@ -254,29 +254,13 @@ public sealed class UnpackingService(
                 return;
             }
 
-            var botToken = (await _jetfDbContext.TelegramBotConfigs
-                .AsNoTracking()
-                .Select(entity => entity.BotToken)
-                .FirstOrDefaultAsync())?.Trim();
-            if (string.IsNullOrWhiteSpace(botToken))
-            {
-                _logger.LogWarning("找不到 Telegram Bot Token，略過發送");
-                return;
-            }
-
-            var client = _httpClientFactory.CreateClient(TelegramHttpClientName);
-            using var content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["chat_id"] = _unpackingOptions.TelegramChatId,
-                ["text"] = message
-            });
-            using var response = await client.PostAsync($"https://api.telegram.org/bot{botToken}/sendMessage", content);
-            if (!response.IsSuccessStatusCode)
+            var response = await _telegramBot.SendTextMessageAsync(_unpackingOptions.TelegramChatId, message);
+            if (!response.Ok)
             {
                 _logger.LogWarning(
-                    "拆袋 Telegram 發送失敗，StatusCode: {StatusCode}, Body: {Body}",
-                    (int)response.StatusCode,
-                    await response.Content.ReadAsStringAsync());
+                    "拆袋 Telegram 發送失敗，ErrorCode: {ErrorCode}, Description: {Description}",
+                    response.Error_code,
+                    response.Description);
             }
         }
         catch (Exception exception)

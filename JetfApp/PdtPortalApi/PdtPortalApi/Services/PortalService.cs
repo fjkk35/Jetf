@@ -2,14 +2,14 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using PdtPortalApi.Data;
 using PdtPortalApi.Models.Dtos;
-using PdtPortalApi.Models.Entities;
-using PdtPortalApi.Models.Enums;
 using PdtPortalApi.Models.Requests;
 using PdtPortalApi.Options;
 using Renci.SshNet;
+using Service.Data;
+using Service.EnumTax;
 using Service.Services;
+using Service.Services.ShipmentInboundCommon;
 
 namespace PdtPortalApi.Services;
 
@@ -34,14 +34,20 @@ public sealed class PortalService(
     /// 依帳號檢查使用者是否存在。
     /// </summary>
     /// <param name="account">登入帳號。</param>
-    /// <returns>含 PDT 作業地區的帳號資料，查無帳號時回傳 null。</returns>
+    /// <returns>帳號與 PDT 作業地區，不含其他欄位；查無帳號時回傳 null。</returns>
     public async Task<UserMasterEntity?> LoginAsync(string account)
     {
         try
         {
             return await _jetfDbContext.UserMasters
                 .AsNoTracking()
-                .FirstOrDefaultAsync(entity => entity.UserId == account);
+                .Where(entity => entity.UserId == account)
+                .Select(entity => new UserMasterEntity
+                {
+                    UserId = entity.UserId,
+                    PdtDataType = entity.PdtDataType
+                })
+                .FirstOrDefaultAsync();
         }
         catch (Exception exception)
         {
@@ -189,7 +195,23 @@ public sealed class PortalService(
                 SourceType = request.SourceType,
                 ReturnTrackingNo = request.ReturnTrackingNo ?? string.Empty,
                 Size = string.IsNullOrWhiteSpace(request.Size) ? "小" : request.Size.Trim(),
-                UploadOpe = request.UploadOpe ?? string.Empty
+                UploadOpe = request.UploadOpe ?? string.Empty,
+
+                // 託運資料與製單資料查無時存空字串，不明貨也相同。
+                DataType = string.Empty,
+                OriginalJetfSerial = string.Empty,
+                MainNumber = string.Empty,
+                OriginalTrackingNo = string.Empty,
+                CustCode = string.Empty,
+                TransNo = string.Empty,
+                TransName = string.Empty,
+                Importer = string.Empty,
+                OrderImporterId = string.Empty,
+                OrderImporter = string.Empty,
+                OriginalImporterId = string.Empty,
+                OriginalImporter = string.Empty,
+                ImporterPhone = string.Empty,
+                ImporterAddr = string.Empty
             };
 
             var isDuplicateSeqNo = await IsDuplicateShipmentInboundSeqNoAsync(seqNo);
@@ -239,7 +261,7 @@ public sealed class PortalService(
             }
 
             // 捷利的貨件要通知捷利入庫，與入庫資料一起成功或一起失敗。
-            _sjlWarehouseNoticeService.AddInboundNotices(ToSharedEntity(entity));
+            _sjlWarehouseNoticeService.AddInboundNotices(entity);
             await _jetfDbContext.SaveChangesAsync();
             await transaction.CommitAsync();
 
@@ -258,24 +280,6 @@ public sealed class PortalService(
             ReleaseShipmentInbound(trackingNo, seqNo);
         }
     }
-
-    /// <summary>
-    /// 轉成共用程式庫的貨件類別，只帶入捷利入庫通知需要的欄位。
-    /// </summary>
-    /// <param name="entity">已存檔的入庫資料。</param>
-    /// <returns>共用程式庫的貨件入庫資料。</returns>
-    private static Service.Data.ShipmentInboundEntity ToSharedEntity(ShipmentInboundEntity entity) => new()
-    {
-        Id = entity.Id,
-        DataType = entity.DataType,
-        CustCode = entity.CustCode,
-        InboundDate = entity.InboundDate,
-        OutboundDate = entity.OutboundDate,
-        TrackingNo = entity.TrackingNo,
-        ReturnTrackingNo = entity.ReturnTrackingNo,
-        Size = entity.Size,
-        CreatedTime = entity.CreatedTime
-    };
 
     /// <summary>
     /// 取得異常原因清單。
@@ -358,7 +362,8 @@ public sealed class PortalService(
                 SeqNo = request.SeqNo,
                 ExceptionReasonId = request.ExceptionReasonId,
                 FilePath = photoPathResult.PhotoPath,
-                UploadOpe = request.UploadOpe.Trim()
+                UploadOpe = request.UploadOpe.Trim(),
+                CreatedTime = DateTime.Now
             };
 
             await _jetfDbContext.ShipmentInboundExceptions.AddAsync(entity);
@@ -675,7 +680,7 @@ public sealed class PortalService(
         entity.Tax = feeData?.Tax ?? 0;
         entity.Ccfee = feeData?.Ccfee ?? 0;
         entity.Cod = feeData?.Cod ?? sourceCod;
-        entity.Fee = ShipmentInboundFeePolicy.CalculateInboundFee(entity.CustCode ?? string.Empty, feeData?.Tax, feeData?.Ccfee);
+        entity.Fee = ShipmentInboundFeePolicy.CalculateInboundFee(entity.CustCode ?? string.Empty, feeData?.Tax, feeData?.Ccfee, null);
     }
 
     /// <summary>
@@ -760,12 +765,12 @@ public sealed class PortalService(
                     MainNumber = entity.MainNumber,
                     OriginalTrackingNo = entity.BlNo,
                     ImporterId = entity.ImporterId,
-                    ImporterAddr = entity.ImporterAddr,
+                    ImporterAddr = entity.ImporterAddress,
                     ImporterPhone = entity.ImporterPhone,
                     Importer = entity.Importer,
-                    CustCode = entity.CustCode,
+                    CustCode = entity.DespatchName,
                     TransName = entity.TransName,
-                    Cc = entity.CC
+                    Cc = entity.Cc
                 })
                 .FirstOrDefaultAsync();
 
@@ -814,13 +819,13 @@ public sealed class PortalService(
                     OriginalJetfSerial = entity.DeliveryNo,
                     MainNumber = entity.MainNumber,
                     OriginalTrackingNo = entity.TrackingNo,
-                    ImporterId = entity.ImporterId,
-                    Importer = entity.Importer,
-                    ImporterPhone = entity.ImporterPhone,
-                    ImporterAddr = entity.ImporterAddr,
-                    CustCode = entity.CustCode,
-                    TransNo = entity.TransNo,
-                    Cc = entity.CC
+                    ImporterId = entity.RecId,
+                    Importer = entity.Recipient,
+                    ImporterPhone = entity.RecPhone,
+                    ImporterAddr = entity.RecAddress,
+                    CustCode = entity.DespatchNo,
+                    TransNo = entity.ClearanceWarehousing,
+                    Cc = entity.Cc
                 })
                 .FirstOrDefaultAsync();
 
@@ -835,13 +840,13 @@ public sealed class PortalService(
                      OriginalJetfSerial = entity.DeliveryNo,
                      MainNumber = entity.MainNumber,
                      OriginalTrackingNo = entity.TrackingNo,
-                     ImporterId = entity.ImporterId,
-                     Importer = entity.Importer,
-                     ImporterPhone = entity.ImporterPhone,
-                     ImporterAddr = entity.ImporterAddr,
-                     CustCode = entity.CustCode,
-                     TransNo = entity.TransNo,
-                     Cc = entity.CC
+                     ImporterId = entity.RecId,
+                     Importer = entity.Recipient,
+                     ImporterPhone = entity.RecPhone,
+                     ImporterAddr = entity.RecAddress,
+                     CustCode = entity.DespatchNo,
+                     TransNo = entity.ClearanceWarehousing,
+                     Cc = entity.Cc
                  })
                  .FirstOrDefaultAsync();
             }
@@ -886,7 +891,7 @@ public sealed class PortalService(
             return await _dataCenterDbContext.SeaOrderEdits
                 .AsNoTracking()
                 .Where(entity => entity.JetfSerial == trackingNo)
-                .OrderByDescending(entity => entity.Id)
+                .OrderByDescending(entity => entity.RowId)
                 .Select(entity => new ShipmentImporterDataDto
                 {
                     ImporterId = entity.ImporterId ?? string.Empty,

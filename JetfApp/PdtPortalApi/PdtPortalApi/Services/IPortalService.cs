@@ -1,7 +1,7 @@
 using PdtPortalApi.Models.Dtos;
-using PdtPortalApi.Models.Entities;
-using PdtPortalApi.Models.Enums;
 using PdtPortalApi.Models.Requests;
+using Service.Data;
+using Service.EnumTax;
 
 namespace PdtPortalApi.Services;
 

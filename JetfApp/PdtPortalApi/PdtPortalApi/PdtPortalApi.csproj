@@ -17,9 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- 捷利倉庫通知與資料庫查詢設定，和 JetfWeb 共用。 -->
+    <!-- 資料表類別與 DbContext、捷利倉庫通知、Telegram 發送，和 JetfWeb 共用。 -->
     <ProjectReference Include="..\..\..\Lib\JetfData.EFCore\JetfData.EFCore.csproj" />
     <ProjectReference Include="..\..\..\Lib\JetfService\JetfService.csproj" />
+    <ProjectReference Include="..\..\..\Lib\TelegramLibrary\TelegramLibrary.csproj" />
   </ItemGroup>
 
   <ItemGroup>

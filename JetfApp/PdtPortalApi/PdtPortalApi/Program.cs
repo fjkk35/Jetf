@@ -2,18 +2,17 @@ using System.Reflection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using NLog;
 using NLog.Config;
 using NLog.Web;
-using PdtPortalApi.Data;
 using PdtPortalApi.Filters;
 using PdtPortalApi.Models.Responses;
 using PdtPortalApi.Options;
 using PdtPortalApi.Services;
 using Scalar.AspNetCore;
+using Service.Data;
 using Service.Services;
-using static Service.Data.JetfDataServiceCollectionExtensions;
+using TelegramLibrary;
 
 var builder = WebApplication.CreateBuilder(args);
 var logDirectory = ResolveLogDirectory(builder.Configuration["FileLogging:Path"]);
@@ -65,11 +64,10 @@ builder.Services.AddSwaggerGen(options =>
     }
 });
 
-builder.Services.AddDbContext<JetfDbContext>(options =>
-    options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-builder.Services.AddDbContext<DataCenterDbContext>(options =>
-    options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DataCenterConnection")));
-builder.Services.AddSjlWarehouseNotice<JetfDbContext>();
+// DATA_CENTER 使用同一個連線，只切換資料庫名稱。
+builder.Services.AddJetfData(builder.Configuration.GetConnectionString("DefaultConnection"));
+builder.Services.AddScoped<SjlWarehouseNoticeService>();
+builder.Services.AddSingleton(provider => new TelegramBot(provider.GetRequiredService<JetfConnectionFactory>().CreateConnection));
 
 builder.Services.Configure<AppVersionOptions>(builder.Configuration.GetSection(AppVersionOptions.SectionName));
 builder.Services.Configure<HmacOptions>(builder.Configuration.GetSection(HmacOptions.SectionName));
@@ -80,7 +78,6 @@ builder.Services.AddSingleton<IApiAuditLogger, ApiAuditLogger>();
 builder.Services.AddScoped<ApiRequestTraceFilter>();
 builder.Services.AddScoped<IPortalService, PortalService>();
 builder.Services.Configure<UnpackingOptions>(builder.Configuration.GetSection(UnpackingOptions.SectionName));
-builder.Services.AddHttpClient(UnpackingService.TelegramHttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddScoped<IUnpackingService, UnpackingService>();
 
 var app = builder.Build();
