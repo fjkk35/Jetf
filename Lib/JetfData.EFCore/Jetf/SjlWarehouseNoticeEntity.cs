@@ -33,14 +33,46 @@ namespace Service.Data
         public SjlWarehouseNoticeStatus Status { get; set; }
 
         /// <summary>
-        /// 倉庫實際操作時間，精確到秒。
+        /// 入庫日期。這個欄位到 OperatedAt 為作業當下的資料，與 ShipmentInbound 同名的欄位內容相同；傳送時以這些欄位組成內容，更正後重送會使用新的值。
         /// </summary>
-        public DateTime OperatedAt { get; set; }
+        [Column(TypeName = "date")]
+        public DateTime InboundDate { get; set; }
 
         /// <summary>
-        /// 傳送內容，為作業當下的資料，重送時使用相同內容。
+        /// 單號，捷利的原物流貨號。
         /// </summary>
-        public string RequestJson { get; set; }
+        public string TrackingNo { get; set; }
+
+        /// <summary>
+        /// 退貨單號。
+        /// </summary>
+        public string ReturnTrackingNo { get; set; }
+
+        /// <summary>
+        /// 尺寸：大、中、小；只有入庫通知有值。
+        /// </summary>
+        public string Size { get; set; }
+
+        /// <summary>
+        /// 出庫單號，捷利的重出單號；入庫通知為空值。
+        /// </summary>
+        public string OutboundTrackingNo { get; set; }
+
+        /// <summary>
+        /// 出庫日期；取消出庫時為被取消的出庫日期，入庫通知為空值。
+        /// </summary>
+        [Column(TypeName = "date")]
+        public DateTime? OutboundDate { get; set; }
+
+        /// <summary>
+        /// 倉庫處理狀態代碼，已出庫通知為出貨、已銷毀通知為銷毀；取消出庫時為被取消的狀態，入庫通知為空值。
+        /// </summary>
+        public byte? WarehouseProcessType { get; set; }
+
+        /// <summary>
+        /// 倉庫實際操作時間，精確到秒：入庫為貨件的建立時間，出庫為出庫操作時間，取消出庫為取消的時間。
+        /// </summary>
+        public DateTime OperatedAt { get; set; }
 
         /// <summary>
         /// 已傳送次數，達到上限仍沒有成功時不再重送。
