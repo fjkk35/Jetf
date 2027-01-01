@@ -1896,14 +1896,20 @@ Service.Data.SjlWarehouseNoticeEntity -> dbo.SjlWarehouseNotice
   CreatedTime =  DateTime
   HttpStatus =  Int32?
   Id =  Int32 主鍵
+  InboundDate =  DateTime date
   NoticeType =  SjlWarehouseNoticeType
   OperatedAt =  DateTime
-  RequestJson =  String
+  OutboundDate =  DateTime? date
+  OutboundTrackingNo =  String
   ResultMessage =  String
+  ReturnTrackingNo =  String
   SendCount =  Int32
   SentTime =  DateTime?
   ShipmentInboundId =  Int32
+  Size =  String
   Status =  SjlWarehouseNoticeStatus
+  TrackingNo =  String
+  WarehouseProcessType =  Byte?
 
 Service.Data.StepConditionEntity -> dbo.StepCondition
   Id = Id Int32 主鍵

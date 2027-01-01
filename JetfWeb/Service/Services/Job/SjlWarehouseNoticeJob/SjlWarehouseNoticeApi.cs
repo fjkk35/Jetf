@@ -81,7 +81,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
 
         /// <summary>
         /// 依捷利文件判斷結果：HTTP 200 且 isSuccess 為 true 才算成功；
-        /// 400 與 409 要修正資料才能再送；其他情況下次以相同內容重送。
+        /// 400 與 409 要修正資料才能再送；其他情況下次重送。
         /// </summary>
         /// <param name="httpStatus">HTTP 狀態碼。</param>
         /// <param name="content">回應內容。</param>

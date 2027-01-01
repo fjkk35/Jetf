@@ -8,7 +8,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob.Domain
     public sealed class SjlWarehouseNoticeSendResult
     {
         /// <summary>
-        /// 傳送後的狀態；待傳送代表下次排程以相同內容重送。
+        /// 傳送後的狀態；待傳送代表下次排程重送。
         /// </summary>
         public SjlWarehouseNoticeStatus Status { get; set; }
 

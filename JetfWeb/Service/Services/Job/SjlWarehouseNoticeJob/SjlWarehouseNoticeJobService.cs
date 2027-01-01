@@ -75,26 +75,27 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
         }
 
         /// <summary>
-        /// 依寫入順序逐筆傳送。金鑰無效或連續沒有正常回應時結束，留待下次排程。
+        /// 先檢查資料是否符合捷利的規定，再依寫入順序逐筆傳送。金鑰無效或連續沒有正常回應時結束，留待下次排程。
         /// </summary>
         private async Task SendNoticesAsync()
         {
-            var items = await JetfDb.SjlWarehouseNotices
+            var notices = await JetfDb.SjlWarehouseNotices
                 .Where(x => x.Status == SjlWarehouseNoticeStatus.Pending)
                 .OrderBy(x => x.Id)
-                .Select(x => new
-                {
-                    Notice = x,
-                    TrackingNo = JetfDb.ShipmentInbounds.Where(shipment => shipment.Id == x.ShipmentInboundId).Select(shipment => shipment.TrackingNo).FirstOrDefault()
-                })
                 .ToListAsync();
+
+            foreach (var notice in notices)
+            {
+                RejectInvalid(notice);
+            }
+
+            await JetfDb.SaveChangesAsync();
 
             // 捷利要求依入庫、出庫、取消出庫的順序接收，前一筆還要重送時，同一貨件後面的通知留待下次。
             var waitingShipmentIds = new HashSet<int>();
             var consecutiveFailures = 0;
-            foreach (var item in items)
+            foreach (var notice in notices.Where(x => x.Status == SjlWarehouseNoticeStatus.Pending))
             {
-                var notice = item.Notice;
                 if (waitingShipmentIds.Contains(notice.ShipmentInboundId))
                 {
                     continue;
@@ -102,12 +103,12 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
 
                 try
                 {
-                    var result = await SendAsync(item.TrackingNo, notice);
+                    var result = await SendAsync(notice);
                     ApplyResult(notice, result, DateTime.Now);
                     await JetfDb.SaveChangesAsync();
                     if (notice.Status != SjlWarehouseNoticeStatus.Success)
                     {
-                        Logger.For(item.TrackingNo).Warn($"捷利{notice.NoticeType.ToDescription()}沒有傳送成功：{notice.ResultMessage}");
+                        Logger.For(notice.TrackingNo).Warn($"捷利{notice.NoticeType.ToDescription()}沒有傳送成功：{notice.ResultMessage}");
                     }
 
                     if (result.HttpStatus == (int)HttpStatusCode.Unauthorized)
@@ -119,9 +120,9 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
                 }
                 catch (Exception ex)
                 {
-                    Logger.For(item.TrackingNo).Error(ex, "傳送捷利倉庫通知時發生錯誤");
+                    Logger.For(notice.TrackingNo).Error(ex, "傳送捷利倉庫通知時發生錯誤");
 
-                    // 整批共用同一個 DbContext，沒有存成功的結果不可影響下一筆；這一筆下次以相同內容重送。
+                    // 整批共用同一個 DbContext，沒有存成功的結果不可影響下一筆；這一筆下次重送。
                     JetfDb.Entry(notice).State = EntityState.Detached;
                     waitingShipmentIds.Add(notice.ShipmentInboundId);
                     consecutiveFailures++;
@@ -138,6 +139,24 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
                     return;
                 }
             }
+        }
+
+        /// <summary>
+        /// 將不符合捷利規定的通知記為失敗並寫明原因，不傳送。
+        /// </summary>
+        /// <param name="notice">待傳送的通知。</param>
+        internal static void RejectInvalid(SjlWarehouseNoticeEntity notice)
+        {
+            var error = SjlWarehouseNoticeContent.Validate(notice);
+            if (error == null)
+            {
+                return;
+            }
+
+            notice.Status = SjlWarehouseNoticeStatus.Failed;
+            notice.HttpStatus = null;
+            notice.ResultMessage = error;
+            Logger.For(notice.TrackingNo).Warn($"捷利{notice.NoticeType.ToDescription()}資料不符合規定，沒有傳送：{error}");
         }
 
         /// <summary>
@@ -164,18 +183,17 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
         /// <summary>
         /// 呼叫捷利 API，無法連線或逾時視為待重送。
         /// </summary>
-        /// <param name="trackingNo">單號，用於紀錄檔。</param>
         /// <param name="notice">要傳送的通知。</param>
         /// <returns>傳送結果。</returns>
-        private async Task<SjlWarehouseNoticeSendResult> SendAsync(string trackingNo, SjlWarehouseNoticeEntity notice)
+        private async Task<SjlWarehouseNoticeSendResult> SendAsync(SjlWarehouseNoticeEntity notice)
         {
             try
             {
-                return await _api.SendAsync(notice.NoticeType, notice.RequestJson);
+                return await _api.SendAsync(notice.NoticeType, SjlWarehouseNoticeContent.ToJson(notice));
             }
             catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException)
             {
-                Logger.For(trackingNo).Error(ex, "連線捷利倉庫通知 API 時發生錯誤");
+                Logger.For(notice.TrackingNo).Error(ex, "連線捷利倉庫通知 API 時發生錯誤");
                 return new SjlWarehouseNoticeSendResult
                 {
                     Status = SjlWarehouseNoticeStatus.Pending,

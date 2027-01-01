@@ -1,4 +1,5 @@
-﻿using Service.Data;
+﻿using Newtonsoft.Json.Linq;
+using Service.Data;
 using Service.EnumTax;
 using Service.Services.Job.SjlWarehouseNoticeJob;
 using Service.Services.Job.SjlWarehouseNoticeJob.Domain;
@@ -15,7 +16,7 @@ using Xunit;
 
 namespace Service.Tests.Jobs
 {
-    /// <summary>倉庫作業要寫入哪些捷利通知、傳送內容，以及傳送結果的判斷。不連線到捷利與資料庫。</summary>
+    /// <summary>倉庫作業要寫入哪些捷利通知、傳送前的檢查與內容，以及傳送結果的判斷。不連線到捷利與資料庫。</summary>
     public class SjlWarehouseNoticeTests
     {
         private static readonly DateTime Now = new DateTime(2026, 12, 29, 12, 0, 0);
@@ -29,7 +30,7 @@ namespace Service.Tests.Jobs
 
             Assert.Equal((7, SjlWarehouseNoticeType.Inbound, SjlWarehouseNoticeStatus.Pending, 0), (notice.ShipmentInboundId, notice.NoticeType, notice.Status, notice.SendCount));
             Assert.Equal(new DateTime(2026, 12, 28, 9, 30, 0), notice.OperatedAt);
-            Assert.Equal(InboundJson, notice.RequestJson);
+            Assert.Equal(InboundJson, SjlWarehouseNoticeContent.ToJson(notice));
         }
 
         [Fact]
@@ -38,7 +39,7 @@ namespace Service.Tests.Jobs
             var notice = Assert.Single(Outbound(CreateShipped(WarehouseProcessType.OutBound, " 008765432100 ")));
 
             Assert.Equal((SjlWarehouseNoticeType.Outbound, SjlWarehouseNoticeStatus.Pending), (notice.NoticeType, notice.Status));
-            Assert.Equal("{\"inboundDate\":\"2026-12-28\",\"originalTrackingNo\":\"001234567890\",\"returnTrackingNo\":\"299000000001\",\"reissueTrackingNo\":\"008765432100\",\"outboundDate\":\"2026-12-29\",\"operatedAt\":\"2026-12-29T10:15:00+08:00\",\"outboundStatus\":\"出貨\"}", notice.RequestJson);
+            Assert.Equal("{\"inboundDate\":\"2026-12-28\",\"originalTrackingNo\":\"001234567890\",\"returnTrackingNo\":\"299000000001\",\"reissueTrackingNo\":\"008765432100\",\"outboundDate\":\"2026-12-29\",\"operatedAt\":\"2026-12-29T10:15:00+08:00\",\"outboundStatus\":\"出貨\"}", SjlWarehouseNoticeContent.ToJson(notice));
         }
 
         [Fact]
@@ -46,8 +47,8 @@ namespace Service.Tests.Jobs
         {
             var notice = Assert.Single(Outbound(CreateShipped(WarehouseProcessType.Disposed, "008765432100")));
 
-            Assert.Equal(SjlWarehouseNoticeStatus.Pending, notice.Status);
-            Assert.EndsWith("\"returnTrackingNo\":\"299000000001\",\"outboundDate\":\"2026-12-29\",\"operatedAt\":\"2026-12-29T10:15:00+08:00\",\"outboundStatus\":\"銷毀\"}", notice.RequestJson);
+            Assert.Null(SjlWarehouseNoticeContent.Validate(notice));
+            Assert.EndsWith("\"returnTrackingNo\":\"299000000001\",\"outboundDate\":\"2026-12-29\",\"operatedAt\":\"2026-12-29T10:15:00+08:00\",\"outboundStatus\":\"銷毀\"}", SjlWarehouseNoticeContent.ToJson(notice));
         }
 
         [Fact]
@@ -61,7 +62,30 @@ namespace Service.Tests.Jobs
 
             Assert.Equal((SjlWarehouseNoticeType.CancelOutbound, SjlWarehouseNoticeStatus.Pending), (notice.NoticeType, notice.Status));
             Assert.InRange(notice.OperatedAt, before, DateTime.Now);
-            Assert.Equal($"{{\"inboundDate\":\"2026-12-28\",\"originalTrackingNo\":\"001234567890\",\"returnTrackingNo\":\"299000000001\",\"reissueTrackingNo\":\"008765432100\",\"operatedAt\":\"{notice.OperatedAt:yyyy-MM-ddTHH:mm:ss}+08:00\"}}", notice.RequestJson);
+            Assert.Equal($"{{\"inboundDate\":\"2026-12-28\",\"originalTrackingNo\":\"001234567890\",\"returnTrackingNo\":\"299000000001\",\"reissueTrackingNo\":\"008765432100\",\"operatedAt\":\"{notice.OperatedAt:yyyy-MM-ddTHH:mm:ss}+08:00\"}}", SjlWarehouseNoticeContent.ToJson(notice));
+        }
+
+        [Theory]
+        [InlineData(SjlWarehouseNoticeType.Inbound, WarehouseProcessType.OutBound, "inboundDate,originalTrackingNo,returnTrackingNo,packageSize,operatedAt")]
+        [InlineData(SjlWarehouseNoticeType.Outbound, WarehouseProcessType.OutBound, "inboundDate,originalTrackingNo,returnTrackingNo,reissueTrackingNo,outboundDate,operatedAt,outboundStatus")]
+        [InlineData(SjlWarehouseNoticeType.Outbound, WarehouseProcessType.Disposed, "inboundDate,originalTrackingNo,returnTrackingNo,outboundDate,operatedAt,outboundStatus")]
+        [InlineData(SjlWarehouseNoticeType.CancelOutbound, WarehouseProcessType.OutBound, "inboundDate,originalTrackingNo,returnTrackingNo,reissueTrackingNo,operatedAt")]
+        public void 每支API只送出文件規定的欄位(SjlWarehouseNoticeType noticeType, WarehouseProcessType status, string fields)
+        {
+            var notice = new SjlWarehouseNoticeEntity
+            {
+                NoticeType = noticeType,
+                InboundDate = Now,
+                TrackingNo = "T1",
+                ReturnTrackingNo = "R1",
+                Size = "大",
+                OutboundTrackingNo = "N1",
+                OutboundDate = Now,
+                WarehouseProcessType = (byte)status,
+                OperatedAt = Now
+            };
+
+            Assert.Equal(fields, string.Join(",", JObject.Parse(SjlWarehouseNoticeContent.ToJson(notice)).Properties().Select(x => x.Name)));
         }
 
         [Fact]
@@ -88,47 +112,69 @@ namespace Service.Tests.Jobs
         [InlineData("001234567890", "R1", null, "尺寸不是大、中、小")]
         [InlineData("001234567890", "R1", "特大", "尺寸不是大、中、小")]
         [InlineData("001234567890", "R1", " 大 ", null)]
-        public void 入庫資料不完整時記為失敗並寫明原因(string trackingNo, string returnTrackingNo, string size, string message)
+        public void 入庫資料不完整時不傳送並寫明原因(string trackingNo, string returnTrackingNo, string size, string message)
         {
             var shipment = CreateShipment();
             (shipment.TrackingNo, shipment.ReturnTrackingNo, shipment.Size) = (trackingNo, returnTrackingNo, size);
 
             var notice = Assert.Single(Inbound(shipment));
+            Assert.Equal((SjlWarehouseNoticeStatus.Pending, null), (notice.Status, notice.ResultMessage));
 
+            SjlWarehouseNoticeJobService.RejectInvalid(notice);
             Assert.Equal((message == null ? SjlWarehouseNoticeStatus.Pending : SjlWarehouseNoticeStatus.Failed, message), (notice.Status, notice.ResultMessage));
         }
 
-        [Fact]
-        public void 貨號超過五十字元時記為失敗()
+        [Theory]
+        [InlineData(50, 50, null)]
+        [InlineData(51, 51, "貨號超過 50 個字元")]
+        [InlineData(300, 100, "貨號超過 50 個字元")]
+        public void 貨號過長時只存欄位長度並且不傳送(int length, int storedLength, string message)
         {
             var shipment = CreateShipment();
-            shipment.ReturnTrackingNo = new string('1', 50);
-            Assert.Equal(SjlWarehouseNoticeStatus.Pending, Inbound(shipment).Single().Status);
+            shipment.ReturnTrackingNo = new string('1', length);
 
-            shipment.ReturnTrackingNo = new string('1', 51);
-            Assert.Equal((SjlWarehouseNoticeStatus.Failed, "貨號超過 50 個字元"), (Inbound(shipment).Single().Status, Inbound(shipment).Single().ResultMessage));
+            var notice = Assert.Single(Inbound(shipment));
+
+            Assert.Equal((storedLength, message), (notice.ReturnTrackingNo.Length, SjlWarehouseNoticeContent.Validate(notice)));
+        }
+
+        [Fact]
+        public void 更正欄位並改回待傳送後以新的值傳送()
+        {
+            var shipment = CreateShipment();
+            (shipment.ReturnTrackingNo, shipment.Size) = (null, "特大");
+            var notice = Assert.Single(Inbound(shipment));
+            notice.HttpStatus = 400;
+            SjlWarehouseNoticeJobService.RejectInvalid(notice);
+            Assert.Equal((SjlWarehouseNoticeStatus.Failed, null, 0), (notice.Status, notice.HttpStatus, notice.SendCount));
+
+            (notice.ReturnTrackingNo, notice.Size, notice.Status) = ("299000000001", "中", SjlWarehouseNoticeStatus.Pending);
+            SjlWarehouseNoticeJobService.RejectInvalid(notice);
+
+            Assert.Equal(SjlWarehouseNoticeStatus.Pending, notice.Status);
+            Assert.Equal(InboundJson, SjlWarehouseNoticeContent.ToJson(notice));
         }
 
         [Theory]
         [InlineData(WarehouseProcessType.OutBound, "出貨沒有重出單號")]
         [InlineData(WarehouseProcessType.Returned, "倉庫狀態不是已出庫或已銷毀，捷利沒有對應的出庫狀態")]
         [InlineData(null, "倉庫狀態不是已出庫或已銷毀，捷利沒有對應的出庫狀態")]
-        public void 捷利沒有對應的出庫方式記為失敗且取消時不通知(WarehouseProcessType? status, string message)
+        public void 捷利沒有對應的出庫方式不傳送且取消時不通知(WarehouseProcessType? status, string message)
         {
             var shipment = CreateShipped(status, null);
 
             var notice = Assert.Single(Outbound(shipment));
 
-            Assert.Equal((SjlWarehouseNoticeStatus.Failed, message), (notice.Status, notice.ResultMessage));
+            Assert.Equal(message, SjlWarehouseNoticeContent.Validate(notice));
             Assert.Empty(CancelOutbound(shipment));
         }
 
         [Fact]
-        public void 取消銷毀記為失敗並註明需人工通知()
+        public void 取消銷毀不傳送並註明需人工通知()
         {
             var notice = Assert.Single(CancelOutbound(CreateShipped(WarehouseProcessType.Disposed, null)));
 
-            Assert.Equal((SjlWarehouseNoticeStatus.Failed, "捷利 API 不能取消銷毀，請人工通知捷利"), (notice.Status, notice.ResultMessage));
+            Assert.Equal("捷利 API 不能取消銷毀，請人工通知捷利", SjlWarehouseNoticeContent.Validate(notice));
         }
 
         [Fact]
