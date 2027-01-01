@@ -1,6 +1,6 @@
 ﻿-- 在 jetf 資料庫執行。JetfWeb 與 PdtPortalApi 新版本都部署完成後執行一次，為還沒出庫的捷利貨件補寫入庫通知。
 -- 請在沒有倉庫作業的時段部署並執行。可重複執行，已有入庫通知的貨件會略過。
--- 客戶代號與 Lib/JetfCommon/Rules/SjlCustomerPolicy.cs 相同，欄位內容與 Lib/JetfData.EFCore/SjlWarehouseNoticeExtensions.cs 相同。
+-- 客戶代號與 Lib/JetfCommon/Rules/SjlCustomerPolicy.cs 相同，傳送的內容與 Lib/JetfService/SjlWarehouseNoticeService.cs 相同。
 -- 資料不符合捷利規定的，由排程在傳送前記為失敗並寫明原因。
 INSERT INTO dbo.SjlWarehouseNotice
     (ShipmentInboundId, NoticeType, Status, InboundDate, TrackingNo, ReturnTrackingNo, Size, OperatedAt, SendCount, CreatedTime)

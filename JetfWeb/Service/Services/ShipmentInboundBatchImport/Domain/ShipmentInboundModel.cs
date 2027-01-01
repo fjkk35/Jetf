@@ -68,7 +68,7 @@ namespace Service.Services.ShipmentInboundBatchImport.Domain
         public string ReturnTrackingNo { get; set; }
 
         /// <summary>
-        /// 尺寸或規格資訊（例如：S/M/L 或 長x寬x高）。
+        /// 尺寸：大、中、小，可空白。
         /// </summary>
         public string Size { get; set; }
 

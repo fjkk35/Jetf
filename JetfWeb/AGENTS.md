@@ -6,17 +6,18 @@
 
 ## 共用程式庫
 
-`Lib/` 的下列專案由 JetfWeb、TaxPortalApi 與 PdtPortalApi（手機 API）共用，修改後三個方案（`JETFTAX.sln`、`TaxPortalApi.slnx`、`PdtPortalApi.slnx`）都要能編譯。命名空間沿用 `Service.Data`、`Service.EnumTax`、`Service.Extensions`。
+`Lib/` 的下列專案由 JetfWeb、TaxPortalApi 與 PdtPortalApi（手機 API）共用，修改後三個方案（`JETFTAX.sln`、`TaxPortalApi.slnx`、`PdtPortalApi.slnx`）都要能編譯。命名空間沿用 `Service.Data`、`Service.EnumTax`、`Service.Extensions`、`Service.Services`。
 
 | 專案 | 內容 |
 | --- | --- |
 | `JetfCommon` | 與資料庫無關的共用列舉、擴充方法、商業規則（例如 `ShipmentInboundFeePolicy`） |
-| `JetfData.EFCore` | jetf 與 DATA_CENTER 的資料表類別（`Jetf`、`DataCenter` 資料夾），以及 EF Core 的 `JetfDbContext`、`DataCenterDbContext` 與 `JetfConnectionFactory`，JetfWeb 與 TaxPortalApi 以 `AddJetfData` 註冊。PdtPortalApi 有自己的資料表類別與 DbContext，只使用 `UseJetfSqlServer` 與捷利倉庫通知 |
+| `JetfData.EFCore` | jetf 與 DATA_CENTER 的資料表類別（`Jetf`、`DataCenter` 資料夾），以及 EF Core 的 `JetfDbContext`、`DataCenterDbContext` 與 `JetfConnectionFactory`，JetfWeb 與 TaxPortalApi 以 `AddJetfData` 註冊。PdtPortalApi 有自己的資料表類別與 DbContext，只使用 `UseJetfSqlServer` 與捷利倉庫通知的資料表類別 |
+| `JetfService` | JetfWeb 與 PdtPortalApi 共用、會讀寫資料庫的商業邏輯服務（例如 `SjlWarehouseNoticeService`），在 `JetfServiceCollectionExtensions` 註冊，並指定各網站使用的 DbContext |
 
 - 新增或修改資料表欄位只改 `JetfData.EFCore` 的資料表類別。新增資料表時，在 DbContext 加上 `DbSet`；複合主鍵另外在 `OnModelCreating` 以 `HasKey` 設定。
 - 主鍵欄位在資料庫中不可有 NULL，EF Core 讀到時會讓整個查詢失敗。只供批次寫入與查詢、沒有主鍵的資料表使用 `HasNoKey()`，例如 `SeaTaxUploadEntity`。
 - 只有 TaxPortalApi 需要的對應寫在 `TaxPortalJetfDbContext`，例如更新貨件時檢查出庫日期。
-- 新增入庫、出庫或取消出庫的程式時，要呼叫 `SjlWarehouseNoticeExtensions` 寫入捷利倉庫通知，並和倉庫作業在同一個交易存檔。
+- 新增入庫、出庫或取消出庫的程式時，要注入 `SjlWarehouseNoticeService` 寫入捷利倉庫通知，並和倉庫作業在同一個交易存檔。
 - 資料庫連線一律使用 `Microsoft.Data.SqlClient`，不要使用 `System.Data.SqlClient`。
 - EF Core 查詢以 `GroupBy` 分組後直接 `ToDictionary` 時，先用 `AsEnumerable()` 取回，再以 `DatabaseTextComparer.Instance` 分組。直接分組時，只有大小寫或尾端空白不同的代碼可能重複出現而發生例外。
 - EF Core 查詢條件或 `??` 不要直接寫 `DateTime.MinValue`、`new DateTime(...)`，先存成區域變數。直接寫會變成日期文字，遇到 `datetime` 欄位會轉換失敗。

@@ -19,14 +19,17 @@ namespace Service.Services.ShipmentOutboundBatchImport
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         private readonly ICurrentUser _currentUser;
+        private readonly SjlWarehouseNoticeService _sjlWarehouseNoticeService;
 
         public ShipmentOutboundBatchImportService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
+            SjlWarehouseNoticeService sjlWarehouseNoticeService,
             ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _currentUser = currentUser;
+            _sjlWarehouseNoticeService = sjlWarehouseNoticeService;
         }
 
         /// <summary>
@@ -312,7 +315,7 @@ namespace Service.Services.ShipmentOutboundBatchImport
 
                         UpdateFeeMasterOutboundTrackingNos(feeMasterOutboundCandidates);
                         AddShipmentInboundFeeMasterCods(feeMasterCodCandidates);
-                        JetfDb.AddSjlOutboundNotices(shipmentInboundIds.Values.Where(x => x.OutboundDate.HasValue));
+                        _sjlWarehouseNoticeService.AddOutboundNotices(shipmentInboundIds.Values);
                         JetfDb.SaveChanges();
                         transaction.Commit();
                     }

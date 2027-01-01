@@ -20,16 +20,19 @@ namespace Service.Services.ShipmentInboundBatchImport
 
         private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
+        private readonly SjlWarehouseNoticeService _sjlWarehouseNoticeService;
 
         public ShipmentInboundBatchImportService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
             ShipmentInboundTrackingNoService trackingNoService,
+            SjlWarehouseNoticeService sjlWarehouseNoticeService,
             ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _currentUser = currentUser;
             _trackingNoService = trackingNoService;
+            _sjlWarehouseNoticeService = sjlWarehouseNoticeService;
         }
 
         /// <summary>
@@ -155,12 +158,12 @@ namespace Service.Services.ShipmentInboundBatchImport
         }
 
         /// <summary>
-        /// 檢查重複資料
+        /// 檢查欄位內容與重複資料
         /// </summary>
         /// <param name="shipmentInboundList">貨件入庫資料列表</param>
         private void CheckDuplicateData(List<ShipmentInboundModel> shipmentInboundList)
         {
-            _trackingNoService.CheckDuplicateData(shipmentInboundList, validateSeqNo: true);
+            _trackingNoService.CheckDuplicateData(shipmentInboundList, validateSeqNo: true, validateSize: true);
         }
 
         /// <summary>
@@ -229,7 +232,7 @@ namespace Service.Services.ShipmentInboundBatchImport
 
                         JetfDb.ShipmentInbounds.AddRange(entities);
                         JetfDb.SaveChanges();
-                        JetfDb.AddSjlInboundNotices(entities);
+                        _sjlWarehouseNoticeService.AddInboundNotices(entities);
                         JetfDb.SaveChanges();
                         transaction.Commit();
                     }

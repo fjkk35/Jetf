@@ -15,7 +15,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
 {
     /// <summary>
     /// 將待傳送的捷利倉庫通知依序送到捷利物流門戶。
-    /// 通知在入庫、出庫與取消出庫時由 <see cref="SjlWarehouseNoticeExtensions"/> 寫入。
+    /// 通知在入庫、出庫與取消出庫時由 <see cref="SjlWarehouseNoticeService"/> 寫入。
     /// </summary>
     public class SjlWarehouseNoticeJobService : _BaseService
     {
@@ -168,16 +168,13 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
         internal static void ApplyResult(SjlWarehouseNoticeEntity notice, SjlWarehouseNoticeSendResult result, DateTime now)
         {
             notice.SendCount++;
-            notice.SentTime = now;
+            var isSendLimitReached = result.Status == SjlWarehouseNoticeStatus.Pending && notice.SendCount >= MaxSendCount;
+            var suffix = isSendLimitReached ? $"（已傳送 {notice.SendCount} 次，不再重送）" : string.Empty;
+
+            notice.Status = isSendLimitReached ? SjlWarehouseNoticeStatus.Failed : result.Status;
             notice.HttpStatus = result.HttpStatus;
-            notice.Status = result.Status;
-            notice.ResultMessage = result.Message.Truncate(ResultMessageMaxLength);
-            if (result.Status == SjlWarehouseNoticeStatus.Pending && notice.SendCount >= MaxSendCount)
-            {
-                var suffix = $"（已傳送 {notice.SendCount} 次，不再重送）";
-                notice.Status = SjlWarehouseNoticeStatus.Failed;
-                notice.ResultMessage = $"{result.Message.Truncate(ResultMessageMaxLength - suffix.Length)}{suffix}";
-            }
+            notice.ResultMessage = $"{result.Message.Truncate(ResultMessageMaxLength - suffix.Length)}{suffix}";
+            notice.SentTime = now;
         }
 
         /// <summary>

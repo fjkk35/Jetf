@@ -1,6 +1,7 @@
 ﻿using Service.Services.DeliveryAssistant;
 using Service.Services.DeliveryAssistant.Domain;
 using Service.Services.ShipmentInboundBatchImport;
+using Service.Services.ShipmentInboundBatchImport.Domain;
 using Service.Services.ShipmentInboundProcess;
 using Service.Services.ShipmentInboundProcess.Domain;
 using Service.Services.ShipmentInboundProcessStage;
@@ -73,13 +74,26 @@ namespace Service.Tests.Uploads
         public void 回倉匯入略過沒有日期的列並記錄上傳者()
         {
             var path = Workbooks.Save(_directory, new object[] { "日期" },
-                new object[] { new DateTime(2026, 1, 2), "T1", 5, "L1", "新竹", "R1", "60", "拒收", "備註" }, new object[] { "日期錯誤", "T2" });
+                new object[] { new DateTime(2026, 1, 2), "T1", 5, "L1", "新竹", "R1", "中", "拒收", "備註" }, new object[] { "日期錯誤", "T2" });
 
             var rows = (IEnumerable)Target.Call<ShipmentInboundBatchImportService>("ReadExcelFile", path);
 
             var text = Dump.Text(Assert.Single(rows.Cast<object>()));
             foreach (var expected in new[] { "InboundDate=2026-01-02 00:00:00", "TrackingNo=\"T1\"", "SeqNo=\"5\"", "ReturnTrackingNo=\"R1\"", "UploadOpe=\"tester\"" })
                 Assert.Contains(expected, text);
+        }
+
+        [Theory]
+        [InlineData("60")]
+        [InlineData("S")]
+        [InlineData("特大")]
+        public void 回倉匯入的尺寸只能是大中小(string size)
+        {
+            var row = new ShipmentInboundModel { InboundDate = new DateTime(2026, 1, 2), TrackingNo = "T1", SeqNo = "1", LocationCode = "L1", Size = size };
+
+            Target.Call<ShipmentInboundBatchImportService>("CheckDuplicateData", new List<ShipmentInboundModel> { row });
+
+            Assert.Equal(("失敗", "尺寸只能填大、中、小"), (row.UploadStatus, row.FailReason));
         }
 
         [Fact]

@@ -11,7 +11,9 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Service;
+using Service.Data;
 using Service.Models;
+using Service.Services;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -46,6 +48,20 @@ namespace JETFTAX.Tests
 
             Assert.True(actions.Count > 300, $"只檢查到 {actions.Count} 個 Action");
             Assert.Empty(actions.Zip(routes).Where(item => item.Second != $"{item.First}/").Select(item => $"{item.First} 對應到 {item.Second}"));
+        }
+
+        /// <summary>通知要和入庫、出庫資料在同一個交易存檔。</summary>
+        [Fact]
+        public void 捷利倉庫通知與倉庫作業使用同一個DbContext()
+        {
+            using (var scope = TestSite.Services.CreateScope())
+            {
+                scope.ServiceProvider.GetRequiredService<SjlWarehouseNoticeService>()
+                    .AddInboundNotices(new ShipmentInboundEntity { Id = 7, DataType = "海運", CustCode = "CN00060" });
+
+                var notice = Assert.Single(scope.ServiceProvider.GetRequiredService<JetfDbContext>().SjlWarehouseNotices.Local);
+                Assert.Equal(7, notice.ShipmentInboundId);
+            }
         }
 
         /// <summary>內容無法辨識時不執行，避免誤傳資料給外部系統。</summary>

@@ -26,7 +26,8 @@ namespace Service.Tests.Fees
         [InlineData("小", 5)]
         [InlineData("特大", null)]
         [InlineData(null, null)]
-        public void 每日倉租依尺寸(string size, int? expected) => Assert.Equal(expected, ShipmentInboundFeePolicy.GetDailyStorageFee(size));
+        public void 每日倉租依尺寸(string size, int? expected) =>
+            Assert.Equal((expected, expected.HasValue), (ShipmentInboundFeePolicy.GetDailyStorageFee(size), ShipmentInboundFeePolicy.IsValidSize(size)));
 
         [Theory]
         [InlineData(15, "大", 0)]

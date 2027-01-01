@@ -18,14 +18,17 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         private readonly ICurrentUser _currentUser;
+        private readonly SjlWarehouseNoticeService _sjlWarehouseNoticeService;
 
         public ShipmentOutboundBatchImportRevokeService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
+            SjlWarehouseNoticeService sjlWarehouseNoticeService,
             ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _currentUser = currentUser;
+            _sjlWarehouseNoticeService = sjlWarehouseNoticeService;
         }
 
         /// <summary>
@@ -199,7 +202,7 @@ namespace Service.Services.ShipmentOutboundBatchImportRevoke
                             .ToDictionary(x => x.Id, x => x);
 
                         // 通知要帶被取消的重出單號，須在清除出庫資料之前加入。
-                        JetfDb.AddSjlCancelOutboundNotices(entities.Values.Where(x => x.OutboundDate.HasValue));
+                        _sjlWarehouseNoticeService.AddCancelOutboundNotices(entities.Values);
 
                         foreach (var item in successList)
                         {

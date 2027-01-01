@@ -20,16 +20,19 @@ namespace Service.Services.ShipmentInboundRecord
     {
         private readonly ICurrentUser _currentUser;
         private readonly ShipmentInboundTrackingNoService _trackingNoService;
+        private readonly SjlWarehouseNoticeService _sjlWarehouseNoticeService;
 
         public ShipmentInboundRecordService(
             Service.Data.JetfDbContext jetfDbContext,
             Service.Data.DataCenterDbContext dataCenterDbContext,
             ShipmentInboundTrackingNoService trackingNoService,
+            SjlWarehouseNoticeService sjlWarehouseNoticeService,
             ICurrentUser currentUser)
             : base(jetfDbContext, dataCenterDbContext)
         {
             _currentUser = currentUser;
             _trackingNoService = trackingNoService;
+            _sjlWarehouseNoticeService = sjlWarehouseNoticeService;
         }
 
         /// <summary>
@@ -1072,7 +1075,7 @@ namespace Service.Services.ShipmentInboundRecord
                 if (!wasSjlCustomer)
                 {
                     // 不明貨件入庫時還不知道客戶，補上捷利客戶時才通知入庫。
-                    JetfDb.AddSjlInboundNotices(entity);
+                    _sjlWarehouseNoticeService.AddInboundNotices(entity);
                 }
 
                 JetfDb.SaveChanges();
@@ -1177,7 +1180,7 @@ namespace Service.Services.ShipmentInboundRecord
                 });
 
                 // 捷利以單號辨識貨件，不明貨件更正單號後以新單號通知入庫。
-                JetfDb.AddSjlInboundNotices(entity);
+                _sjlWarehouseNoticeService.AddInboundNotices(entity);
                 JetfDb.SaveChanges();
             }
         }

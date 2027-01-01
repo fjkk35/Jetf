@@ -42,6 +42,7 @@
 
 - Controller 由 `Program.cs` 的 `AddControllersAsServices` 註冊。每次要求都會建立新實例。
 - Service 組件的 `Service.Services` 命名空間及其子命名空間內，以 `Service` 或 `Api` 結尾的具體類別會自動註冊為自身型別。需要介面對應或不同生命週期時，在 `ServiceRegistration` 明確註冊。
+- `Lib/JetfService` 的共用服務（例如 `SjlWarehouseNoticeService`）不在自動註冊範圍，由 `ServiceRegistration.AddDatabase` 註冊，與同一作用域的其他服務共用 `JetfDbContext`。
 - 新增 `JobService` 時，將執行時間與方法加入 `App_Start/HangfireJobs.cs`，並更新測試基準檔 `jobs.txt`。排程執行時不沿用 MVC 登入者及外部系統 Session。
 - HTTP 用戶端透過 `ServiceRegistration.AddHttpClients` 加入 `IHttpClientFactory`。Microsoft 的服務註冊會匯入同一個 Autofac 容器。
 

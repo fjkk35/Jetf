@@ -209,12 +209,22 @@ namespace Service.Services.ShipmentInboundCommon
             }
         }
 
+        /// <summary>
+        /// 檢查必填欄位、欄位內容與重複的貨件，結果寫入 UploadStatus 與 FailReason。
+        /// </summary>
+        /// <param name="shipmentInboundList">要檢查的貨件。</param>
+        /// <param name="excludedShipmentInboundIds">檢查重複時排除的貨件入庫資料主鍵。</param>
+        /// <param name="validateSeqNo">是否檢查流水編號必填與重複。</param>
+        /// <param name="validateLocationCode">是否檢查儲位必填。</param>
+        /// <param name="validateSourceType">是否檢查貨件來源。</param>
+        /// <param name="validateSize">是否檢查尺寸只能是大、中、小；空白可以通過。</param>
         public void CheckDuplicateData(
             List<ShipmentInboundModel> shipmentInboundList,
             IEnumerable<int> excludedShipmentInboundIds = null,
             bool validateSeqNo = false,
             bool validateLocationCode = true,
-            bool validateSourceType = true)
+            bool validateSourceType = true,
+            bool validateSize = false)
         {
             if (shipmentInboundList == null || shipmentInboundList.Count == 0)
             {
@@ -258,6 +268,12 @@ namespace Service.Services.ShipmentInboundCommon
                     }
 
                     shipment.SourceTypeDisplay = shipment.SourceType;
+                }
+
+                if (validateSize && !string.IsNullOrWhiteSpace(shipment.Size) && !ShipmentInboundFeePolicy.IsValidSize(shipment.Size))
+                {
+                    shipment.UploadStatus = "失敗";
+                    shipment.FailReason = "尺寸只能填大、中、小";
                 }
             }
 

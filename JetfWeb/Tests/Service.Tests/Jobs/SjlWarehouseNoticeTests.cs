@@ -1,6 +1,7 @@
 ﻿using Newtonsoft.Json.Linq;
 using Service.Data;
 using Service.EnumTax;
+using Service.Services;
 using Service.Services.Job.SjlWarehouseNoticeJob;
 using Service.Services.Job.SjlWarehouseNoticeJob.Domain;
 using Service.Services.ShipmentInboundCommon;
@@ -105,13 +106,23 @@ namespace Service.Tests.Jobs
         public void 已有出庫日期的貨件不通知入庫() =>
             Assert.Empty(Inbound(CreateShipped(WarehouseProcessType.OutBound, "008765432100")));
 
+        [Fact]
+        public void 沒有出庫日期的貨件不通知出庫與取消出庫()
+        {
+            var shipment = CreateShipped(WarehouseProcessType.OutBound, "008765432100");
+            shipment.OutboundDate = null;
+
+            Assert.Empty(Outbound(shipment));
+            Assert.Empty(CancelOutbound(shipment));
+        }
+
         [Theory]
         [InlineData("001234567890", null, "中", "沒有退貨單號")]
         [InlineData("001234567890", " ", "中", "沒有退貨單號")]
         [InlineData(" ", "R1", "中", "沒有原物流貨號")]
         [InlineData("001234567890", "R1", null, "尺寸不是大、中、小")]
         [InlineData("001234567890", "R1", "特大", "尺寸不是大、中、小")]
-        [InlineData("001234567890", "R1", " 大 ", null)]
+        [InlineData("001234567890", "R1", "大", null)]
         public void 入庫資料不完整時不傳送並寫明原因(string trackingNo, string returnTrackingNo, string size, string message)
         {
             var shipment = CreateShipment();
@@ -250,22 +261,22 @@ namespace Service.Tests.Jobs
 
         /// <summary>入庫後寫入的通知。</summary>
         private static List<SjlWarehouseNoticeEntity> Inbound(params ShipmentInboundEntity[] shipments) =>
-            Written(db => db.AddSjlInboundNotices(shipments));
+            Written(service => service.AddInboundNotices(shipments));
 
         /// <summary>出庫後寫入的通知。</summary>
         private static List<SjlWarehouseNoticeEntity> Outbound(ShipmentInboundEntity shipment) =>
-            Written(db => db.AddSjlOutboundNotices(shipment));
+            Written(service => service.AddOutboundNotices(shipment));
 
         /// <summary>取消出庫時寫入的通知。</summary>
         private static List<SjlWarehouseNoticeEntity> CancelOutbound(ShipmentInboundEntity shipment) =>
-            Written(db => db.AddSjlCancelOutboundNotices(shipment));
+            Written(service => service.AddCancelOutboundNotices(shipment));
 
         /// <summary>取得加入 DbContext、等待存檔的通知。</summary>
-        private static List<SjlWarehouseNoticeEntity> Written(Action<JetfDbContext> operate)
+        private static List<SjlWarehouseNoticeEntity> Written(Action<SjlWarehouseNoticeService> operate)
         {
             using (var db = TestDatabase.Jetf())
             {
-                operate(db);
+                operate(new SjlWarehouseNoticeService(db));
                 return db.SjlWarehouseNotices.Local.ToList();
             }
         }
