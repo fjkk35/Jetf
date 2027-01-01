@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- JetfWeb 與 PdtPortalApi 共用、會讀寫資料庫的商業邏輯服務與註冊方法。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Configurations>Debug;Release;Test</Configurations>
+    <RootNamespace>Service.Services</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Test'">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\JetfData.EFCore\JetfData.EFCore.csproj" />
+  </ItemGroup>
+</Project>

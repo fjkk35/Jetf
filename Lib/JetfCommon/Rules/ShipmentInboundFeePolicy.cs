@@ -43,6 +43,13 @@ namespace Service.Services.ShipmentInboundCommon
         }
 
         /// <summary>
+        /// 判斷是否為可以計算倉租的尺寸：大、中、小。
+        /// </summary>
+        /// <param name="size">貨件尺寸。</param>
+        /// <returns>大、中、小時為 true。</returns>
+        public static bool IsValidSize(string size) => GetDailyStorageFee(size).HasValue;
+
+        /// <summary>
         /// 計算累計倉租費。
         /// </summary>
         /// <param name="inboundDate">入庫日期。</param>

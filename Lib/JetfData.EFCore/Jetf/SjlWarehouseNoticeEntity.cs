@@ -49,23 +49,23 @@ namespace Service.Data
         public string ReturnTrackingNo { get; set; }
 
         /// <summary>
-        /// 尺寸：大、中、小；只有入庫通知有值。
+        /// 尺寸：大、中、小；只有入庫會傳送。
         /// </summary>
         public string Size { get; set; }
 
         /// <summary>
-        /// 出庫單號，捷利的重出單號；入庫通知為空值。
+        /// 出庫單號，捷利的重出單號；出貨與取消出庫會傳送。
         /// </summary>
         public string OutboundTrackingNo { get; set; }
 
         /// <summary>
-        /// 出庫日期；取消出庫時為被取消的出庫日期，入庫通知為空值。
+        /// 出庫日期，取消出庫時為被取消的出庫日期；只有出庫會傳送。
         /// </summary>
         [Column(TypeName = "date")]
         public DateTime? OutboundDate { get; set; }
 
         /// <summary>
-        /// 倉庫處理狀態代碼，已出庫通知為出貨、已銷毀通知為銷毀；取消出庫時為被取消的狀態，入庫通知為空值。
+        /// 倉庫處理狀態代碼，已出庫通知為出貨、已銷毀通知為銷毀，取消出庫時為被取消的狀態；只有出庫會傳送。
         /// </summary>
         public byte? WarehouseProcessType { get; set; }
 
