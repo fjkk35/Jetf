@@ -2,6 +2,7 @@
   <Folder Name="/Lib/">
     <Project Path="../../Lib/JetfCommon/JetfCommon.csproj" />
     <Project Path="../../Lib/JetfData.EFCore/JetfData.EFCore.csproj" />
+    <Project Path="../../Lib/JetfService/JetfService.csproj" />
   </Folder>
   <Project Path="PdtPortalApi/PdtPortalApi.csproj" />
 </Solution>

@@ -19,6 +19,7 @@
   <ItemGroup>
     <!-- 捷利倉庫通知與資料庫查詢設定，和 JetfWeb 共用。 -->
     <ProjectReference Include="..\..\..\Lib\JetfData.EFCore\JetfData.EFCore.csproj" />
+    <ProjectReference Include="..\..\..\Lib\JetfService\JetfService.csproj" />
   </ItemGroup>
 
   <ItemGroup>

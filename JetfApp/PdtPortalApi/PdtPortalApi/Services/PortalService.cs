@@ -9,13 +9,14 @@ using PdtPortalApi.Models.Enums;
 using PdtPortalApi.Models.Requests;
 using PdtPortalApi.Options;
 using Renci.SshNet;
-using static Service.Data.SjlWarehouseNoticeExtensions;
+using Service.Services;
 
 namespace PdtPortalApi.Services;
 
 public sealed class PortalService(
     JetfDbContext jetfDbContext,
     DataCenterDbContext dataCenterDbContext,
+    SjlWarehouseNoticeService sjlWarehouseNoticeService,
     IOptions<ShipmentInboundPhotoSftpOptions> shipmentInboundPhotoSftpOptions,
     ILogger<PortalService> logger) : IPortalService
 {
@@ -25,6 +26,7 @@ public sealed class PortalService(
     private static readonly HashSet<string> ProcessingShipmentInboundSeqNos = new(StringComparer.OrdinalIgnoreCase);
     private readonly JetfDbContext _jetfDbContext = jetfDbContext;
     private readonly DataCenterDbContext _dataCenterDbContext = dataCenterDbContext;
+    private readonly SjlWarehouseNoticeService _sjlWarehouseNoticeService = sjlWarehouseNoticeService;
     private readonly ShipmentInboundPhotoSftpOptions _shipmentInboundPhotoSftpOptions = shipmentInboundPhotoSftpOptions.Value;
     private readonly ILogger<PortalService> _logger = logger;
 
@@ -237,7 +239,7 @@ public sealed class PortalService(
             }
 
             // 捷利的貨件要通知捷利入庫，與入庫資料一起成功或一起失敗。
-            _jetfDbContext.AddSjlInboundNotices(ToSharedEntity(entity));
+            _sjlWarehouseNoticeService.AddInboundNotices(ToSharedEntity(entity));
             await _jetfDbContext.SaveChangesAsync();
             await transaction.CommitAsync();
 

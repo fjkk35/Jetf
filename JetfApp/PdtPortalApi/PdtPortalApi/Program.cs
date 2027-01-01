@@ -12,6 +12,7 @@ using PdtPortalApi.Models.Responses;
 using PdtPortalApi.Options;
 using PdtPortalApi.Services;
 using Scalar.AspNetCore;
+using Service.Services;
 using static Service.Data.JetfDataServiceCollectionExtensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -68,6 +69,7 @@ builder.Services.AddDbContext<JetfDbContext>(options =>
     options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddDbContext<DataCenterDbContext>(options =>
     options.UseJetfSqlServer(builder.Configuration.GetConnectionString("DataCenterConnection")));
+builder.Services.AddSjlWarehouseNotice<JetfDbContext>();
 
 builder.Services.Configure<AppVersionOptions>(builder.Configuration.GetSection(AppVersionOptions.SectionName));
 builder.Services.Configure<HmacOptions>(builder.Configuration.GetSection(HmacOptions.SectionName));
