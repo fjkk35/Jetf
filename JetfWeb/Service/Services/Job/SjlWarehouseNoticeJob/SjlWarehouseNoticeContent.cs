@@ -30,7 +30,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
         private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore };
 
         /// <summary>
-        /// 檢查通知是否可以傳送。
+        /// 檢查通知是否可以傳送。黑貓、超商等退件沒有退貨單號，一樣傳送，由捷利判斷是否接受。
         /// </summary>
         /// <param name="notice">要傳送的通知。</param>
         /// <returns>無法傳送的原因；可以傳送時為 null。</returns>
@@ -39,11 +39,6 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
             if (string.IsNullOrWhiteSpace(notice.TrackingNo))
             {
                 return "沒有原物流貨號";
-            }
-
-            if (string.IsNullOrWhiteSpace(notice.ReturnTrackingNo))
-            {
-                return "沒有退貨單號";
             }
 
             var trackingNos = new[] { notice.TrackingNo, notice.ReturnTrackingNo, notice.OutboundTrackingNo };
@@ -81,7 +76,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob
             {
                 InboundDate = FormatDate(notice.InboundDate),
                 OriginalTrackingNo = notice.TrackingNo,
-                ReturnTrackingNo = notice.ReturnTrackingNo,
+                ReturnTrackingNo = notice.ReturnTrackingNo ?? string.Empty,
                 OperatedAt = $"{notice.OperatedAt.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture)}+08:00"
             };
 

@@ -117,8 +117,7 @@ namespace Service.Tests.Jobs
         }
 
         [Theory]
-        [InlineData("001234567890", null, "中", "沒有退貨單號")]
-        [InlineData("001234567890", " ", "中", "沒有退貨單號")]
+        [InlineData("001234567890", null, "中", null)]
         [InlineData(" ", "R1", "中", "沒有原物流貨號")]
         [InlineData("001234567890", "R1", null, "尺寸不是大、中、小")]
         [InlineData("001234567890", "R1", "特大", "尺寸不是大、中、小")]
@@ -133,6 +132,27 @@ namespace Service.Tests.Jobs
 
             SjlWarehouseNoticeJobService.RejectInvalid(notice);
             Assert.Equal((message == null ? SjlWarehouseNoticeStatus.Pending : SjlWarehouseNoticeStatus.Failed, message), (notice.Status, notice.ResultMessage));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        public void 沒有退貨單號時照常傳送且退貨單號為空字串(string returnTrackingNo)
+        {
+            var shipment = CreateShipped(WarehouseProcessType.OutBound, "008765432100");
+            shipment.ReturnTrackingNo = returnTrackingNo;
+            var notices = Outbound(shipment).Concat(CancelOutbound(shipment)).ToList();
+            shipment.OutboundDate = null;
+            notices.AddRange(Inbound(shipment));
+
+            Assert.Equal(3, notices.Count);
+            Assert.All(notices, notice =>
+            {
+                Assert.Null(SjlWarehouseNoticeContent.Validate(notice));
+                var json = SjlWarehouseNoticeContent.ToJson(notice);
+                Assert.Contains("\"originalTrackingNo\":\"001234567890\",\"returnTrackingNo\":\"\",", json);
+            });
         }
 
         [Theory]

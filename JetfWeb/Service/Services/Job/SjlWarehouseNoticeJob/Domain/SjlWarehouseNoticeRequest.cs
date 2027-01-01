@@ -20,7 +20,7 @@ namespace Service.Services.Job.SjlWarehouseNoticeJob.Domain
         public string OriginalTrackingNo { get; set; }
 
         /// <summary>
-        /// 退貨單號。
+        /// 退貨單號；貨件沒有退貨單號時送出空字串。
         /// </summary>
         [JsonProperty("returnTrackingNo")]
         public string ReturnTrackingNo { get; set; }
