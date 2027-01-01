@@ -153,6 +153,11 @@ namespace Service.Data
         /// </summary>
         public DbSet<SeaShenzhenPalletDeliveryEntity> SeaShenzhenPalletDeliveries { get; set; }
 
+        /// <summary>
+        /// 新竹物流向捷豐請款的新遞貨件明細。
+        /// </summary>
+        public DbSet<SeaShenzhenHctBillEntity> SeaShenzhenHctBills { get; set; }
+
         public DbSet<ErrorOrderSendEntity> ErrorOrderSends { get; set; }
 
         public DbSet<ErrorOrderSendDetailEntity> ErrorOrderSendDetails { get; set; }

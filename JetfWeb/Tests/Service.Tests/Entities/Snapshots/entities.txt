@@ -1635,6 +1635,38 @@ Service.Data.SeaShenzhenCodAdjustmentLogEntity -> dbo.SeaShenzhenCodAdjustmentLo
   RequestedCc =  Int32
   SeaShenzhenHctSendLogId =  Int64?
 
+Service.Data.SeaShenzhenHctBillEntity -> dbo.SeaShenzhenHctBill
+  AdditionalFee =  Decimal
+  ArrivalStation =  String 長度:50
+  BaseFee =  Decimal
+  BillAmount =  Decimal
+  BillCustCheckNo =  String 長度:50
+  BillCustMainNo =  String 長度:50
+  BillCustSubNo =  String 長度:50
+  BillNo =  String 長度:50
+  BillStation =  String 長度:50
+  BillType =  String 長度:50
+  CreatedTime =  DateTime
+  CreatedUser =  String 長度:50
+  CustName =  String 長度:200
+  CustomerRefNo =  String 長度:200
+  DeliveryFee =  Decimal
+  Gw =  Decimal
+  Id =  Int32 主鍵 產生:Identity
+  IntermodalFee =  Decimal
+  JetfSerial =  String 必填 長度:50
+  PickupFee =  Decimal
+  Quantity =  Int32
+  ReceiverName =  String 長度:200
+  SendStation =  String 長度:50
+  Sender =  String 長度:200
+  SerialRevisionNo =  String 長度:50
+  SerialSubNo =  String 長度:50
+  ShipDate =  DateTime date
+  SpecialServiceFee =  Decimal
+  UpdatedTime =  DateTime?
+  UpdatedUser =  String 長度:50
+
 Service.Data.SeaShenzhenHctDeliveryEntity -> dbo.SeaShenzhenHctDelivery
   DeliveryDate =  DateTime
   DeliveryStatus =  String 長度:500

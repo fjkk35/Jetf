@@ -1,0 +1,107 @@
+﻿@{
+    ViewBag.Title = "新遞帳單";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sea-shenzhen-bill-page {
+        padding: 0 18px 18px;
+        box-sizing: border-box;
+    }
+
+    @@media (min-width: 768px) {
+        .sea-shenzhen-bill-label {
+            flex: 0 0 9rem;
+            max-width: 9rem;
+            padding-right: 0;
+            text-align: right;
+        }
+    }
+</style>
+
+<div class="sea-shenzhen-bill-page" ng-controller="SeaShenzhenBillController" ng-cloak>
+    <span class="headtype">新遞帳單</span>
+    <hr />
+
+    <form class="card bg-light rounded border-0 p-4 mb-4" ng-submit="upload()">
+        <fieldset ng-disabled="uploading">
+            <div class="form-group row">
+                <label for="billClearanceDateStart" class="col-12 col-form-label sea-shenzhen-bill-label">清關日期</label>
+                <div class="col-lg-6 col-md-8">
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="billClearanceDateStart" class="form-control"
+                               ng-model="form.clearanceDateStart" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.start"
+                               ng-click="datePopups.start = true" show-button-bar="false"
+                               aria-label="清關日期起日" readonly />
+                        <span class="mx-2">~</span>
+                        <input type="text" id="billClearanceDateEnd" class="form-control"
+                               ng-model="form.clearanceDateEnd" uib-datepicker-popup="yyyy-MM-dd"
+                               datepicker-options="dateOptions" is-open="datePopups.end"
+                               ng-click="datePopups.end = true" show-button-bar="false"
+                               aria-label="清關日期迄日" readonly />
+                    </div>
+                </div>
+            </div>
+            <div class="form-group row">
+                <label for="seaShenzhenBillFile" class="col-12 col-form-label sea-shenzhen-bill-label">上傳 Excel 檔案</label>
+                <div class="col-lg-6 col-md-8">
+                    <input type="file" id="seaShenzhenBillFile" accept=".xlsx" class="form-control" />
+                    <div class="mt-2">
+                        <a href="@Url.Action("DownloadExample", "SeaShenzhenBill")" target="_blank">下載範例</a>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group row mb-0">
+                <div class="col-12 sea-shenzhen-bill-label"></div>
+                <div class="col-lg-6 col-md-8">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas" ng-class="uploading ? 'fa-spinner fa-spin' : 'fa-upload'"></i>
+                        {{uploading ? '上傳中' : '上傳'}}
+                    </button>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+
+    <div class="alert alert-danger" role="alert" ng-if="error">{{error}}</div>
+    <div class="alert alert-success" role="status" ng-if="message">{{message}}，帳單已開始下載</div>
+    <div ng-if="warnings.length">
+        <div class="alert alert-warning" role="status">帳單中有以下 {{warnings.length}} 筆資料需要確認</div>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="thead-dark">
+                    <tr>
+                        <th scope="col">明細表號</th>
+                        <th scope="col">說明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="item in warnings">
+                        <td>{{item.JetfSerial}}</td>
+                        <td>{{item.Reason}}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-responsive" ng-if="uploadErrors.length">
+        <table class="table table-bordered table-hover">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">Excel列號</th>
+                    <th scope="col">明細表號</th>
+                    <th scope="col">失敗原因</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="item in uploadErrors">
+                    <td>{{item.RowNo}}</td>
+                    <td>{{item.JetfSerial}}</td>
+                    <td>{{item.FailReason}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

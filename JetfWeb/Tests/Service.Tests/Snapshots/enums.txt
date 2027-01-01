@@ -122,6 +122,7 @@ SeaShenzhenClearanceDate=119|
 AiAssistant=120|
 AiAssistantLog=121|
 CustomerFreightPrice=122|
+SeaShenzhenBill=123|
 [Service.EnumTax.AuthorityPartner]
 Tax=0|稅金操作
 SeaShenzhen=1|新遞

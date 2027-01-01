@@ -623,5 +623,10 @@ namespace Service.EnumTax
         /// 客戶運價建檔(應收費用)
         /// </summary>
         CustomerFreightPrice,
+
+        /// <summary>
+        /// 新遞帳單
+        /// </summary>
+        SeaShenzhenBill,
     }
 }
